@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-01 · Owner app OnMart Orders · step 3 (completed and cancelled cards)
+- Principles used: C9 (cancelling a reservation asks first and says what happens), C10 and UPD 064 (what an ended order means for the money), C1 (another shop, rate and fit on the card), UPD 094 (a speech bubble for chat), UPD 069 (Show code above the list), C14 (a chip-hidden tab says so).
+
 ## 2026-12-01 · Owner app OnMart Orders · step 2 (current order cards)
 - Principles used: C1 and C6 (show code and check on the card), C2 (one card per pickup), C11 (step progress), C15 (the real hold time), C10 (check before paying), UPD 194 (amber label when the owner is needed).
 

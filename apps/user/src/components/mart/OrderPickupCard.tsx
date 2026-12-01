@@ -1,9 +1,20 @@
 import React from 'react';
+import Svg, { Path } from 'react-native-svg';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChatIconButton, Colors, countdown, directionsUrl, FONTS, getThemeMode, LkPlate, martShop, money, SwipeCard, themedStyles } from '@ongarage/shared';
+import { Colors, countdown, directionsUrl, FONTS, getThemeMode, LkPlate, martShop, money, SwipeCard, themedStyles } from '@ongarage/shared';
 import type { MartPurchase, PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { requestStyles } from './SingleRequestCard';
+
+/** The shop's chat, drawn as a speech bubble so it is not taken for a phone call. */
+export const ChatBubbleButton: React.FC<{ onPress: () => void; label: string }> = ({ onPress, label }) => (
+  <Pressable style={styles.chat} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M21 11.5a8.4 8.4 0 01-12.2 7.5L3 21l2-5.3A8.4 8.4 0 1121 11.5z" />
+      <Path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" strokeWidth={2.6} />
+    </Svg>
+  </Pressable>
+);
 
 const PICKUP: PurchaseStage[] = ['reserved', 'ready', 'bought'];
 const DELIVERY: PurchaseStage[] = ['reserved', 'dispatched', 'arrived', 'bought'];
@@ -70,12 +81,28 @@ export const OrderPickupCard: React.FC<{
               <Text style={requestStyles.stars}>★</Text> {shopInfo.rating.toFixed(1)} · {delivery ? (first.delivery?.toGarage ? `${first.delivery.toGarage} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}
             </Text>
           </View>
-          <ChatIconButton size={40} onPress={() => onChat(first)} label={`Chat with ${shopInfo.name}`} />
+          <ChatBubbleButton onPress={() => onChat(first)} label={`Chat with ${shopInfo.name}`} />
         </View>
 
         {!!attention && (
           <View style={[styles.attention, holdOver && styles.attentionBad]}>
             <Text style={[styles.attentionText, holdOver && styles.attentionTextBad]}>{attention}</Text>
+          </View>
+        )}
+
+        {/* The next action comes before the list, so the code is reached without scrolling past the parts. */}
+        {(showCode || (single && checkable.length > 0)) && (
+          <View style={styles.actions}>
+            {showCode && (
+              <Pressable style={[requestStyles.action, styles.main, styles.codeButton]} onPress={onShowCode} accessibilityRole="button" accessibilityLabel={`Show the code for ${shopInfo.name}`}>
+                <Text style={[requestStyles.actionText, styles.codeText]} numberOfLines={1}>🔑 කේතය පෙන්වන්න</Text>
+              </Pressable>
+            )}
+            {single && checkable.length > 0 && (
+              <Pressable style={[requestStyles.action, requestStyles.actionMain, styles.main, styles.half]} onPress={() => onInspect(first)} accessibilityRole="button" accessibilityLabel={`Check ${first.brief.name}`}>
+                <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>🔍 පරීක්ෂා කරන්න</Text>
+              </Pressable>
+            )}
           </View>
         )}
 
@@ -145,21 +172,6 @@ export const OrderPickupCard: React.FC<{
           </View>
         )}
 
-        {(showCode || (single && checkable.length > 0)) && (
-          <View style={styles.actions}>
-            {showCode && (
-              <Pressable style={[requestStyles.action, styles.main, styles.codeButton]} onPress={onShowCode} accessibilityRole="button" accessibilityLabel={`Show the code for ${shopInfo.name}`}>
-                <Text style={[requestStyles.actionText, styles.codeText]}>🔑 කේතය පෙන්වන්න</Text>
-              </Pressable>
-            )}
-            {single && checkable.length > 0 && (
-              <Pressable style={[requestStyles.action, requestStyles.actionMain, styles.main]} onPress={() => onInspect(first)} accessibilityRole="button" accessibilityLabel={`Check ${first.brief.name}`}>
-                <Text style={[requestStyles.actionText, requestStyles.actionMainText]}>🔍 පරීක්ෂා කරන්න</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-
         {/* The rule before the money: nothing is paid until the part has been looked at. */}
         <View style={styles.note}>
           {!delivery && !holdOver && <Text style={styles.hold}>🔒 වෙළඳසැල තවත් {countdown(holdLeft)} තබා ගනී</Text>}
@@ -190,6 +202,7 @@ const styles = themedStyles(() => {
     card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     inner: { gap: 12, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     attention: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     attentionBad: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     attentionText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#b45309' },
@@ -212,7 +225,8 @@ const styles = themedStyles(() => {
     rider: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     actions: { flexDirection: 'row', gap: 8 },
     main: { borderRadius: 24, height: 48 },
-    codeButton: { backgroundColor: dark ? 'rgba(16, 185, 129, 0.2)' : '#bbf7d0' },
+    half: { flex: 1, paddingHorizontal: 4 },
+    codeButton: { flex: 1.15, paddingHorizontal: 4, backgroundColor: dark ? 'rgba(16, 185, 129, 0.2)' : '#bbf7d0' },
     codeText: { color: dark ? Colors.textMain : '#15803d' },
     note: { gap: 2 },
     hold: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#b45309' },

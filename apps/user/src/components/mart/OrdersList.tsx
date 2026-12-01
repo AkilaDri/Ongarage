@@ -3,12 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TxnTag } from '../TxnTag';
 import { openFittingJob } from '../../utils/fittingBridge';
-import { ActionButton, SwipeCard, ago, getThemeMode, ChatIconButton, Colors, countdown, directionsUrl, EmptyState, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow } from '@ongarage/shared';
+import { ActionButton, ago, getThemeMode, Colors, countdown, directionsUrl, EmptyState, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow } from '@ongarage/shared';
 import { ACTIVE_STAGES, useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from './CounterSheet';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 import { OrderPickupCard, orderKeyOf } from './OrderPickupCard';
+import { OrderRecordCard } from './OrderRecordCard';
+import { openMartSegment } from '../../utils/martBridge';
 import { Sheet } from '../Sheet';
 
 const PICKUP_STEPS: { id: PurchaseStage; label: string }[] = [
@@ -34,8 +36,11 @@ export const orderKindOf = (p: MartPurchase): OrderKind => (p.purchase.jobRef ? 
 /** How many cards of current orders these purchases make (parts reserved together are one). */
 export const currentOrderCards = (list: MartPurchase[]) => new Set(list.filter((p) => ACTIVE_STAGES.includes(p.stage)).map(orderKeyOf)).size;
 
-export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are listed (a tab and chip of the Orders page). */ show?: (p: MartPurchase) => boolean; /** Drawn in place of the list when `show` leaves nothing. */ empty?: React.ReactNode }> = ({ compact, show, empty }) => {
-  const { purchases, cancelReservation, returnPart, rate } = useMart();
+export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are listed (a tab and chip of the Orders page). */ show?: (p: MartPurchase) => boolean; /** Drawn in place of the list when `show` leaves nothing. */ empty?: React.ReactNode; /** Takes the owner to the part's reopened request (OnMart does it in place; elsewhere OnMart is opened). */ onChooseShop?: (enquiryId: string) => void }> = ({ compact, show, empty, onChooseShop }) => {
+  const { purchases, enquiries, cancelReservation, returnPart, rate } = useMart();
+  // The reservation the owner is about to cancel, and the bought order being rated.
+  const [cancelling, setCancelling] = useState<MartPurchase | null>(null);
+  const [ratingId, setRatingId] = useState<string | null>(null);
   const { coords } = useUserLocation();
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
   const [thread, setThread] = useState<ThreadTarget | null>(null);
@@ -57,70 +62,6 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
   if (purchases.length === 0 && !show) {
     return compact ? null : <EmptyState icon="🛍️" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක පිළිතුරක් “වෙන් කර ගන්න” ඔබන විට ඇණවුම මෙහි පෙන්වයි." />;
   }
-
-  const card = (p: MartPurchase) => {
-    const o = p.offer;
-    const del = p.purchase.fulfilment === 'delivery';
-    const steps = del ? DELIVERY_STEPS : PICKUP_STEPS;
-    const step = steps.findIndex((s) => s.id === p.stage);
-    const active = ACTIVE_STAGES.includes(p.stage);
-    const left = p.purchase.reservedUntil - now;
-    const shop = martShop(o.shop.id);
-    const failed = p.stage === 'rejected' || p.stage === 'released' || p.stage === 'returned';
-    const canReturn = p.stage === 'bought' && (p.purchase.returnBy ?? 0) > now;
-
-    return (
-      <SwipeCard key={p.purchase.id} style={[styles.card, failed && styles.dim]} onOpen={() => setOpen(p.purchase.id)}>
-      <Pressable style={styles.cardInner} onPress={() => setOpen(p.purchase.id)} accessibilityLabel={`Order ${p.brief.name}`}>
-        {/* The chat button sits in the very top right corner of the card: it opens the shop's conversation. */}
-        <View style={styles.chatCorner}>
-          <ChatIconButton size={40} onPress={() => setThread({ enquiryId: p.purchase.enquiryId ?? o.enquiryId, shop: o.shop })} label={`Chat with ${o.shop.name}`} />
-        </View>
-        <View style={styles.headRow}>
-          <Text style={styles.title} numberOfLines={1}>
-            {p.brief.name} ×{o.qty}
-          </Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.rowBetween}>
-          <View style={styles.flex1}>
-            <Text style={styles.sub} numberOfLines={1}>
-              {o.shop.name}
-            </Text>
-            <Text style={styles.sub} numberOfLines={1}>
-              {o.partType} · {ago(now - p.createdAt)}
-            </Text>
-          </View>
-          <View style={styles.right}>
-            <Text style={styles.price}>{o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}</Text>
-            <View style={[styles.chip, failed ? styles.chipFail : p.stage === 'bought' ? styles.chipDone : styles.chipLive]}>
-              <Text style={[styles.chipText, { color: failed ? Colors.errorText : p.stage === 'bought' ? Colors.success : Colors.warning }]}>
-                {failed ? { rejected: '✕ ප්‍රතික්ෂේප', released: '✕ අවසන්', returned: '↩ ආපසු දුන්නා' }[p.stage as 'rejected' | 'released' | 'returned'] : p.stage === 'bought' ? '✓ මිලදී ගත්තා' : '● ' + (steps[Math.max(0, step)]?.label ?? '')}
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View style={styles.divider} />
-
-        <View style={styles.rowBetween}>
-          <Text style={[styles.sub, styles.flex1]} numberOfLines={1}>
-            {p.stage === 'ready' || p.stage === 'arrived' ? '🔍 කොටස පරීක්ෂා කිරීමට සූදානම්' : p.stage === 'bought' && p.warrantyUntil ? `🛡️ වගකීම ${formatDate(p.warrantyUntil)} දක්වා` : 'සියලු විස්තර සහ වාර්තාව'}
-          </Text>
-          <Text style={styles.link}>විස්තර ›</Text>
-        </View>
-        {p.stage === 'bought' && (
-          <>
-            <View style={styles.divider} />
-            <Pressable style={styles.fitRow} onPress={() => openFittingJob(p.brief.name)} accessibilityLabel="Find a garage to fit the part">
-              <Text style={styles.fitText}>🔩 සවි කිරීමට ගරාජයක් සොයන්න</Text>
-              <Text style={styles.fitText}>›</Text>
-            </Pressable>
-          </>
-        )}
-      </Pressable>
-      </SwipeCard>
-    );
-  };
 
   // The full record of one order: where it stands, the code to show at the counter, calls and directions, the warranty, rating and return.
   const detailBody = (p: MartPurchase) => {
@@ -179,7 +120,15 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
             ) : (
               <Text style={styles.sub}>⏳ වෙළඳසැල කොටස ඇසුරුම් කරමින් — සූදානම් වූ විට දැනුම් දෙයි.</Text>
             )}
-            <Pressable onPress={() => cancelReservation(p.purchase.id)} hitSlop={6} accessibilityLabel="Cancel reservation">
+            <Pressable
+              onPress={() => {
+                // Cancelling is asked first: the shop may give the part to someone else.
+                setOpen(null);
+                setCancelling(p);
+              }}
+              hitSlop={6}
+              accessibilityLabel="Cancel reservation"
+            >
               <Text style={styles.cancel}>වෙන් කිරීම අවලංගු කරන්න</Text>
             </Pressable>
           </>
@@ -250,7 +199,22 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
       {compact && <Text style={styles.heading}>OnMart කොටස් ඇණවුම්</Text>}
       {/* What is still going: one card for each pickup or delivery, with its next action on it. The rest keep their record cards. */}
       {listed.map((p) => {
-        if (!ACTIVE_STAGES.includes(p.stage)) return card(p);
+        if (!ACTIVE_STAGES.includes(p.stage)) {
+          const request = enquiries.find((m) => m.enquiry.id === p.purchase.enquiryId)?.enquiry;
+          const openAgain = (p.stage === 'released' || p.stage === 'rejected') && request?.status === 'open' && request.quoteUntil > now;
+          return (
+            <OrderRecordCard
+              key={p.purchase.id}
+              order={p}
+              now={now}
+              onDetails={() => setOpen(p.purchase.id)}
+              onChat={() => setThread({ enquiryId: p.purchase.enquiryId ?? p.offer.enquiryId, shop: p.offer.shop })}
+              onRate={() => setRatingId(p.purchase.id)}
+              onFit={() => openFittingJob(p.brief.name)}
+              onChooseShop={openAgain ? () => (onChooseShop ? onChooseShop(p.purchase.enquiryId!) : openMartSegment('mine')) : undefined}
+            />
+          );
+        }
         const key = orderKeyOf(p);
         const parts = listed.filter((x) => ACTIVE_STAGES.includes(x.stage) && orderKeyOf(x) === key);
         if (parts[0] !== p) return null;
@@ -291,6 +255,55 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
           </Sheet>
         );
       })()}
+      <Sheet
+        visible={!!cancelling}
+        title="වෙන් කිරීම අවලංගු කරන්නද?"
+        subtitle={cancelling ? `${cancelling.offer.shop.name} · ${cancelling.brief.name}` : undefined}
+        onClose={() => setCancelling(null)}
+        footer={
+          <View style={styles.sheetButtons}>
+            <ActionButton
+              label="ඔව්, අවලංගු කරන්න"
+              icon="✕"
+              variant="sos"
+              onPress={() => {
+                if (cancelling) cancelReservation(cancelling.purchase.id);
+                setCancelling(null);
+              }}
+            />
+            <ActionButton label="තබා ගන්න" variant="ghost" onPress={() => setCancelling(null)} />
+          </View>
+        }
+      >
+        <Text style={styles.ask}>
+          වෙළඳසැල මේ කොටස වෙනත් කෙනෙකුට දිය හැක. ඔබ කිසිවක් ගෙවා නැත. ඉල්ලීමේ කාලය ඉතිරිව ඇත්නම් එය නැවත විවෘත වේ.
+        </Text>
+        {!!cancelling && purchases.some((x) => x !== cancelling && ACTIVE_STAGES.includes(x.stage) && orderKeyOf(x) === orderKeyOf(cancelling)) && <Text style={styles.ask}>මේ කේතයේ අනෙක් කොටස් වෙන් කර තිබේ.</Text>}
+      </Sheet>
+      {(() => {
+        const rated = purchases.find((p) => p.purchase.id === ratingId);
+        return (
+          <Sheet visible={!!rated} title="වෙළඳසැලට ශ්‍රේණි දෙන්න" subtitle={rated ? `${rated.offer.shop.name} · ${rated.brief.name}` : undefined} onClose={() => setRatingId(null)}>
+            <View style={styles.starPick}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Pressable
+                  key={n}
+                  style={styles.starTap}
+                  onPress={() => {
+                    if (rated) rate(rated.purchase.id, n);
+                    setRatingId(null);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Rate ${n} stars`}
+                >
+                  <Text style={styles.bigStar}>☆</Text>
+                  <Text style={styles.sub}>{n}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </Sheet>
+        );
+      })()}
       <CounterSheet item={inspect} onClose={() => setInspect(null)} />
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
       <Sheet visible={!!returning} title="කොටස ආපසු දෙන්න" subtitle={returning ? `${returning.offer.shop.name} · ${returning.brief.name}` : undefined} onClose={() => setReturning(null)}>
@@ -317,6 +330,11 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     codeBox: { alignItems: 'stretch', gap: 8 },
+    sheetButtons: { gap: 8 },
+    ask: { fontSize: 14, lineHeight: 23, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    starPick: { flexDirection: 'row', justifyContent: 'space-between' },
+    starTap: { minWidth: 52, minHeight: 60, alignItems: 'center', justifyContent: 'center' },
+    bigStar: { fontSize: 32, color: Colors.warning },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     heading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, letterSpacing: 0.2, marginTop: 10 },
     // The same modern card as OnMart's "My requests": big round corners, no hard outline, a soft wide shadow.

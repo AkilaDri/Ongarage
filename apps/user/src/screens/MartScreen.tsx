@@ -794,7 +794,19 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {segment === 'orders' && (
           <OrdersList
             show={(p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)}
-            empty={ordersHaveContent ? null : <BidsEmpty {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />}
+            onChooseShop={(enquiryId) => {
+              const there = requests.find((r) => r.items.some((m) => m.enquiry.id === enquiryId))?.tab;
+              setReqTab(there && there !== 'orders' ? there : 'received');
+              setSegment('mine');
+            }}
+            empty={
+              ordersHaveContent ? null : orderKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
+                // The chip is hiding orders of the other kind: say so, and offer the way to them.
+                <BidsEmpty {...ORDERS_EMPTY[orderTab]} title={`“${ORDER_CHIPS.find((c) => c.id === orderKind)!.label}” යටතේ ඇණවුම් නැත`} text={'මේ ටැබයේ වෙනත් ඇණවුම් ඇත.'} link={{ label: 'සියල්ල බලන්න ›', onPress: () => setOrderKind('all') }} />
+              ) : (
+                <BidsEmpty {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />
+              )
+            }
           />
         )}
       </ScrollView>
