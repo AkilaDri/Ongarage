@@ -105,7 +105,7 @@ export type NewEnquiry = {
   /** No toast for this request (a batch tells once). */
   silent?: boolean;
   /** An earlier request this one is sent in place of (edited, or sent again): it is taken off the list. */
-  replaces?: string;
+  replaces?: string | string[];
 };
 
 /**
@@ -164,7 +164,7 @@ type MartState = {
   reserveMany: (offerIds: string[], fulfilment: 'pickup' | 'delivery') => void;
   /** The cart: the shop picked for each part (one shop per part), to be confirmed within the hour. */
   cart: CartLine[];
-  addToCart: (offerIds: string[], opts?: { cheapest?: boolean }) => void;
+  addToCart: (offerIds: string[], opts?: { cheapest?: boolean; silent?: boolean }) => void;
   removeFromCart: (enquiryId: string) => void;
   /** Confirm the parts in the cart for one shop: they are reserved there and the buyer's order goes into the shop's chat (where the part details and availability are checked). Returns the request whose chat holds it. */
   confirmCart: (shopId: string, cheapest?: boolean) => string | undefined;
@@ -397,7 +397,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (input: NewEnquiry) => {
       // One live request for each part of a job: asking again opens the one already there.
       const ref = input.jobRef;
-      const existing = ref && live.current.enquiries.find((x) => x.enquiry.jobRef?.bookingId === ref.bookingId && x.enquiry.jobRef.lineId === ref.lineId && x.enquiry.id !== input.replaces && x.enquiry.status !== 'cancelled' && x.enquiry.status !== 'expired');
+      const existing = ref && live.current.enquiries.find((x) => x.enquiry.jobRef?.bookingId === ref.bookingId && x.enquiry.jobRef.lineId === ref.lineId && ![input.replaces].flat().includes(x.enquiry.id) && x.enquiry.status !== 'cancelled' && x.enquiry.status !== 'expired');
       if (existing) {
         notify({ icon: '📨', title: 'මෙම කොටස දැනටමත් ඉල්ලා ඇත', body: 'පිළිතුරු “මගේ ඉල්ලීම්” හි ඇත.', tone: 'primary' });
         return existing.enquiry.id;
@@ -424,8 +424,9 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         status: 'open',
       };
       const me: MartEnquiry = { enquiry, onlyShopIds: input.onlyShopIds, askedShopIds: [], searching: true };
-      setEnquiries((prev) => [me, ...prev.filter((x) => x.enquiry.id !== input.replaces)]);
-      if (input.replaces) setCart((prev) => prev.filter((l) => l.enquiryId !== input.replaces));
+      const replaced: (string | undefined)[] = [input.replaces].flat();
+      setEnquiries((prev) => [me, ...prev.filter((x) => !replaced.includes(x.enquiry.id))]);
+      if (input.replaces) setCart((prev) => prev.filter((l) => !replaced.includes(l.enquiryId)));
       const asked = reachesShops(input.audience) ? runRound(me, 'shops', []) : [];
       if (onWall(input.audience)) runRound(me, 'wall', asked);
       if (!input.silent) notify({ icon: '📨', title: 'ඉල්ලීම යැව්වා', body: onWall(input.audience) ? 'වෙළඳසැල් සහ විවෘත පෝස්ට් එක වෙත.' : 'ළඟ වෙළඳසැල් වෙත — පිළිතුරු ලැබෙන විට දැනුම් දෙමු.', tone: 'primary' });
@@ -615,7 +616,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // ---------- The cart ----------
   const addToCart = useCallback(
-    (offerIds: string[], opts?: { cheapest?: boolean }) => {
+    (offerIds: string[], opts?: { cheapest?: boolean; /** No notice: the screen shows the change itself, and a notice would cover its top buttons. */ silent?: boolean }) => {
       const { offers: os, enquiries: es } = live.current;
       const fresh: CartLine[] = [];
       offerIds.forEach((id) => {
@@ -626,7 +627,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!fresh.length) return;
       // One shop per part: picking another shop for a part replaces the earlier pick.
       setCart((prev) => [...prev.filter((l) => !fresh.some((f) => f.enquiryId === l.enquiryId)), ...fresh]);
-      notify({ icon: '🛒', title: `Cart එකට කොටස් ${fresh.length} ක් එක් කළා`, body: 'පැයක් ඇතුළත shop එකෙන් තහවුරු කරන්න.', tone: 'primary' });
+      if (!opts?.silent) notify({ icon: '🛒', title: `Cart එකට කොටස් ${fresh.length} ක් එක් කළා`, body: 'පැයක් ඇතුළත shop එකෙන් තහවුරු කරන්න.', tone: 'primary' });
     },
     [notify]
   );

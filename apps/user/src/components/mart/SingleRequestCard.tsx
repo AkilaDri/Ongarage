@@ -8,11 +8,11 @@ import type { EnquiryPrefill } from './EnquirySheet';
 import { Sheet } from '../Sheet';
 import { CartPanel } from './CartSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
-import { ReachPanel } from './RequestCard';
+import { ReachPanel } from './ReachPanel';
 
 export type OfferSort = 'price' | 'rating' | 'near' | 'fast';
 
-const hasIt = (o: ShopOffer) => o.available && o.reply !== 'check' && o.reply !== 'none';
+export const hasIt = (o: ShopOffer) => o.available && o.reply !== 'check' && o.reply !== 'none';
 // A "have it" with no price (asked at the counter) sorts after every priced one.
 const priceOf = (o: ShopOffer) => o.total || Number.MAX_SAFE_INTEGER;
 
@@ -22,14 +22,14 @@ const sortOffers = (offers: ShopOffer[], by: OfferSort) => {
   return [...offers].sort((a, b) => key(a) - key(b) || priceOf(a) - priceOf(b));
 };
 
-const timeLeft = (ms: number) => {
+export const timeLeft = (ms: number) => {
   const days = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);
   return days > 0 ? `දින ${days} ක් පැය ${h}` : h > 0 ? `පැය ${h} ක් ${m} මිනි.` : `මිනි. ${Math.max(1, m)}`;
 };
 
-const km = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
+export const kmText = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
 /**
  * A request for one part, laid out as a job card on Bids: the part and the vehicle, the time left, and every shop that has it as an offer card on the page,
@@ -39,6 +39,8 @@ export const SingleRequestCard: React.FC<{
   me: MartEnquiry;
   now: number;
   sort: OfferSort;
+  /** The ☰ view: one row per shop. */
+  rows?: boolean;
   onOpenShop: (shopId: string) => void;
   onChat: (offer: ShopOffer) => void;
   /** Told when one of the card's own windows opens or closes. */
@@ -47,7 +49,7 @@ export const SingleRequestCard: React.FC<{
   onEdit: (prefill: EnquiryPrefill) => void;
   /** Told when the request was sent again as it was. */
   onResent: (wallOnly: boolean) => void;
-}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent }) => {
+}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, rows }) => {
   const { offersFor, cart, addToCart, removeFromCart, postToWall, searchWithin, cancelEnquiry, createEnquiry } = useMart();
   const { vehicles } = useVehicles();
   const [summary, setSummary] = useState(false);
@@ -74,7 +76,8 @@ export const SingleRequestCard: React.FC<{
 
   const offers = offersFor(e.id);
   const open = e.status === 'open' && e.quoteUntil > now;
-  const have = sortOffers(offers.filter(hasIt), sort);
+  // An ended request has nothing to choose, so its old offers are not drawn (a held card, just reserved, still shows them).
+  const have = e.status === 'cancelled' || e.status === 'expired' || (e.status === 'open' && !open) ? [] : sortOffers(offers.filter(hasIt), sort);
   const cheapest = sortOffers(have.filter((o) => o.total), 'price')[0];
   const checking = offers.filter((o) => !o.available && o.reply === 'check');
   const asked = me.askedShopIds;
@@ -157,65 +160,65 @@ export const SingleRequestCard: React.FC<{
     const inCart = myCart.some((l) => l.offerId === o.id);
     const referred = !!e.jobRef && e.jobRef.recommendedShopIds.includes(o.shop.id);
     return (
-      <SwipeCard key={o.id} style={[styles.offer, lowest && styles.offerLowest]} onOpen={() => setOfferId(o.id)}>
-        <View style={styles.who}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{o.shop.name.charAt(0)}</Text>
+      <SwipeCard key={o.id} style={[requestStyles.offer, lowest && requestStyles.offerLowest]} onOpen={() => setOfferId(o.id)}>
+        <View style={requestStyles.who}>
+          <View style={requestStyles.avatar}>
+            <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
           </View>
-          <View style={styles.flex1}>
-            <Text style={styles.shopName} numberOfLines={2}>
+          <View style={requestStyles.flex1}>
+            <Text style={requestStyles.shopName} numberOfLines={2}>
               {o.shop.name}
             </Text>
-            <Text style={styles.rating} numberOfLines={1}>
-              <Text style={styles.stars}>{'★'.repeat(Math.round(o.shop.rating))}{'☆'.repeat(5 - Math.round(o.shop.rating))}</Text> {o.shop.rating.toFixed(1)}
+            <Text style={requestStyles.rating} numberOfLines={1}>
+              <Text style={requestStyles.stars}>{'★'.repeat(Math.round(o.shop.rating))}{'☆'.repeat(5 - Math.round(o.shop.rating))}</Text> {o.shop.rating.toFixed(1)}
             </Text>
           </View>
         </View>
-        <Text style={styles.subLine}>
+        <Text style={requestStyles.subLine}>
           {o.partType}
           {o.brand ? ` · ${o.brand}` : ''}
           {lowest ? ' · 💰 අඩුම මිල' : ''}
           {o.dealPercent ? ` · 🏷️ ${dealLabel(o.dealPercent)}` : ''}
         </Text>
-        <View style={styles.pad}>
-          <View style={styles.priceBox}>
-            <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>{o.qty > 1 ? `මිල ×${o.qty}` : 'මිල'}</Text>
-              {o.total ? <Text style={styles.price}>{money(o.total)}</Text> : <Text style={styles.priceAsk}>කවුන්ටරයේදී</Text>}
+        <View style={requestStyles.pad}>
+          <View style={requestStyles.priceBox}>
+            <View style={requestStyles.priceRow}>
+              <Text style={requestStyles.priceLabel}>{o.qty > 1 ? `මිල ×${o.qty}` : 'මිල'}</Text>
+              {o.total ? <Text style={requestStyles.price}>{money(o.total)}</Text> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
             </View>
           </View>
-          <Text style={styles.facts}>
+          <Text style={requestStyles.facts}>
             🛡️ {o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : 'වගකීමක් නැත'} · ⏱️ මිනි. {o.readyInMin}
           </Text>
-          {o.delivery && <Text style={styles.muted}>🛵 බෙදාහැරීම {o.delivery.fee ? money(o.delivery.fee) : 'නොමිලේ'} · මිනි. {o.delivery.etaMin}</Text>}
-          {o.qty < brief.qty && <Text style={styles.warn}>⚠ ඉල්ලූ {brief.qty} න් ඇත්තේ {o.qty} ක් පමණි</Text>}
+          {o.delivery && <Text style={requestStyles.muted}>🛵 බෙදාහැරීම {o.delivery.fee ? money(o.delivery.fee) : 'නොමිලේ'} · මිනි. {o.delivery.etaMin}</Text>}
+          {o.qty < brief.qty && <Text style={requestStyles.warn}>⚠ ඉල්ලූ {brief.qty} න් ඇත්තේ {o.qty} ක් පමණි</Text>}
           {o.unitPrice > 0 && (
-            <Text style={[styles.market, priceTag(brief.name, o.partType, o.unitPrice) === 'high' ? styles.warnText : styles.good]}>{PRICE_TAG_LABEL[priceTag(brief.name, o.partType, o.unitPrice)]}</Text>
+            <Text style={[requestStyles.market, priceTag(brief.name, o.partType, o.unitPrice) === 'high' ? requestStyles.warnText : requestStyles.good]}>{PRICE_TAG_LABEL[priceTag(brief.name, o.partType, o.unitPrice)]}</Text>
           )}
           <FitmentBadge level={fitmentLevel(brief, o.fitmentConfirmed)} />
           {referred && (
             <>
               <ReferralBadge garageName={e.jobRef!.garage.name} />
-              <Text style={styles.muted}>{referralDisclosure(e.jobRef!.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+              <Text style={requestStyles.muted}>{referralDisclosure(e.jobRef!.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
             </>
           )}
-          <Text style={styles.muted}>📍 {km(o.shop.distanceKm)} km</Text>
+          <Text style={requestStyles.muted}>📍 {kmText(o.shop.distanceKm)} km</Text>
         </View>
-        <View style={styles.actions}>
-          <Pressable style={styles.action} onPress={() => setOfferId(o.id)} accessibilityLabel={`Offer from ${o.shop.name}`}>
-            <Text style={styles.actionText}>📄 විස්තර</Text>
+        <View style={requestStyles.actions}>
+          <Pressable style={requestStyles.action} onPress={() => setOfferId(o.id)} accessibilityLabel={`Offer from ${o.shop.name}`}>
+            <Text style={requestStyles.actionText}>📄 විස්තර</Text>
           </Pressable>
-          <Pressable style={styles.action} onPress={() => directions(o.shop.id)} accessibilityLabel={`Directions to ${o.shop.name}`}>
-            <Text style={styles.actionText}>🗺️ දිශාවන්</Text>
+          <Pressable style={requestStyles.action} onPress={() => directions(o.shop.id)} accessibilityLabel={`Directions to ${o.shop.name}`}>
+            <Text style={requestStyles.actionText}>🗺️ දිශාවන්</Text>
           </Pressable>
           {open && (
             <Pressable
-              style={[styles.action, styles.actionMain, lowest && styles.actionLowest, inCart && styles.actionDone]}
+              style={[requestStyles.action, requestStyles.actionMain, lowest && requestStyles.actionLowest, inCart && requestStyles.actionDone]}
               onPress={() => (inCart ? removeFromCart(e.id) : addToCart([o.id]))}
               accessibilityRole="button"
               accessibilityState={{ selected: inCart }}
             >
-              <Text style={[styles.actionText, styles.actionMainText]} numberOfLines={1}>
+              <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
                 {inCart ? '✓ Cart එකේ' : 'Add to cart'}
               </Text>
             </Pressable>
@@ -226,65 +229,85 @@ export const SingleRequestCard: React.FC<{
   };
 
   return (
-    <View style={styles.card} accessibilityLabel="Request">
-      <Pressable style={styles.head} onPress={() => setDetails(true)} accessibilityLabel={`Part ${brief.name}`}>
-        <View style={styles.picture}>
+    <View style={requestStyles.card} accessibilityLabel="Request">
+      <Pressable style={requestStyles.head} onPress={() => setDetails(true)} accessibilityLabel={`Part ${brief.name}`}>
+        <View style={requestStyles.picture}>
           <PartCategoryIcon id={category?.id ?? ''} vehicleType={brief.vehicle.type} />
         </View>
-        <View style={styles.flex1}>
-          <Text style={styles.title} numberOfLines={2}>
+        <View style={requestStyles.flex1}>
+          <Text style={requestStyles.title} numberOfLines={2}>
             {brief.name}
             {brief.qty > 1 ? ` ×${brief.qty}` : ''}
           </Text>
-          <Text style={styles.vehicle} numberOfLines={1}>
+          <Text style={requestStyles.vehicle} numberOfLines={1}>
             {brief.vehicle.name}
             {brief.photos?.length ? `  ·  📷 ${brief.photos.length}` : ''}
           </Text>
           <LkPlate plate={brief.vehicle.plate} small />
         </View>
         {isPending && (
-          <View style={styles.waitingBadge} accessibilityLabel="Time left for offers">
-            <Text style={styles.waitingBadgeText}>⏱️ {countdown(left)}</Text>
+          <View style={requestStyles.waitingBadge} accessibilityLabel="Time left for offers">
+            <Text style={requestStyles.waitingBadgeText}>⏱️ {countdown(left)}</Text>
           </View>
         )}
         {!!ended && (
-          <View style={styles.ended}>
-            <Text style={styles.endedText}>{ended}</Text>
+          <View style={requestStyles.ended}>
+            <Text style={requestStyles.endedText}>{ended}</Text>
           </View>
         )}
       </Pressable>
 
       {open && !isPending && (
-        <View style={[styles.timeChip, urgent && styles.timeChipUrgent]} accessibilityLabel="Time left for offers">
-          <Text style={[styles.timeText, urgent && styles.timeTextUrgent]}>⏱️ {timeLeft(left)} ඉතිරියි</Text>
+        <View style={[requestStyles.timeChip, urgent && requestStyles.timeChipUrgent]} accessibilityLabel="Time left for offers">
+          <Text style={[requestStyles.timeText, urgent && requestStyles.timeTextUrgent]}>⏱️ {timeLeft(left)} ඉතිරියි</Text>
         </View>
       )}
 
       {open && have.length > 0 && (
-        <Text style={styles.count} accessibilityRole="header">{`වෙළඳසැල් ${have.length}ක් ළඟ ඇත · තෝරන්න`}</Text>
+        <Text style={requestStyles.count} accessibilityRole="header">{`වෙළඳසැල් ${have.length}ක් ළඟ ඇත · තෝරන්න`}</Text>
       )}
       {open && have.length === 0 && !nobody && (
-        <View style={styles.waitRow}>
-          <View style={styles.waitDot} />
-          <View style={styles.flex1}>
-            <Text style={styles.noneTitle}>පිළිතුරු එනතෙක් රැඳී සිටී</Text>
-            <Text style={styles.muted}>{asked.length ? `වෙළඳසැල් ${asked.length} · පිළිතුරු ${answered.size} · ` : ''}{ago(now - e.createdAt)}</Text>
+        <View style={requestStyles.waitRow}>
+          <View style={requestStyles.waitDot} />
+          <View style={requestStyles.flex1}>
+            <Text style={requestStyles.noneTitle}>පිළිතුරු එනතෙක් රැඳී සිටී</Text>
+            <Text style={requestStyles.muted}>{asked.length ? `වෙළඳසැල් ${asked.length} · පිළිතුරු ${answered.size} · ` : ''}{ago(now - e.createdAt)}</Text>
           </View>
         </View>
       )}
 
-      {have.map(offerCard)}
+      {rows
+        ? have.map((o) => {
+            const added = myCart.some((l) => l.offerId === o.id);
+            const warn = [o.fitmentConfirmed ? '' : 'ගැළපීම තහවුරු නැත', o.qty < brief.qty ? `ඇත්තේ ${o.qty}/${brief.qty}` : '', e.jobRef?.recommendedShopIds.includes(o.shop.id) ? '🤝 ගරාජ් නිර්දේශයකි' : ''].filter(Boolean).join(' · ');
+            return (
+              <OfferRow
+                key={o.id}
+                name={o.shop.name}
+                sub={`★ ${o.shop.rating.toFixed(1)} · ${kmText(o.shop.distanceKm)} km · ${o.partType}`}
+                warn={warn}
+                price={o.total ? money(o.total) : 'කවුන්ටරයේදී'}
+                action="＋ Cart"
+                added={added}
+                lowest={cheapest?.id === o.id && have.length > 1}
+                onDetails={() => setOfferId(o.id)}
+                onToggle={open ? () => (added ? removeFromCart(e.id) : addToCart([o.id])) : undefined}
+                a11y={`Row cart ${o.shop.name}`}
+              />
+            );
+          })
+        : have.map(offerCard)}
 
       {nobody && (
-        <View style={styles.none}>
-          <Text style={styles.noneTitle}>තවම කොටස හමු වී නැත</Text>
+        <View style={requestStyles.none}>
+          <Text style={requestStyles.noneTitle}>තවම කොටස හමු වී නැත</Text>
           {hasRange && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
           {canPost && <ActionButton label="විවෘත පෝස්ට් එකට දමන්න" icon="📣" variant="ghost" compact onPress={() => setDetails(true)} />}
         </View>
       )}
 
       {open && have.length > 0 && (waiting > 0 || checking.length > 0) && (
-        <Text style={[styles.muted, styles.pad]}>
+        <Text style={[requestStyles.muted, requestStyles.pad]}>
           {checking.length > 0 ? `කොටස සොයන වෙළඳසැල් ${checking.length}` : ''}
           {checking.length > 0 && waiting > 0 ? ' · ' : ''}
           {waiting > 0 ? `පිළිතුරු බලා සිටින වෙළඳසැල් ${waiting}` : ''}
@@ -292,19 +315,19 @@ export const SingleRequestCard: React.FC<{
       )}
 
       {myCart.length > 0 && (
-        <Pressable style={styles.cartBar} onPress={() => setCartOpen(true)} accessibilityRole="button" accessibilityLabel="Open the cart">
-          <View style={styles.flex1}>
-            <Text style={styles.cartTitle}>🛒 Cart · {cartTotal ? money(cartTotal) : 'කවුන්ටරයේදී'}</Text>
-            <Text style={styles.cartTime}>⏳ මිනි. {Math.min(...myCart.map((l) => cartLeftMin(l.addedAt, now)))} ක් ඉතිරියි</Text>
+        <Pressable style={requestStyles.cartBar} onPress={() => setCartOpen(true)} accessibilityRole="button" accessibilityLabel="Open the cart">
+          <View style={requestStyles.flex1}>
+            <Text style={requestStyles.cartTitle}>🛒 Cart · {cartTotal ? money(cartTotal) : 'කවුන්ටරයේදී'}</Text>
+            <Text style={requestStyles.cartTime}>⏳ මිනි. {Math.min(...myCart.map((l) => cartLeftMin(l.addedAt, now)))} ක් ඉතිරියි</Text>
           </View>
-          <Text style={styles.cartGo}>තහවුරු කරන්න ›</Text>
+          <Text style={requestStyles.cartGo}>තහවුරු කරන්න ›</Text>
         </Pressable>
       )}
 
-      {open && hasRange && (
-        <Pressable style={styles.range} onPress={() => setRangeOpen(true)} accessibilityRole="button" accessibilityLabel="Open the search range">
-          <Text style={[styles.rangeText, styles.flex1]}>📍 සෙවුම් පරාසය · {kmLabel}</Text>
-          <Text style={styles.link}>වෙනස් කරන්න ›</Text>
+      {open && hasRange && !(rows && have.length > 0) && (
+        <Pressable style={requestStyles.range} onPress={() => setRangeOpen(true)} accessibilityRole="button" accessibilityLabel="Open the search range">
+          <Text style={[requestStyles.rangeText, requestStyles.flex1]}>📍 සෙවුම් පරාසය · {kmLabel}</Text>
+          <Text style={requestStyles.link}>වෙනස් කරන්න ›</Text>
         </Pressable>
       )}
 
@@ -312,14 +335,14 @@ export const SingleRequestCard: React.FC<{
       {isPending && <ActionButton label="සාරාංශය බලන්න / සංස්කරණය" icon="📝" variant={nobody ? 'ghost' : 'primary'} onPress={() => setSummary(true)} />}
       {isExpired && <ActionButton label="නැවත යවන්න" icon="🔁" variant="sos" onPress={() => setSummary(true)} />}
 
-      <View style={styles.corner}>
+      <View style={requestStyles.corner}>
         {isPending && (
           <Pressable onPress={() => setDeleting(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this request">
-            <Text style={styles.cancelText}>🗑️ මකන්න</Text>
+            <Text style={requestStyles.cancelText}>🗑️ මකන්න</Text>
           </Pressable>
         )}
         <Pressable onPress={() => setDetails(true)} hitSlop={8} accessibilityLabel="Request details">
-          <Text style={styles.link}>විස්තර ›</Text>
+          <Text style={requestStyles.link}>විස්තර ›</Text>
         </Pressable>
       </View>
 
@@ -329,23 +352,23 @@ export const SingleRequestCard: React.FC<{
         subtitle={isExpired ? 'ඔබ යැවූ ඉල්ලීම' : 'වෙනස් කර යැවූ විට නව ඉල්ලීම මෙය වෙනුවට යයි'}
         onClose={() => setSummary(false)}
         footer={
-          <View style={styles.buttons}>
+          <View style={requestStyles.buttons}>
             {isExpired && <ActionButton label="නැවත යවන්න" icon="🔁" variant="sos" onPress={sendAgain} />}
             <ActionButton label={isExpired ? 'සංස්කරණය කර යවන්න' : 'සංස්කරණය කර නැවත යවන්න'} icon="📝" variant={isExpired ? 'ghost' : 'primary'} onPress={edit} />
           </View>
         }
       >
         {summaryRows.map(([k, v]) => (
-          <View key={k} style={styles.shopRow}>
-            <Text style={styles.muted}>{k}</Text>
-            <Text style={[styles.rowName, styles.flex1, styles.right]}>{v}</Text>
+          <View key={k} style={requestStyles.shopRow}>
+            <Text style={requestStyles.muted}>{k}</Text>
+            <Text style={[requestStyles.rowName, requestStyles.flex1, requestStyles.right]}>{v}</Text>
           </View>
         ))}
-        {!!brief.note && <Text style={styles.facts}>{brief.note}</Text>}
+        {!!brief.note && <Text style={requestStyles.facts}>{brief.note}</Text>}
         {!!brief.photos?.length && (
-          <View style={styles.photos}>
+          <View style={requestStyles.photos}>
             {brief.photos.slice(0, 4).map((p) => (
-              <Image key={p} source={{ uri: p }} style={styles.photo} />
+              <Image key={p} source={{ uri: p }} style={requestStyles.photo} />
             ))}
           </View>
         )}
@@ -357,7 +380,7 @@ export const SingleRequestCard: React.FC<{
         subtitle={brief.name}
         onClose={() => setDeleting(false)}
         footer={
-          <View style={styles.buttons}>
+          <View style={requestStyles.buttons}>
             <ActionButton
               label="ඔව්, මකන්න"
               icon="🗑️"
@@ -371,56 +394,56 @@ export const SingleRequestCard: React.FC<{
           </View>
         }
       >
-        <Text style={styles.facts}>වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.</Text>
+        <Text style={requestStyles.facts}>වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.</Text>
       </Sheet>
 
       <Sheet visible={details} title={brief.name} subtitle={`${brief.vehicle.name} · ${brief.vehicle.plate}`} onClose={() => setDetails(false)}>
-        <Text style={styles.muted}>
+        <Text style={requestStyles.muted}>
           {brief.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : brief.partType} · ×{brief.qty} · {ago(now - e.createdAt)}
           {brief.partNo ? ` · කොටස් අංකය ${brief.partNo}` : ''}
           {onWall ? ' · 📣 විවෘත පෝස්ට් එකේ' : ''}
         </Text>
-        {!!brief.note && <Text style={styles.facts}>{brief.note}</Text>}
+        {!!brief.note && <Text style={requestStyles.facts}>{brief.note}</Text>}
         {!!brief.photos?.length && (
-          <View style={styles.photos}>
+          <View style={requestStyles.photos}>
             {brief.photos.slice(0, 4).map((p) => (
-              <Image key={p} source={{ uri: p }} style={styles.photo} />
+              <Image key={p} source={{ uri: p }} style={requestStyles.photo} />
             ))}
           </View>
         )}
-        {asked.length > 0 && <Text style={styles.heading}>ඉල්ලීම ලැබුණු වෙළඳසැල් · {asked.length}</Text>}
+        {asked.length > 0 && <Text style={requestStyles.heading}>ඉල්ලීම ලැබුණු වෙළඳසැල් · {asked.length}</Text>}
         {asked.map((id) => {
           const o = offers.find((x) => x.shop.id === id);
           const state = !o ? (me.seenBy?.[id] ? 'බැලුවා' : 'යැව්වා') : hasIt(o) ? '✓ ඇත' : o.reply === 'check' ? `සොයමින්${o.checkUntil ? ` (${checkWindowText(o.checkUntil, now)})` : ''}` : '✕ නැත';
           return (
             <Pressable
               key={id}
-              style={styles.shopRow}
+              style={requestStyles.shopRow}
               onPress={() => {
                 setDetails(false);
                 onOpenShop(id);
               }}
               accessibilityLabel={`Open ${martShop(id)?.name ?? id}`}
             >
-              <Text style={[styles.rowName, styles.flex1]} numberOfLines={1}>
+              <Text style={[requestStyles.rowName, requestStyles.flex1]} numberOfLines={1}>
                 {martShop(id)?.name ?? id}
               </Text>
-              <Text style={styles.muted}>{state}</Text>
+              <Text style={requestStyles.muted}>{state}</Text>
             </Pressable>
           );
         })}
         {canPost && (
-          <View style={styles.none}>
-            <Text style={styles.noneTitle}>📣 විවෘත පෝස්ට් එකට දමන්න</Text>
-            <TextInput style={styles.input} multiline placeholder="මාදිලිය, වර්ෂය, කොටස් අංකය…" placeholderTextColor={Colors.textMuted} value={wallText} onChangeText={setWallText} maxLength={200} accessibilityLabel={`Wall description ${brief.name}`} />
-            {!!wallError && <Text style={styles.warn}>{wallError}</Text>}
+          <View style={requestStyles.none}>
+            <Text style={requestStyles.noneTitle}>📣 විවෘත පෝස්ට් එකට දමන්න</Text>
+            <TextInput style={requestStyles.input} multiline placeholder="මාදිලිය, වර්ෂය, කොටස් අංකය…" placeholderTextColor={Colors.textMuted} value={wallText} onChangeText={setWallText} maxLength={200} accessibilityLabel={`Wall description ${brief.name}`} />
+            {!!wallError && <Text style={requestStyles.warn}>{wallError}</Text>}
             <ActionButton label="පෝස්ට් එකක් ලෙස දමන්න" icon="📣" variant="primary" compact onPress={() => void post()} />
           </View>
         )}
-        {open && !onWall && !canPost && have.length === 0 && <Text style={styles.muted}>km 100 දක්වා සෙවූ පසු විවෘත පෝස්ට් එකට දැමිය හැක.</Text>}
+        {open && !onWall && !canPost && have.length === 0 && <Text style={requestStyles.muted}>km 100 දක්වා සෙවූ පසු විවෘත පෝස්ට් එකට දැමිය හැක.</Text>}
         {open && !isPending && (
           <Pressable
-            style={styles.cancel}
+            style={requestStyles.cancel}
             onPress={() => {
               setDetails(false);
               setDeleting(true);
@@ -428,7 +451,7 @@ export const SingleRequestCard: React.FC<{
             accessibilityRole="button"
             accessibilityLabel="Cancel enquiry"
           >
-            <Text style={styles.cancelText}>ඉල්ලීම අවලංගු කරන්න</Text>
+            <Text style={requestStyles.cancelText}>ඉල්ලීම අවලංගු කරන්න</Text>
           </Pressable>
         )}
       </Sheet>
@@ -482,8 +505,28 @@ export const SingleRequestCard: React.FC<{
   );
 };
 
-// Measured as the job card and bid card on Bids (the benchmark page).
-const styles = themedStyles(() => {
+// Measured as the job card and bid card on Bids (the benchmark page). The several-parts card (BasketRequestCard) uses the same.
+/**
+ * A shop in one row (the ☰ view, as on Bids): its name, rating and distance, and its price as the button that adds it to the cart.
+ * Touching the rest of the row opens the details.
+ */
+export const OfferRow: React.FC<{ name: string; sub: string; warn?: string; price: string; action: string; added: boolean; lowest: boolean; onDetails: () => void; onToggle?: () => void; a11y: string }> = ({ name, sub, warn, price, action, added, lowest, onDetails, onToggle, a11y }) => (
+  <View style={[requestStyles.row, lowest && requestStyles.offerLowest]}>
+    <Pressable style={requestStyles.flex1} onPress={onDetails} accessibilityRole="button" accessibilityLabel={`Offer from ${name}`}>
+      <Text style={requestStyles.rowTitle} numberOfLines={2}>
+        {name}
+      </Text>
+      <Text style={requestStyles.billSub}>{sub}</Text>
+      {!!warn && <Text style={[requestStyles.billSub, requestStyles.warnText]}>{warn}</Text>}
+    </Pressable>
+    <Pressable style={[requestStyles.rowPrice, lowest && requestStyles.rowPriceLowest, added && requestStyles.rowPriceAdded]} onPress={onToggle} disabled={!onToggle} accessibilityRole="button" accessibilityState={{ selected: added }} accessibilityLabel={a11y}>
+      <Text style={[requestStyles.rowPriceText, added && requestStyles.rowPriceTextAdded]}>{price}</Text>
+      <Text style={[requestStyles.rowPriceAction, added && requestStyles.rowPriceTextAdded]}>{added ? '✓ Cart එකේ' : action}</Text>
+    </Pressable>
+  </View>
+);
+
+export const requestStyles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
     flex1: { flex: 1 },
@@ -542,6 +585,32 @@ const styles = themedStyles(() => {
     waitingBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: dark ? 'rgba(141, 177, 255, 0.3)' : '#bae6fd', backgroundColor: dark ? 'rgba(141, 177, 255, 0.14)' : '#f0f9ff' },
     waitingBadgeText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     buttons: { gap: 8 },
+    parts: { gap: 6 },
+    hidden: { display: 'none' },
+    mark: { width: 20, textAlign: 'center', fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
+    bad: { color: Colors.errorText },
+    has: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    hasAll: { backgroundColor: 'rgba(16, 185, 129, 0.16)' },
+    hasText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
+    hasAllText: { color: Colors.successText },
+    billRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 4 },
+    billSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    billPrice: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    pick: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#facc15' },
+    rule: { height: 1.5, backgroundColor: Colors.borderColor, marginVertical: 4 },
+    askRest: { minHeight: 44, justifyContent: 'center' },
+    heldRow: { gap: 4, paddingTop: 4 },
+    heldButtons: { flexDirection: 'row', gap: 8 },
+    mix: { gap: 4, padding: 14, borderRadius: 22, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: dark ? 'rgba(141, 177, 255, 0.12)' : '#eff6ff' },
+    code: { alignItems: 'center', gap: 8 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: dark ? '#2a3b5c' : '#dbeafe', backgroundColor: Colors.bgCard },
+    rowTitle: { fontSize: 14.5, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    rowPrice: { minHeight: 48, minWidth: 108, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 24, backgroundColor: '#1e3a8a' },
+    rowPriceLowest: { backgroundColor: '#15803d' },
+    rowPriceAdded: { backgroundColor: dark ? 'rgba(253, 214, 99, 0.2)' : '#fde68a' },
+    rowPriceText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    rowPriceAction: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    rowPriceTextAdded: { color: dark ? Colors.textMain : '#713f12' },
     right: { textAlign: 'right' },
     photos: { flexDirection: 'row', gap: 6 },
     photo: { width: 56, height: 56, borderRadius: 8 },

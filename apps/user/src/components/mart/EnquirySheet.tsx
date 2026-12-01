@@ -17,7 +17,7 @@ import { flyTo } from '../../utils/fly';
 import { PartCategoryGrid } from './PartCategoryGrid';
 import { Toast } from '../Toast';
 
-export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string };
+export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string | string[]; /** The other parts of a several-parts request being edited, and its name. */ more?: PartBrief[]; batchTitle?: string };
 
 const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
   { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'තෝරාගත් පරාසය ඇතුළත වෙළඳසැල් වෙතට ඉල්ලීම යැවේ.' },
@@ -84,7 +84,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
         ? { ...old, id: 'draft', name, vehicle: vehicleOf(id) }
         : { id: 'draft', name, qty: prefill?.qty ?? 1, partNo: prefill?.partNo, partType: prefill?.partType ?? 'GarageChoice', ...(name ? fieldsForName(name, id) : {}), vehicle: vehicleOf(id) },
     );
-    setParts([]);
+    setParts((prefill?.more ?? []).map((p) => ({ ...p, vehicle: vehicleOf(id) })));
     setAudience(prefill?.audience ?? 'shops');
     setRing(prefill?.ring ?? 'nearby');
     setDays(prefill?.days ?? (prefill?.audience === 'wall' ? 7 : 3));
@@ -149,7 +149,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       return { brief: rest, audience: aud, ring, onlyShopIds: prefill?.onlyShopIds, validDays: days, jobRef: all.length === 1 ? prefill?.jobRef : undefined, replaces: i === 0 ? prefill?.replaces : undefined };
     };
     // Several parts go out together as one request group: each shop answers every part, with its own availability and price.
-    const id = all.length > 1 ? createBatch(all.map(one), `කොටස් ${all.length}`) : createEnquiry(one(all[0], 0));
+    const id = all.length > 1 ? createBatch(all.map(one), prefill?.batchTitle ?? `කොටස් ${all.length}`) : createEnquiry(one(all[0], 0));
     onSent(id, direct ? 'shops' : audience);
     // As when a job is posted: the request flies to where it now is, OnMart's Requests tab, or On Feed for a wall-only post.
     flyTo(!direct && audience === 'wall' ? 'partPosted' : 'partAsked');

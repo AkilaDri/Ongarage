@@ -1,7 +1,7 @@
 const { spec } = require('../lib.cjs');
 
-// Owner parts basket: a service kit asked as one group of requests, shops answering part by part, the shop-by-shop compare with the cheapest mix
-// (in the pop-up over the request card), picking one shop's parts into the cart and confirming them there: one order, collected at the shop.
+// Owner parts basket: a service kit asked as one group of requests, shops answering part by part, the shops' offer cards on the request,
+// adding one shop's parts to the cart and confirming them there: one order, collected at the shop.
 module.exports = spec('Owner · parts basket, compare and reserve together', 'user', async (t) => {
   await t.clickText('OnMart');
   await t.clickLabel('Kit brake');
@@ -14,18 +14,14 @@ module.exports = spec('Owner · parts basket, compare and reserve together', 'us
   // A new request waits under Pending and moves to Received when a shop has a part.
   await t.clickText('Received');
   await t.wait(900);
-  await t.clickLabel('Open the cart');
-  await t.wait(900);
-  await t.clickLabel('Tab compare');
-  await t.wait(900);
-  t.check('the compare shows each shop\'s quotation and the cheapest for every part', (await t.labels('Quotation ')).length > 1 && (await t.has('හැම කොටසකටම අඩුම මිල')));
+  // One offer card per shop on the request, each with a price line for the parts it has and their total.
+  t.check('each shop has its own offer card, saying how many parts it has', (await t.labels('Quotation ')).length > 1 && (await t.has('ඇත 3/3')));
   await t.shot('owner-basket');
-  // The last quotation: its parts are picked, then added to the cart.
-  await t.clickLabel('Pick all');
+  // The last card's parts go into the cart.
   const add = (await t.page.evaluate(() => [...document.querySelectorAll('[aria-label$="parts to the cart"]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute('aria-label')))).pop();
   await t.clickLabel(add);
   await t.wait(2500);
-  await t.clickLabel('Tab cart');
+  await t.clickLabel('Open the cart');
   await t.wait(900);
   const confirm = await t.labels('Confirm the order at ');
   t.check('the picked parts wait in the cart, shop by shop', confirm.length === 1, confirm);

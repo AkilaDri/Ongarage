@@ -13,6 +13,15 @@ Entry format:
 
 ## Entries
 
+## 2026-11-30 · Owner app OnMart Requests · step 6 of matching Bids (cleanup and checks)
+- Principles used: UPD 067 figure-ground and UPD 069 (the chat button steps aside from offer buttons while scrolling), UPD 148 (the old request card and comparison screen removed).
+
+## 2026-11-29 · Owner app OnMart Requests · step 5 of matching Bids (rows view and offers map)
+- Principles used: UPD 035 and C5 (the Bids header icons), C10 (a price button says how many parts it adds; fit and referral stay visible), C3 (one request on the map, chosen at the top), C8 (no notice over the map's controls), UPD 067 figure-ground (pins moved apart; the owner's dot under them).
+
+## 2026-11-29 · Owner app OnMart Requests · step 4 of matching Bids (several-part card)
+- Principles used: UPD 035 and C5 (same card as a single part), C10 (a total says which parts it covers; no "cheapest" across different part counts), UPD 099 (shop offers on the page), C2 (cheapest mix only when it helps; range row instead of the map), C9 (cancelling the rest says reserved parts stay).
+
 ## 2026-11-28 · Owner app OnMart Requests · step 3 of matching Bids (waiting and ended single-part cards)
 - Principles used: UPD 035 and C5 (the Bids waiting and expired cards), C9 (delete asks first and says what happens), C4 (the summary says the new request replaces this one), UX 35 (sending again needs no retyping).
 

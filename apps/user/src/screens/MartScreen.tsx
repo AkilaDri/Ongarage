@@ -6,7 +6,8 @@ import { toggleSavedShop, useSavedShops } from '../utils/savedShops';
 import { formatDate } from '../utils/format';
 import { Sheet } from '../components/Sheet';
 import { elevation1, outline, pageBg } from '../utils/material';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Svg, { Path } from 'react-native-svg';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent, Animated } from 'react-native';
 import {
   ActionButton,
@@ -64,7 +65,8 @@ import { useUserLocation } from '../context/LocationContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useMart, type MartEnquiry } from '../context/MartContext';
 import { EnquiryCard } from '../components/mart/EnquiryCard';
-import { RequestCard } from '../components/mart/RequestCard';
+import { RequestsMap } from '../components/mart/RequestsMap';
+import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
@@ -88,7 +90,7 @@ import { OfferTiles } from '../components/home/OfferTiles';
 import { ReserveSheet } from '../components/mart/ReserveSheet';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import type { MartSegment } from '../constants/tabs';
-import { chatDockOffset } from '../utils/chatDock';
+import { chatDockOffset, chatHide } from '../utils/chatDock';
 
 /**
  * OnMart: the spare-parts marketplace. It opens on the shops nearest the owner, which can be sorted by rating,
@@ -150,6 +152,21 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
   const [offerSort, setOfferSort] = useState<OfferSort>('price');
+  // The header's two icons, as on Bids: one row per shop, and the full-screen map of the offers.
+  const [reqRows, setReqRows] = useState(false);
+  const [reqMap, setReqMap] = useState(false);
+  const closeReqMap = useCallback(() => setReqMap(false), []);
+  // The floating chat button would sit over the map's offer card.
+  useEffect(() => {
+    if (!reqMap) return;
+    chatHide.setValue(1);
+    return () => chatHide.setValue(0);
+  }, [reqMap]);
+  useEffect(() => {
+    setReqMap(false);
+    chatHide.setValue(0);
+  }, [segment, reqTab]);
+  useEffect(() => () => chatHide.setValue(0), []);
   const reqSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (reqSettle.current) clearTimeout(reqSettle.current); }, []);
   // Adding to one's own wall post (description, photos).
@@ -224,6 +241,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     scrollProps.onScroll(e);
     const y = e.nativeEvent.contentOffset.y;
     if (segment === 'mine') {
+      // The floating chat button would cover the offers' buttons: it steps aside on the way down and comes back on the way up.
+      if (y > previousScrollY.current + 8 && y > 12) chatHide.setValue(1);
+      else if (y < previousScrollY.current - 3 || y <= 12) chatHide.setValue(0);
       const fold = Math.min(1, Math.max(0, y / reqFoldBy));
       reqFoldAt.current = fold;
       reqFold.setValue(fold);
@@ -439,6 +459,20 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
             tab={reqTab}
             counts={reqCounts}
+            icons={
+              reqTab === 'received' && reqCounts.received > 0 ? (
+                <>
+                  <Pressable style={styles.reqIcon} onPress={() => setReqRows((v) => !v)} hitSlop={8} accessibilityRole="button" accessibilityLabel={reqRows ? 'Show the offers as cards' : 'Show all the offers as rows'}>
+                    <Text style={styles.reqIconText}>{reqRows ? '▤' : '☰'}</Text>
+                  </Pressable>
+                  <Pressable style={styles.reqIcon} onPress={() => setReqMap(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open the map">
+                    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+                      <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
+                    </Svg>
+                  </Pressable>
+                </>
+              ) : undefined
+            }
             onTabChange={(t) => {
               setReqTab(t);
               toTop();
@@ -446,8 +480,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               reqFold.setValue(0);
             }}
           >
-            {/* As on Bids: the sort chips show where there are offers to put in order (single parts for now). */}
-            {reqTab === 'received' && requests.some((r) => r.tab === 'received' && r.items.length === 1) && (
+            {/* As on Bids: the sort chips show where there are offers to put in order. */}
+            {reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
               <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))} plain onBlue scroll radius={10} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
             )}
           </RequestsHeader>
@@ -464,6 +498,16 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <PinnedEdge progress={edge} />
           {segment === 'wall' && <WallFilters category={wallCategory} onChange={setWallCategory} />}
         </View>
+      )}
+      {segment === 'mine' && reqMap && (
+        <RequestsMap
+          requests={requests.filter((r) => r.tab === 'received')}
+          onClose={closeReqMap}
+          onOpenShop={(id) => {
+            setReqMap(false);
+            openShop(id);
+          }}
+        />
       )}
       <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {segment === 'orders' && <JobPartsToBuy onBuy={buyForJob} />}
@@ -629,18 +673,26 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {segment === 'mine' &&
           (() => {
             const shown = requests.filter((r) => r.tab === reqTab);
-            const onWindow = (key: string) => (open: boolean) => setHeldRequest((held) => (open ? key : held === key ? null : held));
+            const requestProps = (key: string) => ({
+              now,
+              sort: offerSort,
+              rows: reqRows && reqTab === 'received',
+              onOpenShop: openShop,
+              onWindow: (isOpen: boolean) => setHeldRequest((held) => (isOpen ? key : held === key ? null : held)),
+              onEdit: open,
+              onResent: (wallOnly: boolean) => {
+                setHeldRequest(null);
+                setReqTab('pending');
+                toTop();
+                flyTo(wallOnly ? 'partPosted' : 'partAsked');
+              },
+            });
             if (shown.length)
               return shown.map((r) =>
                 r.items.length === 1 ? (
-                  <SingleRequestCard key={r.key} me={r.items[0]} now={now} sort={offerSort} onOpenShop={openShop} onChat={(offer) => setThread({ enquiryId: r.items[0].enquiry.id, shop: offer.shop })} onWindow={onWindow(r.key)} onEdit={open} onResent={(wallOnly) => {
-                    setHeldRequest(null);
-                    setReqTab('pending');
-                    toTop();
-                    flyTo(wallOnly ? 'partPosted' : 'partAsked');
-                  }} />
+                  <SingleRequestCard key={r.key} me={r.items[0]} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
                 ) : (
-                  <RequestCard key={r.key} items={r.items} renderFull={card} onWindow={onWindow(r.key)} />
+                  <BasketRequestCard key={r.key} items={r.items} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
                 )
               );
             // As on Bids: an empty tab points to where the owner's requests are, or offers to ask for a part.
@@ -840,6 +892,8 @@ const styles = themedStyles(() =>
     // Day theme: the wall sits on a light grey so each white post stands apart from the page (dark theme keeps its own surfaces).
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
+    reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+    reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
     pinned: { zIndex: 5, paddingTop: 12, paddingBottom: 10, gap: 10, backgroundColor: pageBg() },
     searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
     search: { flex: 1, minWidth: 0, height: 52, paddingHorizontal: 16, paddingRight: 42, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, ...elevation1() },
