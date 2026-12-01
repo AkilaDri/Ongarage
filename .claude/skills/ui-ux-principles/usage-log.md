@@ -13,6 +13,21 @@ Entry format:
 
 ## Entries
 
+## 2026-12-01 · Owner app OnMart Orders · step 2 (current order cards)
+- Principles used: C1 and C6 (show code and check on the card), C2 (one card per pickup), C11 (step progress), C15 (the real hold time), C10 (check before paying), UPD 194 (amber label when the owner is needed).
+
+## 2026-12-01 · Owner app OnMart Orders · step 1 of matching Activity (header, tabs, chips)
+- Principles used: UPD 035 and C5 (Activity's band, measured the same), C3 (stage tabs and source chips), C2 (no calendar), C14 (centred empty tabs).
+
+## 2026-12-01 · Owner app OnMart Requests · empty message at the Bids height; empty cart text
+- Principles used: UPD 035 and C5 (measured to the same position as Bids), C4 (the empty cart names the next action).
+
+## 2026-12-01 · Owner app OnMart Requests · empty tabs as on Bids
+- Principles used: UPD 035 and C5 (the Bids empty tab itself: no card, centred, soft pill button), C14.
+
+## 2026-12-01 · Owner app OnMart · two small layout fixes (cart, search range)
+- Principles used: C7 and Typography 60 (no label under the price, no word or number alone on a line).
+
 ## 2026-11-30 · Owner app OnMart Requests · step 6 of matching Bids (cleanup and checks)
 - Principles used: UPD 067 figure-ground and UPD 069 (the chat button steps aside from offer buttons while scrolling), UPD 148 (the old request card and comparison screen removed).
 

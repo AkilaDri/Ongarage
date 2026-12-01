@@ -68,18 +68,19 @@ import { EnquiryCard } from '../components/mart/EnquiryCard';
 import { RequestsMap } from '../components/mart/RequestsMap';
 import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
+import { MartBandHeader } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
-import { SortChipIcon } from './BidsScreen';
+import { BidsEmpty, SortChipIcon } from './BidsScreen';
 import { EditPostSheet } from '../components/mart/EditPostSheet';
 import { FeedRecordSheet } from '../components/mart/FeedRecordSheet';
-import { FilterChips, groupByBatch, requestTabOf, type RequestTab } from '@ongarage/shared';
+import { ClipboardLineIcon, FilterChips, ReceiptLineIcon, ScheduleLineIcon, groupByBatch, requestTabOf, type RequestTab } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
 import { ShopSheet } from '../components/mart/ShopSheet';
-import { OrdersList } from '../components/mart/OrdersList';
+import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
 import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
-import { JobPartsToBuy, type JobPartItem } from '../components/mart/JobPartsToBuy';
+import { JobPartsToBuy, type JobPartItem, useJobPartsToBuy } from '../components/mart/JobPartsToBuy';
 import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
 import { DealsSection } from '../components/mart/DealsSection';
@@ -116,6 +117,17 @@ const NEARBY_CHOICES: { id: NearbySort; label: string }[] = [
   { id: 'response', label: 'ඉක්මන් පිළිතුරු' },
 ];
 const NEARBY_MAX = 4;
+const ORDER_CHIPS: { id: 'all' | OrderKind; label: string; Icon: typeof ClipboardLineIcon }[] = [
+  { id: 'all', label: 'සියල්ල', Icon: ClipboardLineIcon },
+  // Short, so each stays on one line, as Activity's chips do.
+  { id: 'job', label: 'රැකියා', Icon: ScheduleLineIcon },
+  { id: 'own', label: 'මගේ', Icon: ReceiptLineIcon },
+];
+const ORDERS_EMPTY: Record<OrderTab, { icon: string; title: string; text: string }> = {
+  current: { icon: '📦', title: 'පවතින ඇණවුම් නැත', text: 'කොටසක් වෙන් කළ විට\nඑය මෙහි පෙන්වයි.' },
+  done: { icon: '✅', title: 'මිලදී ගත් කොටස් නැත', text: 'ඔබ මිලදී ගන්නා කොටස්\nවගකීම සමඟ මෙහි පෙන්වයි.' },
+  ended: { icon: '🚫', title: 'අවලංගු ඇණවුම් නැත', text: 'අවලංගු කළ හෝ ආපසු දුන්\nඇණවුම් මෙහි පෙන්වයි.' },
+};
 const OFFER_SORTS: { id: OfferSort; label: string }[] = [
   { id: 'price', label: 'Lowest price' },
   { id: 'rating', label: 'Top rated' },
@@ -150,6 +162,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [listH, setListH] = useState(0);
   const reqFoldBy = (reqTitleH || 58) + 34;
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
+  // Orders, laid out as Activity: its tab, and the chip under it.
+  const [orderTab, setOrderTab] = useState<OrderTab>('current');
+  const [orderKind, setOrderKind] = useState<'all' | OrderKind>('all');
+  const jobPartsToBuy = useJobPartsToBuy();
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
   const [offerSort, setOfferSort] = useState<OfferSort>('price');
   // The header's two icons, as on Bids: one row per shop, and the full-screen map of the offers.
@@ -227,7 +243,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const pinnedHeight = useRef(0);
   // The chat icon sits under the pinned bar only while this screen is shown (Shops has no pinned bar).
   useEffect(() => {
-    chatDockOffset.setValue(segment === 'shops' || segment === 'mine' ? 0 : Math.round(pinnedHeight.current));
+    chatDockOffset.setValue(segment === 'shops' || segment === 'mine' || segment === 'orders' ? 0 : Math.round(pinnedHeight.current));
     return () => chatDockOffset.setValue(0);
   }, [segment]);
   const previousScrollY = useRef(0);
@@ -240,7 +256,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollProps.onScroll(e);
     const y = e.nativeEvent.contentOffset.y;
-    if (segment === 'mine') {
+    if (segment === 'mine' || segment === 'orders') {
       // The floating chat button would cover the offers' buttons: it steps aside on the way down and comes back on the way up.
       if (y > previousScrollY.current + 8 && y > 12) chatHide.setValue(1);
       else if (y < previousScrollY.current - 3 || y <= 12) chatHide.setValue(0);
@@ -289,7 +305,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   useEffect(() => {
     const before = goneBefore.current.split(',');
     goneBefore.current = gone;
-    if (segment === 'mine' && gone.split(',').some((k) => k && !before.includes(k))) onSegmentChange('orders');
+    if (segment === 'mine' && gone.split(',').some((k) => k && !before.includes(k))) {
+      setOrderTab('current');
+      setOrderKind('all');
+      onSegmentChange('orders');
+    }
   }, [gone, segment, onSegmentChange]);
 
   useEffect(() => {
@@ -352,6 +372,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const widerRing = nextRing(ring);
 
   const open = (prefill?: EnquiryPrefill) => setComposer({ open: true, prefill });
+  // Whether the open Orders tab has anything to show: an order, or (among what is still going) the reminder of a job's part.
+  const ordersHaveContent =
+    purchases.some((p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
   const buyForJob = (i: JobPartItem) =>
     open({
       name: i.line.name,
@@ -445,6 +468,50 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
   return (
     <View style={[styles.flex1, segment === 'shops' && styles.shopPage]}>
+      {segment === 'orders' && (
+        <View
+          style={styles.reqBand}
+          onLayout={(e) => {
+            if (reqFoldAt.current < 0.001) setReqBandH(Math.round(e.nativeEvent.layout.height));
+          }}
+        >
+          <MartBandHeader<OrderTab>
+            title="Orders"
+            fold={reqFold}
+            titleH={reqTitleH}
+            onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
+            tabs={[
+              { id: 'current', label: 'පවතින', count: currentOrderCards(purchases) },
+              { id: 'done', label: 'සම්පූර්ණ' },
+              { id: 'ended', label: 'අවලංගු' },
+            ]}
+            tab={orderTab}
+            onTabChange={(t) => {
+              setOrderTab(t);
+              toTop();
+              reqFoldAt.current = 0;
+              reqFold.setValue(0);
+            }}
+          >
+            <FilterChips
+              plain
+              onBlue
+              radius={10}
+              items={ORDER_CHIPS.map((c) => ({
+                id: c.id,
+                label: c.label,
+                tone: 'blue' as const,
+                icon: (on: boolean) => <c.Icon active size={16} color={on ? '#facc15' : '#ffffff'} />,
+                // As on Activity, the numbers are for what is still going.
+                count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
+              }))}
+              value={orderKind}
+              // One chip is always open.
+              onChange={(id) => id && setOrderKind(id)}
+            />
+          </MartBandHeader>
+        </View>
+      )}
       {segment === 'mine' && (
         <View
           style={styles.reqBand}
@@ -487,7 +554,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </RequestsHeader>
         </View>
       )}
-      {segment !== 'shops' && segment !== 'mine' && (
+      {segment !== 'shops' && segment !== 'mine' && segment !== 'orders' && (
         <View
           style={styles.pinned}
           onLayout={(e) => {
@@ -509,8 +576,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {segment === 'orders' && <JobPartsToBuy onBuy={buyForJob} />}
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [styles.reqBodyEmpty, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [styles.reqBodyEmpty, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {/* Parts a garage is waiting for come first, among what is still going. */}
+        {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} />}
 
         {segment === 'shops' && (
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the
@@ -697,21 +765,24 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               );
             // As on Bids: an empty tab points to where the owner's requests are, or offers to ask for a part.
             const elsewhere = (['received', 'pending'] as const).find((t) => t !== reqTab && reqCounts[t] > 0);
+            // With nothing anywhere, Received and Pending ask the same question as Bids does.
+            const ask = 'වාහනයට කොටසක් අවශ්‍යද?\nළඟම වෙළඳසැල්වලින්\nමිල ගණන් ලබාගන්න.';
             const empty = {
-              received: { icon: '📥', title: 'තවම පිළිතුරු ලැබී නැත', text: elsewhere ? 'වෙළඳසැල් පිළිතුරු දෙන තෙක් ඔබේ ඉල්ලීම Pending හි ඇත.' : 'කොටසක් ඉල්ලන්න. එය ඇති වෙළඳසැල් මෙහි පෙන්වයි.' },
-              pending: { icon: '⏱️', title: 'රැඳී සිටින ඉල්ලීම් නැත', text: elsewhere ? 'පිළිතුරු ලැබුණු ඉල්ලීම් Received හි ඇත.' : 'කොටසක් ඉල්ලන්න. පිළිතුරු එනතෙක් එය මෙහි පෙන්වයි.' },
-              expired: { icon: '✅', title: 'කල් ඉකුත් වූ ඉල්ලීම් නැත', text: 'කල් ඉකුත් වූ හෝ අවලංගු කළ ඉල්ලීම් මෙහි පෙන්වයි.' },
+              received: { icon: '📥', title: 'තවම පිළිතුරු ලැබී නැත', text: elsewhere ? 'වෙළඳසැල් පිළිතුරු දෙන තෙක් ඔබේ ඉල්ලීම Pending හි ඇත.' : ask },
+              pending: { icon: '⏱️', title: 'රැඳී සිටින ඉල්ලීම් නැත', text: elsewhere ? 'පිළිතුරු ලැබුණු ඉල්ලීම් Received හි ඇත.' : ask },
+              expired: { icon: '✅', title: 'කල් ඉකුත් වූ ඉල්ලීම් නැත', text: 'කල් ඉකුත් වූ හෝ අවලංගු කළ ඉල්ලීම් නැවත යැවීමට මෙහි පෙන්වනු ඇත.' },
             }[reqTab];
+            const next = reqTab !== 'expired' ? elsewhere : undefined;
+            // The Bids empty tab itself: no card, the message in the middle of the page.
             return (
-              <>
-                <EmptyState icon={empty.icon} title={empty.title} text={empty.text} />
-                {reqTab !== 'expired' &&
-                  (elsewhere ? (
-                    <ActionButton label={`${elsewhere === 'received' ? 'Received' : 'Pending'} බලන්න ›`} variant="ghost" onPress={() => setReqTab(elsewhere)} />
-                  ) : (
-                    <ActionButton label="කොටසක් ඉල්ලන්න" icon="＋" variant="primary" onPress={() => open()} />
-                  ))}
-              </>
+              <BidsEmpty
+                icon={empty.icon}
+                title={empty.title}
+                text={empty.text}
+                post={reqTab !== 'expired' && !elsewhere ? () => open() : undefined}
+                postLabel="කොටසක් ඉල්ලන්න"
+                link={next ? { label: `${next === 'received' ? 'Received' : 'Pending'} බලන්න ›`, onPress: () => setReqTab(next) } : undefined}
+              />
             );
           })()}
 
@@ -720,7 +791,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             <WallFeed myPosts={myWallPosts} category={wallCategory} now={now} onCompose={() => open({ audience: 'wall' })} />
           </>
         )}
-        {segment === 'orders' && <OrdersList />}
+        {segment === 'orders' && (
+          <OrdersList
+            show={(p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)}
+            empty={ordersHaveContent ? null : <BidsEmpty {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />}
+          />
+        )}
       </ScrollView>
 
       {segment === 'shops' && !searching && stuck && (
@@ -892,6 +968,8 @@ const styles = themedStyles(() =>
     // Day theme: the wall sits on a light grey so each white post stands apart from the page (dark theme keeps its own surfaces).
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
+    // The same space as the empty tab on Bids (whose sheet starts 10px below the band and stops above the bottom bar), so both messages sit at the same height.
+    reqBodyEmpty: { flexGrow: 1, paddingBottom: 144 },
     reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
     pinned: { zIndex: 5, paddingTop: 12, paddingBottom: 10, gap: 10, backgroundColor: pageBg() },

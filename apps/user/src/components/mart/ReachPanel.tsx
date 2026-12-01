@@ -74,7 +74,7 @@ export const ReachPanel: React.FC<{ coords: LatLng; status: Record<string, 'good
       </Text>
       <Text style={styles.small}>● කොළ: ඇත · ● රතු: නැත · ● කහ: සොයමින් · ● අළු: පිළිතුරු බලා සිටී · ● නිල්: අලුතින් අසන</Text>
       <Pressable style={[styles.reachChip, !can && { opacity: 0.45 }]} disabled={!can} onPress={() => onApply(km)} accessibilityLabel="Search this range">
-        <Text style={styles.reachText}>{searchCount === 0 ? 'සොයාගන්න අමාරු කොටස් නැත' : wider ? `🔭 ${label} දක්වා සොයන්න (නැති කොටස් ${searchCount})` : 'පරාසය දැනට ඇති එකට වඩා වැඩි කරන්න'}</Text>
+        <Text style={styles.reachText}>{searchCount === 0 ? 'සොයාගන්න අමාරු කොටස් නැත' : wider ? `🔭 ${label} දක්වා සොයන්න\nනැති\u00a0කොටස්\u00a0${searchCount}` : 'පරාසය දැනට ඇති එකට වඩා වැඩි කරන්න'}</Text>
       </Pressable>
     </View>
   );
@@ -84,7 +84,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     answeredHead: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     reach: { gap: 6, paddingVertical: 7, paddingHorizontal: 6, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.1)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.25)' : '#bfdbfe' },
-    reachChip: { alignSelf: 'flex-start', paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    reachChip: { alignSelf: 'stretch', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     reachCircle: { position: 'absolute', borderWidth: 2, borderColor: '#1e3a8a', backgroundColor: 'rgba(26, 115, 232, 0.14)' },
     reachKm: { minWidth: 110, textAlign: 'center', fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     reachMe: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#1e3a8a', borderWidth: 2, borderColor: '#ffffff' },
@@ -92,7 +92,7 @@ const styles = themedStyles(() =>
     reachShop: { position: 'absolute', width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: '#ffffff' },
     reachStep: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
     reachStepText: { fontSize: 20, fontFamily: FONTS.bodyBold, color: Colors.textMain, lineHeight: 24 },
-    reachText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    reachText: { textAlign: 'center', lineHeight: 20, fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     small: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 17 },
   })
 );

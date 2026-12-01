@@ -8,6 +8,7 @@ import { ACTIVE_STAGES, useMart, type MartPurchase, type PurchaseStage } from '.
 import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from './CounterSheet';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
+import { OrderPickupCard, orderKeyOf } from './OrderPickupCard';
 import { Sheet } from '../Sheet';
 
 const PICKUP_STEPS: { id: PurchaseStage; label: string }[] = [
@@ -24,7 +25,16 @@ const DELIVERY_STEPS: { id: PurchaseStage; label: string }[] = [
 const RETURN_REASONS = ['වැරදි කොටසක්', 'සවි කළ විට නොගැළපේ', 'දෝෂ සහිතයි', 'තවදුරටත් අවශ්‍ය නැත'];
 
 /** The owner's OnMart orders: reserved parts (with the purchase code to show at the counter), deliveries, and what was bought. */
-export const OrdersList: React.FC<{ compact?: boolean }> = ({ compact }) => {
+/** The Orders tabs, named as Activity's: still going, bought, and ended without a part (cancelled, turned down or returned). */
+export type OrderTab = 'current' | 'done' | 'ended';
+export const orderTabOf = (stage: PurchaseStage): OrderTab => (ACTIVE_STAGES.includes(stage) ? 'current' : stage === 'bought' ? 'done' : 'ended');
+/** An order for a part a garage asked the owner to buy, or one of the owner's own. */
+export type OrderKind = 'job' | 'own';
+export const orderKindOf = (p: MartPurchase): OrderKind => (p.purchase.jobRef ? 'job' : 'own');
+/** How many cards of current orders these purchases make (parts reserved together are one). */
+export const currentOrderCards = (list: MartPurchase[]) => new Set(list.filter((p) => ACTIVE_STAGES.includes(p.stage)).map(orderKeyOf)).size;
+
+export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are listed (a tab and chip of the Orders page). */ show?: (p: MartPurchase) => boolean; /** Drawn in place of the list when `show` leaves nothing. */ empty?: React.ReactNode }> = ({ compact, show, empty }) => {
   const { purchases, cancelReservation, returnPart, rate } = useMart();
   const { coords } = useUserLocation();
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
@@ -33,13 +43,18 @@ export const OrdersList: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const [now, setNow] = useState(Date.now());
   // The order whose full record is open.
   const [open, setOpen] = useState<string | null>(null);
+  // The pickup whose code is shown.
+  const [codeKey, setCodeKey] = useState<string | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 
-  if (purchases.length === 0) {
+  const listed = show ? purchases.filter(show) : purchases;
+
+  // The Orders page keeps this component (and its open windows) while a tab is empty, as an order moves between tabs.
+  if (purchases.length === 0 && !show) {
     return compact ? null : <EmptyState icon="🛍️" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක පිළිතුරක් “වෙන් කර ගන්න” ඔබන විට ඇණවුම මෙහි පෙන්වයි." />;
   }
 
@@ -233,13 +248,49 @@ export const OrdersList: React.FC<{ compact?: boolean }> = ({ compact }) => {
   return (
     <>
       {compact && <Text style={styles.heading}>OnMart කොටස් ඇණවුම්</Text>}
-      {purchases.map(card)}
+      {/* What is still going: one card for each pickup or delivery, with its next action on it. The rest keep their record cards. */}
+      {listed.map((p) => {
+        if (!ACTIVE_STAGES.includes(p.stage)) return card(p);
+        const key = orderKeyOf(p);
+        const parts = listed.filter((x) => ACTIVE_STAGES.includes(x.stage) && orderKeyOf(x) === key);
+        if (parts[0] !== p) return null;
+        return (
+          <OrderPickupCard
+            key={key}
+            parts={[...parts].reverse()}
+            now={now}
+            onDetails={setOpen}
+            onInspect={setInspect}
+            onShowCode={() => setCodeKey(key)}
+            onChat={(x) => setThread({ enquiryId: x.purchase.enquiryId ?? x.offer.enquiryId, shop: x.offer.shop })}
+          />
+        );
+      })}
+      {!!show && listed.length === 0 && empty}
       <Sheet visible={!!open} title={purchases.find((x) => x.purchase.id === open)?.brief.name ?? ''} subtitle={purchases.find((x) => x.purchase.id === open)?.offer.shop.name} onClose={() => setOpen(null)}>
         {(() => {
           const cur = purchases.find((x) => x.purchase.id === open);
           return cur ? detailBody(cur) : null;
         })()}
       </Sheet>
+      {(() => {
+        // (The list holds the newest first; the parts read in the order they were reserved, as on the card.)
+        const parts = codeKey ? purchases.filter((p) => orderKeyOf(p) === codeKey && (p.stage === 'reserved' || p.stage === 'ready')).reverse() : [];
+        return (
+          <Sheet visible={parts.length > 0} title={parts[0]?.offer.shop.name ?? ''} subtitle="කවුන්ටරයේදී මේ කේතය පෙන්වන්න" onClose={() => setCodeKey(null)}>
+            {parts.length > 0 && (
+              <View style={styles.codeBox}>
+                <PurchaseCode code={parts[0].purchase.code} size={170} />
+                {parts.map((p) => (
+                  <Text key={p.purchase.id} style={styles.sub}>
+                    {p.brief.name} ×{p.offer.qty}
+                  </Text>
+                ))}
+              </View>
+            )}
+          </Sheet>
+        );
+      })()}
       <CounterSheet item={inspect} onClose={() => setInspect(null)} />
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
       <Sheet visible={!!returning} title="කොටස ආපසු දෙන්න" subtitle={returning ? `${returning.offer.shop.name} · ${returning.brief.name}` : undefined} onClose={() => setReturning(null)}>
@@ -265,6 +316,7 @@ export const OrdersList: React.FC<{ compact?: boolean }> = ({ compact }) => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
+    codeBox: { alignItems: 'stretch', gap: 8 },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     heading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, letterSpacing: 0.2, marginTop: 10 },
     // The same modern card as OnMart's "My requests": big round corners, no hard outline, a soft wide shadow.

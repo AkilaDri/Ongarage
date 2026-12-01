@@ -110,14 +110,14 @@ const shortMoney = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n % 1000 ==
  * An empty tab: no card, only the message in the middle of the page (an icon on its disc, what is missing, and when it will appear). It also gives the next step:
  * `post` (with nothing running at all) offers a new quote request, `link` points to the tab where the owner's job is now.
  */
-const BidsEmpty: React.FC<{ icon: string; title: string; text: string; post?: () => void; link?: { label: string; onPress: () => void } }> = ({ icon, title, text, post, link }) => (
+export const BidsEmpty: React.FC<{ icon: string; title: string; text: string; post?: () => void; /** The button's words, where `post` asks for something other than garage quotes (OnMart Requests). */ postLabel?: string; link?: { label: string; onPress: () => void } }> = ({ icon, title, text, post, postLabel = 'Ongarage Quotes ඉල්ලන්න', link }) => (
   <View style={styles.empty}>
     <GlassIcon emoji={icon} />
     <Text style={styles.emptyTitle}>{title}</Text>
     <Text style={styles.emptyText}>{text}</Text>
     {!!post && (
       <View style={styles.emptyAction}>
-        <FlowButton label="Ongarage Quotes ඉල්ලන්න" icon="＋" variant="primary" onPress={post} />
+        <FlowButton label={postLabel} icon="＋" variant="primary" onPress={post} />
       </View>
     )}
     {!!link && (

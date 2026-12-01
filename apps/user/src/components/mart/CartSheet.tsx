@@ -36,10 +36,10 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
             <View key={l.enquiryId} style={styles.line}>
               <View style={styles.flex1}>
                 <Text style={styles.part} numberOfLines={1}>{nameOf(l.enquiryId)}{o && o.qty > 1 ? ` ×${o.qty}` : ''}</Text>
-                {!!o && <PartTypeChip type={o.partType} brand={o.brand} />}
+                {!!o && <PartTypeChip type={o.partType} brand={o.brand} compact />}
                 {!!o && (
                   <Text style={styles.sub} numberOfLines={2}>
-                    {o.warrantyMonths ? `වගකීම මාස ${o.warrantyMonths}` : 'වගකීමක් නැත'}{o.fitmentConfirmed ? ' · ✓ ගැළපීම තහවුරුයි' : ''}
+                    {o.warrantyMonths ? `වගකීම මාස ${o.warrantyMonths}` : 'වගකීමක් නැත'}{o.fitmentConfirmed ? ' · ✓\u00a0ගැළපීම\u00a0තහවුරුයි' : ''}
                   </Text>
                 )}
               </View>
@@ -69,7 +69,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
     <>
       <View style={styles.panel}>
         {mine.length > 0 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {total.toLocaleString()}</Text>}
-        {mine.length === 0 && <EmptyState icon="🛒" title="Cart එක හිස්" text="“වෙළඳසැල් අනුව සංසන්දනය” tab එකෙන් shop එකක quotation එක Add to cart කරන්න." />}
+        {mine.length === 0 && <EmptyState icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
         {cheapGroups.length > 0 && (
           <View style={styles.mixWrap} accessibilityLabel="Cheapest for every part">
             <Text style={styles.mixHead}>💰 හැම කොටසකටම අඩුම මිල</Text>
@@ -85,7 +85,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    flex1: { flex: 1 },
+    flex1: { flex: 1, minWidth: 0, gap: 2 },
     panel: { gap: 10 },
     card: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     mixWrap: { gap: 10, padding: 10, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.12)' : '#e6f4ea', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.4)' : '#81c995' },
