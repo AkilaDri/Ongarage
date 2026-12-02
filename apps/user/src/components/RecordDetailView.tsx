@@ -42,9 +42,6 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
               <Icon name="x" size={16} color={Colors.textMain} />
             </Pressable>
             <Text style={styles.headerTitle}>{w ? 'සම්පූර්ණ කළ රැකියාව' : 'SOS සේවා විස්තර'}</Text>
-            <View style={styles.donePill}>
-              <Text style={styles.doneText}>✓ සම්පූර්ණයි</Text>
-            </View>
           </View>
 
           <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
@@ -190,10 +187,8 @@ const styles = themedStyles(() =>
     // The call icon stays level with the top of the title, not the middle of the row.
     rowChat: { alignSelf: 'flex-start', paddingTop: 2 },
     header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, minHeight: 56, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: outline(), ...elevation1() },
-    iconBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
+    iconBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
     headerTitle: { flex: 1, fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    donePill: { paddingHorizontal: 9, paddingVertical: 5, borderRadius: 10, borderWidth: 1, backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.45)' },
-    doneText: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.success },
     body: { paddingHorizontal: 6, paddingTop: 16, gap: 12, paddingBottom: 28 },
     bigTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     title: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
