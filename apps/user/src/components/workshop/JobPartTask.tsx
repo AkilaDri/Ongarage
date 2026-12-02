@@ -60,7 +60,7 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
         </View>
       ))}
       {toAsk.length > 1 && <FlowButton label="මිල ඉල්ලන්න" detail={`කොටස් ${toAsk.length}`} icon="🛍️" onPress={() => openBasket(w.id)} a11y="Ask prices for all the parts" />}
-      {open.some((s) => !s.unconfirmed && s.state !== 'held') && <Text style={styles.sub}>⏸ මේ කොටස ලැබෙන තෙක් අදාළ වැඩය නවතා ඇත.</Text>}
+      {open.some((s) => !s.unconfirmed && s.state !== 'held') && <Text style={styles.sub} numberOfLines={1}>⏸ කොටස ලැබුනු පසු වැඩ කළ හැක.</Text>}
       <PartBuySheet workshop={openId ? w : null} lineId={openId} onClose={() => setOpenId(null)} />
     </View>
   );
