@@ -25,11 +25,26 @@ export const ShopCard: React.FC<{
   selected?: boolean;
   /** The Google Material look: 12px corners, a thin outline, light elevation (opt-in, the other apps keep the soft card). */
   material?: boolean;
-}> = ({ shop, availability, onPress, onCall, footer, selected, material, saved, onSave }) => {
+  /** Opt-in (owner app's search): the stock line leads the card, the answer to "does it have my part", and only two badges show. */
+  availabilityFirst?: boolean;
+}> = ({ shop, availability, onPress, onCall, footer, selected, material, saved, onSave, availabilityFirst }) => {
   const badges = shopBadges(shop);
   const a = availability;
+  const lead = !!availabilityFirst && !!a;
+  const availBlock = !!a && (
+    <View style={[styles.avail, lead && styles.availLead, (a.state === 'inStock' || a.state === 'sells') && styles.availOk, a.state === 'low' && styles.availLow]}>
+      <Text style={[styles.availText, lead && styles.availTextLead, (a.state === 'inStock' || a.state === 'sells') && { color: Colors.successText }, a.state === 'low' && { color: Colors.warning }]}>
+        {a.state === 'inStock' && `✓ තොගයේ ඇත${a.price ? ` · ${money(a.price)}` : ''}${a.partType && a.partType !== 'GarageChoice' ? ` · ${a.partType}` : ''}`}
+        {a.state === 'low' && `⚠ අවසන් ඒකක ${a.qty ?? ''} ක් පමණි${a.price ? ` · ${money(a.price)}` : ''}`}
+        {a.state === 'out' && 'තොගයේ නැත'}
+        {a.state === 'ask' && 'සජීවී තොගයක් නැත — තහවුරු කිරීමට වෙළඳසැලෙන් අසන්න'}
+        {a.state === 'sells' && `✓ මෙම කොටස අලෙවි කරයි${a.tier ? ` · ${TIER_LABEL[a.tier]}` : ''} — ඉල්ලීමක් යවන්න`}
+      </Text>
+    </View>
+  );
   return (
     <Pressable style={({ pressed }) => [styles.card, material && styles.cardMaterial, selected && styles.cardSelected, pressed && !!onPress && styles.pressed]} onPress={onPress} disabled={!onPress} accessibilityLabel={`Shop ${shop.name}`}>
+      {lead && availBlock}
       <View style={styles.top}>
         <View style={[styles.thumb, material && styles.thumbMaterial]}>
           <Text style={styles.thumbText}>{shop.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()}</Text>
@@ -63,7 +78,7 @@ export const ShopCard: React.FC<{
 
       {badges.length > 0 && (
         <View style={styles.badges}>
-          {badges.map((b) => (
+          {(availabilityFirst ? badges.slice(0, 2) : badges).map((b) => (
             <View key={b} style={styles.badge}>
               <Text style={styles.badgeText}>{b}</Text>
             </View>
@@ -71,17 +86,7 @@ export const ShopCard: React.FC<{
         </View>
       )}
 
-      {!!a && (
-        <View style={[styles.avail, (a.state === 'inStock' || a.state === 'sells') && styles.availOk, a.state === 'low' && styles.availLow]}>
-          <Text style={[styles.availText, (a.state === 'inStock' || a.state === 'sells') && { color: Colors.successText }, a.state === 'low' && { color: Colors.warning }]}>
-            {a.state === 'inStock' && `✓ තොගයේ ඇත${a.price ? ` · ${money(a.price)}` : ''}${a.partType && a.partType !== 'GarageChoice' ? ` · ${a.partType}` : ''}`}
-            {a.state === 'low' && `⚠ අවසන් ඒකක ${a.qty ?? ''} ක් පමණි${a.price ? ` · ${money(a.price)}` : ''}`}
-            {a.state === 'out' && 'තොගයේ නැත'}
-            {a.state === 'ask' && 'සජීවී තොගයක් නැත — තහවුරු කිරීමට වෙළඳසැලෙන් අසන්න'}
-            {a.state === 'sells' && `✓ මෙම කොටස අලෙවි කරයි${a.tier ? ` · ${TIER_LABEL[a.tier]}` : ''} — ඉල්ලීමක් යවන්න`}
-          </Text>
-        </View>
-      )}
+      {!lead && availBlock}
       {footer}
     </Pressable>
   );
@@ -115,5 +120,8 @@ const styles = themedStyles(() =>
     availOk: { backgroundColor: 'rgba(16, 185, 129, 0.12)' },
     availLow: { backgroundColor: 'rgba(245, 158, 11, 0.12)' },
     availText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    // Leading: the answer is the card's first line, so it is larger and a little taller (the price reads from across the list).
+    availLead: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14 },
+    availTextLead: { fontSize: 14, lineHeight: 20 },
   })
 );

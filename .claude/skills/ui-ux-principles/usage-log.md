@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app quick service and quick part flows · echo the choice, stock first, one filter row, map parity
+- Principles used: C4 and UX 13 (the chosen service or part is the page title, and each list names it), C6 and UPD 035 (the result card leads with stock and price, as the benchmark leads with the price), C3 and C2 (range and count say the distance once; sort and range read as one kind of choice), C5 (one selected style on every chip row), UPD 067 (the map's range ring and labelled pins, as on OnGarage), C7 (labels 12px and up).
+- Core missing: none. Not done: the floating OnChat pill over the list while scrolling (App-level control; the list already has 110px bottom room). Garage and parts apps still use the card's old order (opt-in prop). The "Free Quote" label stays English: it is the benchmark's term on Bids and Home.
+- Outcome: built as the user asked, in the suggested order. Typechecked all four apps; not yet in a browser or on a phone.
+
 ## 2026-12-02 · Owner app job details · cards / rows switch beside the time chip
 - Principles used: C5 and UPD 035 (the Bids hamburger and rows), C3 and UX 24 (one line per bid to compare), C1 (a visible 40px control), C2 (request details already show rows, so no switch there).
 

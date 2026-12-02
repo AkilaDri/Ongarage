@@ -66,6 +66,7 @@ import { useMart, type MartEnquiry } from '../context/MartContext';
 import { EnquiryCard } from '../components/mart/EnquiryCard';
 import { RequestDetailView } from '../components/mart/RequestDetailView';
 import { RequestsMap } from '../components/mart/RequestsMap';
+import { MapPin, RangeRing } from '../components/MapPins';
 import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
 import { MartBandHeader } from '../components/mart/MartBandHeader';
@@ -371,6 +372,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     () => rankShops(sellers, matchSort && sort === 'distance' ? 'match' : sort, { priceOf: partName ? (s) => shopPriceFor(s.id, partName, partType) : undefined, liveStockFirst: searching && sort !== 'match', query: catQuery }),
     [sellers, sort, partName, partType, searching, matchSort, catQuery]
   );
+  // The map shows the same shops as the list: the parts search's shops, or every shop in the category when nothing is searched.
+  const mapShops = searching ? shops : categoryShops;
   const publishedStock = useMemo(
     () =>
       shopsInRing(all, 'wider').filter((s) => s.liveStock).flatMap((s) =>
@@ -759,7 +762,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               </View>
             )}
 
-            {searching && <Text style={styles.resultsHeading}>තොගය තිබෙන වෙළඳසැල්</Text>}
+            {/* The part being looked for is named over its list, as OnGarage names the service over its garages. */}
+            {searching && <Text style={styles.resultsHeading}>{`${partName ?? q} තිබෙන වෙළඳසැල්`}</Text>}
             {/* Sorting and distance belong to the shop list, so they sit at its head (the map has its own distance choices). */}
             <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
             <View style={styles.chips}>
@@ -771,7 +775,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             </View>
             <View style={styles.countRow}>
               <Text style={[styles.count, styles.flex1]}>
-                {shops.length} වෙළඳසැල් · {SEARCH_RINGS.find((r) => r.ring === ring)!.label}
+                {shops.length} වෙළඳසැල්
               </Text>
               <Pressable style={styles.stockButton} onPress={() => setStockWindowOpen(true)} accessibilityLabel="Open shop stock">
                 <Text style={styles.stockButtonText}>🧰 තොගය</Text>
@@ -781,7 +785,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             {shops.length === 0 ? (
               <EmptyPage inline icon="🔩" title="ළඟ වෙළඳසැල් නැත" text={widerRing ? 'පරාසය විශාල කර බලන්න.' : 'වෙළඳසැල් හමු නොවීය.'} link={widerRing ? { label: 'පරාසය විශාල කරන්න ›', onPress: () => setRing(widerRing) } : undefined} />
             ) : (
-              shops.map((s) => <ShopCard material key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />)
+              shops.map((s) => <ShopCard material availabilityFirst key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />)
             )}
             {shops.length > 0 && widerRing && (
               <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Show more shops">
@@ -904,20 +908,28 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                         <View style={styles.ownerMarkerDot} />
                       </View>
                     )}
-                    {categoryShops.map((m) => {
+                    {/* The search range as a circle around the owner, as on the OnGarage map. Nationwide has no circle. */}
+                    {(() => {
+                      const c = project(coords);
+                      const km = SEARCH_RINGS.find((r) => r.ring === ring)!.km;
+                      const px = c && Number.isFinite(km) ? (km * 1000 * 2 ** MAP_ZOOM[ring]) / (156543.03392 * Math.cos((coords.latitude * Math.PI) / 180)) : 0;
+                      return c && px > 0 ? <RangeRing x={c.x} y={c.y} radius={px} /> : null;
+                    })()}
+                    {mapShops.map((m) => {
                       const point = project(m.coords);
                       return point ? (
-                        <Pressable
+                        <MapPin
                           key={m.id}
-                          style={[styles.mapShopMarker, { left: point.x - 17, top: point.y - 17 }]}
+                          x={point.x}
+                          y={point.y}
+                          label={m.name.split(' ')[0]}
+                          open={m.isOpen}
+                          accessibilityLabel={`Map shop ${m.name}`}
                           onPress={() => {
                             setMapOpen(false);
                             setShop(m);
                           }}
-                          accessibilityLabel={`Map shop ${m.name}`}
-                        >
-                          <Text style={styles.mapShopMarkerText}>🏪</Text>
-                        </Pressable>
+                        />
                       ) : null;
                     })}
                   </>
@@ -931,9 +943,17 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             </Pressable>
             <View style={styles.mapTitle}>
               <Text style={styles.mapTitleText} numberOfLines={1}>
-                ළඟ වෙළඳසැල් {categoryShops.length}
+                {partName ?? q}
               </Text>
             </View>
+          </View>
+          {/* The count of what is on the map, as the OnGarage map's sheet says "ගරාජ N ක් මෙය කරයි"; the list stays one tap away. */}
+          <View style={styles.mapPanel}>
+            <Text style={styles.mapPanelTitle}>{mapShops.length} වෙළඳසැල් ළඟ</Text>
+            <Text style={styles.mapPanelSub}>{SEARCH_RINGS.find((r) => r.ring === ring)!.label}</Text>
+            <Pressable style={styles.mapPanelBtn} onPress={() => setMapOpen(false)} accessibilityLabel="Back to the shop list" accessibilityRole="button">
+              <Text style={styles.mapPanelBtnText}>ලැයිස්තුව බලන්න</Text>
+            </Pressable>
           </View>
           <View style={styles.mapRings}>
             {SEARCH_RINGS.map((r) => (
@@ -1058,7 +1078,13 @@ const styles = themedStyles(() =>
     body: { paddingHorizontal: 6, paddingTop: 8, gap: 12, paddingBottom: 110 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    chipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    // One selected style for every chip row (the sort row's navy), so the range row no longer looks like a different kind of choice.
+    chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+    mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 20, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
+    mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    mapPanelSub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
+    mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     chipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     // Google Material filter chips: 8dp corners, outlined, the selected one tonal blue with a check.

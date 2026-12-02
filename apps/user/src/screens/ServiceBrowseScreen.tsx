@@ -547,7 +547,8 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
               <Pressable style={styles.sheetTitleRow} onPress={() => sheet === 'peek' && animateTo('collapsed')}>
                 {/* The category's own artwork, the same picture as its tile on Home. */}
                 <CategoryPhoto categoryId={service.id} size={34} />
-                <Text style={styles.sheetTitle} numberOfLines={1}>{shortCategoryName(service.id) ?? service.name}</Text>
+                {/* The title names what the owner picked (Full Service, Oil Change ...); the category's own name is the fallback. */}
+                <Text style={styles.sheetTitle} numberOfLines={1}>{pickedSub ?? shortCategoryName(service.id) ?? service.name}</Text>
               </Pressable>
               <Text style={styles.listCount}>{placeMode ? `මෙම සේවාව දෙන ස්ථාන ${placesList.length}` : `ගරාජ ${found.length} ක්\nමෙය කරයි`}</Text>
             </View>
@@ -658,8 +659,8 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
               {(
                 [
                   ['all', `සියලු ගරාජ ${found.length}`, 'All garages'],
-                  ['offers', `🏷️ දීමනා ඇති ${withOffers.length}`, 'Garages with offers'],
-                  ['top', `⭐ Top Rated ${topRated.length}`, 'Top rated garages'],
+                  ['offers', `දීමනා ඇති ${withOffers.length}`, 'Garages with offers'],
+                  ['top', `Top Rated ${topRated.length}`, 'Top rated garages'],
                 ] as const
               ).map(([id, label, a11y]) => (
                 <Pressable key={id} style={[styles.offerChip, listMode === id && styles.offerChipOn]} onPress={() => setListMode(id)} accessibilityLabel={a11y} accessibilityState={{ selected: listMode === id }}>
