@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app OnMart Requests · a quotation opens the garage-style profile
+- Principles used: UPD 035 and C5 (the bid view's frame, tabs and styles from the Bids benchmark), C10 (the offer's price and terms in a receipt-style block at the top), C6 and UPD 069 (Add to cart in the accept button's place, the lowest offer in green), UPD 099 (price, then terms, then profile), C1 (the cart state shows on the button).
+- Core missing: none.
+- Outcome: built in the single-part card; basket cards (several parts from one shop) still use the shop sheet. Typechecked; not yet in a browser or on a phone.
+
 ## 2026-12-02 · Owner app OnMart · search and map as one pill
 - Principles used: UPD 035 and C5 (Home-style pill), C1 and UPD 069 (the map is a visible 40px button inside the bar, with a label), UPD 067 (navy figure on the white pill), C4 (a blue ring shows the bar is active), UPD 094 (line icons, not emoji).
 

@@ -1,7 +1,7 @@
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, SERVICE_CATEGORIES, type ShopListing } from '@ongarage/shared';
+import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, money, SERVICE_CATEGORIES, type ShopListing, type ShopOffer } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { shopReviews } from '../../constants/shopReviews';
 import { useUserLocation } from '../../context/LocationContext';
@@ -27,7 +27,16 @@ type Tab = 'overview' | 'info' | 'media' | 'reviews';
  * open / closed badge, the name and rating, five quick actions, and four tabs - overview, info, media, reviews. The parts
  * request is the one action at the foot; picked parts from the stock search collect there as a count.
  */
-export const ShopSheet: React.FC<{ shop: ShopListing | null; onClose: () => void; onAsk: (shop: ShopListing, partName?: string) => void }> = ({ shop, onClose, onAsk }) => {
+export const ShopSheet: React.FC<{
+  shop: ShopListing | null;
+  onClose: () => void;
+  onAsk: (shop: ShopListing, partName?: string) => void;
+  /** Opened from a quotation on a request: its price on top, and adding it to the cart in the bid's place (the accept button). */
+  offer?: ShopOffer | null;
+  lowest?: boolean;
+  inCart?: boolean;
+  onCartToggle?: () => void;
+}> = ({ shop, onClose, onAsk, offer, lowest, inCart, onCartToggle }) => {
   const chat = useChat();
   const user = useUserLocation();
   const savedIds = useSavedShops().ids;
@@ -211,21 +220,71 @@ export const ShopSheet: React.FC<{ shop: ShopListing | null; onClose: () => void
         roomy
         noDividers
         footer={
-          <View style={styles.actions}>
-            <View style={styles.flex1}>
-              <ActionButton label="විමසීම" icon="💬" variant="ghost" compact onPress={openChat} />
+          offer ? (
+            // The bid view's footer: one accept-style button with the price (here, into the cart).
+            <Pressable style={[styles.acceptBtn, lowest && styles.acceptBtnLowest, inCart && styles.acceptBtnLowest]} onPress={onCartToggle} accessibilityRole="button" accessibilityLabel={inCart ? 'Remove from cart' : 'Add to cart'} accessibilityState={{ selected: !!inCart }}>
+              <Text style={[styles.acceptBtnText, (lowest || inCart) && styles.acceptBtnTextLowest]}>
+                {inCart ? '✓ Cart එකේ' : '🛒 Add to cart'} · {money(offer.total)}
+              </Text>
+            </Pressable>
+          ) : (
+            <View style={styles.actions}>
+              <View style={styles.flex1}>
+                <ActionButton label="විමසීම" icon="💬" variant="ghost" compact onPress={openChat} />
+              </View>
+              <View style={styles.flex2}>
+                {pickedCount > 0 ? (
+                  <ActionButton label={`ඉල්ලීම් ලැයිස්තුව · ${pickedCount}`} icon="📨" variant="primary" compact onPress={() => onAsk(s)} />
+                ) : (
+                  <ActionButton label="කොටස් ඉල්ලන්න" icon="📨" variant="primary" compact onPress={() => onAsk(s)} />
+                )}
+              </View>
             </View>
-            <View style={styles.flex2}>
-              {pickedCount > 0 ? (
-                <ActionButton label={`ඉල්ලීම් ලැයිස්තුව · ${pickedCount}`} icon="📨" variant="primary" compact onPress={() => onAsk(s)} />
-              ) : (
-                <ActionButton label="කොටස් ඉල්ලන්න" icon="📨" variant="primary" compact onPress={() => onAsk(s)} />
-              )}
-            </View>
-          </View>
+          )
         }
       >
         <View style={{ paddingHorizontal: 5 }}>
+          {/* The quotation on top, as the bid is on the garage profile opened from a bid: the price, the terms it carries and the fit. */}
+          {offer && (
+            <View style={styles.bidHero} accessibilityLabel="Offer summary">
+              <View style={styles.bidHeroTop}>
+                <View style={styles.flex1}>
+                  <Text style={styles.bidHeroLabel}>🧾 ඔබගේ කොටසට මිල</Text>
+                  <Text style={styles.bidHeroPrice}>{money(offer.total)}</Text>
+                </View>
+                <View style={styles.bidHeroTag}>
+                  <Text style={styles.bidHeroTagText}>මිල</Text>
+                </View>
+              </View>
+              <View style={styles.bidHeroChips}>
+                <View style={styles.bidHeroChip}>
+                  <Text style={styles.bidHeroChipText}>🛡️ මාස {offer.warrantyMonths} වගකීම</Text>
+                </View>
+                <View style={styles.bidHeroChip}>
+                  <Text style={styles.bidHeroChipText}>⏱️ මිනි. {offer.readyInMin}</Text>
+                </View>
+                <View style={styles.bidHeroChip}>
+                  <Text style={styles.bidHeroChipText}>📍 km {s.distanceKm}</Text>
+                </View>
+                {offer.qty > 1 && (
+                  <View style={styles.bidHeroChip}>
+                    <Text style={styles.bidHeroChipText}>🔩 කොටස් {offer.qty}</Text>
+                  </View>
+                )}
+                {!!offer.dealPercent && (
+                  <View style={[styles.bidHeroChip, { backgroundColor: 'rgba(245, 158, 11, 0.25)' }]}>
+                    <Text style={styles.bidHeroChipText}>🏷️ −{offer.dealPercent}%</Text>
+                  </View>
+                )}
+                {!!offer.delivery && (
+                  <View style={styles.bidHeroChip}>
+                    <Text style={styles.bidHeroChipText}>🛵 බෙදාහැරීම {money(offer.delivery.fee)}</Text>
+                  </View>
+                )}
+              </View>
+              {offer.fitmentConfirmed && <Text style={styles.sub}>✓ ඔබගේ වාහනයට ගැලපෙන බව වෙළඳසැල තහවුරු කළා</Text>}
+            </View>
+          )}
           {tab === 'overview' && (
             <>
               <View style={styles.gmList}>

@@ -7,6 +7,7 @@ import { useVehicles } from '../../context/VehiclesContext';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { Sheet } from '../Sheet';
 import { CartPanel } from './CartSheet';
+import { ShopSheet } from './ShopSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
 
@@ -384,34 +385,20 @@ export const SingleRequestCard: React.FC<{
         <Text style={requestStyles.facts}>වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.</Text>
       </Sheet>
 
-      <Sheet visible={!!viewed} title={viewed?.shop.name ?? ''} subtitle={brief.name} onClose={() => setOfferId(null)}>
-        {!!viewed && (
-          <>
-            {offerCard(viewed)}
-            <ActionButton label={`අමතන්න · ${viewed.shop.phone}`} icon="📞" variant="ghost" compact onPress={() => void Linking.openURL(`tel:${viewed.shop.phone.replace(/\s/g, '')}`)} />
-            <ActionButton
-              label="වෙළඳසැලෙන් අසන්න"
-              icon="💬"
-              variant="ghost"
-              compact
-              onPress={() => {
-                setOfferId(null);
-                onChat(viewed);
-              }}
-            />
-            <ActionButton
-              label="වෙළඳසැල බලන්න"
-              icon="🏪"
-              variant="ghost"
-              compact
-              onPress={() => {
-                setOfferId(null);
-                onOpenShop(viewed.shop.id);
-              }}
-            />
-          </>
-        )}
-      </Sheet>
+      {/* A quotation opens the shop's full profile in the bid's layout (its price on top, Add to cart in the bid's accept place). */}
+      <ShopSheet
+        shop={viewed ? martShop(viewed.shop.id) ?? null : null}
+        offer={viewed}
+        lowest={!!viewed && cheapest?.id === viewed.id && have.length > 1}
+        inCart={!!viewed && myCart.some((l) => l.offerId === viewed.id)}
+        onCartToggle={() => {
+          if (!viewed) return;
+          if (myCart.some((l) => l.offerId === viewed.id)) removeFromCart(e.id);
+          else addToCart([viewed.id]);
+        }}
+        onClose={() => setOfferId(null)}
+        onAsk={() => undefined}
+      />
 
       <Sheet visible={cartOpen} title="Cart" subtitle={brief.name} onClose={() => setCartOpen(false)}>
         <CartPanel items={[me]} />
