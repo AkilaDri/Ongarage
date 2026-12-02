@@ -5,7 +5,7 @@ import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import { countdown } from '../../utils/format';
-import { CountLabel, DetailFrame, SubjectCard, TimeChip, useDetailFade } from '../DetailFrame';
+import { CountLabel, DetailFrame, RowsToggle, SubjectCard, TimeChip, TimeRow, useDetailFade } from '../DetailFrame';
 import { Sheet } from '../Sheet';
 import { TxnTag } from '../TxnTag';
 import { CartPanel } from './CartSheet';
@@ -46,6 +46,7 @@ export const RequestDetailView: React.FC<{
     return () => clearInterval(t);
   }, [mounted]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [rowsView, setRowsView] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [wallText, setWallText] = useState('');
@@ -181,6 +182,69 @@ export const RequestDetailView: React.FC<{
     );
   };
 
+  // A shop's answer as a full card, laid out as a bid on the job's details: who, the price, what the part is, then the one action. The rows view folds these to one line each.
+  const shopCard = (c: ShopCoverage) => {
+    const shop = shopOf(c);
+    const own = c.have.map((id) => offerAt(c.shopId, id));
+    const ownIds = own.map((o) => o.id);
+    const added = ownIds.every((id) => myCart.some((l) => l.offerId === id));
+    const unfit = own.filter((o) => !o.fitmentConfirmed).length;
+    const isLowest = lowest === c.shopId;
+    const first = own[0];
+    return (
+      <View key={c.shopId} style={[requestStyles.offer, isLowest && requestStyles.offerLowest]} accessibilityLabel={`Offer card ${c.shopName}`}>
+        <Pressable style={requestStyles.who} onPress={() => onOpenShop(c.shopId)} accessibilityRole="button" accessibilityLabel={`Offer from ${c.shopName}`}>
+          <View style={requestStyles.avatar}>
+            <Text style={requestStyles.avatarText}>{c.shopName.charAt(0)}</Text>
+          </View>
+          <View style={requestStyles.flex1}>
+            <Text style={requestStyles.shopName} numberOfLines={2}>{c.shopName}</Text>
+            <Text style={requestStyles.rating} numberOfLines={1}>
+              <Text style={requestStyles.stars}>{'★'.repeat(Math.round(shop.rating))}{'☆'.repeat(5 - Math.round(shop.rating))}</Text> {shop.rating.toFixed(1)}
+            </Text>
+          </View>
+        </Pressable>
+        <View style={requestStyles.pad}>
+          <View style={requestStyles.priceBox}>
+            <View style={requestStyles.priceRow}>
+              <Text style={requestStyles.priceLabel}>{many ? `කොටස් ${c.have.length}/${openIds.length}` : 'මිල'}</Text>
+              {c.total ? <Text style={requestStyles.price}>{money(c.total)}{c.unpriced ? ' +' : ''}</Text> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
+            </View>
+          </View>
+          {!many && !!first && (
+            <Text style={requestStyles.facts}>
+              {first.partType}{first.brand ? ` · ${first.brand}` : ''}{isLowest ? ' · 💰 අඩුම මිල' : ''}
+            </Text>
+          )}
+          {many && isLowest && <Text style={requestStyles.facts}>💰 අඩුම මිල</Text>}
+          {!many && !!first && (
+            <Text style={requestStyles.facts}>
+              🛡️ {first.warrantyMonths ? `මාස ${first.warrantyMonths} වගකීම` : 'වගකීමක් නැත'} · ⏱️ මිනි. {first.readyInMin}
+            </Text>
+          )}
+          {unfit > 0 && <Text style={requestStyles.warn}>{many ? `ගැළපීම තහවුරු නැති කොටස් ${unfit}` : 'ගැළපීම තහවුරු නැත'}</Text>}
+          <Text style={requestStyles.muted}>📍 {kmText(shop.distanceKm)} km</Text>
+        </View>
+        <View style={requestStyles.actions}>
+          <Pressable style={requestStyles.action} onPress={() => onOpenShop(c.shopId)} accessibilityLabel={`Shop ${c.shopName}`}>
+            <Text style={requestStyles.actionText}>🏪 වෙළඳසැල</Text>
+          </Pressable>
+          {isOpen && (
+            <Pressable
+              style={[requestStyles.action, requestStyles.actionMain, isLowest && requestStyles.actionLowest, added && requestStyles.actionDone]}
+              onPress={() => (added ? c.have.forEach(removeFromCart) : addToCart(ownIds, { silent: true }))}
+              accessibilityRole="button"
+              accessibilityState={{ selected: added }}
+              accessibilityLabel={`Detail cart ${c.shopName}`}
+            >
+              <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>{added ? '✓ Cart එකේ' : 'Add to cart'}</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+    );
+  };
+
   const farthest = covers.length ? Math.max(...covers.map((c) => shopOf(c).distanceKm)) : 3;
   const footer = ended ? (
     <View style={styles.footerButtons}>
@@ -231,7 +295,11 @@ export const RequestDetailView: React.FC<{
             })}
         </SubjectCard>
 
-        {isOpen ? <TimeChip label="Time left for offers" urgent={left < 3600000} text={`⏱️ ${countdown(left)} ඉතිරියි`} /> : <TimeChip label="Request ended" urgent text={taken.length ? '🔒 කොටස් වෙන් කර ඇත' : `✕ ${status}`} />}
+        {isOpen ? (
+          <TimeRow right={listed.length > 1 ? <RowsToggle on={rowsView} onPress={() => setRowsView((v) => !v)} what="offers" /> : undefined}>
+            <TimeChip label="Time left for offers" urgent={left < 3600000} text={`⏱️ ${countdown(left)} ඉතිරියි`} />
+          </TimeRow>
+        ) : <TimeChip label="Request ended" urgent text={taken.length ? '🔒 කොටස් වෙන් කර ඇත' : `✕ ${status}`} />}
 
         {isOpen && asked.length > 0 && (
           <View style={styles.counts} accessibilityLabel="Answers so far">
@@ -248,7 +316,7 @@ export const RequestDetailView: React.FC<{
             <Text style={styles.waitText}>{asked.length ? `වෙළඳසැල් ${asked.length}කට යැව්වා. පිළිතුරු එනතෙක් රැඳී\u00a0සිටී.` : 'පිළිතුරු එනතෙක් රැඳී\u00a0සිටී.'}</Text>
           </View>
         )}
-        {isOpen && listed.map(shopRow)}
+        {isOpen && listed.map(rowsView ? shopRow : shopCard)}
 
         {isOpen && covers.length > 0 && (
           <GoogleMap
