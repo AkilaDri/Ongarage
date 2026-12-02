@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app OnMart · shop profile as the garage profile (all shop entry points)
+- Principles used: UPD 035 and C5 (ShopSheet now uses GarageReviewsSheet's frame, styles, tabs overview / info / media / reviews and five-action row), C1 (the profile is a tab, not a text link to a second sheet), C2 (one profile, the second "full details" sheet removed), C6 (footer: ghost "විමසීම" and the primary parts request), UPD 067 (picked-parts count sits in the primary button).
+- Core missing: none. Trade-off: the in-page parts menu became a stock search button (C3 recognition kept in the search sheet). Reviews are mock data (user chose option 1).
+- Outcome: user chose mock shop reviews and asked for it everywhere in OnMart. Typechecked; not yet checked in a browser or on a phone.
+
 ## 2026-12-01 · Owner app OnMart Orders · step 3 (completed and cancelled cards)
 - Principles used: C9 (cancelling a reservation asks first and says what happens), C10 and UPD 064 (what an ended order means for the money), C1 (another shop, rate and fit on the card), UPD 094 (a speech bubble for chat), UPD 069 (Show code above the list), C14 (a chip-hidden tab says so).
 

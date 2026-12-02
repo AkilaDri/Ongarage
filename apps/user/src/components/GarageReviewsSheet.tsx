@@ -781,7 +781,8 @@ export const GarageReviewsSheet: React.FC<{
   );
 };
 
-const styles = themedStyles(() =>
+// Exported so the OnMart shop profile (components/mart/ShopSheet) uses the very same profile styles.
+export const styles = themedStyles(() =>
   StyleSheet.create({
     // No thin divider lines in the profile (under the tabs, between the contact rows, between service rows): the sections are told apart by their spacing.
     tabs: { flexDirection: 'row', marginTop: 12 },

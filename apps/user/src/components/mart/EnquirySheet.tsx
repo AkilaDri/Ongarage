@@ -175,7 +175,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   return (
     <BookingShell
       visible={visible}
-      title="OnMart ඉල්ලීම"
+      title="OnMart කොටස් ඉල්ලීම"
       icon="🔩"
       steps={STEPS.map((s) => STEP_NAMES[s])}
       step={index}
@@ -368,7 +368,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
           </FlowStepCard>
           {/* The whole request at a glance before it is sent, as before a quote request. The progress bar leads back to change anything. */}
           <FlowSummary
-            title="ඔබේ ඉල්ලීම"
+            title="ඔබේ කොටස් ඉල්ලීම"
             rows={[
               { label: total > 1 ? `කොටස් ${total}` : 'කොටස', value: [...parts, ...(filled ? [named(brief)] : [])].map((p) => `${p.name}${p.qty > 1 ? ` ×${p.qty}` : ''}`).join(', ') || '—' },
               { label: 'වාහනය', value: `${brief.vehicle.name} · ${brief.vehicle.plate}` },
