@@ -662,7 +662,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   </Pressable>
                 )}
                 <Pressable style={({ pressed }) => [styles.mapButton, pressed && { opacity: 0.85 }]} onPress={() => setMapOpen(true)} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="button" accessibilityLabel="Show map">
-                  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <Path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
                   </Svg>
                   <Text style={styles.mapButtonText}>මැප්</Text>
@@ -1025,8 +1025,8 @@ const styles = themedStyles(() =>
     searchBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, paddingVertical: 4, paddingLeft: 14, paddingRight: 4, borderRadius: 8, backgroundColor: '#ffffff', shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 4, borderWidth: 1.5, borderColor: 'transparent' },
     searchBarOn: { borderColor: '#1e3a8a', shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
     searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: '#0f2a3d', fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
-    mapButton: { minWidth: 76, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#1e3a8a' },
-    mapButtonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    mapButton: { minWidth: 72, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'transparent', borderLeftWidth: 1, borderLeftColor: '#e3e8f2' },
+    mapButtonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#475569' },
     clear: { width: 28, aspectRatio: 1, borderRadius: 8, backgroundColor: '#eef1f6', alignItems: 'center', justifyContent: 'center' },
     shopPage: { backgroundColor: pageBg() },
     // Full width inside the padded list.
