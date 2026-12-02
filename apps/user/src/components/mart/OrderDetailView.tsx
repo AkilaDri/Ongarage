@@ -60,7 +60,7 @@ export const OrderDetailView: React.FC<{
   const showCode = !delivery && (p.stage === 'reserved' || p.stage === 'ready');
 
   const footer = checkable ? (
-    <FlowButton label={p.stage === 'ready' ? 'කවුන්ටරයේ ඇත — කොටස පරීක්ෂා කරන්න' : 'කොටස පරීක්ෂා කරන්න'} icon="🔍" variant="success" onPress={() => onInspect(p)} />
+    <FlowButton label="කොටස පරීක්ෂා කරන්න" detail={p.stage === 'ready' ? 'කවුන්ටරයේ සූදානම්' : undefined} icon="🔍" variant="success" onPress={() => onInspect(p)} />
   ) : bought ? (
     <FlowButton label="සවි කිරීමට ගරාජයක් සොයන්න" icon="🔩" variant="primary" onPress={() => onFit(p)} />
   ) : undefined;

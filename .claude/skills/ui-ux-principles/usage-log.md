@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app · order details matched; header tag removed from every details window
+- Principles used: UPD 035 and C5 (same frame as jobs and requests), C2 (the tag had no function), UPD 099 (hold time, steps and code before the rest), C6 (the next action in the footer), C13 (a label on the request's type).
+
 ## 2026-12-02 · Owner app · request details matched to the job details
 - Principles used: UPD 035 and C5 (one full-screen frame and subject card for jobs, bookings and requests), UPD 099 (what was asked, time left, then the answers to choose from), C15 (the real time left), C3 (counts with words and icons), C9 (cancel asks first), C2 (reference and range after the decision).
 

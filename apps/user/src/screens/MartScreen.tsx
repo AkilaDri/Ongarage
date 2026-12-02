@@ -81,7 +81,7 @@ import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquiryShe
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
 import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
-import { JobPartsToBuy, type JobPartItem, useJobPartsToBuy } from '../components/mart/JobPartsToBuy';
+import { JobPartsToBuy, type JobPartItem, useJobPartsNeedingAction } from '../components/mart/JobPartsToBuy';
 import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
 import { DealsSection } from '../components/mart/DealsSection';
@@ -166,7 +166,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // Orders, laid out as Activity: its tab, and the chip under it.
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
   const [orderKind, setOrderKind] = useState<'all' | OrderKind>('all');
-  const jobPartsToBuy = useJobPartsToBuy();
+  const jobPartsToBuy = useJobPartsNeedingAction();
   // The request whose details are open (its batch id, or its own id).
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
@@ -619,7 +619,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       )}
       <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Parts a garage is waiting for come first, among what is still going. */}
-        {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} />}
+        {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} needsAction />}
 
         {segment === 'shops' && (
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the

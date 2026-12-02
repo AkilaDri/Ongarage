@@ -28,8 +28,21 @@ export const useJobPartsToBuy = (): JobPartItem[] => {
  * "Parts to buy for this job": what the garage approved but wants the owner to buy, with the shops it recommended.
  * Compact: a one-line prompt (used outside OnMart) that opens OnMart.
  */
-export const JobPartsToBuy: React.FC<{ onBuy?: (item: JobPartItem) => void; onOpenMart?: () => void; compact?: boolean }> = ({ onBuy, onOpenMart, compact }) => {
+/** The job parts that ask something of the owner now: to ask for, to choose a shop for, to give to the garage, or a wrong one to take back. Once a part is reserved its order card carries it. */
+export const useJobPartsNeedingAction = (): JobPartItem[] => {
   const items = useJobPartsToBuy();
+  const { workshops } = useWorkshops();
+  const statusesOf = useJobPartStatuses();
+  return items.filter((i) => {
+    const s = statusesOf(workshops[i.workshopId]).find((x) => x.line.id === i.line.id)?.state;
+    return s === 'toAsk' || s === 'offers' || s === 'toGive' || s === 'wrong';
+  });
+};
+
+export const JobPartsToBuy: React.FC<{ onBuy?: (item: JobPartItem) => void; onOpenMart?: () => void; compact?: boolean; /** Only the parts that need the owner now (the Orders page, where a reserved part already has its card). */ needsAction?: boolean }> = ({ onBuy, onOpenMart, compact, needsAction }) => {
+  const all = useJobPartsToBuy();
+  const needing = useJobPartsNeedingAction();
+  const items = needsAction ? needing : all;
   const { openBasket } = useChat();
   const { workshops } = useWorkshops();
   const statusesOf = useJobPartStatuses();

@@ -64,10 +64,10 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.wait(1200);
   await t.clickLabel('Order Brake pads (front)');
   await t.wait(1200);
-  t.check('the shop got it ready', await t.has('කවුන්ටරයේ ඇත — කොටස පරීක්ෂා කරන්න'));
+  t.check('the shop got it ready', await t.has('කවුන්ටරයේ සූදානම්'));
 
   // At the counter: inspect, then buy
-  await t.clickText('කවුන්ටරයේ ඇත — කොටස පරීක්ෂා කරන්න');
+  await t.clickText('කොටස පරීක්ෂා කරන්න');
   await t.clickText('කොටස නිවැරදි වර්ගයයි');
   await t.clickText('කොටස හොඳ තත්ත්වයේ ඇත');
   await t.clickText('ප්‍රමාණය නිවැරදියි');

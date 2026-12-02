@@ -26,6 +26,8 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const [offerId, setOfferId] = useState<string | null>(null);
   const [how, setHow] = useState<'pickup' | 'delivery' | null>(null);
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
+  // Cancelling a reservation is asked first: the shop may give the part to someone else.
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   useEffect(() => {
     if (workshop && lineId) setShown({ w: workshop, lineId });
@@ -158,9 +160,25 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
               <>
                 <Text style={styles.text}>{purchase.stage === 'ready' ? '🏪 කවුන්ටරයේ සූදානම්. මෙම කේතය පෙන්වන්න.' : '⏳ වෙළඳසැල ඇසුරුම් කරමින්. එහිදී මෙම කේතය පෙන්වන්න.'}</Text>
                 <PurchaseCode code={purchase.purchase.code} size={140} />
-                <Pressable style={styles.linkRow} onPress={() => cancelReservation(purchase.purchase.id)} accessibilityRole="button" accessibilityLabel="Cancel reservation">
-                  <Text style={styles.link}>වෙන් කිරීම අවලංගු කරන්න</Text>
-                </Pressable>
+                {confirmCancel ? (
+                  <View style={styles.confirm}>
+                    <Text style={styles.text}>වෙන් කිරීම අවලංගු කරන්නද? වෙළඳසැල මේ කොටස වෙනත් කෙනෙකුට දිය හැක. ඔබ කිසිවක් ගෙවා නැත.</Text>
+                    <FlowButton
+                      label="ඔව්, අවලංගු කරන්න"
+                      icon="✕"
+                      variant="danger"
+                      onPress={() => {
+                        setConfirmCancel(false);
+                        cancelReservation(purchase.purchase.id);
+                      }}
+                    />
+                    <FlowButton label="තබා ගන්න" variant="ghost" onPress={() => setConfirmCancel(false)} />
+                  </View>
+                ) : (
+                  <Pressable style={styles.linkRow} onPress={() => setConfirmCancel(true)} accessibilityRole="button" accessibilityLabel="Cancel reservation">
+                    <Text style={styles.link}>වෙන් කිරීම අවලංගු කරන්න</Text>
+                  </Pressable>
+                )}
               </>
             )}
           </>
@@ -202,6 +220,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
 
 const styles = themedStyles(() =>
   StyleSheet.create({
+    confirm: { gap: 8 },
     head: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

@@ -77,6 +77,14 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
           </View>
         )}
         {groups.map((g) => renderGroup(g, false))}
+        {/* The rules, before anything is confirmed: nothing is paid in the app, the part is looked at first, and it can be brought back. */}
+        {mine.length > 0 && (
+          <View style={styles.rules} accessibilityLabel="How buying works">
+            <Text style={styles.rule}>💳 ගෙවන්නේ වෙළඳසැලේදී, කොටස පරීක්ෂා කළ පසු — app එකෙන් ගෙවීමක් නැත.</Text>
+            <Text style={styles.rule}>🔍 ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න — ඔබ ගෙවන්නේ නැත.</Text>
+            <Text style={styles.rule}>{'↩️ මිලදී ගත් කොටස දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
+          </View>
+        )}
       </View>
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
     </>
@@ -86,6 +94,8 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, minWidth: 0, gap: 2 },
+    rules: { gap: 6, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },
+    rule: { fontSize: 12.5, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     panel: { gap: 10 },
     card: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     mixWrap: { gap: 10, padding: 10, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.12)' : '#e6f4ea', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.4)' : '#81c995' },
