@@ -1,4 +1,4 @@
-import { EmptyState } from '@ongarage/shared';
+import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
@@ -58,7 +58,7 @@ export const FeedRecordSheet: React.FC = () => {
         })}
       </View>
       {rows.length === 0 ? (
-        <EmptyState icon={KINDS.find((k) => k.id === kind)?.icon ?? '📭'} title="වාර්තා නැත" text={KINDS.find((k) => k.id === kind)?.empty ?? ''} />
+        <EmptyPage inline icon={KINDS.find((k) => k.id === kind)?.icon ?? '📭'} title="වාර්තා නැත" text={KINDS.find((k) => k.id === kind)?.empty ?? ''} />
       ) : (
         rows.map(({ p, when, detail }) => (
           <View key={p.id} style={styles.row}>

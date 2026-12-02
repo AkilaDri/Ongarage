@@ -1,7 +1,7 @@
 import { useNotice } from '../context/NoticeContext';
 import { useSavedGarages } from '../context/SavedGaragesContext';
-import { EmptyState } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';
+import { EmptyPage } from './EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Share, Text, View, type ImageSourcePropType } from 'react-native';
 import { ActionButton, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, LevelBadge, LEVELS, RATING_DIMENSIONS, SERVICE_CATEGORIES, themedStyles, type Bid, type Garage } from '@ongarage/shared';
@@ -741,7 +741,7 @@ export const GarageReviewsSheet: React.FC<{
           review={{ id: r.id, name: r.customer, rating: r.rating, at: r.at, text: r.text, meta: '✓ කේතයෙන් අවසන් කළ රැකියාවක්', reply: r.reply ? { by: g.name, text: r.reply.text, at: r.reply.at } : undefined }}
         />
       ))}
-      {!g.recentReviews?.length && <EmptyState icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
+      {!g.recentReviews?.length && <EmptyPage inline icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
         </>
       )}
       </View>

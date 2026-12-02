@@ -1,5 +1,6 @@
 import { GarageHistoryTag, useUsedGarages } from '../components/GarageHistory';
 import { FlowButton } from '../components/FlowButton';
+import { EmptyPage } from '../components/EmptyPage';
 import { garageProfileContent } from '../constants/garageProfile';
 import { Gradient, LkPlate, PhotoStrip, VoiceNotePlayer, bidWork, marketPrice, MoneyText, MoneyIcon } from '@ongarage/shared';
 import { cardGlow, elevation1, outline, pageBg } from '../utils/material';
@@ -106,27 +107,7 @@ const ONE = new Animated.Value(1);
 /** 3,700 → "3.7k": a price short enough for a small badge. */
 const shortMoney = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k` : String(n));
 
-/**
- * An empty tab: no card, only the message in the middle of the page (an icon on its disc, what is missing, and when it will appear). It also gives the next step:
- * `post` (with nothing running at all) offers a new quote request, `link` points to the tab where the owner's job is now.
- */
-export const BidsEmpty: React.FC<{ icon: string; title: string; text: string; post?: () => void; /** The button's words, where `post` asks for something other than garage quotes (OnMart Requests). */ postLabel?: string; link?: { label: string; onPress: () => void } }> = ({ icon, title, text, post, postLabel = 'Ongarage Quotes ඉල්ලන්න', link }) => (
-  <View style={styles.empty}>
-    <GlassIcon emoji={icon} />
-    <Text style={styles.emptyTitle}>{title}</Text>
-    <Text style={styles.emptyText}>{text}</Text>
-    {!!post && (
-      <View style={styles.emptyAction}>
-        <FlowButton label={postLabel} icon="＋" variant="primary" onPress={post} />
-      </View>
-    )}
-    {!!link && (
-      <Pressable style={styles.emptyLink} onPress={link.onPress} accessibilityRole="button" accessibilityLabel={link.label}>
-        <Text style={styles.emptyLinkText}>{link.label}</Text>
-      </Pressable>
-    )}
-  </View>
-);
+const BidsEmpty = EmptyPage;
 
 /** The words for a first-time (or quiet) owner: the question first, then what they get. */
 const ASK_TEXT = 'වාහනයේ අලුත්වැඩියාවක් තිබේද? ළඟම ගරාජවලින් මිල ගණන් ලබාගන්න.';
@@ -618,7 +599,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
           // A job is already waiting: no second request is asked for, only the way to see it.
           <BidsEmpty icon="📥" title="තවම ලංසු ලැබී නැත" text="ඔබේ රැකියාවට තවම ලංසු නැත. ගරාජවලින් ලංසු එනතෙක් රැඳී සිටින්න." link={{ label: 'Pending බලන්න ›', onPress: () => onTabChange('pending') }} />
         ) : (
-          <BidsEmpty icon="📥" title="තවම ලංසු ලැබී නැත" text={ASK_TEXT} post={onNewBid} />
+          <BidsEmpty icon="📥" title="තවම ලංසු ලැබී නැත" text={ASK_TEXT} post={onNewBid} postLabel="Ongarage Quotes ඉල්ලන්න" />
         )
       ) : (
         received.map((job, jIdx) => {
@@ -661,7 +642,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
         received.length > 0 ? (
           <BidsEmpty icon="⏱️" title="රැඳී සිටින රැකියා නැත" text="ඔබට ලැබුණු ලංසු Received හි ඇත." link={{ label: 'Received බලන්න ›', onPress: () => onTabChange('received') }} />
         ) : (
-          <BidsEmpty icon="⏱️" title="රැඳී සිටින රැකියා නැත" text={ASK_TEXT} post={onNewBid} />
+          <BidsEmpty icon="⏱️" title="රැඳී සිටින රැකියා නැත" text={ASK_TEXT} post={onNewBid} postLabel="Ongarage Quotes ඉල්ලන්න" />
         )
       ) : (
         <BidsEmpty icon="✅" title="කල් ඉකුත් වූ රැකියා නැත" text="ලංසු කාලය අවසන් වූ රැකියා නැවත පළ කිරීමට මෙහි පෙන්වනු ඇත." />
@@ -1346,12 +1327,6 @@ const styles = themedStyles(() => StyleSheet.create({
   tabCountTextActive: {},
   // The bottom space is the tab bar's height, so the message is centred in the part of the page that is seen.
   bodyEmpty: { flexGrow: 1, paddingBottom: 72 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 32, minHeight: 320 },
-  emptyTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain, textAlign: 'center', marginTop: 6 },
-  emptyAction: { alignSelf: 'stretch', gap: 8, marginTop: 12 },
-  emptyLink: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
-  emptyLinkText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-  emptyText: { maxWidth: 270, fontSize: 13.5, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
   body: { paddingHorizontal: 4, paddingTop: 4, gap: 18, paddingBottom: 24, backgroundColor: pageBg() },
   fullMap: { ...StyleSheet.absoluteFill },
   mapTop: { position: 'absolute', top: 12, left: 0, right: 0, zIndex: 6, elevation: 6, gap: 10 },

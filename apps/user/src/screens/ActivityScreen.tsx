@@ -11,7 +11,7 @@ import { Colors, getThemeMode, Gradient, MoneyIcon, OnMartIcon, pageHeaderBlue, 
 import { FONTS } from '@ongarage/shared';
 import { categoryInfo, SERVICE_CATEGORIES } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
-import { EmptyState, FilterChips, GridRow, SwipeCard, SegmentTabs, CalendarGridIcon } from '@ongarage/shared';
+import { FilterChips, GridRow, SwipeCard, SegmentTabs, CalendarGridIcon } from '@ongarage/shared';
 import { PinnedEdge } from '../components/PinnedEdge';
 import { CategoryPhoto } from '../components/home/CategoryPhoto';
 import { PopCount } from '../components/PopCount';
@@ -34,7 +34,8 @@ import { VehicleBlock } from '../components/VehicleBlock';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { OrdersList } from '../components/mart/OrdersList';
 import { PayablesCard } from '../components/PayablesCard';
-import { JobPartsToBuy } from '../components/mart/JobPartsToBuy';
+import { JobPartsToBuy, useJobPartsToBuy } from '../components/mart/JobPartsToBuy';
+import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
 import { RecordDetailView, type RecordTarget } from '../components/RecordDetailView';
 import { WorkshopTracker } from '../components/workshop/WorkshopTracker';
 import { useOwnerNeed } from '../utils/jobParts';
@@ -84,7 +85,8 @@ const SubChipIcon: React.FC<{ id: string; on: boolean }> = ({ id, on }) => {
   return <Ico active size={16} color={on ? '#facc15' : '#ffffff'} />;
 };
 
-export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onOpenCalendar?: () => void; onHeaderProgress?: (progress: number) => void; /** Opens the booking sheet (pick a time with the garage) for an accepted quote. */ onPickTime?: (jobId: string) => void }> = ({ onOpenBids, onBookAgain, onOpenMart, onOpenCalendar, onHeaderProgress, onPickTime }) => {
+export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onOpenCalendar?: () => void; onHeaderProgress?: (progress: number) => void;
+/** Takes the owner to Home, where a garage is found. */ onOpenHome?: () => void; /** Opens the booking sheet (pick a time with the garage) for an accepted quote. */ onPickTime?: (jobId: string) => void }> = ({ onOpenBids, onBookAgain, onOpenMart, onOpenCalendar, onOpenHome, onHeaderProgress, onPickTime }) => {
   const { jobs } = useBids();
   const { bookings } = useBookings();
   const { workshops } = useWorkshops();
@@ -320,6 +322,14 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
     ...sosRecords.map((r): CalendarItem => ({ id: r.id, at: r.completedAt, icon: r.breakdown.icon, title: `SOS · ${r.breakdown.label}`, sub: r.responder.name, amount: r.total, open: () => setRecord({ kind: 'sos', record: r }) })),
   ];
 
+  // Whether the open list is empty: its message then fills the page, in the middle, as on Bids (the completed lists keep their cards above it, so theirs sits inline).
+  const jobPartsTodo = useJobPartsToBuy();
+  const martEmpty = purchases.length === 0 && jobPartsTodo.length === 0;
+  const activityEmpty =
+    (kind === 'current' && ((currentKind === 'direct' && liveBookings.length === 0) || (currentKind === 'bids' && ongoing.length === 0) || currentKind === 'sos')) ||
+    (kind === 'ended' && ((endedKind === 'direct' && endedBookings.length === 0) || (endedKind === 'bids' && cancelledJobs.length === 0) || endedKind === 'sos')) ||
+    (kind === 'mart' && martEmpty);
+
   const spendRows = [
     { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length, amount: jobsSpent, color: '#1e3a8a' },
     { icon: '🚨', label: 'SOS සේවා', count: sosRecords.length, amount: sosSpent, color: '#f43f5e' },
@@ -399,7 +409,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
         style={styles.flex1}
         onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))}
         // Even a short list can scroll far enough to fold the header completely.
-        contentContainerStyle={[styles.body, { paddingTop: bandFull + 12 }, listH > 0 && { minHeight: listH + foldBy }]}
+        contentContainerStyle={[styles.body, { paddingTop: bandFull + 12 }, activityEmpty ? [emptyPageBody, { paddingTop: bandFull + 22 }] : listH > 0 && { minHeight: listH + foldBy }]}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={(e) => {
@@ -456,6 +466,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           <>
             <JobPartsToBuy compact onOpenMart={onOpenMart} />
             <OrdersList compact />
+            {martEmpty && <EmptyPage icon="📦" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක කොටසක් වෙන් කළ විට එය මෙහි පෙන්වනු ඇත." post={onOpenMart} postLabel="කොටසක් ඉල්ලන්න" />}
           </>
         )}
 
@@ -464,21 +475,21 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
         {/* Every booking that is on, together: the ones waiting for the garage first, then the confirmed ones. */}
         {/* Each kind of ongoing work has its own empty message: a card saying what shows here and when. */}
-        {showCurrent('direct') && (liveBookings.length > 0 ? [...pendingBookings, ...activeBookings].map(bookingCard) : <EmptyState icon="📅" title="සක්‍රීය වෙන් කිරීම් නැත" text="ඔබ ගරාජයකට වෙන්කිරීමක් යැවූ විට එය මෙහි පෙන්වනු ඇත." />)}
-        {showCurrent('bids') && (ongoing.length > 0 ? ongoing.map(({ job, bid }) => bidCard(job, bid)) : <EmptyState icon="🤝" title="සක්‍රීය ලංසු නැත" text="ඔබ ලංසුවක් පිළිගත් විට එම රැකියාව මෙහි පෙන්වනු ඇත." />)}
+        {showCurrent('direct') && (liveBookings.length > 0 ? [...pendingBookings, ...activeBookings].map(bookingCard) : <EmptyPage icon="📅" title="සක්‍රීය වෙන් කිරීම් නැත" text="ඔබ ගරාජයකට වෙන්කිරීමක් යැවූ විට එය මෙහි පෙන්වනු ඇත." link={onOpenHome ? { label: 'ගරාජයක් සොයන්න ›', onPress: onOpenHome } : undefined} />)}
+        {showCurrent('bids') && (ongoing.length > 0 ? ongoing.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="සක්‍රීය ලංසු නැත" text="ඔබ ලංසුවක් පිළිගත් විට එම රැකියාව මෙහි පෙන්වනු ඇත." link={{ label: 'Bids බලන්න ›', onPress: onOpenBids }} />)}
         {showCurrent('sos') && (
-          <EmptyState icon="🚨" title="සක්‍රීය SOS නැත" text="SOS ඉල්ලීමක් පිළිගත් විට එය මෙහි පෙන්වනු ඇත; අවසන් වූ විට ‘සම්පූර්ණ’ යටතට යයි." />
+          <EmptyPage icon="🚨" title="සක්‍රීය SOS නැත" text="SOS ඉල්ලීමක් පිළිගත් විට එය මෙහි පෙන්වනු ඇත; අවසන් වූ විට ‘සම්පූර්ණ’ යටතට යයි." />
         )}
 
           </>
         )}
 
-        {show('ended') && endedKind === 'direct' && (endedBookings.length > 0 ? endedBookings.map(bookingCard) : <EmptyState icon="📅" title="අවලංගු වෙන්කිරීම් නැත" text="අවලංගු වූ හෝ ප්‍රතික්ෂේප වූ වෙන්කිරීම් මෙහි පෙන්වනු ඇත." />)}
-        {show('ended') && endedKind === 'bids' && (cancelledJobs.length > 0 ? cancelledJobs.map(({ job, bid }) => bidCard(job, bid)) : <EmptyState icon="🤝" title="අවලංගු ලංසු නැත" text="අවලංගු වූ ලංසු රැකියා මෙහි පෙන්වනු ඇත." />)}
-        {show('ended') && endedKind === 'sos' && <EmptyState icon="🚨" title="අවලංගු SOS නැත" text="අවලංගු වූ SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත." />}
+        {show('ended') && endedKind === 'direct' && (endedBookings.length > 0 ? endedBookings.map(bookingCard) : <EmptyPage icon="📅" title="අවලංගු වෙන්කිරීම් නැත" text="අවලංගු වූ හෝ ප්‍රතික්ෂේප වූ වෙන්කිරීම් මෙහි පෙන්වනු ඇත." />)}
+        {show('ended') && endedKind === 'bids' && (cancelledJobs.length > 0 ? cancelledJobs.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="අවලංගු ලංසු නැත" text="අවලංගු වූ ලංසු රැකියා මෙහි පෙන්වනු ඇත." />)}
+        {show('ended') && endedKind === 'sos' && <EmptyPage icon="🚨" title="අවලංගු SOS නැත" text="අවලංගු වූ SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත." />}
 
         {kind === 'done' && doneKind === 'sos' && sosRecords.length === 0 && (
-          <EmptyState icon="🚨" title="SOS සේවා නැත" text="සම්පූර්ණ කළ SOS සේවා මෙහි වාර්තා වේ." />
+          <EmptyPage inline icon="🚨" title="SOS සේවා නැත" text="සම්පූර්ණ කළ SOS සේවා මෙහි වාර්තා වේ." />
         )}
         {showDone('sos') && sosRecords.length > 0 && (
           <>
@@ -523,8 +534,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
         {show('done') && (
           <>
-        {showDone('direct') && doneBookings.map(bookingCard)}
+        {showDone('direct') && (doneBookings.length > 0 ? doneBookings.map(bookingCard) : <EmptyPage inline icon="📅" title="සම්පූර්ණ වෙන්කිරීම් නැත" text="අවසන් වූ වෙන්කිරීම් මෙහි පෙන්වනු ඇත." />)}
         {showDone('bids') && doneJobs.map(({ job, bid }) => bidCard(job, bid))}
+        {showDone('bids') && doneJobs.length === 0 && history.length === 0 && <EmptyPage inline icon="🤝" title="සම්පූර්ණ රැකියා නැත" text="අවසන් වූ රැකියා මෙහි පෙන්වනු ඇත." />}
         {showDone('bids') && history.map((w) => (
           <SwipeCard key={w.id} style={[styles.card, styles.cardDone, styles.edgeBid]} onOpen={() => setRecord({ kind: 'history', workshop: w })}>
           <Pressable style={styles.cardInner} onPress={() => setRecord({ kind: 'history', workshop: w })} accessibilityLabel={`Past job ${w.title ?? categoryInfo(w.categoryId).name}`}>

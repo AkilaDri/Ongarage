@@ -1,4 +1,4 @@
-import { EmptyState, LkPlate, MoneyText } from '@ongarage/shared';
+import { LkPlate, MoneyText } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
 import { garageForBid } from './GarageReviewsSheet';
@@ -8,6 +8,7 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { VehicleLine } from '@ongarage/shared';
 import { getThemeMode } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
+import { EmptyPage } from './EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -144,7 +145,7 @@ export const OwnerDetailView: React.FC<{
           </View>
         )}
         {j.bids.length === 0 ? (
-          <EmptyState icon="📥" title="තවම ලංසු නැත" text="ළඟම ගරාජවලට ඔබගේ රැකියාව පෙනේ; ලංසු ලැබුණු විට මෙහි පෙන්වයි." />
+          <EmptyPage inline icon="📥" title="තවම ලංසු නැත" text="ළඟම ගරාජවලට ඔබගේ රැකියාව පෙනේ; ලංසු ලැබුණු විට මෙහි පෙන්වයි." />
         ) : (
           <>
             <Text style={styles.countLabel} accessibilityRole="header">{accepted ? 'ඔබ තෝරා ගත් ලංසුව' : `ලංසු ${j.bids.length} ක් ලැබී ඇත · තෝරන්න`}</Text>

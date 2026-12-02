@@ -1,9 +1,10 @@
 import { OnChatIcon } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
+import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, Share } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ago, Colors, EmptyState, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
+import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
 import { useNotice } from '../../context/NoticeContext';
 import { useChat } from '../../context/ChatContext';
@@ -296,7 +297,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyState icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ වෝල් එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} />
+        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ වෝල් එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
         shown.map((p) => <PostCard key={p.id} post={p} now={now} />)
       )}

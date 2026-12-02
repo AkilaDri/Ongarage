@@ -1,6 +1,7 @@
+import { EmptyPage } from './EmptyPage';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, EmptyState, FONTS, RELATION_LABEL, RELATION_PRIVACY, RelationTag, categoryInfo, getThemeMode, relationLevel, themedStyles, MoneyText } from '@ongarage/shared';
+import { Colors, FONTS, RELATION_LABEL, RELATION_PRIVACY, RelationTag, categoryInfo, getThemeMode, relationLevel, themedStyles, MoneyText } from '@ongarage/shared';
 import { Sheet } from './Sheet';
 import { useWorkshops } from '../context/WorkshopContext';
 import { useVehicles } from '../context/VehiclesContext';
@@ -120,7 +121,7 @@ export const GarageHistorySheet: React.FC<{ visible: boolean; onClose: () => voi
       {running > 0 && <Text style={styles.running}>🔧 දැනට මෙම ගරාජය සමඟ පවතින රැකියා {running}</Text>}
       {cancelled > 0 && <Text style={styles.running}>✕ අවලංගු වූ / ප්‍රතික්ෂේප වූ වෙන්කිරීම් {cancelled}</Text>}
       {done.length === 0 ? (
-        <EmptyState icon="🧾" title="සම්පූර්ණ කළ රැකියා නැත" text="මෙම ගරාජය ඔබගේ රැකියාවක් අවසන් කළ විට එය මෙහි වාර්තා වේ." />
+        <EmptyPage inline icon="🧾" title="සම්පූර්ණ කළ රැකියා නැත" text="මෙම ගරාජය ඔබගේ රැකියාවක් අවසන් කළ විට එය මෙහි වාර්තා වේ." />
       ) : (
         done.map((w) => {
           const v = w.vehicleId ? findVehicle(w.vehicleId) : undefined;

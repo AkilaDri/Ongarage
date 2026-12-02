@@ -1,6 +1,7 @@
+import { EmptyPage } from './EmptyPage';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { categoryInfo, Colors, EmptyState, FONTS, getThemeMode, SERVICE_FLUIDS, SERVICE_KINDS, serviceReminder, themedStyles, vehicleIcon, type ServiceDetails, type Vehicle } from '@ongarage/shared';
+import { categoryInfo, Colors, FONTS, getThemeMode, SERVICE_FLUIDS, SERVICE_KINDS, serviceReminder, themedStyles, vehicleIcon, type ServiceDetails, type Vehicle } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { useSOSRecords } from '../context/SOSRecordsContext';
 import { pendingRepairsOf, usePendingRepairs } from '../context/PendingRepairsContext';
@@ -94,7 +95,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
         </View>
       )}
       {list.length === 0 && !inherited ? (
-        <EmptyState icon="🧾" title="සේවා වාර්තා නැත" text="ගරාජයක් මගින් මෙම වාහනයේ රැකියාවක් අවසන් කළ විට (ඔබගේ කේතයෙන් වසා දැමූ පසු) එහි වාර්තාව මෙහි එකතු වේ." />
+        <EmptyPage inline icon="🧾" title="සේවා වාර්තා නැත" text="ගරාජයක් මගින් මෙම වාහනයේ රැකියාවක් අවසන් කළ විට (ඔබගේ කේතයෙන් වසා දැමූ පසු) එහි වාර්තාව මෙහි එකතු වේ." />
       ) : (
         <>
           <View style={styles.summary}>

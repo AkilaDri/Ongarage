@@ -1,4 +1,4 @@
-import { EmptyState } from '@ongarage/shared';
+import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop, money, themedStyles } from '@ongarage/shared';
@@ -69,7 +69,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
     <>
       <View style={styles.panel}>
         {mine.length > 0 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {total.toLocaleString()}</Text>}
-        {mine.length === 0 && <EmptyState icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
+        {mine.length === 0 && <EmptyPage inline icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
         {cheapGroups.length > 0 && (
           <View style={styles.mixWrap} accessibilityLabel="Cheapest for every part">
             <Text style={styles.mixHead}>💰 හැම කොටසකටම අඩුම මිල</Text>

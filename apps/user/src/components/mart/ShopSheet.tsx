@@ -1,6 +1,7 @@
+import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, directionsUrl, EmptyState, GoogleMap, martDeals, MART_STOCK, SERVICE_CATEGORIES, type ShopListing } from '@ongarage/shared';
+import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, SERVICE_CATEGORIES, type ShopListing } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { shopReviews } from '../../constants/shopReviews';
 import { useUserLocation } from '../../context/LocationContext';
@@ -473,7 +474,7 @@ export const ShopSheet: React.FC<{ shop: ShopListing | null; onClose: () => void
               {reviews.map((r) => (
                 <ReviewCard key={r.id} review={r} />
               ))}
-              {reviews.length === 0 && <EmptyState icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
+              {reviews.length === 0 && <EmptyPage inline icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
             </>
           )}
         </View>

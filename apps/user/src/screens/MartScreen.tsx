@@ -14,7 +14,6 @@ import {
   availabilityAt,
   canonicalPartName,
   Colors,
-  EmptyState,
   FONTS,
   getThemeMode,
   dealFor,
@@ -71,7 +70,8 @@ import { flyTo } from '../utils/fly';
 import { MartBandHeader } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
-import { BidsEmpty, SortChipIcon } from './BidsScreen';
+import { SortChipIcon } from './BidsScreen';
+import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
 import { EditPostSheet } from '../components/mart/EditPostSheet';
 import { FeedRecordSheet } from '../components/mart/FeedRecordSheet';
 import { ClipboardLineIcon, FilterChips, ReceiptLineIcon, ScheduleLineIcon, groupByBatch, requestTabOf, type RequestTab } from '@ongarage/shared';
@@ -576,7 +576,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [styles.reqBodyEmpty, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [styles.reqBodyEmpty, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Parts a garage is waiting for come first, among what is still going. */}
         {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} />}
 
@@ -726,7 +726,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             </View>
             <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — ඔබ තෝරන ක්‍රමයට පමණි.</Text>
             {shops.length === 0 ? (
-              <EmptyState icon="🔩" title="ළඟ වෙළඳසැල් නැත" text={widerRing ? 'පරාසය විශාල කර බලන්න.' : 'වෙළඳසැල් හමු නොවීය.'} />
+              <EmptyPage inline icon="🔩" title="ළඟ වෙළඳසැල් නැත" text={widerRing ? 'පරාසය විශාල කර බලන්න.' : 'වෙළඳසැල් හමු නොවීය.'} link={widerRing ? { label: 'පරාසය විශාල කරන්න ›', onPress: () => setRing(widerRing) } : undefined} />
             ) : (
               shops.map((s) => <ShopCard material key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />)
             )}
@@ -775,7 +775,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             const next = reqTab !== 'expired' ? elsewhere : undefined;
             // The Bids empty tab itself: no card, the message in the middle of the page.
             return (
-              <BidsEmpty
+              <EmptyPage
                 icon={empty.icon}
                 title={empty.title}
                 text={empty.text}
@@ -802,9 +802,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             empty={
               ordersHaveContent ? null : orderKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
                 // The chip is hiding orders of the other kind: say so, and offer the way to them.
-                <BidsEmpty {...ORDERS_EMPTY[orderTab]} title={`“${ORDER_CHIPS.find((c) => c.id === orderKind)!.label}” යටතේ ඇණවුම් නැත`} text={'මේ ටැබයේ වෙනත් ඇණවුම් ඇත.'} link={{ label: 'සියල්ල බලන්න ›', onPress: () => setOrderKind('all') }} />
+                <EmptyPage {...ORDERS_EMPTY[orderTab]} title={`“${ORDER_CHIPS.find((c) => c.id === orderKind)!.label}” යටතේ ඇණවුම් නැත`} text={'මේ ටැබයේ වෙනත් ඇණවුම් ඇත.'} link={{ label: 'සියල්ල බලන්න ›', onPress: () => setOrderKind('all') }} />
               ) : (
-                <BidsEmpty {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />
+                <EmptyPage {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />
               )
             }
           />
@@ -935,7 +935,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                 </Pressable>
               );
             })}
-            {publishedStock.length === 0 && <EmptyState icon="🧰" title="පළ කළ තොගයක් නැත" text="මෙම පරාසයේ වෙළඳසැල් දැනට පළ කර ඇති කොටස් නැත." />}
+            {publishedStock.length === 0 && <EmptyPage inline icon="🧰" title="පළ කළ තොගයක් නැත" text="මෙම පරාසයේ වෙළඳසැල් දැනට පළ කර ඇති කොටස් නැත." />}
           </ScrollView>
         </View>
       </Modal>
@@ -980,8 +980,6 @@ const styles = themedStyles(() =>
     // Day theme: the wall sits on a light grey so each white post stands apart from the page (dark theme keeps its own surfaces).
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
-    // The same space as the empty tab on Bids (whose sheet starts 10px below the band and stops above the bottom bar), so both messages sit at the same height.
-    reqBodyEmpty: { flexGrow: 1, paddingBottom: 144 },
     reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
     pinned: { zIndex: 5, paddingTop: 12, paddingBottom: 10, gap: 10, backgroundColor: pageBg() },

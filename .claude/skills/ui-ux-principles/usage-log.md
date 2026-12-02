@@ -13,6 +13,12 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app · one empty state everywhere
+- Principles used: UPD 035 and C5 (the Bids empty tab everywhere), C14 (the empty state names the next step with a link or button where one exists), C2 (no card around a message).
+
+## 2026-12-02 · Owner app OnMart Orders · step 4 (checks)
+- Checked on screen at phone size: an expired hold, a rejected and a returned part, delivery to a garage, the fitting-garage button, the job chip and the folding header. No new principle needed.
+
 ## 2026-12-02 · Owner app OnMart · shop profile as the garage profile (all shop entry points)
 - Principles used: UPD 035 and C5 (ShopSheet now uses GarageReviewsSheet's frame, styles, tabs overview / info / media / reviews and five-action row), C1 (the profile is a tab, not a text link to a second sheet), C2 (one profile, the second "full details" sheet removed), C6 (footer: ghost "විමසීම" and the primary parts request), UPD 067 (picked-parts count sits in the primary button).
 - Core missing: none. Trade-off: the in-page parts menu became a stock search button (C3 recognition kept in the search sheet). Reviews are mock data (user chose option 1).

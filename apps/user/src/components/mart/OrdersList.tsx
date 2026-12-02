@@ -1,9 +1,10 @@
 import { elevation1, outline } from '../../utils/material';
+import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TxnTag } from '../TxnTag';
 import { openFittingJob } from '../../utils/fittingBridge';
-import { ActionButton, ago, getThemeMode, Colors, countdown, directionsUrl, EmptyState, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow } from '@ongarage/shared';
+import { ActionButton, ago, getThemeMode, Colors, countdown, directionsUrl, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow } from '@ongarage/shared';
 import { ACTIVE_STAGES, useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from './CounterSheet';
@@ -60,7 +61,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
 
   // The Orders page keeps this component (and its open windows) while a tab is empty, as an order moves between tabs.
   if (purchases.length === 0 && !show) {
-    return compact ? null : <EmptyState icon="🛍️" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක පිළිතුරක් “වෙන් කර ගන්න” ඔබන විට ඇණවුම මෙහි පෙන්වයි." />;
+    return compact ? null : <EmptyPage inline icon="🛍️" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක පිළිතුරක් “වෙන් කර ගන්න” ඔබන විට ඇණවුම මෙහි පෙන්වයි." />;
   }
 
   // The full record of one order: where it stands, the code to show at the counter, calls and directions, the warranty, rating and return.

@@ -588,7 +588,7 @@ function AppShell() {
               onHeaderVisibilityChange={onBidsHeaderVisible}
             />
           ) : activeTab === 'activity' ? (
-            <ActivityScreen onPickTime={setBookingJobId} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} onOpenMart={() => setActiveTab('mart')} onOpenBids={() => setActiveTab('bids')} onBookAgain={(b) => setSelectedService(categoryInfo(b.categoryId))} />
+            <ActivityScreen onPickTime={setBookingJobId} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} onOpenMart={() => setActiveTab('mart')} onOpenBids={() => setActiveTab('bids')} onOpenHome={() => setActiveTab('home')} onBookAgain={(b) => setSelectedService(categoryInfo(b.categoryId))} />
           ) : activeTab === 'mart' ? (
             <MartScreen
               activeVehicle={selectedVehicle}
