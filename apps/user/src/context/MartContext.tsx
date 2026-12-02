@@ -31,6 +31,8 @@ import {
   type JobPartsRef,
   type MartAudience,
   type PartBrief,
+  type PartType,
+  type PartVehicle,
   type PartEnquiry,
   type PartPurchase,
   type PartsMessage,
@@ -48,6 +50,7 @@ import {
   type AttentionCounts,
   type AttentionKind,
 } from '@ongarage/shared';
+import { DEFAULT_COORDS } from '../constants/mockData';
 import { useNotice } from './NoticeContext';
 import { useProfile } from './ProfileContext';
 import { useUserLocation } from './LocationContext';
@@ -258,14 +261,59 @@ const shopReply = (offer: ShopOffer | undefined, quick?: PartsQuickAsk): string 
   }
 };
 
+const DEMO_PREMIO: PartVehicle = { name: 'Premio', plate: 'CAD-8821', type: 'Sedan', make: 'Toyota', model: 'Premio', chassisNo: 'JMBF05090D6226789', engineNo: '3AZFE-2235601' };
+const DEMO_ALTO: PartVehicle = { name: 'Alto K6A', plate: 'KV-4412', type: 'Hatchback', make: 'Suzuki', model: 'Alto K6A', chassisNo: 'MA3FG50P8KF123456', engineNo: 'F6A-1234567' };
+
+/**
+ * Demo requests so the Requests tab is not empty on first open (the same idea as the seeded Bids jobs): two with shop offers
+ * (Received), two still waiting for shops (Pending) and one that ran out (Expired). Offers are built by the same rules as live ones.
+ */
+const seedRequests = (now: number): { enquiries: MartEnquiry[]; offers: ShopOffer[] } => {
+  const enquiries: MartEnquiry[] = [];
+  const offers: ShopOffer[] = [];
+  const add = (
+    id: string,
+    part: { name: string; partType: PartType; vehicle: PartVehicle },
+    t: { createdAt: number; quoteUntil: number; asked: string[]; searching: boolean; offerFrom?: string[] }
+  ) => {
+    const brief: PartBrief = { id: `${id}-brief`, name: part.name, qty: 1, partType: part.partType, vehicle: part.vehicle };
+    const enquiry: PartEnquiry = {
+      id,
+      buyer: { name: 'වාහන හිමිකරු' },
+      briefs: [brief],
+      audience: 'shops',
+      ring: 'nearby',
+      coords: DEFAULT_COORDS,
+      createdAt: t.createdAt,
+      quoteUntil: t.quoteUntil,
+      status: 'open',
+    };
+    enquiries.push({ enquiry, askedShopIds: t.asked, searching: t.searching });
+    for (const shopId of t.offerFrom ?? []) {
+      const shop = MART_SHOPS.find((s) => s.id === shopId);
+      if (shop) offers.push(makeOffer(enquiry, brief, shop));
+    }
+  };
+  // Received: a shop has the part.
+  add('pe-seed-1', { name: 'Brake pads (front)', partType: 'OEM', vehicle: DEMO_PREMIO }, { createdAt: now - 12 * MIN, quoteUntil: now + 2 * DAY, asked: ['ps1', 'ps2', 'ps3', 'ps4'], searching: false, offerFrom: ['ps1', 'ps4', 'ps3'] });
+  add('pe-seed-2', { name: 'Alternator', partType: 'Recon', vehicle: DEMO_ALTO }, { createdAt: now - 25 * MIN, quoteUntil: now + 2 * DAY, asked: ['ps2', 'ps3', 'ps5'], searching: false, offerFrom: ['ps3', 'ps2'] });
+  // Pending: still waiting for the shops to answer.
+  add('pe-seed-3', { name: 'Timing belt', partType: 'Genuine', vehicle: DEMO_PREMIO }, { createdAt: now - 4 * MIN, quoteUntil: now + 3 * DAY, asked: ['ps1', 'ps4'], searching: true });
+  add('pe-seed-4', { name: 'Battery 12V 45Ah', partType: 'OEM', vehicle: DEMO_ALTO }, { createdAt: now - 9 * MIN, quoteUntil: now + 3 * DAY, asked: ['ps2', 'ps5'], searching: true });
+  // Expired: out of time with nothing reserved.
+  add('pe-seed-5', { name: 'Headlamp (left)', partType: 'OEM', vehicle: DEMO_ALTO }, { createdAt: now - 4 * DAY, quoteUntil: now - DAY, asked: ['ps1', 'ps2', 'ps3'], searching: false });
+  return { enquiries, offers };
+};
+
 export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { notify } = useNotice();
   const { fullName } = useProfile();
   const { coords } = useUserLocation();
   const { markPartBought, unmarkPartBought } = useWorkshops();
-  const [enquiries, setEnquiries] = useState<MartEnquiry[]>([]);
+  const [seed] = useState(() => seedRequests(Date.now()));
+  const [enquiries, setEnquiries] = useState<MartEnquiry[]>(seed.enquiries);
   const enquirySeq = useRef(0);
-  const [offers, setOffers] = useState<ShopOffer[]>([]);
+  const [offers, setOffers] = useState<ShopOffer[]>(seed.offers);
   const [purchases, setPurchases] = useState<MartPurchase[]>([]);
   const [threads, setThreads] = useState<PartsThread[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
