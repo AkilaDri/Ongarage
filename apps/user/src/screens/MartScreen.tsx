@@ -299,6 +299,26 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   });
   const reqCounts: Record<RequestTab, number> = { received: 0, pending: 0, expired: 0 };
   for (const r of requests) if (r.tab !== 'orders') reqCounts[r.tab] += 1;
+  // Coming to Requests or Orders from another page opens the first tab that has something in it (not the one last used), unless the move itself chose a tab
+  // (a request just sent opens on Pending, a finished one hands over to Orders).
+  const forcedTab = useRef(0);
+  const forceTab = () => {
+    forcedTab.current = Date.now();
+  };
+  useEffect(() => {
+    if (Date.now() - forcedTab.current < 2500) return;
+    if (segment === 'mine') {
+      const first = (['received', 'pending', 'expired'] as const).find((t) => reqCounts[t] > 0);
+      if (first) setReqTab(first);
+    } else if (segment === 'orders') {
+      const has = (t: OrderTab) => (t === 'current' && jobPartsToBuy.length > 0) || purchases.some((p) => orderTabOf(p.stage) === t);
+      const first = (['current', 'done', 'ended'] as const).find(has);
+      if (first) setOrderTab(first);
+      setOrderKind('all');
+    }
+    // Only when the page is entered: what happens on it afterwards must not move the tab.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [segment]);
   // When that happens while the owner is looking at Requests, they are taken to Orders, where the code and the way to the shop are.
   const gone = requests.filter((r) => r.tab === 'orders').map((r) => r.key).join(',');
   const goneBefore = useRef(gone);
@@ -306,6 +326,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     const before = goneBefore.current.split(',');
     goneBefore.current = gone;
     if (segment === 'mine' && gone.split(',').some((k) => k && !before.includes(k))) {
+      forceTab();
       setOrderTab('current');
       setOrderKind('all');
       onSegmentChange('orders');
@@ -796,6 +817,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             show={(p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)}
             onChooseShop={(enquiryId) => {
               const there = requests.find((r) => r.items.some((m) => m.enquiry.id === enquiryId))?.tab;
+              forceTab();
               setReqTab(there && there !== 'orders' ? there : 'received');
               setSegment('mine');
             }}
@@ -942,7 +964,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       <ReserveSheet offer={reserving?.offer ?? null} brief={reserving?.brief ?? null} jobRef={reserving?.jobRef} onClose={() => setReserving(null)} onReserved={() => setSegment('orders')} />
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
       <FeedRecordSheet />
-      <KitSheet kit={kit} vehicleId={activeVehicle} onClose={() => setKit(null)} onSent={() => { setReqTab('pending'); setSegment('mine'); }} />
+      <KitSheet kit={kit} vehicleId={activeVehicle} onClose={() => setKit(null)} onSent={() => { forceTab(); setReqTab('pending'); setSegment('mine'); }} />
       <EnquirySheet
         visible={composer.open}
         vehicleId={activeVehicle}
@@ -950,6 +972,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         onClose={() => setComposer((c) => ({ ...c, open: false }))}
         onSent={(_id, audience) => {
           // A new request has no answer yet: Requests opens on Pending, as Bids does after a job is posted.
+          forceTab();
           setReqTab('pending');
           setSegment(audience === 'wall' ? 'wall' : 'mine');
         }}
