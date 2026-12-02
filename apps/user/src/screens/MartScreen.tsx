@@ -251,6 +251,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   }, [segment]);
   const previousScrollY = useRef(0);
   const [mapOpen, setMapOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const toTop = () => {
     previousScrollY.current = 0;
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -634,26 +635,37 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               )}
               {/* Parts a garage is waiting for come before any shopping. */}
               <JobPartsToBuy onBuy={buyForJob} />
-              <View style={styles.searchRow}>
+              {/* One pill: the search, and the map as its own button at the end (a place is the other way to look for a shop). */}
+              <View style={[styles.searchBar, searchFocused && styles.searchBarOn]}>
+                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={searchFocused ? '#1e3a8a' : Colors.textMuted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                  <Path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3" />
+                </Svg>
                 <TextInput
-                  style={styles.search}
+                  style={styles.searchInput}
                   value={query}
                   onChangeText={(value) => {
                     setQuery(value);
                     if (!value.trim()) setCategory(null);
                     if (value.trim() && !searching) toTop();
                   }}
-                  placeholder={`🔍 අවශ්‍ය කොටස? ${SEARCH_EXAMPLES[Math.floor(now / 3000) % SEARCH_EXAMPLES.length]}`}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setSearchFocused(false)}
+                  placeholder={`අවශ්‍ය කොටස? ${SEARCH_EXAMPLES[Math.floor(now / 3000) % SEARCH_EXAMPLES.length]}`}
                   placeholderTextColor={Colors.textMuted}
                   accessibilityLabel="Search parts"
                 />
                 {searching && (
-                  <Pressable style={styles.clear} onPress={clearSearch} accessibilityLabel="Clear search">
-                    <Text style={styles.clearText}>✕</Text>
+                  <Pressable style={styles.clear} onPress={clearSearch} hitSlop={6} accessibilityRole="button" accessibilityLabel="Clear search">
+                    <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={Colors.textMuted} strokeWidth={3} strokeLinecap="round">
+                      <Path d="M6 6l12 12M18 6L6 18" />
+                    </Svg>
                   </Pressable>
                 )}
-                <Pressable style={styles.mapButton} onPress={() => setMapOpen(true)} accessibilityLabel="Show map">
-                  <Text style={styles.mapButtonText}>📍 මැප්</Text>
+                <Pressable style={({ pressed }) => [styles.mapButton, pressed && { opacity: 0.85 }]} onPress={() => setMapOpen(true)} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="button" accessibilityLabel="Show map">
+                  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                    <Path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11zM12 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
+                  </Svg>
+                  <Text style={styles.mapButtonText}>මැප්</Text>
                 </Pressable>
               </View>
               {!searching && <PartTiles categories={partCategoriesFor(car.type, car.fuelType)} vehicleType={car.type} onSelect={openGroup} />}
@@ -1009,6 +1021,13 @@ const styles = themedStyles(() =>
     stickyBar: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
     stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.
+    searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 56, marginTop: 6, paddingLeft: 18, paddingRight: 8, borderRadius: 28, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e3e8f2', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.12, shadowRadius: 16, elevation: 4 },
+    searchBarOn: { borderColor: '#1e3a8a', shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
+    searchInput: { flex: 1, minWidth: 0, height: 52, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
+    mapButton: { height: 40, minWidth: 76, paddingHorizontal: 14, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#1e3a8a' },
+    mapButtonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    clear: { width: 28, height: 28, borderRadius: 14, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
     shopPage: { backgroundColor: pageBg() },
     // Full width inside the padded list.
     topWrap: { marginHorizontal: -6, marginTop: -6 },
@@ -1027,10 +1046,6 @@ const styles = themedStyles(() =>
     reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
     pinned: { zIndex: 5, paddingTop: 12, paddingBottom: 10, gap: 10, backgroundColor: pageBg() },
-    searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-    search: { flex: 1, minWidth: 0, height: 52, paddingHorizontal: 16, paddingRight: 42, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, ...elevation1() },
-    mapButton: { minHeight: 52, paddingHorizontal: 12, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    mapButtonText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     categoryHeading: { paddingHorizontal: 18, marginBottom: -5, fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     ownerMarker: { position: 'absolute', width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#ffffff', backgroundColor: '#2589f5', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
     ownerMarkerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#ffffff' },
@@ -1040,8 +1055,6 @@ const styles = themedStyles(() =>
     stockButton: { paddingHorizontal: 12, height: 34, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     stockButtonText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     sheetBody: { paddingHorizontal: 6, paddingTop: 6, gap: 12, paddingBottom: 110 },
-    clear: { position: 'absolute', right: 86, width: 26, height: 26, borderRadius: 13, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
-    clearText: { fontSize: 11, color: Colors.textMuted },
     body: { paddingHorizontal: 6, paddingTop: 8, gap: 12, paddingBottom: 110 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
