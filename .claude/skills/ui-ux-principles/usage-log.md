@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app job details · cards / rows switch beside the time chip
+- Principles used: C5 and UPD 035 (the Bids hamburger and rows), C3 and UX 24 (one line per bid to compare), C1 (a visible 40px control), C2 (request details already show rows, so no switch there).
+
 ## 2026-12-02 · Owner app OnMart Requests · a quotation opens the garage-style profile
 - Principles used: UPD 035 and C5 (the bid view's frame, tabs and styles from the Bids benchmark), C10 (the offer's price and terms in a receipt-style block at the top), C6 and UPD 069 (Add to cart in the accept button's place, the lowest offer in green), UPD 099 (price, then terms, then profile), C1 (the cart state shows on the button).
 - Core missing: none.

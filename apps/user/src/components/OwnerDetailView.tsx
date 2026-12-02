@@ -36,7 +36,7 @@ import { useWorkshops } from '../context/WorkshopContext';
 import { WorkshopTracker } from './workshop/WorkshopTracker';
 import { useUserLocation } from '../context/LocationContext';
 import { sparePartLabel } from '../constants/labels';
-import { CountLabel, DetailFrame, SubjectCard, TimeChip, useDetailFade } from './DetailFrame';
+import { CountLabel, DetailFrame, RowsToggle, SubjectCard, TimeChip, TimeRow, useDetailFade } from './DetailFrame';
 import { ChatButton } from './ChatButton';
 import { CompletedRecord } from './CompletedRecord';
 import { TxnTag } from './TxnTag';
@@ -86,6 +86,7 @@ export const OwnerDetailView: React.FC<{
   const { mounted, fade } = useDetailFade(targetKey);
 
   const [showOthers, setShowOthers] = useState(false);
+  const [rowsView, setRowsView] = useState(false);
   // Each time the view opens, the other bids start folded.
   useEffect(() => {
     if (!mounted) setShowOthers(false);
@@ -126,7 +127,9 @@ export const OwnerDetailView: React.FC<{
     return (
       <>
         {!j.acceptedBidId && (
-          <TimeChip label="Time left for bids" urgent={!open || left < 3600000} text={open ? `⏱️ ${countdown(left)} ඉතිරියි` : '⏱️ ලංසු කාලය අවසන්'} />
+          <TimeRow right={j.bids.length > 1 ? <RowsToggle on={rowsView} onPress={() => setRowsView((v) => !v)} what="bids" /> : undefined}>
+            <TimeChip label="Time left for bids" urgent={!open || left < 3600000} text={open ? `⏱️ ${countdown(left)} ඉතිරියි` : '⏱️ ලංසු කාලය අවසන්'} />
+          </TimeRow>
         )}
         {j.bids.length === 0 ? (
           <EmptyPage inline icon="📥" title="තවම ලංසු නැත" text="ළඟම ගරාජවලට ඔබගේ රැකියාව පෙනේ; ලංසු ලැබුණු විට මෙහි පෙන්වයි." />
@@ -137,6 +140,22 @@ export const OwnerDetailView: React.FC<{
               const isAccepted = b.id === j.acceptedBidId;
               const isLowest = b.id === lowest;
               const garage = garageForBid(b);
+              // Rows: one line each (name, rating and distance, the price as the accept button), as on the Bids page.
+              if (rowsView && !j.acceptedBidId) {
+                return (
+                  <View key={b.id} style={[styles.bidRow, isLowest && styles.bidRowLowest]} accessibilityLabel={`${b.garageName} bid`}>
+                    <View style={styles.flex1}>
+                      <Text style={styles.bidRowName} numberOfLines={2}>{b.garageName}</Text>
+                      <Text style={styles.bidRowSub} numberOfLines={1}>★ {b.rating.toFixed(1)} ({b.reviews}) · {b.distanceKm} km{isLowest && j.bids.length > 1 ? ' · 💰 අඩුම' : ''}</Text>
+                    </View>
+                    {onAcceptBid && (
+                      <Pressable style={[styles.bidRowPrice, isLowest && styles.bidRowPriceLowest]} onPress={close(() => onAcceptBid(j, b))} accessibilityRole="button" accessibilityLabel={`Accept the bid of ${b.garageName} for ${money(b.price)}`}>
+                        <Text style={styles.bidRowPriceText}>{money(b.price)}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                );
+              }
               return (
                 <View key={b.id} style={[styles.bidCard, (isAccepted || (!j.acceptedBidId && isLowest)) && styles.bidCardBest, !!accepted && !isAccepted && styles.dim]}>
                   <View style={styles.bidHead}>
@@ -485,6 +504,13 @@ const styles = themedStyles(() =>
     lowTagText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#15803d' },
     facts: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     meta: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    bidRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
+    bidRowLowest: { borderColor: Colors.success },
+    bidRowName: { fontSize: 14.5, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    bidRowSub: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
+    bidRowPrice: { minWidth: 104, height: 40, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: '#1e3a8a' },
+    bidRowPriceLowest: { backgroundColor: '#188038' },
+    bidRowPriceText: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.titleBold, color: '#ffffff' },
     moreLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
     moreLinkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     mapRound: { borderRadius: 22, overflow: 'hidden' },

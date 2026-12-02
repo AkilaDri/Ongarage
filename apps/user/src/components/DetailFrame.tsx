@@ -100,6 +100,21 @@ export const TimeChip: React.FC<{ text: string; urgent?: boolean; label: string 
   </View>
 );
 
+/** The time chip with a control at the right end of its line (the cards / rows switch of a list below). */
+export const TimeRow: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
+  <View style={styles.timeRow}>
+    {children}
+    {right}
+  </View>
+);
+
+/** The cards / rows switch, as the hamburger on the Bids page: rows fold each answer to one line so the owner can compare and pick. */
+export const RowsToggle: React.FC<{ on: boolean; onPress: () => void; what: string }> = ({ on, onPress, what }) => (
+  <Pressable style={styles.rowsBtn} onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? `Show the ${what} in the details as cards` : `Show the ${what} in the details as rows`}>
+    <Text style={styles.rowsGlyph}>{on ? '▤' : '☰'}</Text>
+  </Pressable>
+);
+
 /** The plain line above a list: how many there are, and what to do. */
 export const CountLabel: React.FC<{ text: string }> = ({ text }) => (
   <Text style={styles.countLabel} accessibilityRole="header">
@@ -128,6 +143,9 @@ const styles = themedStyles(() =>
     vehicleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     vehicleName: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     chip: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    rowsBtn: { width: 40, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
+    rowsGlyph: { fontSize: 20, lineHeight: 24, color: Colors.textMain },
     chipRed: { backgroundColor: 'rgba(239, 68, 68, 0.14)' },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     chipTextRed: { color: '#b91c1c' },
