@@ -11,6 +11,7 @@ import { CounterSheet } from './CounterSheet';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 import { OrderPickupCard, orderKeyOf } from './OrderPickupCard';
 import { OrderRecordCard } from './OrderRecordCard';
+import { OrderDetailView } from './OrderDetailView';
 import { openMartSegment } from '../../utils/martBridge';
 import { Sheet } from '../Sheet';
 
@@ -64,137 +65,6 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
     return compact ? null : <EmptyPage inline icon="🛍️" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක පිළිතුරක් “වෙන් කර ගන්න” ඔබන විට ඇණවුම මෙහි පෙන්වයි." />;
   }
 
-  // The full record of one order: where it stands, the code to show at the counter, calls and directions, the warranty, rating and return.
-  const detailBody = (p: MartPurchase) => {
-    const o = p.offer;
-    const del = p.purchase.fulfilment === 'delivery';
-    const steps = del ? DELIVERY_STEPS : PICKUP_STEPS;
-    const step = steps.findIndex((x) => x.id === p.stage);
-    const active = ACTIVE_STAGES.includes(p.stage);
-    const left = p.purchase.reservedUntil - now;
-    const shop = martShop(o.shop.id);
-    const failed = p.stage === 'rejected' || p.stage === 'released' || p.stage === 'returned';
-    const canReturn = p.stage === 'bought' && (p.purchase.returnBy ?? 0) > now;
-    return (
-      <>
-        <View style={styles.record}>
-          <Text style={styles.sub}>වෙළඳසැල: {o.shop.name}</Text>
-          <Text style={styles.sub}>
-            {o.partType} · ×{o.qty} · {o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}
-          </Text>
-          <Text style={styles.sub}>ඇණවුම් කළේ {ago(now - p.createdAt)} · {del ? (p.delivery?.toGarage ? `${p.delivery.toGarage} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}</Text>
-          <TxnTag kind="ORD" source={p.purchase.id} />
-        </View>
-        {!failed && (
-          <View style={styles.steps}>
-            {steps.map((x, i) => (
-              <View key={x.id} style={styles.step}>
-                <View style={[styles.dot, i <= step && styles.dotDone]} />
-                <Text style={[styles.stepText, i <= step && { color: Colors.textMain }]}>{x.label}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-        {!!p.purchase.jobRef && (
-          <Text style={styles.ref}>🤝 {p.purchase.jobRef.garage.name} නිර්දේශ කළා — ඔබ මිලදී ගත් විට ගරාජයට දැනුම් දෙයි</Text>
-        )}
-
-        {(p.stage === 'reserved' || p.stage === 'ready') && !del && (
-          <>
-            <Text style={[styles.hold, left <= 0 && { color: Colors.errorText }]}>{left > 0 ? `🔒 ${countdown(left)} ඉතිරියි — කවුන්ටරයේ තබා ගනී` : '⌛ තබා ගන්නා කාලය ඉකුත් විය — වෙළඳසැල හා සම්බන්ධ වන්න'}</Text>
-            <PurchaseCode code={p.purchase.code} size={150} />
-            <View style={styles.actions}>
-              <Pressable style={styles.action} onPress={() => Linking.openURL(`tel:${o.shop.phone.replace(/\s/g, '')}`)} accessibilityLabel="Call shop">
-                <Text style={styles.actionText}>📞 අමතන්න</Text>
-              </Pressable>
-              {!!shop && (
-                <Pressable style={styles.action} onPress={() => Linking.openURL(directionsUrl(shop.coords, coords))} accessibilityLabel="Directions to shop">
-                  <Text style={styles.actionText}>🧭 මාර්ගය</Text>
-                </Pressable>
-              )}
-              <Pressable style={styles.action} onPress={() => setThread({ enquiryId: p.purchase.enquiryId ?? o.enquiryId, shop: o.shop })} accessibilityLabel="Message shop">
-                <Text style={styles.actionText}>💬 පණිවිඩය</Text>
-              </Pressable>
-            </View>
-            {p.stage === 'ready' ? (
-              <ActionButton label="කවුන්ටරයේ ඇත — කොටස පරීක්ෂා කරන්න" icon="🔍" variant="success" compact onPress={() => setInspect(p)} />
-            ) : (
-              <Text style={styles.sub}>⏳ වෙළඳසැල කොටස ඇසුරුම් කරමින් — සූදානම් වූ විට දැනුම් දෙයි.</Text>
-            )}
-            <Pressable
-              onPress={() => {
-                // Cancelling is asked first: the shop may give the part to someone else.
-                setOpen(null);
-                setCancelling(p);
-              }}
-              hitSlop={6}
-              accessibilityLabel="Cancel reservation"
-            >
-              <Text style={styles.cancel}>වෙන් කිරීම අවලංගු කරන්න</Text>
-            </Pressable>
-          </>
-        )}
-
-        {p.stage === 'dispatched' && p.delivery && (
-          <View style={styles.rowBetween}>
-            <Text style={[styles.sub, styles.flex1]}>
-              🛵 {p.delivery.rider.name} · {p.delivery.courier ?? 'වෙළඳසැලේ රියදුරු'} · මිනි. {Math.max(0, Math.round((p.delivery.etaAt - now) / 60000))}කින්
-            </Text>
-            <Pressable style={styles.action} onPress={() => Linking.openURL(`tel:${p.delivery!.rider.phone}`)}>
-              <Text style={styles.actionText}>📞 රියදුරු</Text>
-            </Pressable>
-          </View>
-        )}
-        {p.stage === 'arrived' && (
-          <>
-            <Text style={styles.hold}>🚪 රියදුරු දොරකඩ — කොටස පරීක්ෂා කර ගෙවන්න{p.delivery?.fee ? ` (බෙදාහැරීම LKR ${p.delivery.fee.toLocaleString()})` : ''}</Text>
-            <ActionButton label="කොටස පරීක්ෂා කරන්න" icon="🔍" variant="success" compact onPress={() => setInspect(p)} />
-          </>
-        )}
-
-        {p.stage === 'bought' && (
-          <>
-            <View style={styles.warranty}>
-              <Text style={styles.warrantyTitle}>🛡️ {p.warrantyUntil ? `වගකීම ${formatDate(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}</Text>
-              <Text style={styles.sub}>
-                බිල්පත {p.purchase.invoiceNo} · මිලදී ගත්තේ {formatDate(p.purchase.boughtAt!)}
-                {canReturn ? ` · ආපසු දීමට ${formatDate(p.purchase.returnBy!)} දක්වා` : ''}
-              </Text>
-            </View>
-            <ActionButton label="සවි කිරීමට ගරාජයක් සොයන්න" icon="🔩" variant="ghost" compact onPress={() => openFittingJob(p.brief.name)} />
-            {p.rating ? (
-              <Text style={styles.stars}>
-                ඔබගේ ශ්‍රේණිය: {'★'.repeat(p.rating.stars)}
-                {'☆'.repeat(5 - p.rating.stars)}
-              </Text>
-            ) : (
-              <View style={styles.rateRow}>
-                <Text style={styles.sub}>වෙළඳසැලට ශ්‍රේණි දෙන්න:</Text>
-                <View style={styles.starRow}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Pressable key={n} onPress={() => rate(p.purchase.id, n)} hitSlop={4} accessibilityLabel={`Rate ${n} stars`}>
-                      <Text style={styles.star}>☆</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            )}
-            {canReturn && (
-              <Pressable onPress={() => setReturning(p)} hitSlop={6} accessibilityLabel="Return the part">
-                <Text style={styles.cancel}>කොටස ආපසු දෙන්න</Text>
-              </Pressable>
-            )}
-          </>
-        )}
-
-        {p.stage === 'rejected' && <Text style={styles.fail}>↩️ ප්‍රතික්ෂේප කළා — {p.purchase.rejectedReason}. ඔබ ගෙවූයේ නැත.</Text>}
-        {p.stage === 'released' && <Text style={styles.fail}>🔓 වෙන් කිරීම අවසන් විය</Text>}
-        {p.stage === 'returned' && <Text style={styles.fail}>↩️ ආපසු දුන්නා — {p.returnReason}</Text>}
-        {active && p.stage === 'dispatched' && <Text style={styles.sub}>දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>}
-      </>
-    );
-  };
-
   return (
     <>
       {compact && <Text style={styles.heading}>OnMart කොටස් ඇණවුම්</Text>}
@@ -232,12 +102,20 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
         );
       })}
       {!!show && listed.length === 0 && empty}
-      <Sheet visible={!!open} title={purchases.find((x) => x.purchase.id === open)?.brief.name ?? ''} subtitle={purchases.find((x) => x.purchase.id === open)?.offer.shop.name} onClose={() => setOpen(null)}>
-        {(() => {
-          const cur = purchases.find((x) => x.purchase.id === open);
-          return cur ? detailBody(cur) : null;
-        })()}
-      </Sheet>
+      <OrderDetailView
+        order={purchases.find((x) => x.purchase.id === open) ?? null}
+        now={now}
+        onClose={() => setOpen(null)}
+        onInspect={setInspect}
+        onChat={(x) => setThread({ enquiryId: x.purchase.enquiryId ?? x.offer.enquiryId, shop: x.offer.shop })}
+        onCancel={(x) => {
+          // Cancelling is asked first: the shop may give the part to someone else.
+          setOpen(null);
+          setCancelling(x);
+        }}
+        onReturn={setReturning}
+        onFit={(x) => openFittingJob(x.brief.name)}
+      />
       {(() => {
         // (The list holds the newest first; the parts read in the order they were reserved, as on the card.)
         const parts = codeKey ? purchases.filter((p) => orderKeyOf(p) === codeKey && (p.stage === 'reserved' || p.stage === 'ready')).reverse() : [];

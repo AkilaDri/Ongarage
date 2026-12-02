@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Linking, Pressable, Text, TextInput, View } from 'react-native';
-import { ActionButton, ago, cartLeftMin, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, getAi, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SUGGEST_MIN_CONFIDENCE, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { ActionButton, ago, cartLeftMin, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -28,23 +28,22 @@ export const BasketRequestCard: React.FC<{
   onWindow?: (open: boolean) => void;
   onEdit: (prefill: EnquiryPrefill) => void;
   onResent: (wallOnly: boolean) => void;
-}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, rows }) => {
+  /** Opens the request's details (a full-screen view). */
+  onOpenDetails: () => void;
+}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows }) => {
   const { offers, purchases, cart, addToCart, removeFromCart, askShops, postToWall, searchWithin, cancelEnquiry, createBatch } = useMart();
   // In the order the parts were asked (the list of requests holds the newest first).
   const items = [...unordered].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
   const user = useUserLocation();
   const { vehicles } = useVehicles();
-  const [partId, setPartId] = useState<string | null>(null);
   const [shopId, setShopId] = useState<string | null>(null);
   const [codeKey, setCodeKey] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [wallText, setWallText] = useState('');
-  const [wallError, setWallError] = useState<string | null>(null);
 
-  const windowOpen = !!partId || !!shopId || !!codeKey || cartOpen || rangeOpen || summary || deleting;
+  const windowOpen = !!shopId || !!codeKey || cartOpen || rangeOpen || summary || deleting;
   const tell = useRef(onWindow);
   tell.current = onWindow;
   useEffect(() => {
@@ -165,19 +164,6 @@ export const BasketRequestCard: React.FC<{
   const directions = (id: string) => {
     const shop = martShop(id);
     if (shop) void Linking.openURL(directionsUrl(shop.coords, user.coords));
-  };
-
-  const post = async (m: MartEnquiry) => {
-    if (wallText.trim()) {
-      const off = await getAi().checkOffPlatform(wallText);
-      if (off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged) {
-        setWallError('දුරකථන අංක, ගෙවීම් හෝ වෙනත් යෙදුම් පණිවිඩ එක් නොකරන්න.');
-        return;
-      }
-    }
-    setWallError(null);
-    setWallText('');
-    postToWall(m.enquiry.id, wallText);
   };
 
   const shopCard = (c: ShopCoverage, inSheet = false) => {
@@ -311,7 +297,6 @@ export const BasketRequestCard: React.FC<{
   };
 
   const viewedShop = covers.find((c) => c.shopId === shopId);
-  const part = items.find((m) => m.enquiry.id === partId);
   const code = heldGroups.find((g) => g.key === codeKey);
   const category = partCategoryOfBrief(first.briefs[0]);
 
@@ -354,7 +339,7 @@ export const BasketRequestCard: React.FC<{
           const k = mark(m);
           const b = m.enquiry.briefs[0];
           return (
-            <Pressable key={m.enquiry.id} style={styles.shopRow} onPress={() => { setWallText(''); setWallError(null); setPartId(m.enquiry.id); }} accessibilityLabel={`Part ${b.name}`}>
+            <Pressable key={m.enquiry.id} style={styles.shopRow} onPress={onOpenDetails} accessibilityLabel={`Part ${b.name}`}>
               <Text style={[styles.mark, k.tone === 'good' && styles.good, k.tone === 'bad' && styles.bad]}>{k.icon}</Text>
               <View style={styles.flex1}>
                 <Text style={styles.rowName} numberOfLines={1}>
@@ -461,53 +446,16 @@ export const BasketRequestCard: React.FC<{
 
       {isPending && <ActionButton label="සාරාංශය බලන්න / සංස්කරණය" icon="📝" variant={unfound.length ? 'ghost' : 'primary'} onPress={() => setSummary(true)} />}
       {isExpired && <ActionButton label="නැවත යවන්න" icon="🔁" variant="sos" onPress={() => setSummary(true)} />}
-      {isOpen && (
-        <View style={styles.corner}>
+      <View style={styles.corner}>
+        {isOpen && (
           <Pressable onPress={() => setDeleting(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this request">
             <Text style={styles.cancelText}>{taken.length ? 'ඉතිරිය අවලංගු කරන්න' : '🗑️ මකන්න'}</Text>
           </Pressable>
-        </View>
-      )}
-
-      <Sheet visible={!!part} title={part?.enquiry.briefs[0].name ?? ''} subtitle={`${vehicle.name} · ${vehicle.plate}`} onClose={() => setPartId(null)}>
-        {!!part && (
-          <>
-            <Text style={styles.muted}>
-              {part.enquiry.briefs[0].partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : part.enquiry.briefs[0].partType} · ×{part.enquiry.briefs[0].qty}
-              {part.enquiry.briefs[0].partNo ? ` · කොටස් අංකය ${part.enquiry.briefs[0].partNo}` : ''}
-              {part.enquiry.audience !== 'shops' ? ' · 📣 විවෘත පෝස්ට් එකේ' : ''}
-            </Text>
-            {!!part.enquiry.briefs[0].note && <Text style={styles.facts}>{part.enquiry.briefs[0].note}</Text>}
-            {!!part.enquiry.briefs[0].photos?.length && (
-              <View style={styles.photos}>
-                {part.enquiry.briefs[0].photos.slice(0, 4).map((p) => (
-                  <Image key={p} source={{ uri: p }} style={styles.photo} />
-                ))}
-              </View>
-            )}
-            {part.askedShopIds.length > 0 && <Text style={styles.heading}>ඉල්ලීම ලැබුණු වෙළඳසැල් · {part.askedShopIds.length}</Text>}
-            {part.askedShopIds.map((id) => {
-              const o = mine.find((x) => x.shop.id === id && x.enquiryId === part.enquiry.id);
-              const state = !o ? (part.seenBy?.[id] ? 'බැලුවා' : 'යැව්වා') : hasIt(o) ? `✓ ${o.total ? money(o.total) : 'ඇත'}` : o.reply === 'check' ? 'සොයමින්' : '✕ නැත';
-              return (
-                <Pressable key={id} style={styles.shopRow} onPress={() => { setPartId(null); onOpenShop(id); }} accessibilityLabel={`Open ${martShop(id)?.name ?? id}`}>
-                  <Text style={[styles.rowName, styles.flex1]} numberOfLines={1}>{martShop(id)?.name ?? id}</Text>
-                  <Text style={styles.muted}>{state}</Text>
-                </Pressable>
-              );
-            })}
-            {wallable.includes(part) && (
-              <View style={styles.none}>
-                <Text style={styles.noneTitle}>📣 විවෘත පෝස්ට් එකට දමන්න</Text>
-                <TextInput style={styles.input} multiline placeholder="මාදිලිය, වර්ෂය, කොටස් අංකය…" placeholderTextColor={Colors.textMuted} value={wallText} onChangeText={setWallText} maxLength={200} accessibilityLabel={`Wall description ${part.enquiry.briefs[0].name}`} />
-                {!!wallError && <Text style={styles.warn}>{wallError}</Text>}
-                <ActionButton label="පෝස්ට් එකක් ලෙස දමන්න" icon="📣" variant="primary" compact onPress={() => void post(part)} />
-              </View>
-            )}
-            {unfound.includes(part) && !wide && part.enquiry.audience === 'shops' && <Text style={styles.muted}>km 100 දක්වා සෙවූ පසු විවෘත පෝස්ට් එකට දැමිය හැක.</Text>}
-          </>
         )}
-      </Sheet>
+        <Pressable onPress={onOpenDetails} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
+          <Text style={styles.link}>විස්තර ›</Text>
+        </Pressable>
+      </View>
 
       <Sheet visible={!!viewedShop} title={viewedShop?.shopName ?? ''} subtitle="＋ ඔබා කොටස බැගින් Cart එකට දැමිය හැක" onClose={() => setShopId(null)}>
         {!!viewedShop && (

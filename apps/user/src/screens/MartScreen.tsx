@@ -64,6 +64,7 @@ import { useUserLocation } from '../context/LocationContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useMart, type MartEnquiry } from '../context/MartContext';
 import { EnquiryCard } from '../components/mart/EnquiryCard';
+import { RequestDetailView } from '../components/mart/RequestDetailView';
 import { RequestsMap } from '../components/mart/RequestsMap';
 import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
@@ -166,6 +167,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
   const [orderKind, setOrderKind] = useState<'all' | OrderKind>('all');
   const jobPartsToBuy = useJobPartsToBuy();
+  // The request whose details are open (its batch id, or its own id).
+  const [detailKey, setDetailKey] = useState<string | null>(null);
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
   const [offerSort, setOfferSort] = useState<OfferSort>('price');
   // The header's two icons, as on Bids: one row per shop, and the full-screen map of the offers.
@@ -290,6 +293,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     if (reqSettle.current) clearTimeout(reqSettle.current);
     reqFoldAt.current = 0;
     reqFold.setValue(0);
+    setDetailKey(null);
   }, [onHeaderVisibilityChange, segment, reqFold]);
 
   // Each request (a single part or a basket) and where it shows. One whose parts are all reserved or bought has left for Orders.
@@ -587,6 +591,22 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           {segment === 'wall' && <WallFilters category={wallCategory} onChange={setWallCategory} />}
         </View>
       )}
+      {segment === 'mine' && (
+        <RequestDetailView
+          requestKey={detailKey}
+          onClose={() => setDetailKey(null)}
+          onOpenShop={(id) => {
+            setDetailKey(null);
+            openShop(id);
+          }}
+          onEdit={open}
+          onResent={(wallOnly) => {
+            setReqTab('pending');
+            toTop();
+            flyTo(wallOnly ? 'partPosted' : 'partAsked');
+          }}
+        />
+      )}
       {segment === 'mine' && reqMap && (
         <RequestsMap
           requests={requests.filter((r) => r.tab === 'received')}
@@ -769,6 +789,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               onOpenShop: openShop,
               onWindow: (isOpen: boolean) => setHeldRequest((held) => (isOpen ? key : held === key ? null : held)),
               onEdit: open,
+              onOpenDetails: () => setDetailKey(key),
               onResent: (wallOnly: boolean) => {
                 setHeldRequest(null);
                 setReqTab('pending');

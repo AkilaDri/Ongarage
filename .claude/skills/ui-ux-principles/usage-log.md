@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-02 · Owner app · request details matched to the job details
+- Principles used: UPD 035 and C5 (one full-screen frame and subject card for jobs, bookings and requests), UPD 099 (what was asked, time left, then the answers to choose from), C15 (the real time left), C3 (counts with words and icons), C9 (cancel asks first), C2 (reference and range after the decision).
+
 ## 2026-12-02 · Owner app · one empty state everywhere
 - Principles used: UPD 035 and C5 (the Bids empty tab everywhere), C14 (the empty state names the next step with a link or button where one exists), C2 (no card around a message).
 
