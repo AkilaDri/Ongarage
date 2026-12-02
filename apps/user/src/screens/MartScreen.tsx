@@ -1022,12 +1022,12 @@ const styles = themedStyles(() =>
     stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.
-    searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 56, marginTop: 6, paddingLeft: 18, paddingRight: 8, borderRadius: 28, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e3e8f2', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.12, shadowRadius: 16, elevation: 4 },
+    searchBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, paddingVertical: 4, paddingLeft: 14, paddingRight: 4, borderRadius: 8, backgroundColor: '#ffffff', shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 4, borderWidth: 1.5, borderColor: 'transparent' },
     searchBarOn: { borderColor: '#1e3a8a', shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
-    searchInput: { flex: 1, minWidth: 0, height: 52, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
-    mapButton: { height: 40, minWidth: 76, paddingHorizontal: 14, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#1e3a8a' },
+    searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: '#0f2a3d', fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
+    mapButton: { minWidth: 76, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#1e3a8a' },
     mapButtonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    clear: { width: 28, height: 28, borderRadius: 14, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
+    clear: { width: 28, aspectRatio: 1, borderRadius: 8, backgroundColor: '#eef1f6', alignItems: 'center', justifyContent: 'center' },
     shopPage: { backgroundColor: pageBg() },
     // Full width inside the padded list.
     topWrap: { marginHorizontal: -6, marginTop: -6 },
