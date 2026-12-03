@@ -1,6 +1,7 @@
 import { HIDDEN_FROM_QUICK_BOOKING } from './home/HomeServices';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { categoriesForVehicle, Colors, FONTS, marketPrice, SERVICE_CATEGORIES, themedStyles, type ServiceCategory } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { Sheet } from './Sheet';
@@ -8,14 +9,18 @@ import { CategoryPhoto } from './home/CategoryPhoto';
 import { money } from '../utils/format';
 import { useRankedCategories } from '../utils/rankedCategories';
 
+/** The sheet stops just under Home's greeting and vehicle line (measured below the status area), so the header stays in view. */
+const HOME_HEADER_HEIGHT = 146;
+
 /** Every service with what it covers and a typical price; picking one opens its garages. */
 export const AllServicesSheet: React.FC<{ visible: boolean; onClose: () => void; onSelect: (s: ServiceCategory) => void }> = ({ visible, onClose, onSelect }) => {
   // Same order as the Home strip: the common services first.
   const { activeVehicle } = useVehicles();
+  const insets = useSafeAreaInsets();
   const allowed = categoriesForVehicle(activeVehicle.type);
   const ranked = useRankedCategories().filter((c) => allowed.includes(c.id) && !HIDDEN_FROM_QUICK_BOOKING.includes(c.id));
   return (
-  <Sheet visible={visible} noDividers title="සියලු සේවා" subtitle="සේවාවක් තෝරා ළඟම ගරාජ බලන්න" onClose={onClose}>
+  <Sheet visible={visible} topInset={insets.top + HOME_HEADER_HEIGHT} noDividers title="සියලු සේවා" subtitle="සේවාවක් තෝරා ළඟම ගරාජ බලන්න" onClose={onClose}>
     {/* Room under the title and subtitle, and at the end of the list. */}
     <View style={styles.list}>
     {ranked.map((c) => (
