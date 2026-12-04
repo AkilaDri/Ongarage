@@ -36,6 +36,8 @@ export type InboxThread = {
   /** The line to show while nothing has been written yet (a shop's quote), and when it came. */
   preview?: string;
   previewAt?: number;
+  /** Something is waiting on the reader (a report to approve, a vehicle to collect). */
+  needsReply?: boolean;
 };
 
 const KIND: Record<InboxThread['kind'], { label: string; color: () => string; bg: () => string }> = {
@@ -49,7 +51,7 @@ const KIND: Record<InboxThread['kind'], { label: string; color: () => string; bg
   mart: { label: 'OnMart', color: () => (getThemeMode() === 'dark' ? '#fdd663' : '#8a4b00'), bg: () => (getThemeMode() === 'dark' ? 'rgba(253, 214, 99, 0.16)' : '#fef7e0') },
 };
 
-type Filter = 'all' | 'done' | InboxThread['kind'];
+type Filter = 'all' | 'done' | 'garages' | 'shops' | InboxThread['kind'];
 /** A small "new" tag that blinks until the conversation is opened. */
 const NewBadge: React.FC = () => {
   const blink = useRef(new Animated.Value(1)).current;
@@ -71,7 +73,17 @@ const NewBadge: React.FC = () => {
 };
 
 /** The filter chips an app shows (the owner and garage apps' by default; a parts shop and a technician pass their own). */
-export type InboxFilter = { id: Filter; label: string };
+export type InboxFilter = {
+  id: Filter;
+  label: string;
+  /** A chip that gathers several kinds (the finished conversations stay out of it). */
+  match?: (thread: InboxThread) => boolean;
+  /** What this chip says when it has nothing. */
+  empty?: { icon: string; title: string; text: string };
+};
+/** A heading in the "all" list; each conversation goes under the first one that takes it. */
+export type InboxSection = { title: string; match: (thread: InboxThread) => boolean };
+const inChip = (f: InboxFilter, t: InboxThread) => (f.match ? !t.done && f.match(t) : inInboxFilter(t, f.id));
 export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
   { id: 'all', label: 'සියල්ල' },
   { id: 'direct', label: 'ඍජු' },
@@ -87,45 +99,22 @@ export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
  * unread first; tap one to chat. The same list serves the garage app and the owner app.
  * `me` is who is reading: a last message from them gets the sent tick.
  */
-export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
+export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels, kindAs, sections }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
   /** Opt-in (owner app): larger row text, 13px and up for Sinhala. */
   readable?: boolean;
   /** Opt-in: an app's own names for the row tags, so they match its filter chips. */
-  kindLabels?: Partial<Record<InboxThread['kind'], string>> }) {
+  kindLabels?: Partial<Record<InboxThread['kind'], string>>;
+  /** Opt-in: draw a kind's tag like another's (one look for kinds an app treats as one). */
+  kindAs?: Partial<Record<InboxThread['kind'], InboxThread['kind']>>;
+  /** Opt-in: headings in the "all" list. */
+  sections?: InboxSection[] }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const threads = all.filter((t) => inInboxFilter(t, filter) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
-  return (
-    <Sheet visible={visible} title="" titleIcon={<View accessibilityRole="header" accessibilityLabel="OnChat"><OnChatLogo height={32} /></View>} onClose={onClose} overlay={overlay} fullScreen>
-      <View style={styles.search}>
-        <Icon name="search" size={17} color={Colors.textMuted} />
-        <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-        {filters.map((f) => {
-          const on = filter === f.id;
-          const unread = all.filter((t) => inInboxFilter(t, f.id) && t.unread > 0).length;
-          return (
-            <Pressable key={f.id} style={[styles.filter, on && styles.filterOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`} accessibilityState={{ selected: on }}>
-              {on && <Text style={styles.filterTextOn}>✓</Text>}
-              <Text style={[styles.filterText, on && styles.filterTextOn]}>{f.label}</Text>
-              {unread > 0 && (
-                <View style={[styles.filterBadge, on && styles.filterBadgeOn]}>
-                  <Text style={[styles.filterBadgeText, on && styles.filterBadgeTextOn]}>{unread}</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      {threads.length === 0 && filter === 'done' ? (
-        <EmptyState icon="✅" title="අවසන් වූ රැකියා නැත" text="රැකියාවක් අවසන් වූ පසු (වසා දැමූ, සම්පූර්ණ කළ හෝ අවලංගු කළ) එහි කතාබහ මෙහි තබා ගනී. එය 'සියල්ල' හි නොපෙන්වයි." />
-      ) : threads.length === 0 ? (
-        <EmptyState icon="💬" title="පණිවිඩ නැත" text="ඍජු ඉල්ලීමක්, දිනූ ලංසුවක් හෝ පිළිගත් SOS එකක් ඇති විට එහි පාරිභෝගිකයා සමඟත්, OnMart හි ඔබගේ ඉල්ලීම්වලට පිළිතුරු දුන් වෙළඳසැල් සමඟත් මෙහි කතා කළ හැක." />
-      ) : (
-        threads.map((t) => {
-          const kind = KIND[t.kind];
+  const chip = filters.find((f) => f.id === filter) ?? filters[0];
+  const threads = all.filter((t) => inChip(chip, t) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
+  const row = (t: T) => {
+          const kind = KIND[kindAs?.[t.kind] ?? t.kind];
           const at = t.last?.at ?? t.previewAt;
           return (
             <Pressable key={t.id} style={({ pressed }) => [styles.row, t.unread > 0 && styles.rowUnread, pressed && styles.rowPressed]} onPress={() => onOpen(t)} accessibilityLabel={`Chat with ${t.title}`}>
@@ -168,7 +157,62 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
               </View>
             </Pressable>
           );
+  };
+  return (
+    <Sheet visible={visible} title="" titleIcon={<View accessibilityRole="header" accessibilityLabel="OnChat"><OnChatLogo height={32} /></View>} onClose={onClose} overlay={overlay} fullScreen>
+      <View style={styles.search}>
+        <Icon name="search" size={17} color={Colors.textMuted} />
+        <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {filters.map((f) => {
+          const on = filter === f.id;
+          const unread = all.filter((t) => inChip(f, t) && t.unread > 0).length;
+          return (
+            <Pressable key={f.id} style={[styles.filter, on && styles.filterOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`} accessibilityState={{ selected: on }}>
+              {on && <Text style={styles.filterTextOn}>✓</Text>}
+              <Text style={[styles.filterText, on && styles.filterTextOn]}>{f.label}</Text>
+              {unread > 0 && (
+                <View style={[styles.filterBadge, on && styles.filterBadgeOn]}>
+                  <Text style={[styles.filterBadgeText, on && styles.filterBadgeTextOn]}>{unread}</Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {threads.length === 0 ? (
+        <View style={styles.emptyWrap}>
+          {q ? (
+            <EmptyState icon="🔍" title="ගැළපෙන කතාබහක් නැත" text={`“${query.trim()}” සඳහා කිසිවක් හමු නොවීය.`} />
+          ) : chip.empty ? (
+            <EmptyState icon={chip.empty.icon} title={chip.empty.title} text={chip.empty.text} />
+          ) : filter === 'done' ? (
+            <EmptyState icon="✅" title="අවසන් වූ රැකියා නැත" text="රැකියාවක් අවසන් වූ පසු (වසා දැමූ, සම්පූර්ණ කළ හෝ අවලංගු කළ) එහි කතාබහ මෙහි තබා ගනී. එය 'සියල්ල' හි නොපෙන්වයි." />
+          ) : (
+            <EmptyState icon="💬" title="පණිවිඩ නැත" text="ඍජු ඉල්ලීමක්, දිනූ ලංසුවක් හෝ පිළිගත් SOS එකක් ඇති විට එහි පාරිභෝගිකයා සමඟත්, OnMart හි ඔබගේ ඉල්ලීම්වලට පිළිතුරු දුන් වෙළඳසැල් සමඟත් මෙහි කතා කළ හැක." />
+          )}
+          {/* The next step: clear the words, or go back to every conversation. */}
+          {(!!q || filter !== 'all') && (
+            <Pressable style={styles.emptyAction} onPress={() => (q ? setQuery('') : setFilter('all'))} accessibilityRole="button" accessibilityLabel={q ? 'Clear the search' : 'Show every chat'}>
+              <Text style={styles.emptyActionText}>{q ? 'සෙවීම හිස් කරන්න' : 'සියලු කතාබහ බලන්න'}</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : filter === 'all' && sections ? (
+        sections.map((section, i) => {
+          const under = threads.filter((t) => section.match(t) && !sections.slice(0, i).some((x) => x.match(t)));
+          return under.length === 0 ? null : (
+            <React.Fragment key={section.title}>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                {section.title}
+              </Text>
+              {under.map(row)}
+            </React.Fragment>
+          );
         })
+      ) : (
+        threads.map(row)
       )}
     </Sheet>
   );
@@ -216,6 +260,10 @@ const styles = themedStyles(() =>
     badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, backgroundColor: dark() ? '#8db1ff' : GREEN, alignItems: 'center', justifyContent: 'center' },
     badgeText: { fontSize: 10.5, fontWeight: '800', color: dark() ? '#0b1b3a' : '#ffffff' },
     nameLarge: { fontSize: 15.5, lineHeight: 22 },
+    sectionTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, marginTop: 8 },
+    emptyWrap: { gap: 12 },
+    emptyAction: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 24, borderRadius: 22, justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
+    emptyActionText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: dark() ? '#8db1ff' : '#1e3a8a' },
     timeLarge: { fontSize: 12 },
     contextLarge: { fontSize: 13, lineHeight: 20 },
     previewLarge: { fontSize: 13.5, lineHeight: 20 },

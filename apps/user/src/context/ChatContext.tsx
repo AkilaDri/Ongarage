@@ -5,8 +5,9 @@ import { openBookingFor } from '../utils/bookingBridge';
 import { InquirySheet, type InquiryInput } from '../components/InquirySheet';
 import { BasketSheet } from '../components/mart/BasketSheet';
 import { GarageInquiryActions } from '../components/GarageInquiryActions';
-import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
+import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxFilter, type InboxSection, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
+import { useOwnerNeed } from '../utils/jobParts';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import { Toast } from '../components/Toast';
 import { ChatJobCards } from '../components/ChatJobCards';
@@ -29,6 +30,20 @@ export type ChatTarget = { id: string; title: string; subtitle?: string; phone?:
 
 /** One row of the inbox. An OnMart row opens the shop's own conversation. */
 export type ChatThreadInfo = InboxThread & { mart?: ThreadTarget };
+
+/** The owner's inbox chips: bookings, bids and inquiries are all "a garage"; parts shops are "shops". */
+const OWNER_INBOX_FILTERS: InboxFilter[] = [
+  { id: 'all', label: 'සියල්ල' },
+  { id: 'garages', label: 'ගරාජ', match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry', empty: { icon: '🔧', title: 'ගරාජ කතාබහ නැත', text: 'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.' } },
+  { id: 'shops', label: 'වෙළඳසැල්', match: (t) => t.kind === 'mart', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දෙන වෙළඳසැල් මෙහි පෙන්වයි.' } },
+  { id: 'sos', label: 'SOS', empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS උදව් පිළිගත් විට එම කාර්මිකයා සමඟ මෙහි කතා කළ හැක.' } },
+  { id: 'done', label: 'අවසන්' },
+];
+const OWNER_INBOX_SECTIONS: InboxSection[] = [
+  { title: 'ඔබේ පිළිතුර අවශ්‍යයි', match: (t) => !!t.needsReply },
+  { title: 'සක්‍රිය කතාබහ', match: (t) => t.kind !== 'mart' },
+  { title: 'වෙළඳසැල්', match: () => true },
+];
 
 type ChatApi = {
   /** Opens the chat of a job with its garage. */
@@ -73,6 +88,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const { findVehicle } = useVehicles();
   const { workshops } = useWorkshops();
   const { offers, threads: martThreads, enquiries: martEnquiries } = useMart();
+  // The same rule the job cards use for "your reply is needed".
+  const ownerNeed = useOwnerNeed();
   const [target, setTarget] = useState<ChatTarget | null>(null);
   // When the owner last looked at the chat that is opening: what came after is shown as "new".
   const [newSince, setNewSince] = useState<number | undefined>(undefined);
@@ -135,7 +152,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
       const messages = store.messages(t.id);
       // What the row is about: the part after the first "·" of the subtitle (the category, or the breakdown).
       const context = t.kind === 'direct' || t.kind === 'job' || t.kind === 'sos' ? t.subtitle?.split(' · ').slice(1).join(' · ') || undefined : undefined;
-      return { ...t, context, last: messages[messages.length - 1], unread: store.unread(t.id), isNew: store.isFresh(t.id) };
+      return { ...t, context, needsReply: !!ownerNeed(workshops[t.id]), last: messages[messages.length - 1], unread: store.unread(t.id), isNew: store.isFresh(t.id) };
     });
     // Parts shops: every shop that has an offer on a request, with what has been written to it so far.
     const shops = new Map<string, ChatThreadInfo>();
@@ -165,7 +182,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
       });
     }
     return [...people, ...shops.values()].sort((a, b) => b.unread - a.unread || (b.last?.at ?? b.previewAt ?? 0) - (a.last?.at ?? a.previewAt ?? 0));
-  }, [bookings, jobs, records, workshops, findVehicle, extras, offers, martThreads, martSeen, martEnquiries, store.messages, store.unread, store.isFresh]);
+  }, [bookings, jobs, records, workshops, findVehicle, extras, offers, martThreads, martSeen, martEnquiries, ownerNeed, store.messages, store.unread, store.isFresh]);
   const totalUnread = useMemo(() => threads.reduce((s, t) => s + t.unread, 0), [threads]);
 
   // A booking or a won bid: its record goes into the chat the moment it appears (not for the ones the app starts with).
@@ -329,7 +346,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         me="owner"
         threads={threads}
         readable
-        kindLabels={{ job: 'ලංසු', inquiry: 'විමසීම' }}
+        filters={OWNER_INBOX_FILTERS}
+        sections={OWNER_INBOX_SECTIONS}
+        kindLabels={{ direct: 'ගරාජ', job: 'ගරාජ', inquiry: 'ගරාජ', mart: 'වෙළඳසැල' }}
+        kindAs={{ direct: 'inquiry', job: 'inquiry' }}
         onOpen={(t) => {
           fromInbox.current = true;
           setInbox(false);
