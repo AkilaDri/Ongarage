@@ -4,7 +4,7 @@ import { canRequestCancel, FONTS, getThemeMode, themedStyles } from '@ongarage/s
 import { useWorkshops } from '../context/WorkshopContext';
 import { CancelJobSheet } from './workshop/CancelJobSheet';
 
-/** "Cancel the job" at the right end of the chat's vehicle bar: it asks for a reason and sends the garage the cancellation request. */
+/** "Cancel the job" at the foot of the job's opened record in the chat: it asks for a reason and sends the garage the cancellation request. */
 export const ChatCancelAction: React.FC<{ id: string }> = ({ id }) => {
   const { workshops } = useWorkshops();
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ export const ChatCancelAction: React.FC<{ id: string }> = ({ id }) => {
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    btn: { paddingHorizontal: 12, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(242, 139, 130, 0.5)' : 'rgba(217, 48, 37, 0.4)', backgroundColor: getThemeMode() === 'dark' ? 'rgba(242, 139, 130, 0.12)' : '#fce8e6' },
+    btn: { marginVertical: 10, paddingHorizontal: 16, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(242, 139, 130, 0.5)' : 'rgba(217, 48, 37, 0.4)', backgroundColor: getThemeMode() === 'dark' ? 'rgba(242, 139, 130, 0.12)' : '#fce8e6' },
     text: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#f28b82' : '#d93025' },
   })
 );

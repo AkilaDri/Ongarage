@@ -379,7 +379,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         onOpenReport={(m) => target && m.report && setReport({ id: target.id, kind: m.report.kind })}
         composerLocked={receiptLocked ? '🔒 ගරාජයේ පණිවිඩ කියවන්න පුළුවන්. වාහනය භාර දුන් බව තහවුරු කරන තෙක් පිළිතුරු දීමට හෝ පණිවිඩ යැවීමට නොහැක.' : undefined}
         cards={target ? <ChatJobCards id={target.id} onUpdate={(text) => store.postUpdate(target.id, text, 'owner')} onOpenMart={openMartFromChat} onOpenBasket={setBasketFor} /> : undefined}
-        vehicleAction={target ? <ChatCancelAction id={target.id} /> : undefined}
+        callRound
+        compactRecord
+        recordAction={target ? <ChatCancelAction id={target.id} /> : undefined}
         martPartOf={(m) => {
           const p = target ? workshops[target.id]?.progress : undefined;
           if (!p || m.from === 'owner') return undefined;

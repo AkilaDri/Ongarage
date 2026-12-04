@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat conversation, step 4 of 6 · header and job card
+- Principles used: UX 11 and UX 50 (job card short: job, date, price; the rest behind "විස්තර"), UPD 006 alignment (left-aligned, 13px), UPD 069 and C9 (cancel off the top bar, into the opened job details; also in Activity's details), C7 (44px round call and buttons, full garage name).
+- Core missing: none. Opt-in props; other apps unchanged.
+- Outcome: user approved. Typechecked all apps; checked in the browser at 412x915, not on a phone.
+
 ## 2026-12-04 · Owner OnMart landing · made to read like Home
 - Principles used: C5 and UPD 035 (Home's section titles, spacing and garage card), C2 and UPD 148 (card cut to three lines, one ad mark per card, no emoji), C3 (live stock shown where it helps choose), UPD 006 alignment (all-shops list moved to 16px).
 

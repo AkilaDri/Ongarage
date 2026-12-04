@@ -119,7 +119,13 @@ export const ChatSheet: React.FC<{
   newSince?: number;
   /** A chip under a message that carries a report opens it in a popup. */
   onOpenReport?: (message: ChatMessage) => void;
-}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport }) => {
+  /** Opt-in (owner app): a round call button instead of the wide pill, so the name in the app bar is not cut. */
+  callRound?: boolean;
+  /** Opt-in: the job's record opens short (job, date, price), left-aligned; "details" shows the rest. */
+  compactRecord?: boolean;
+  /** With `compactRecord`: an action at the foot of the opened record (the owner's "cancel the job"). */
+  recordAction?: React.ReactNode;
+}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction }) => {
   const st = whatsapp ? wa : styles;
   // An update line the app wrote (a step of the job) is changed in the form it came from, never in the typing box; one with no form has no edit chip.
   const formEdit = (m: ChatMessage) => !m.deleted && !!onEditReport && !!m.update && (editFormFor ? editFormFor(m) : !!m.report && (m.report.kind === 'diagnosis' || m.report.kind === 'extra'));
@@ -141,6 +147,7 @@ export const ChatSheet: React.FC<{
   const [picked, setPicked] = useState<string | null>(null);
   // The terms under the job's record stay folded; one tap opens them for whoever wants to read.
   const [moreTerms, setMoreTerms] = useState(false);
+  const [recordOpen, setRecordOpen] = useState(false);
   const terms = CHAT_TERMS[me];
   // The new messages: those from the other side after the time it was last looked at; the divider sits before the first.
   const fresh = newSince === undefined ? [] : messages.filter((m) => m.from !== me && !m.record && m.at > newSince);
@@ -155,6 +162,7 @@ export const ChatSheet: React.FC<{
       setPicked(null);
       setEditingId(null);
       setMoreTerms(false);
+      setRecordOpen(false);
       vehOpen.setValue(1);
       vehHidden.current = false;
       lastY.current = 0;
@@ -417,7 +425,21 @@ export const ChatSheet: React.FC<{
       bare={whatsapp}
       headerRight={
         whatsapp && phone ? (
-          <CallPill phone={phone} onCall={onCall} />
+          callRound ? (
+            <Pressable
+              style={styles.callRound}
+              onPress={() => {
+                onCall?.();
+                void Linking.openURL(`tel:${phone.replace(/\s/g, '')}`);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Call"
+            >
+              <Icon name="phone" size={22} color={dk() ? '#81c995' : '#188038'} />
+            </Pressable>
+          ) : (
+            <CallPill phone={phone} onCall={onCall} />
+          )
         ) : undefined
       }
       footer={whatsapp ? footer : undefined}
@@ -481,6 +503,10 @@ export const ChatSheet: React.FC<{
                 </View>
               );
             }
+            // Short: when (📅) and how much (💰); everything else waits behind "details".
+            const full = !compactRecord || recordOpen;
+            const shown = full ? rows : rows.filter((r) => r.startsWith('📅') || r.startsWith('💰'));
+            const left = compactRecord ? styles.recordLeft : null;
             return (
               <View key={m.id}>
               {whatsapp && (
@@ -489,15 +515,22 @@ export const ChatSheet: React.FC<{
                 </View>
               )}
               <View style={st.record}>
-                <View style={st.recordHead}>
+                <View style={[st.recordHead, left]}>
                   <Text style={st.recordHeadText}>{heading}</Text>
                 </View>
-                <View style={st.recordBody}>
-                  <Text style={st.recordTitle}>{title}</Text>
-                  {rows.map((r, n) => (
-                    <Text key={n} style={st.recordText}>{r}</Text>
+                <View style={[st.recordBody, left]}>
+                  <Text style={[st.recordTitle, compactRecord && styles.recordTitleLeft]}>{title}</Text>
+                  {shown.map((r, n) => (
+                    <Text key={n} style={[st.recordText, compactRecord && styles.recordTextLeft]}>{r}</Text>
                   ))}
                 </View>
+                {compactRecord && (
+                  <Pressable style={styles.recordMore} onPress={() => setRecordOpen(!recordOpen)} accessibilityRole="button" accessibilityState={{ expanded: recordOpen }} accessibilityLabel={recordOpen ? 'Hide job details' : 'Show job details'}>
+                    <Text style={styles.recordMoreText}>{recordOpen ? 'අඩු කරන්න ▴' : 'විස්තර ▾'}</Text>
+                  </Pressable>
+                )}
+                {full && (
+                <>
                 {/* The terms and rules are part of the record, folded until someone wants to read them. */}
                 <Pressable style={st.termsRow} onPress={() => setMoreTerms(!moreTerms)} accessibilityRole="button" accessibilityState={{ expanded: moreTerms }} accessibilityLabel={moreTerms ? 'Hide terms' : 'Read terms'}>
                   <Text style={st.termsRowText}>Terms & Conditions</Text>
@@ -509,6 +542,9 @@ export const ChatSheet: React.FC<{
                       <Text key={n} style={st.termsText}>{n + 1}. {t}</Text>
                     ))}
                   </View>
+                )}
+                {compactRecord && !!recordAction && <View style={styles.recordFoot}>{recordAction}</View>}
+                </>
                 )}
               </View>
               </View>
@@ -725,6 +761,13 @@ const styles = themedStyles(() =>
     recordBody: { paddingHorizontal: 14, paddingVertical: 10, gap: 5 },
     recordTitle: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 2 },
     recordText: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 18 },
+    callRound: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1d3326' : '#e6f4ea' },
+    recordLeft: { alignItems: 'flex-start' },
+    recordTitleLeft: { textAlign: 'left', fontSize: 14, lineHeight: 21 },
+    recordTextLeft: { textAlign: 'left', fontSize: 13, lineHeight: 20 },
+    recordMore: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    recordMoreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: BLUE() },
+    recordFoot: { alignItems: 'center' },
     terms: { alignSelf: 'center', width: '92%', marginBottom: 8, gap: 5 },
     termsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 40, borderTopWidth: 1, borderTopColor: outline(), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.08)' : '#f8fafd' },
     termsRowText: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: BLUE() },
