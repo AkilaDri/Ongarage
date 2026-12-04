@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat inbox, step 1 of 6 · truthful rows
+- Principles used: C4 and C14 (a shop's quote shows instead of "no messages"), C3 and UPD 155 (each row names its part or job), C7 and Typography 20 (row text 12px and up, preview 13.5px), UPD 035 (row tags match the filter chips' words).
+- Core missing: none. Opt-in props and optional fields; other apps unchanged.
+- Outcome: user approved starting step 1. Typechecked all apps; checked in the browser at 412x915, not on a phone.
+
 ## 2026-12-02 · Owner app quick service and quick part flows · echo the choice, stock first, one filter row, map parity
 - Principles used: C4 and UX 13 (the chosen service or part is the page title, and each list names it), C6 and UPD 035 (the result card leads with stock and price, as the benchmark leads with the price), C3 and C2 (range and count say the distance once; sort and range read as one kind of choice), C5 (one selected style on every chip row), UPD 067 (the map's range ring and labelled pins, as on OnGarage), C7 (labels 12px and up).
 - Core missing: none. Not done: the floating OnChat pill over the list while scrolling (App-level control; the list already has 110px bottom room). Garage and parts apps still use the card's old order (opt-in prop). The "Free Quote" label stays English: it is the benchmark's term on Bids and Home.
