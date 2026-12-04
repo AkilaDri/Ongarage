@@ -764,7 +764,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               title="ඔබට ළඟම"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
               // The row says what it is sorted by: the reply time shows only while that choice is on.
-              notes={nearbySort === 'fast' ? Object.fromEntries(nearbyRow.map((s) => [s.id, `පිළිතුර\u00a0මිනි.\u00a0${s.stats.avgResponseMin}`])) : undefined}
+              notes={nearbySort === 'response' ? Object.fromEntries(nearbyRow.map((s) => [s.id, `පිළිතුර\u00a0මිනි.\u00a0${s.stats.avgResponseMin}`])) : undefined}
               choices={NEARBY_CHOICES}
               choice={nearbySort}
               onChoice={(id) => setNearbySort(id as NearbySort)}
