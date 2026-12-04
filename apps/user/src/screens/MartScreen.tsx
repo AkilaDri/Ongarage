@@ -82,6 +82,9 @@ import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquiryShe
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
 import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
+import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
+import { useWorkshops } from '../context/WorkshopContext';
+import { partNeedOf, useJobPartStatuses } from '../utils/jobParts';
 import { JobPartsToBuy, type JobPartItem, useJobPartsNeedingAction } from '../components/mart/JobPartsToBuy';
 import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
@@ -211,8 +214,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const all = useMemo(() => shopsNear(coords), [coords]);
   // The landing page's banners, offers and deals (a backend would serve them).
   const banners = useMemo(() => martBanners(Date.now()), []);
-  // The wall and kit tiles repeat the action card above and the kit cards below, so the owner app leaves them out.
-  const offers = useMemo(() => martOffers(Date.now()).filter((o) => o.target.kind !== 'wall' && o.target.kind !== 'kit'), []);
+  // The wall, kit and deals tiles repeat the action card above and the kits / deals choice below, so the owner app leaves them out.
+  const offers = useMemo(() => martOffers(Date.now()).filter((o) => o.target.kind !== 'wall' && o.target.kind !== 'kit' && o.target.kind !== 'deals'), []);
   const deals = useMemo(() => liveDeals(Date.now(), coords), [coords]);
   // The shop rows: paid Featured shops (ads), then rows computed only from each shop's own numbers.
   const info = useMemo(() => martShopInfo(Date.now()), []);
@@ -340,6 +343,47 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       onSegmentChange('orders');
     }
   }, [gone, segment, onSegmentChange]);
+
+  // What waits for the owner, shown at the head of the landing: a job's parts first, then shops' answers.
+  const { workshops } = useWorkshops();
+  const statusesOf = useJobPartStatuses();
+  const jobNeed = jobPartsToBuy.length > 0 ? partNeedOf(jobPartsToBuy.flatMap((i) => statusesOf(workshops[i.workshopId]).filter((x) => x.line.id === i.line.id))) : null;
+  // A job's own requests are covered by the job row.
+  const answered = requests.filter((r) => r.tab === 'received' && !r.items.every((m) => m.enquiry.jobRef));
+  const answeredShops = new Set(
+    answered.flatMap((r) => r.items.flatMap((m) => offersFor(m.enquiry.id).filter((o) => o.available && o.reply !== 'check' && o.reply !== 'none').map((o) => o.shop.id)))
+  ).size;
+  const waiting: WaitingRow[] = [];
+  if (jobNeed)
+    waiting.push({
+      id: 'job',
+      icon: '🔩',
+      title: jobNeed,
+      detail: `රැකියාව\u00a0· ${jobPartsToBuy.map((i) => i.line.name).join(', ')}`,
+      warn: true,
+      label: 'Job parts waiting',
+      onPress: () => {
+        forceTab();
+        setOrderTab('current');
+        setOrderKind('all');
+        onSegmentChange('orders');
+      },
+    });
+  if (answered.length > 0 && answeredShops > 0) {
+    const first = answered[0].items[0].enquiry;
+    waiting.push({
+      id: 'answers',
+      icon: '📥',
+      title: `වෙළඳසැල්\u00a0${answeredShops}ක් පිළිතුරු\u00a0දී ඇත`,
+      detail: answered.length > 1 ? `ඉල්ලීම්\u00a0${answered.length}ක්\u00a0· මිල සසඳන්න` : `${first.batchTitle ?? first.briefs[0].name}\u00a0· මිල සසඳන්න`,
+      label: 'Shop answers waiting',
+      onPress: () => {
+        forceTab();
+        setReqTab('received');
+        onSegmentChange('mine');
+      },
+    });
+  }
 
   useEffect(() => {
     if (searchSeed) setQuery(searchSeed);
@@ -679,8 +723,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   <MartActions onAsk={() => open()} onWall={() => setSegment('wall')} />
                 </View>
               )}
-              {/* Parts a garage is waiting for come before any shopping. */}
-              <JobPartsToBuy onBuy={buyForJob} />
+              {/* What waits for the owner comes before any shopping. */}
+              {!searching && <MartWaiting rows={waiting} />}
               {/* One pill: the search, and the map as its own button at the end (a place is the other way to look for a shop). */}
               <View style={[styles.searchBar, searchFocused && styles.searchBarOn]}>
                 <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={searchFocused ? '#1e3a8a' : Colors.textMuted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">

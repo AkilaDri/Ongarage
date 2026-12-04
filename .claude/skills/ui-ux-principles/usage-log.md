@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart landing · what waits for the owner
+- Principles used: UX 13 and C4 (answers and job parts shown with the next step), UPD 168 (under the action card, seen on opening), UX 33 (a quiet row, nothing when nothing waits), UPD 148 (the all-deals tile repeated the chip).
+
 ## 2026-12-04 · Owner OnMart landing · no list at the end, no repeated tiles
 - Principles used: UX 11 and UPD 035 (Home ends without a full list), UPD 148 (wall and kit tiles repeated), UPD 155 (reply time shown while sorted by it). Offers stay above nearby (owner's choice).
 
