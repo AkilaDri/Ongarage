@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart landing · made to read like Home
+- Principles used: C5 and UPD 035 (Home's section titles, spacing and garage card), C2 and UPD 148 (card cut to three lines, one ad mark per card, no emoji), C3 (live stock shown where it helps choose), UPD 006 alignment (all-shops list moved to 16px).
+
 ## 2026-12-04 · Owner OnChat inbox, step 2 of 6 · sections, five chips, empty states
 - Principles used: UPD 099 and C4 ("needs your reply" first, by the same ownerNeed rule as the job cards), UX 24 (seven chips to five), C14 (a message and a next step for each chip and for a search), UX 06 and C5 (tags use the chips' words).
 - Core missing: none. Open for step 3: the fifth chip is still off screen at 412; row tags repeat the section heading.
