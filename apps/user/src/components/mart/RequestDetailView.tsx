@@ -226,12 +226,12 @@ export const RequestDetailView: React.FC<{
           <Text style={requestStyles.muted}>📍 {kmText(shop.distanceKm)} km</Text>
         </View>
         <View style={requestStyles.actions}>
-          <Pressable style={requestStyles.action} onPress={() => onOpenShop(c.shopId)} accessibilityLabel={`Shop ${c.shopName}`}>
-            <Text style={requestStyles.actionText}>🏪 වෙළඳසැල</Text>
+          <Pressable style={requestStyles.linkAction} onPress={() => onOpenShop(c.shopId)} accessibilityLabel={`Shop ${c.shopName}`}>
+            <Text style={requestStyles.linkActionText}>🏪 වෙළඳසැල</Text>
           </Pressable>
           {isOpen && (
             <Pressable
-              style={[requestStyles.action, requestStyles.actionMain, isLowest && requestStyles.actionLowest, added && requestStyles.actionDone]}
+              style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, isLowest && requestStyles.actionLowest, added && requestStyles.actionDone]}
               onPress={() => (added ? c.have.forEach(removeFromCart) : addToCart(ownIds, { silent: true }))}
               accessibilityRole="button"
               accessibilityState={{ selected: added }}

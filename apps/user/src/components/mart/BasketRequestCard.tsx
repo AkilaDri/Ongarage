@@ -251,15 +251,15 @@ export const BasketRequestCard: React.FC<{
           </View>
           <View style={styles.actions}>
             {!inSheet && (
-              <Pressable style={styles.action} onPress={() => setShopId(c.shopId)} accessibilityLabel={`Offer from ${c.shopName}`}>
-                <Text style={styles.actionText}>📄 විස්තර</Text>
+              <Pressable style={styles.linkAction} onPress={() => setShopId(c.shopId)} accessibilityLabel={`Offer from ${c.shopName}`}>
+                <Text style={styles.linkActionText}>📄 විස්තර</Text>
               </Pressable>
             )}
-            <Pressable style={styles.action} onPress={() => directions(c.shopId)} accessibilityLabel={`Directions to ${c.shopName}`}>
-              <Text style={styles.actionText}>🗺️ දිශාවන්</Text>
+            <Pressable style={styles.linkAction} onPress={() => directions(c.shopId)} accessibilityLabel={`Directions to ${c.shopName}`}>
+              <Text style={styles.linkActionText}>🗺️ දිශාවන්</Text>
             </Pressable>
             <Pressable
-              style={[styles.action, styles.actionMain, lowest && styles.actionLowest, all && styles.actionDone]}
+              style={[styles.action, styles.actionMain, styles.acceptOnly, lowest && styles.actionLowest, all && styles.actionDone]}
               onPress={() => (all ? c.have.forEach(removeFromCart) : addToCart(offerIds))}
               accessibilityRole="button"
               accessibilityState={{ selected: all }}

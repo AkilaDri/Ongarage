@@ -195,15 +195,15 @@ export const SingleRequestCard: React.FC<{
           <Text style={requestStyles.muted}>📍 {kmText(o.shop.distanceKm)} km</Text>
         </View>
         <View style={requestStyles.actions}>
-          <Pressable style={requestStyles.action} onPress={() => setOfferId(o.id)} accessibilityLabel={`Offer from ${o.shop.name}`}>
-            <Text style={requestStyles.actionText}>📄 විස්තර</Text>
+          <Pressable style={requestStyles.linkAction} onPress={() => setOfferId(o.id)} accessibilityLabel={`Offer from ${o.shop.name}`}>
+            <Text style={requestStyles.linkActionText}>📄 විස්තර</Text>
           </Pressable>
-          <Pressable style={requestStyles.action} onPress={() => directions(o.shop.id)} accessibilityLabel={`Directions to ${o.shop.name}`}>
-            <Text style={requestStyles.actionText}>🗺️ දිශාවන්</Text>
+          <Pressable style={requestStyles.linkAction} onPress={() => directions(o.shop.id)} accessibilityLabel={`Directions to ${o.shop.name}`}>
+            <Text style={requestStyles.linkActionText}>🗺️ දිශාවන්</Text>
           </Pressable>
           {open && (
             <Pressable
-              style={[requestStyles.action, requestStyles.actionMain, lowest && requestStyles.actionLowest, inCart && requestStyles.actionDone]}
+              style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, lowest && requestStyles.actionLowest, inCart && requestStyles.actionDone]}
               onPress={() => (inCart ? removeFromCart(e.id) : addToCart([o.id]))}
               accessibilityRole="button"
               accessibilityState={{ selected: inCart }}
@@ -492,6 +492,10 @@ export const requestStyles = themedStyles(() => {
     actionLowest: { backgroundColor: dark ? 'rgba(16, 185, 129, 0.2)' : '#bbf7d0' },
     actionDone: { backgroundColor: dark ? 'rgba(253, 214, 99, 0.2)' : '#fde68a' },
     actionMainText: { color: dark ? Colors.textMain : '#1e3a8a' },
+    // On an offer card only the accept action is a button; the others are blue links with the same 44px tap height.
+    linkAction: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
+    linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    acceptOnly: { borderWidth: 0 },
     none: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },
     noneTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     cartBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: '#1e3a8a', borderWidth: 1.5, borderColor: '#facc15' },

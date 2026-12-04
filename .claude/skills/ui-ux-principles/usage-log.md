@@ -17,6 +17,8 @@ Entry format:
 - Principles used: Typography 31 and C13 (a chosen tab keeps its width), UPD 035 (all five tab rows the same, with OnChat), UPD 069 (equal targets), C4 (count badges unchanged and always readable).
 - Core missing: none. The benchmark note "the open pill keeps its width" now also holds for position.
 - Outcome: user asked for it. Measured at 412 and 360, including two-digit counts; not on a phone.
+## 2026-12-04 · Owner offer cards · only accept is a button
+- Principles used: C6 and UPD 067 (one filled action per card), UPD 091 highlighting, C1 and C7 (blue links, 44px tap height). Requests done; Bids waits for the other machine's release.
 
 ## 2026-12-04 · Owner OnChat header tabs · equal and still
 - Principles used: Typography 31 and C13 (a selected tab keeps its width), UPD 035, UPD 069 (two large equal targets).

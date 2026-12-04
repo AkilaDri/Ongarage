@@ -169,11 +169,11 @@ export const RequestsMap: React.FC<{
             </>
           )}
           <View style={styles.actions}>
-            <Pressable style={requestStyles.action} onPress={() => onOpenShop(picked.shopId)} accessibilityRole="button" accessibilityLabel={`Open ${picked.shopName}`}>
-              <Text style={requestStyles.actionText}>🏪 වෙළඳසැල</Text>
+            <Pressable style={requestStyles.linkAction} onPress={() => onOpenShop(picked.shopId)} accessibilityRole="button" accessibilityLabel={`Open ${picked.shopName}`}>
+              <Text style={requestStyles.linkActionText}>🏪 වෙළඳසැල</Text>
             </Pressable>
             <Pressable
-              style={requestStyles.action}
+              style={requestStyles.linkAction}
               onPress={() => {
                 const shop = martShop(picked.shopId);
                 if (shop) void Linking.openURL(directionsUrl(shop.coords, user.coords));
@@ -181,10 +181,10 @@ export const RequestsMap: React.FC<{
               accessibilityRole="button"
               accessibilityLabel={`Directions to ${picked.shopName}`}
             >
-              <Text style={requestStyles.actionText}>🗺️ දිශාවන්</Text>
+              <Text style={requestStyles.linkActionText}>🗺️ දිශාවන්</Text>
             </Pressable>
             <Pressable
-              style={[requestStyles.action, requestStyles.actionMain, all && requestStyles.actionDone]}
+              style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, all && requestStyles.actionDone]}
               onPress={() => (all ? picked.have.forEach(removeFromCart) : addToCart(offersOf(picked).map((o) => o.id), { silent: true }))}
               accessibilityRole="button"
               accessibilityState={{ selected: all }}

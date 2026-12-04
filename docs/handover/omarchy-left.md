@@ -4,6 +4,11 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+**Owner app offer-card buttons: details and directions as links, accept highlighted**, claimed 2026-12-04.
+
+- `apps/user/src/components/mart/SingleRequestCard.tsx`, `BasketRequestCard.tsx`, `RequestDetailView.tsx`, `RequestsMap.tsx`
+- Bids (`BidsScreen.tsx`) needs the same change but is claimed by omarchy-main: waiting for it to be released.
+
 **Owner app OnMart home page (Shops landing)**, claimed 2026-12-04 07:05. One item left: saying on the first action that a photo is enough (after checking the request form takes one for every part).
 
 - `apps/user/src/screens/MartScreen.tsx`
