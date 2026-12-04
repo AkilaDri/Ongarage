@@ -4,7 +4,10 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+**OnMart sections on top, OnGarage's bottom bar kept** (the owner asked this machine, 2026-12-04).
+
+- `apps/user/src/App.tsx`, `components/OwnerNav.tsx`, `components/home/HomeHeader.tsx`, `screens/MartScreen.tsx`
+- `apps/user/src/components/mart/MartSectionTabs.tsx` (new), `MartBandHeader.tsx`, `RequestsHeader.tsx`
 
 ## Seen on the other machine
 

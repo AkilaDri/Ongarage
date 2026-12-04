@@ -57,7 +57,7 @@ const Glow: React.FC<{ size: number; color: string; opacity: number; style: obje
   </Svg>
 );
 
-export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: string) => void; /** Another brand's logo (OnMart uses this header). */ logo?: React.ReactNode }> = ({ vehicleId, onSelectVehicle, logo }) => {
+export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: string) => void; /** Another brand's logo (OnMart uses this header). */ logo?: React.ReactNode; /** A row above everything else (OnMart's sections). */ top?: React.ReactNode }> = ({ vehicleId, onSelectVehicle, logo, top }) => {
   const { fullName } = useProfile();
   const { findVehicle } = useVehicles();
   const vehicle = vehicleId ? findVehicle(vehicleId) : undefined;
@@ -66,7 +66,8 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
   const anchorRef = useRef<View>(null);
 
   return (
-    <View style={hh.wrap}>
+    <View style={[hh.wrap, !!top && hh.wrapTop]}>
+      {!!top && <View style={hh.top}>{top}</View>}
       <View style={hh.topRow}>
         <View style={hh.cityPill}>
           <Text style={hh.cityPin}>📍</Text>
@@ -110,6 +111,9 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 /** The Home header band, written with plain styles so it matches the design exactly. */
 const hh = StyleSheet.create({
   wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
+  wrapTop: { paddingTop: 4 },
+  // The row reaches nearly to the screen's edges, past the band's own padding.
+  top: { marginHorizontal: -16, marginBottom: 14 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   cityPin: { fontSize: 13.5, color: '#facc15' },

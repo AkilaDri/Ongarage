@@ -15,6 +15,7 @@ import {
   canonicalPartName,
   Colors,
   FONTS,
+  pageHeaderBlue,
   getThemeMode,
   dealFor,
   dealPrice,
@@ -71,6 +72,9 @@ import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
 import { MartBandHeader } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
+import { MartSectionTabs } from '../components/mart/MartSectionTabs';
+import { VehicleChip } from '../components/VehicleChip';
+import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
 import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
@@ -166,7 +170,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [reqTitleH, setReqTitleH] = useState(0);
   const [reqBandH, setReqBandH] = useState(156);
   const [listH, setListH] = useState(0);
-  const reqFoldBy = (reqTitleH || 58) + 34;
+  const reqFoldBy = reqTitleH || 52;
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
   // Orders, laid out as Activity: its tab, and the chip under it.
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
@@ -249,6 +253,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const belowY = useRef(0);
   const actionsBottom = useRef(0);
   const [stuck, setStuck] = useState(false);
+  const [tabsGone, setTabsGone] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const dealsY = useRef(0);
   const pinnedHeight = useRef(0);
@@ -279,6 +284,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       if (reqSettle.current) clearTimeout(reqSettle.current);
       if (fold > 0.001 && fold < 0.999) reqSettle.current = setTimeout(() => scrollRef.current?.scrollTo({ y: fold < 0.5 ? 0 : reqFoldBy, animated: true }), 160);
     }
+    // The section tabs are about 50px tall at the top of the Shops header.
+    if ((y > 52) !== tabsGone) setTabsGone(y > 52);
     const gone = actionsBottom.current > 0 && y > belowY.current + actionsBottom.current;
     if (gone !== stuck) setStuck(gone);
     if (y > previousScrollY.current + 8 && y > 12) onHeaderVisibilityChange(false);
@@ -299,6 +306,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     onHeaderVisibilityChange(true);
     setStuck(false);
+    setTabsGone(false);
     if (reqSettle.current) clearTimeout(reqSettle.current);
     reqFoldAt.current = 0;
     reqFold.setValue(0);
@@ -586,6 +594,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     };
   });
 
+  const sections = <MartSectionTabs section={segment} onSection={setSegment} />;
+
   return (
     <View style={[styles.flex1, segment === 'shops' && styles.shopPage]}>
       {segment === 'orders' && (
@@ -596,7 +606,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader<OrderTab>
-            title="Orders"
+            sections={sections}
             fold={reqFold}
             titleH={reqTitleH}
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
@@ -641,6 +651,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <RequestsHeader
+            sections={sections}
             fold={reqFold}
             titleH={reqTitleH}
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
@@ -672,6 +683,17 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))} plain onBlue scroll radius={10} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
             )}
           </RequestsHeader>
+        </View>
+      )}
+      {segment === 'wall' && (
+        <View style={styles.wallBand}>
+          {sections}
+          <View style={styles.wallRow}>
+            <VehicleChip onBlue />
+            <Pressable style={styles.wallRecord} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
+              <Text style={styles.wallRecordText}>☰ මගේ වාර්තාව</Text>
+            </Pressable>
+          </View>
         </View>
       )}
       {segment !== 'shops' && segment !== 'mine' && segment !== 'orders' && (
@@ -720,7 +742,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the
           // header and card leave empty slots behind, so the search field is not rebuilt and keeps the keyboard.
           <View style={styles.topWrap}>
-            {!searching && <HomeHeader vehicleId={activeVehicle} onSelectVehicle={onVehicleChange} logo={<OnMartLogo />} />}
+            {!searching && <HomeHeader vehicleId={activeVehicle} onSelectVehicle={onVehicleChange} logo={<OnMartLogo />} top={sections} />}
             <View style={[styles.below, searching && styles.belowSearching]} onLayout={(e) => (belowY.current = e.nativeEvent.layout.y)}>
               {!searching && (
                 <View onLayout={(e) => (actionsBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
@@ -949,11 +971,16 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       </ScrollView>
       <PinnedCart shown={segment === 'mine'} open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
 
-      {segment === 'shops' && !searching && stuck && (
-        <View style={styles.stickyBar}>
+      {segment === 'shops' && !searching && (tabsGone || stuck) && (
+        <View style={styles.stickyTop}>
+          {tabsGone && <View style={styles.stickyTabs}>{sections}</View>}
+          {stuck && (
+            <View style={styles.stickyBar}>
           <Pressable style={({ pressed }) => [styles.stickyAsk, pressed && { opacity: 0.9 }]} onPress={() => open()} accessibilityRole="button" accessibilityLabel="Ask for a part from the bar">
             <Text style={styles.stickyAskText}>＋ කොටසක් ඉල්ලන්න</Text>
           </Pressable>
+            </View>
+          )}
         </View>
       )}
       {/* The full shop list, with its sorting, distance and stock. It steps aside while a shop or the stock window is open. */}
@@ -1134,7 +1161,13 @@ const styles = themedStyles(() =>
     // With the 14px block gap this gives Home's distance from the search bar to the first title.
     quick: { marginTop: 10 },
     homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    stickyBar: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
+    stickyTop: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20 },
+    stickyTabs: { paddingHorizontal: 8, paddingTop: 4, backgroundColor: '#1e3a8a' },
+    wallBand: { paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: pageHeaderBlue().from },
+    wallRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 6, paddingVertical: 4, minHeight: 52 },
+    wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
+    wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    stickyBar: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
     stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.

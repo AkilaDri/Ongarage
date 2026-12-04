@@ -14,7 +14,7 @@ import {
 } from '@expo-google-fonts/noto-sans-sinhala';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import Svg, { Path } from 'react-native-svg';
-import { Icon, CalendarGridIcon, HeaderIconButton, pageHeaderBlue, Colors, FONTS, getThemeMode, Gradient, Pulse, themedStyles } from '@ongarage/shared';
+import { Icon, CalendarGridIcon, pageHeaderBlue, Colors, FONTS, getThemeMode, Gradient, Pulse, themedStyles } from '@ongarage/shared';
 import { ThemeProvider, useTheme, setAppShape, setAppPalette, setAppTone, setCardCorner } from '@ongarage/shared';
 
 // This app has PickMe's shapes too (big rounded cards, pill buttons and chips, light edges, soft shadows), like the garage app. Set before the first screen is drawn.
@@ -26,7 +26,7 @@ setAppTone({ header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk
 setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1e3a8a', primaryLight: '#60a5fa' } });
 import { VehiclesProvider, useVehicles } from './context/VehiclesContext';
 import { HandoverProvider } from './context/HandoverContext';
-import { OwnerMartNav, OwnerNav } from './components/OwnerNav';
+import { OwnerNav } from './components/OwnerNav';
 import { setMartOpener, setSegmentOpener, setShopOpener } from './utils/martBridge';
 import { setFittingOpener } from './utils/fittingBridge';
 import { LocationProvider } from './context/LocationContext';
@@ -65,7 +65,6 @@ import { MOCK_GARAGES } from './constants/mockData';
 import { usePayStanding } from './context/PayStanding';
 import { chatDockOffset, chatHide, chatLift } from './utils/chatDock';
 import { openActivityCalendar } from './utils/activityCalendar';
-import { openFeedRecord } from './utils/feedRecord';
 import { focusActivity } from './utils/activityFocus';
 import { BIDS_TITLE_H, PAGE_TITLE_H } from './constants/layout';
 import { Toast } from './components/Toast';
@@ -451,6 +450,11 @@ function AppShell() {
     if (activeTab === 'mart' || activeTab === 'activity' || activeTab === 'bids' || activeTab === 'profile') setMartHeaderVisible(true);
   }, [activeTab, setMartHeaderVisible]);
 
+  // OnMart opens on its Shops the next time.
+  React.useEffect(() => {
+    if (activeTab !== 'mart') setMartSegment('shops');
+  }, [activeTab]);
+
   // Home pins the compact SOS / job banners under the band (Activity and OnMart set their own, in their own screens).
   React.useEffect(() => {
     if (activeTab !== 'home') return;
@@ -475,7 +479,7 @@ function AppShell() {
       <StatusBar style={isDark ? "light" : "dark"} />
       <SafeAreaView style={[styles.container, styles.containerFull, (activeTab === 'activity' || activeTab === 'mart' || activeTab === 'bids') && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
         {/* Every other tab starts with its title; it folds away with the page scroll like the old header did. */}
-        {activeTab !== 'home' && activeTab !== 'activity' && activeTab !== 'bids' && !(activeTab === 'mart' && (martSegment === 'shops' || martSegment === 'mine' || martSegment === 'orders')) && !!TAB_TITLES[activeTab] && (
+        {activeTab !== 'home' && activeTab !== 'activity' && activeTab !== 'bids' && activeTab !== 'mart' && !!TAB_TITLES[activeTab] && (
           <Animated.View style={{ height: martHeaderCollapse.interpolate({ inputRange: [0, 1], outputRange: [PAGE_TITLE_H, 0] }), overflow: 'hidden', backgroundColor: pageHeaderBlue().from, marginBottom: -2 }}>
             <Animated.View style={{ opacity: 1 }}>
             {(() => {
@@ -488,13 +492,6 @@ function AppShell() {
                   hideChat
                   subtitle="කොටස් වෙළඳපොළ"
                   icon={TabIcon ? <TabIcon active size={26} /> : undefined}
-                  actions={
-                    activeTab === 'mart' && martSegment === 'wall' ? (
-                      <HeaderIconButton onPress={openFeedRecord} label="Open my On Feed record" background={pageBg()}>
-                        <Text style={styles.hamburger}>☰</Text>
-                      </HeaderIconButton>
-                    ) : undefined
-                  }
                 />
                 </View>
               );
@@ -510,7 +507,7 @@ function AppShell() {
             styles.sheet,
             
             // OnMart's Shops page carries its own header, as Home does.
-            (activeTab === 'home' || (activeTab === 'mart' && martSegment === 'shops')) && styles.sheetHome,
+            (activeTab === 'home' || (activeTab === 'mart' && (martSegment === 'shops' || martSegment === 'wall'))) && styles.sheetHome,
             // On Home the sheet's top corners straighten once the page has scrolled up to the top of the screen.
             
             { opacity: Animated.multiply(pageAnim.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }), dimAnim), transform: [{ translateX: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] },
@@ -605,27 +602,19 @@ function AppShell() {
         </Animated.View>
 
         <View style={styles.bottomNavContainer}>
-          {activeTab === 'mart' ? (
-            <OwnerMartNav
-              activeTab={martSegment}
-              onTabChange={(next) => {
-                // The garage in the middle takes the owner back to the OnGarage app.
-                // OnMart always opens on its Shops tab the next time.
-                if (next === 'ongarage') {
-                  setMartSegment('shops');
-                  setActiveTab('home');
-                  return;
-                }
-                setMartSegment(next);
+          {/* OnGarage's own bar stays inside OnMart; OnMart's sections are at the top of its pages. */}
+          <OwnerNav
+            activeTab={activeTab}
+            onTabChange={(next) => {
+              // The OnMart tab, pressed inside OnMart, goes back to its Shops.
+              if (next === 'mart' && activeTab === 'mart') {
+                setMartSegment('shops');
                 setMartHeaderVisible(true);
-              }}
-            />
-          ) : (
-            <OwnerNav
-              activeTab={activeTab}
-              onTabChange={switchTab}
-            />
-          )}
+                return;
+              }
+              switchTab(next);
+            }}
+          />
         </View>
         <Toast />
         <FlyLayer />
@@ -817,7 +806,6 @@ const styles = themedStyles(() => StyleSheet.create({
   flex1: { flex: 1 },
   bidsFree: { alignItems: 'flex-start' },
   bidsIcons: { flexDirection: 'row', alignItems: 'center' },
-  hamburger: { fontSize: 24, lineHeight: 26, color: getThemeMode() === 'dark' ? Colors.textMain : '#ffffff' },
   // Just a plain line icon on a round tint, no words.
   calendarBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#eff6ff' },
   pageTitleBar: { height: PAGE_TITLE_H, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 90 },
