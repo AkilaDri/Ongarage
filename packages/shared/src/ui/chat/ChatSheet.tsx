@@ -351,7 +351,7 @@ export const ChatSheet: React.FC<{
           >
             <View style={styles.replyText}>
               <Text style={styles.replyTitle}>{replyBar.title}</Text>
-              <Text style={styles.replyDetail} numberOfLines={1}>{replyBar.detail}</Text>
+              <Text style={styles.replyDetail} numberOfLines={2}>{replyBar.detail}</Text>
             </View>
             <Text style={styles.replyGo}>බලන්න ›</Text>
           </Pressable>
