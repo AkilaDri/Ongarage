@@ -494,7 +494,7 @@ export const requestStyles = themedStyles(() => {
     actionMainText: { color: dark ? Colors.textMain : '#1e3a8a' },
     // On an offer card only the accept action is a button; the others are blue links with the same 44px tap height.
     linkAction: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
-    linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: dark ? '#8db1ff' : '#1e3a8a' },
     acceptOnly: { borderWidth: 0, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : '#bfdbfe' },
     none: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },
     noneTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
