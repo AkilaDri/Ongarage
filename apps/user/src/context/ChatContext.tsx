@@ -5,7 +5,7 @@ import { openBookingFor } from '../utils/bookingBridge';
 import { InquirySheet, type InquiryInput } from '../components/InquirySheet';
 import { BasketSheet } from '../components/mart/BasketSheet';
 import { GarageInquiryActions } from '../components/GarageInquiryActions';
-import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
+import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import { Toast } from '../components/Toast';
@@ -133,7 +133,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
     }
     const people: ChatThreadInfo[] = [...list.values()].map((t) => {
       const messages = store.messages(t.id);
-      return { ...t, last: messages[messages.length - 1], unread: store.unread(t.id), isNew: store.isFresh(t.id) };
+      // What the row is about: the part after the first "·" of the subtitle (the category, or the breakdown).
+      const context = t.kind === 'direct' || t.kind === 'job' || t.kind === 'sos' ? t.subtitle?.split(' · ').slice(1).join(' · ') || undefined : undefined;
+      return { ...t, context, last: messages[messages.length - 1], unread: store.unread(t.id), isNew: store.isFresh(t.id) };
     });
     // Parts shops: every shop that has an offer on a request, with what has been written to it so far.
     const shops = new Map<string, ChatThreadInfo>();
@@ -144,6 +146,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
       const messages = martThreads.find((t) => t.id === key)?.messages ?? [];
       const mapped: ChatMessage[] = messages.map((m) => ({ id: m.id, from: m.from === 'buyer' ? 'owner' : 'garage', text: m.text, photos: m.photos, at: m.at }));
       const seen = martSeen[key] ?? 0;
+      // One row per request and shop, so each row names its part (and the vehicle): the same shop can be listed twice.
+      const brief = martEnquiries.find((m) => m.enquiry.id === o.enquiryId)?.enquiry.briefs[0];
       shops.set(key, {
         id: key,
         kind: 'mart',
@@ -152,12 +156,16 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         subtitle: `OnMart · ${o.shop.address}`,
         phone: o.shop.phone,
         last: mapped[mapped.length - 1],
+        context: brief ? `${brief.name} · ${brief.vehicle.plate}` : undefined,
+        // Nothing written yet: the shop has still answered with a price, so the row says that.
+        preview: o.total ? `මිල එවා ඇත · ${money(o.total)}` : 'කොටස ඇති බව දන්වා ඇත',
+        previewAt: o.at,
         unread: messages.filter((m) => m.from === 'shop' && m.at > seen).length,
         mart: { enquiryId: o.enquiryId, shop: o.shop },
       });
     }
-    return [...people, ...shops.values()].sort((a, b) => b.unread - a.unread || (b.last?.at ?? 0) - (a.last?.at ?? 0));
-  }, [bookings, jobs, records, workshops, findVehicle, extras, offers, martThreads, martSeen, store.messages, store.unread, store.isFresh]);
+    return [...people, ...shops.values()].sort((a, b) => b.unread - a.unread || (b.last?.at ?? b.previewAt ?? 0) - (a.last?.at ?? a.previewAt ?? 0));
+  }, [bookings, jobs, records, workshops, findVehicle, extras, offers, martThreads, martSeen, martEnquiries, store.messages, store.unread, store.isFresh]);
   const totalUnread = useMemo(() => threads.reduce((s, t) => s + t.unread, 0), [threads]);
 
   // A booking or a won bid: its record goes into the chat the moment it appears (not for the ones the app starts with).
@@ -320,6 +328,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         overlay={<Toast topOffset={40} />}
         me="owner"
         threads={threads}
+        readable
+        kindLabels={{ job: 'ලංසු', inquiry: 'විමසීම' }}
         onOpen={(t) => {
           fromInbox.current = true;
           setInbox(false);

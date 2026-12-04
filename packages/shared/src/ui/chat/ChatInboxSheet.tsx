@@ -31,6 +31,11 @@ export type InboxThread = {
   record?: string;
   /** The job this conversation is about is over (closed, completed or cancelled): it is kept under the "අවසන්" chip and left out of every other chip, "සියල්ල" too. */
   done?: boolean;
+  /** What the row is about (the part asked for, the job): shown on its own line, with the vehicle when there is one. */
+  context?: string;
+  /** The line to show while nothing has been written yet (a shop's quote), and when it came. */
+  preview?: string;
+  previewAt?: number;
 };
 
 const KIND: Record<InboxThread['kind'], { label: string; color: () => string; bg: () => string }> = {
@@ -82,11 +87,15 @@ export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
  * unread first; tap one to chat. The same list serves the garage app and the owner app.
  * `me` is who is reading: a last message from them gets the sent tick.
  */
-export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void }) {
+export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
+  /** Opt-in (owner app): larger row text, 13px and up for Sinhala. */
+  readable?: boolean;
+  /** Opt-in: an app's own names for the row tags, so they match its filter chips. */
+  kindLabels?: Partial<Record<InboxThread['kind'], string>> }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const threads = all.filter((t) => inInboxFilter(t, filter) && (!q || t.title.toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
+  const threads = all.filter((t) => inInboxFilter(t, filter) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
   return (
     <Sheet visible={visible} title="" titleIcon={<View accessibilityRole="header" accessibilityLabel="OnChat"><OnChatLogo height={32} /></View>} onClose={onClose} overlay={overlay} fullScreen>
       <View style={styles.search}>
@@ -117,6 +126,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
       ) : (
         threads.map((t) => {
           const kind = KIND[t.kind];
+          const at = t.last?.at ?? t.previewAt;
           return (
             <Pressable key={t.id} style={({ pressed }) => [styles.row, t.unread > 0 && styles.rowUnread, pressed && styles.rowPressed]} onPress={() => onOpen(t)} accessibilityLabel={`Chat with ${t.title}`}>
               <View style={styles.avatar}>
@@ -124,30 +134,34 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
               </View>
               <View style={styles.body}>
                 <View style={styles.line}>
-                  <Text style={[styles.name, t.unread > 0 && styles.nameUnread]} numberOfLines={1}>
+                  <Text style={[styles.name, readable && styles.nameLarge, t.unread > 0 && styles.nameUnread]} numberOfLines={1}>
                     {t.title}
                   </Text>
                   {t.isNew && <NewBadge />}
-                  {!!t.last && <Text style={[styles.time, t.unread > 0 && styles.timeUnread]}>{formatTime(t.last.at)}</Text>}
+                  {!!at && <Text style={[styles.time, readable && styles.timeLarge, t.unread > 0 && styles.timeUnread]}>{formatTime(at)}</Text>}
                 </View>
-                {!!t.vehicle && (
-                  <VehicleLabel type={t.vehicle.type} style={styles.vehicle} numberOfLines={1}>
-                    {t.vehicle.name} · {t.vehicle.registrationNo || t.vehicle.plate}
+                {t.vehicle ? (
+                  <VehicleLabel type={t.vehicle.type} style={[styles.vehicle, readable && styles.contextLarge]} numberOfLines={1}>
+                    {t.context ? `${t.context} · ` : ''}{t.vehicle.name} · {t.vehicle.registrationNo || t.vehicle.plate}
                   </VehicleLabel>
+                ) : !!t.context && (
+                  <Text style={[styles.vehicle, readable && styles.contextLarge]} numberOfLines={1}>
+                    {t.context}
+                  </Text>
                 )}
                 <View style={styles.line}>
                   <View style={styles.previewRow}>
                     {t.last?.from === me && <Icon name="check-check" size={15} color={GREEN} />}
-                    <Text style={[styles.preview, t.unread > 0 && styles.previewUnread]} numberOfLines={1}>
-                      {t.last ? (t.last.deleted ? '🚫 පණිවිඩය මකා දමන ලදී' : (t.last.text ?? '📷 ඡායාරූපයක්')) : 'තවම පණිවිඩ නැත — කතා කරන්න'}
+                    <Text style={[styles.preview, readable && styles.previewLarge, t.unread > 0 && styles.previewUnread]} numberOfLines={1}>
+                      {t.last ? (t.last.deleted ? '🚫 පණිවිඩය මකා දමන ලදී' : (t.last.text ?? '📷 ඡායාරූපයක්')) : (t.preview ?? 'තවම පණිවිඩ නැත — කතා කරන්න')}
                     </Text>
                   </View>
-                  <View style={[styles.kind, { backgroundColor: kind.bg() }]}>
-                    <Text style={[styles.kindText, { color: kind.color() }]}>{kind.label}</Text>
+                  <View style={[styles.kind, readable && styles.kindLarge, { backgroundColor: kind.bg() }]}>
+                    <Text style={[styles.kindText, readable && styles.kindTextLarge, { color: kind.color() }]}>{kindLabels?.[t.kind] ?? kind.label}</Text>
                   </View>
                   {t.unread > 0 && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{t.unread > 99 ? '99+' : t.unread}</Text>
+                    <View style={[styles.badge, readable && styles.badgeLarge]}>
+                      <Text style={[styles.badgeText, readable && styles.badgeTextLarge]}>{t.unread > 99 ? '99+' : t.unread}</Text>
                     </View>
                   )}
                 </View>
@@ -201,5 +215,13 @@ const styles = themedStyles(() =>
     kindText: { fontSize: 9, fontWeight: '800' },
     badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, backgroundColor: dark() ? '#8db1ff' : GREEN, alignItems: 'center', justifyContent: 'center' },
     badgeText: { fontSize: 10.5, fontWeight: '800', color: dark() ? '#0b1b3a' : '#ffffff' },
+    nameLarge: { fontSize: 15.5, lineHeight: 22 },
+    timeLarge: { fontSize: 12 },
+    contextLarge: { fontSize: 13, lineHeight: 20 },
+    previewLarge: { fontSize: 13.5, lineHeight: 20 },
+    kindLarge: { height: 22, paddingHorizontal: 7, borderRadius: 6 },
+    kindTextLarge: { fontSize: 12 },
+    badgeLarge: { minWidth: 20, height: 20, borderRadius: 10 },
+    badgeTextLarge: { fontSize: 12 },
   })
 );
