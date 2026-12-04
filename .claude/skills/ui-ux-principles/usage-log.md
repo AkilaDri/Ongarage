@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart landing · no list at the end, no repeated tiles
+- Principles used: UX 11 and UPD 035 (Home ends without a full list), UPD 148 (wall and kit tiles repeated), UPD 155 (reply time shown while sorted by it). Offers stay above nearby (owner's choice).
+
 ## 2026-12-04 · Owner OnChat conversation, step 4 of 6 · header and job card
 - Principles used: UX 11 and UX 50 (job card short: job, date, price; the rest behind "විස්තර"), UPD 006 alignment (left-aligned, 13px), UPD 069 and C9 (cancel off the top bar, into the opened job details; also in Activity's details), C7 (44px round call and buttons, full garage name).
 - Core missing: none. Opt-in props; other apps unchanged.

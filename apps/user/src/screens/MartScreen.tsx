@@ -211,7 +211,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const all = useMemo(() => shopsNear(coords), [coords]);
   // The landing page's banners, offers and deals (a backend would serve them).
   const banners = useMemo(() => martBanners(Date.now()), []);
-  const offers = useMemo(() => martOffers(Date.now()), []);
+  // The wall and kit tiles repeat the action card above and the kit cards below, so the owner app leaves them out.
+  const offers = useMemo(() => martOffers(Date.now()).filter((o) => o.target.kind !== 'wall' && o.target.kind !== 'kit'), []);
   const deals = useMemo(() => liveDeals(Date.now(), coords), [coords]);
   // The shop rows: paid Featured shops (ads), then rows computed only from each shop's own numbers.
   const info = useMemo(() => martShopInfo(Date.now()), []);
@@ -762,6 +763,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             <ShopRow
               title="ඔබට ළඟම"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
+              // The row says what it is sorted by: the reply time shows only while that choice is on.
+              notes={nearbySort === 'fast' ? Object.fromEntries(nearbyRow.map((s) => [s.id, `පිළිතුර\u00a0මිනි.\u00a0${s.stats.avgResponseMin}`])) : undefined}
               choices={NEARBY_CHOICES}
               choice={nearbySort}
               onChoice={(id) => setNearbySort(id as NearbySort)}
@@ -773,7 +776,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
         )}
 
-        {/* Searching: the results are the full list, so its filters sit with them. Otherwise five shops and the way to the rest. */}
+        {/* Searching: the results are the full list, so its filters sit with them. Otherwise one way into the full list, as Home ends without one. */}
         {segment === 'shops' && (
           <View style={styles.allList}>
             {searching && (
@@ -814,17 +817,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                 {listResults}
               </>
             ) : (
-              <View style={styles.homeSection}>
-                <Pressable style={styles.allHead} onPress={() => seeAll()} accessibilityLabel="See all shops">
-                  <Text style={styles.homeTitle}>සියලු වෙළඳසැල්</Text>
-                  <Text style={styles.allArrow}>›</Text>
-                </Pressable>
-                <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — දැන්වීම් එයට බලපෑමක් නොකරයි.</Text>
-                {shops.slice(0, 5).map(shopCard)}
-                <Pressable style={styles.suggest} onPress={() => seeAll()} accessibilityLabel="Show all shops">
-                  <Text style={styles.suggestText}>{'සියලු වෙළඳසැල් සහ\u00a0පෙරහන්\u00a0›'}</Text>
-                </Pressable>
-              </View>
+              <Pressable style={styles.suggest} onPress={() => seeAll()} accessibilityLabel="See all shops">
+                <Text style={styles.suggestText}>{'සියලු\u00a0වෙළඳසැල්\u00a0›'}</Text>
+              </Pressable>
             )}
           </View>
         )}
@@ -1086,8 +1081,6 @@ const styles = themedStyles(() =>
     // The sort chips bring their own 16px, so their strip spans the full width.
     sortBleed: { marginHorizontal: -16 },
     sheetList: { gap: 12 },
-    allHead: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 32 },
-    allArrow: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },
     // With the 14px block gap this gives Home's distance from the search bar to the first title.
     quick: { marginTop: 10 },
     homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
