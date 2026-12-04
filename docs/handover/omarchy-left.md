@@ -4,16 +4,26 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**Owner app OnMart home page (Shops landing)**, claimed 2026-12-04 07:05. One item left: saying on the first action that a photo is enough (after checking the request form takes one for every part).
+Nothing.
 
-- `apps/user/src/screens/MartScreen.tsx`
-- `apps/user/src/components/mart/MartTop.tsx`, `MartWaiting.tsx`, `ShopRow.tsx`, `ShopSheet.tsx`
-- `e2e/specs/32-owner-mart.cjs`
-- Shared files, only small local additions: `docs/marketplace.md`, `apps/user/CLAUDE.md`, `.claude/skills/ui-ux-principles/usage-log.md`
+## Asked of omarchy-main
+
+**Build a pinned cart bar on OnMart Requests** (the owner approved it on 2026-12-04 and chose that omarchy-main builds it, since the job touches your OnMart layout).
+
+Problem: after "Add to cart" the only way on is a cart bar at the bottom of that request, below every other offer. A first-time user can think the part is already reserved.
+
+- Show one bar pinned to the bottom of the Requests screen as soon as anything is in the cart; it stays while scrolling.
+- Content: "Cart · කොටස් N · LKR total" ("කවුන්ටරයේදී" when there is no price), then "තවම වෙන් කර නැත · ⏳ මිනි. M" (the shortest real time left, `cartLeftMin`), and a "තහවුරු කරන්න ›" button that opens the cart (`CartSheet` / `CartPanel`, which confirms shop by shop).
+- With carts on more than one request: still one bar, with the total, opening them grouped by request.
+- Do not open the cart or scroll the list by itself when something is added.
+- Remove the in-card cart bars: `SingleRequestCard.tsx` and `BasketRequestCard.tsx` (label "Open the cart"). `RequestDetailView.tsx` has its own ("Open the cart from details"); keep one way there too, since it covers the list.
+- Move the floating chat button up so it does not cover the bar.
+- `32-owner-mart` and `35-owner-basket` click "Open the cart": keep that label on the new bar.
+- The three card files above are not claimed by omarchy-left.
 
 ## Seen on the other machine
 
-omarchy-main claims the owner app's OnChat files, including `apps/user/src/components/mart/ThreadSheet.tsx` and `ThreadDealCards.tsx`. This session leaves those alone.
+omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
 
@@ -30,6 +40,13 @@ omarchy-main claims the owner app's OnChat files, including `apps/user/src/compo
 
 ## Left open
 
+Handed to omarchy-main with the OnMart home job:
+
+- Saying on the first action that a photo is enough, after checking the request form takes one for every part.
 - Only one offer tile (battery) is left: drop the tile row or add another offer (owner to decide).
-- `32-owner-mart` browser spec: only the open wall checks fail and the run stops there (cause not found).
-- The review of the completed-job record (`RecordDetailView`) is still owed. Not claimed.
+- `32-owner-mart`: the open wall checks fail and the run stops there (cause not found).
+
+Not claimed by anyone:
+
+- The review of the completed-job record (`RecordDetailView`) is still owed to the owner.
+- Links such as "විස්තර ›" and "වෙනස් කරන්න" on Requests are a lighter blue than the new card links (owner to decide).
