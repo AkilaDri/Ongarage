@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. **The owner had the OnMart "sections on top" work reverted (2026-12-04).** OnMart is back to its greeting header and bottom bar (`App.tsx`, `OwnerNav.tsx`, `MartScreen.tsx`, `MartBandHeader.tsx`, `RequestsHeader.tsx`; `MartSpaceHeader.tsx` removed). Kept: the stand-in part pictures in `PartCategoryGrid.tsx`. These files are free again. The pinned cart bar you asked for is not started.
+Nothing.
 
 ## Seen on the other machine
 
@@ -12,6 +12,8 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- Then, same day: OnMart headers take Bids' row positions (title "Your Requests" / "Your Orders" / "On Feed", vehicle and icons on top; section tabs on Bids' tab line, Shops too). Not type-checked or browser-tested (the owner asked for the change only).
+- OnMart pinned headers matched to Bids / Activity (2026-12-04), on top of your sections-on-top layout: `MartBandHeader` draws the lists as Bids' chips (`UnderTabs.tsx` deleted), On Feed uses the same band and fold (`WallFilters` restyled for blue), Shops' pinned sections have the same flat band. Fixed a type error in `MartSectionTabs.tsx` (`MartSegment` is imported from `constants/tabs`). Typecheck passes, `35-owner-basket` passes, `32-owner-mart` still fails only at its wall checks.
 - OnChat steps 1 to 6 for the owner app: truthful inbox rows, sections and five filters, the app's page look, short job card with round call button, reply bar and quote card, Sinhala labels with English entries.
 - Also touched: `packages/shared/src/ui/Sheet.tsx` (`barColor`), `FilterChips.tsx` (`hug`), `apps/user/src/i18n/en.ts` (adds `EN_CHAT`). All opt-in; the other apps are unchanged.
 

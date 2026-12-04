@@ -1,7 +1,6 @@
 import React from 'react';
 import { SegmentTabs } from '@ongarage/shared';
-import { MART_TABS } from '../../constants/tabs';
-import type { MartSegment } from '../../screens/MartScreen';
+import { MART_TABS, type MartSegment } from '../../constants/tabs';
 import { useOwnerCounts } from '../OwnerNav';
 
 /** OnMart's sections, at the top of each of its pages (the bottom bar stays OnGarage's): the same tabs as Activity's, with what is new on each. */

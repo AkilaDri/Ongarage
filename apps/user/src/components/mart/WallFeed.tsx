@@ -1,4 +1,4 @@
-import { OnChatIcon } from '@ongarage/shared';
+import { OnChatIcon, TOP_BAR } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
@@ -242,13 +242,21 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 };
 
 /** The service-category buttons; MartScreen pins them under the header so they stay put while the posts scroll. */
+// The categories sit on the header band, as the Bids page's chips do (the shared top-bar sizes): a white edge, the chosen one a thicker amber edge.
+const bandChip = StyleSheet.create({
+  row: { flexDirection: 'row', gap: TOP_BAR.filter.rowGap, paddingTop: TOP_BAR.filter.rowPaddingTop, paddingHorizontal: TOP_BAR.filter.rowMarginHorizontal },
+  chip: { height: TOP_BAR.filter.chipHeight, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, borderWidth: TOP_BAR.filter.chipBorderWidth, borderColor: TOP_BAR.filter.chipBorderColor },
+  chipOn: { borderWidth: TOP_BAR.filter.selectedBorderWidth, borderColor: TOP_BAR.filter.selectedBorderColor },
+  text: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+});
+
 export const WallFilters: React.FC<{ category: string; onChange: (id: string) => void }> = ({ category, onChange }) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={bandChip.row}>
     {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
       const on = category === c.id;
       return (
-        <Pressable key={c.id || 'all'} style={[styles.filter, on && styles.filterOn]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`}>
-          <Text style={[styles.filterText, on && styles.filterTextOn]}>
+        <Pressable key={c.id || 'all'} style={[bandChip.chip, on && bandChip.chipOn]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
+          <Text style={bandChip.text}>
             {c.icon} {c.name}
           </Text>
         </Pressable>
@@ -317,11 +325,6 @@ const styles = themedStyles(() =>
     scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    filters: { gap: 8, paddingHorizontal: 6 },
-    filter: { paddingHorizontal: 14, height: 32, borderRadius: 8, justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    filterOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
-    filterText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    filterTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     composePhoto: { fontSize: 20 },
     composeBox: { flex: 1, height: 46, borderRadius: 23, paddingLeft: 16, paddingRight: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     composeText: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

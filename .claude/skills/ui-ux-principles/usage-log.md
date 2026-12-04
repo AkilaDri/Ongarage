@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart pinned headers matched to Bids / Activity
+- Principles used: consistency (same band, spacing, flat foot and chip style as Bids, the benchmark), recognition (Received / Pending / Expired keep Bids' icons and counts).
+- Core missing: none.
+- Outcome: Requests and Orders show their lists as outlined chips on the blue band, On Feed's categories moved onto the band and fold like the others, Shops keeps its own top and only its pinned sections match. UnderTabs removed. Typechecked; checked in the browser at 412 and 360, not on a phone. The user then asked for Bids' row positions: title, vehicle and icons on top, OnMart's sections on Bids' tab line (Shops too). That second change is not type-checked or viewed.
+
 ## 2026-12-04 · Owner OnMart sections on top (steps 1 and 2) · reverted
 - Principles used: none; a revert.
 - Core missing: none. Do not move OnMart's sections to the top or remove its bottom bar or greeting unless the user asks again.

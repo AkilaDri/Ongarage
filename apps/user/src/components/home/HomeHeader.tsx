@@ -67,14 +67,15 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 
   return (
     <View style={[hh.wrap, !!top && hh.wrapTop]}>
-      {!!top && <View style={hh.top}>{top}</View>}
-      <View style={hh.topRow}>
+      <View style={[hh.topRow, !!top && hh.topRowTop]}>
         <View style={hh.cityPill}>
           <Text style={hh.cityPin}>📍</Text>
           <Text style={hh.cityText}>{MOCK_USER.city}</Text>
         </View>
         {logo ?? <OnGarageLogo width={104} height={34} />}
       </View>
+      {/* OnMart's sections, on the line where Bids has its tabs. */}
+      {!!top && <View style={hh.top}>{top}</View>}
       {/* A page with its own row on top (OnMart) is not greeted again: Home has done that. */}
       {!top && (
         <Text style={hh.hi} numberOfLines={1}>
@@ -114,9 +115,11 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 /** The Home header band, written with plain styles so it matches the design exactly. */
 const hh = StyleSheet.create({
   wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
-  wrapTop: { paddingTop: 8 },
+  wrapTop: { paddingTop: 46 },
+  // As tall as the Bids title row with its gap.
+  topRowTop: { minHeight: 44, marginBottom: 14 },
   // The row reaches nearly to the screen's edges, past the band's own padding.
-  top: { marginHorizontal: -14, marginBottom: 6 },
+  top: { marginHorizontal: -14, marginBottom: 10 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   cityPin: { fontSize: 13.5, color: '#facc15' },

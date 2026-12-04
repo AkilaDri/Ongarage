@@ -31,7 +31,6 @@ import {
   partCategoriesFor,
   nextRing,
   onWall,
-  PinnedEdge,
   rankShops,
   queryFromBrief,
   shopCovers,
@@ -70,7 +69,7 @@ import { RequestsMap } from '../components/mart/RequestsMap';
 import { MapPin, RangeRing } from '../components/MapPins';
 import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
-import { MartBandHeader } from '../components/mart/MartBandHeader';
+import { MartBandHeader, MART_FOLD_PAD } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
 import { VehicleChip } from '../components/VehicleChip';
@@ -101,7 +100,7 @@ import { OfferTiles } from '../components/home/OfferTiles';
 import { ReserveSheet } from '../components/mart/ReserveSheet';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import type { MartSegment } from '../constants/tabs';
-import { chatDockOffset, chatHide } from '../utils/chatDock';
+import { chatHide } from '../utils/chatDock';
 
 /**
  * OnMart: the spare-parts marketplace. It opens on the shops nearest the owner, which can be sorted by rating,
@@ -170,7 +169,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [reqTitleH, setReqTitleH] = useState(0);
   const [reqBandH, setReqBandH] = useState(156);
   const [listH, setListH] = useState(0);
-  const reqFoldBy = reqTitleH || 52;
+  // The scroll that folds the header: its title row and the padding above it.
+  const reqFoldBy = (reqTitleH || 58) + MART_FOLD_PAD;
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
   // Orders, laid out as Activity: its tab, and the chip under it.
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
@@ -256,12 +256,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [tabsGone, setTabsGone] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const dealsY = useRef(0);
-  const pinnedHeight = useRef(0);
-  // The chat icon sits under the pinned bar only while this screen is shown (Shops has no pinned bar).
-  useEffect(() => {
-    chatDockOffset.setValue(segment === 'shops' || segment === 'mine' || segment === 'orders' ? 0 : Math.round(pinnedHeight.current));
-    return () => chatDockOffset.setValue(0);
-  }, [segment]);
   const previousScrollY = useRef(0);
   const [mapOpen, setMapOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -273,7 +267,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollProps.onScroll(e);
     const y = e.nativeEvent.contentOffset.y;
-    if (segment === 'mine' || segment === 'orders') {
+    if (segment === 'mine' || segment === 'orders' || segment === 'wall') {
       // The floating chat button would cover the offers' buttons: it steps aside on the way down and comes back on the way up.
       if (y > previousScrollY.current + 8 && y > 12) chatHide.setValue(1);
       else if (y < previousScrollY.current - 3 || y <= 12) chatHide.setValue(0);
@@ -284,8 +278,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       if (reqSettle.current) clearTimeout(reqSettle.current);
       if (fold > 0.001 && fold < 0.999) reqSettle.current = setTimeout(() => scrollRef.current?.scrollTo({ y: fold < 0.5 ? 0 : reqFoldBy, animated: true }), 160);
     }
-    // The section tabs are about 50px tall at the top of the Shops header.
-    if ((y > 52) !== tabsGone) setTabsGone(y > 52);
+    // The Shops header's sections sit 104 down; the pinned copy takes over as they reach its place.
+    if ((y > 92) !== tabsGone) setTabsGone(y > 92);
     const gone = actionsBottom.current > 0 && y > belowY.current + actionsBottom.current;
     if (gone !== stuck) setStuck(gone);
     if (y > previousScrollY.current + 8 && y > 12) onHeaderVisibilityChange(false);
@@ -607,14 +601,15 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader<OrderTab>
+            title="Your Orders"
             sections={sections}
             fold={reqFold}
             titleH={reqTitleH}
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
             tabs={[
-              { id: 'current', label: 'පවතින', count: currentOrderCards(purchases) },
-              { id: 'done', label: 'සම්පූර්ණ' },
-              { id: 'ended', label: 'අවලංගු' },
+              { id: 'current', label: 'පවතින', count: currentOrderCards(purchases), icon: 'clock' },
+              { id: 'done', label: 'සම්පූර්ණ', icon: 'check-circle' },
+              { id: 'ended', label: 'අවලංගු', icon: 'x' },
             ]}
             tab={orderTab}
             onTabChange={(t) => {
@@ -665,26 +660,26 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         </View>
       )}
       {segment === 'wall' && (
-        <View style={styles.wallBand}>
-          {sections}
-          <View style={styles.wallRow}>
-            <VehicleChip onBlue />
-            <Pressable style={styles.wallRecord} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
-              <Text style={styles.wallRecordText}>☰ මගේ වාර්තාව</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-      {segment !== 'shops' && segment !== 'mine' && segment !== 'orders' && (
         <View
-          style={styles.pinned}
+          style={styles.reqBand}
           onLayout={(e) => {
-            pinnedHeight.current = e.nativeEvent.layout.height;
-            chatDockOffset.setValue(Math.round(e.nativeEvent.layout.height));
+            if (reqFoldAt.current < 0.001) setReqBandH(Math.round(e.nativeEvent.layout.height));
           }}
         >
-          <PinnedEdge progress={edge} />
-          {segment === 'wall' && <WallFilters category={wallCategory} onChange={setWallCategory} />}
+          <MartBandHeader
+            title="On Feed"
+            sections={sections}
+            fold={reqFold}
+            titleH={reqTitleH}
+            onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
+            icons={
+              <Pressable style={styles.wallRecord} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
+                <Text style={styles.wallRecordText}>☰ මගේ වාර්තාව</Text>
+              </Pressable>
+            }
+          >
+            <WallFilters category={wallCategory} onChange={setWallCategory} />
+          </MartBandHeader>
         </View>
       )}
       {segment === 'mine' && (
@@ -713,7 +708,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* The order of the offers, and the kind of order: at the head of the list, scrolling away with it. */}
         {segment === 'mine' && reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
           <View>
@@ -1164,9 +1159,8 @@ const styles = themedStyles(() =>
     quick: { marginTop: 10 },
     homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     stickyTop: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20 },
-    stickyTabs: { paddingHorizontal: 8, paddingTop: 4, backgroundColor: '#1e3a8a' },
-    wallBand: { paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: pageHeaderBlue().from },
-    wallRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 6, paddingVertical: 4, minHeight: 52 },
+    // The pinned sections on Shops: the same band as the other sections' (12 above, 10 at the sides, a straight foot).
+    stickyTabs: { paddingHorizontal: 10, paddingTop: 12, backgroundColor: pageHeaderBlue().from },
     wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     stickyBar: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
@@ -1196,7 +1190,6 @@ const styles = themedStyles(() =>
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
     reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
-    pinned: { zIndex: 5, paddingTop: 12, paddingBottom: 10, gap: 10, backgroundColor: pageBg() },
     categoryHeading: { paddingHorizontal: 18, marginBottom: -5, fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     ownerMarker: { position: 'absolute', width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#ffffff', backgroundColor: '#2589f5', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
     ownerMarkerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#ffffff' },
