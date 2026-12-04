@@ -12,6 +12,7 @@ import { vehicleIcon } from '../../constants/vehicles';
 import { Sheet } from '../Sheet';
 import { FilterChips } from '../FilterChips';
 import { pageHeaderBlue } from '../PageHeader';
+import { SegmentTabs } from '../SegmentTabs';
 import type { ChatMessage, ChatSide } from '../../types';
 import { inInboxFilter } from '../../marketplace/chat';
 
@@ -82,6 +83,8 @@ export type InboxFilter = {
   match?: (thread: InboxThread) => boolean;
   /** What this chip says when it has nothing. */
   empty?: { icon: string; title: string; text: string };
+  /** The chip's icon on the header band (`on` when it is the chosen chip). */
+  icon?: (on: boolean) => React.ReactNode;
 };
 /** A heading in the "all" list; each conversation goes under the first one that takes it. */
 export type InboxSection = { title: string; match: (thread: InboxThread) => boolean };
@@ -110,13 +113,18 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   kindAs?: Partial<Record<InboxThread['kind'], InboxThread['kind']>>;
   /** Opt-in: headings in the "all" list. */
   sections?: InboxSection[];
-  /** Opt-in: the app's page look - search and chips on the header blue, the rows in white cards on the page grey. */
+  /** Opt-in: the app's page header (title row, current / ended tabs, icon chips on the header blue), the rows in white cards on the page grey. With it, `filters` has no "done" chip: that is the second tab. */
   band?: boolean }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  // The page-header look: current and ended conversations are tabs, and search opens from its icon.
+  const [tab, setTab] = useState<'current' | 'done'>('current');
+  const [searching, setSearching] = useState(false);
+  const ended = !!band && tab === 'done';
+  const inView = (f: InboxFilter, t: InboxThread) => (band ? !!t.done === ended && (f.id === 'all' || (f.match ? f.match(t) : t.kind === f.id)) : inChip(f, t));
   const q = query.trim().toLowerCase();
   const chip = filters.find((f) => f.id === filter) ?? filters[0];
-  const threads = all.filter((t) => inChip(chip, t) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
+  const threads = all.filter((t) => inView(chip, t) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
   const row = (t: T, tag = true) => {
           const kind = KIND[kindAs?.[t.kind] ?? t.kind];
           const at = t.last?.at ?? t.previewAt;
@@ -171,6 +179,8 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
         <View style={styles.emptyWrap}>
           {q ? (
             <EmptyState icon="🔍" title="ගැළපෙන කතාබහක් නැත" text={`“${query.trim()}” සඳහා කිසිවක් හමු නොවීය.`} />
+          ) : ended ? (
+            <EmptyState icon="✅" title="අවසන් වූ කතාබහ නැත" text="රැකියාවක් අවසන් වූ පසු එහි කතාබහ මෙහි තබා ගනී." />
           ) : chip.empty ? (
             <EmptyState icon={chip.empty.icon} title={chip.empty.title} text={chip.empty.text} />
           ) : filter === 'done' ? (
@@ -185,7 +195,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
             </Pressable>
           )}
         </View>
-      ) : filter === 'all' && sections ? (
+      ) : filter === 'all' && sections && !ended ? (
         sections.map((section, i) => {
           const under = threads.filter((t) => section.match(t) && !sections.slice(0, i).some((x) => x.match(t)));
           return under.length === 0 ? null : (
@@ -202,7 +212,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
       )
   );
   const search = (
-    <View style={[styles.search, band && styles.searchOnBand]}>
+    <View style={styles.search}>
       <Icon name="search" size={17} color={Colors.textMuted} />
       <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
     </View>
@@ -214,19 +224,51 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   );
   if (band) {
     const blue = pageHeaderBlue().from;
+    const closeSearch = () => {
+      setSearching(false);
+      setQuery('');
+    };
+    const count = (done: boolean) => all.filter((t) => !!t.done === done).length;
     return (
-      <Sheet visible={visible} title="" titleIcon={logo} onClose={onClose} overlay={overlay} fullScreen bare barColor={blue}>
+      <Sheet visible={visible} title="" onClose={onClose} overlay={overlay} fullScreen bare noBar>
+        {/* The Activity page's header, measured the same: title row, pill tabs, icon chips on one blue band. */}
         <View style={[styles.band, { backgroundColor: blue }]}>
-          {search}
-          <FilterChips
-            plain
-            onBlue
-            hug
-            radius={10}
-            items={filters.map((f) => ({ id: f.id, label: f.label, tone: 'blue' as const, count: all.filter((t) => inChip(f, t) && t.unread > 0).length }))}
-            value={filter}
-            onChange={(id) => setFilter(id ?? 'all')}
-          />
+          <View style={styles.titleRow}>
+            <Pressable style={styles.bandIcon} onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back">
+              <Icon name="arrow-left" size={22} color="#ffffff" />
+            </Pressable>
+            {searching ? (
+              <View style={styles.searchOnBand}>
+                <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} autoFocus placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
+              </View>
+            ) : (
+              <View style={styles.titleLogo}>{logo}</View>
+            )}
+            <Pressable style={styles.bandIcon} onPress={() => (searching ? closeSearch() : setSearching(true))} hitSlop={8} accessibilityRole="button" accessibilityLabel={searching ? 'Close search' : 'Open search'}>
+              <Icon name={searching ? 'x' : 'search'} size={22} color="#ffffff" />
+            </Pressable>
+          </View>
+          <View style={styles.bandNav}>
+            <SegmentTabs
+              pills
+              radius={12}
+              items={[
+                { id: 'current' as const, label: 'පවතින', count: count(false) },
+                { id: 'done' as const, label: 'අවසන්', count: count(true) },
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+            <FilterChips
+              plain
+              onBlue
+              hug
+              radius={10}
+              items={filters.map((f) => ({ id: f.id, label: f.label, tone: 'blue' as const, icon: f.icon, count: all.filter((t) => inView(f, t) && t.unread > 0).length }))}
+              value={filter}
+              onChange={(id) => setFilter(id ?? 'all')}
+            />
+          </View>
         </View>
         <ScrollView style={styles.page} contentContainerStyle={styles.pageBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {list}
@@ -301,8 +343,13 @@ const styles = themedStyles(() =>
     badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, backgroundColor: dark() ? '#8db1ff' : GREEN, alignItems: 'center', justifyContent: 'center' },
     badgeText: { fontSize: 10.5, fontWeight: '800', color: dark() ? '#0b1b3a' : '#ffffff' },
     nameLarge: { fontSize: 15.5, lineHeight: 22 },
-    band: { paddingHorizontal: 10, paddingBottom: 10 },
-    searchOnBand: { height: 44, borderRadius: 22, marginHorizontal: 6, backgroundColor: dark() ? '#2a2f3a' : '#ffffff' },
+    // Activity's numbers (top-bar-layout): band 46 / 10 / 6, title row 44 high with 14 under it, 10 under the chips.
+    band: { paddingTop: 46, paddingHorizontal: 10, paddingBottom: 6 },
+    titleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 58, paddingHorizontal: 6, paddingBottom: 14, gap: 8 },
+    titleLogo: { flex: 1, alignItems: 'flex-start' },
+    bandIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+    searchOnBand: { flex: 1, height: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: dark() ? '#2a2f3a' : '#ffffff' },
+    bandNav: { marginBottom: 10 },
     page: { flex: 1, backgroundColor: Colors.bgBody },
     pageBody: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 28, gap: 8 },
     card: { paddingHorizontal: 12, paddingVertical: 6, gap: 2, borderRadius: 26, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark() ? 0.6 : 0.12, shadowRadius: 22, elevation: 4 },

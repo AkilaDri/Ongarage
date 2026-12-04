@@ -4,7 +4,10 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. OnChat steps 1 to 6 are finished (2026-12-04).
+**OnChat inbox header, matched to the Activity header** (2026-12-04).
+
+- `packages/shared/src/ui/chat/ChatInboxSheet.tsx`, `packages/shared/src/ui/Sheet.tsx`
+- `apps/user/src/context/ChatContext.tsx`, `apps/user/src/i18n/en-chat.ts`
 
 ## Seen on the other machine
 

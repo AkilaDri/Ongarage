@@ -1,12 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
 import { openMartFor, openMartSegment, openShopFor } from '../utils/martBridge';
 import { jobPartLines } from '../utils/jobParts';
 import { openBookingFor } from '../utils/bookingBridge';
 import { InquirySheet, type InquiryInput } from '../components/InquirySheet';
 import { BasketSheet } from '../components/mart/BasketSheet';
 import { GarageInquiryActions } from '../components/GarageInquiryActions';
-import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxFilter, type InboxSection, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
+import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, Icon, OnMartIcon, ScheduleLineIcon, SosLineIcon, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxFilter, type InboxSection, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { useOwnerNeed } from '../utils/jobParts';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
@@ -32,13 +31,15 @@ export type ChatTarget = { id: string; title: string; subtitle?: string; phone?:
 /** One row of the inbox. An OnMart row opens the shop's own conversation. */
 export type ChatThreadInfo = InboxThread & { mart?: ThreadTarget };
 
+/** As on Activity: white icons on the header blue, amber on the chosen chip. */
+const tint = (on: boolean) => (on ? '#facc15' : '#ffffff');
+
 /** The owner's inbox chips: bookings, bids and inquiries are all "a garage"; parts shops are "shops". */
 const OWNER_INBOX_FILTERS: InboxFilter[] = [
-  { id: 'all', label: 'සියල්ල' },
-  { id: 'garages', label: 'ගරාජ', match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry', empty: { icon: '🔧', title: 'ගරාජ කතාබහ නැත', text: 'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.' } },
-  { id: 'shops', label: 'වෙළඳසැල්', match: (t) => t.kind === 'mart', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දෙන වෙළඳසැල් මෙහි පෙන්වයි.' } },
-  { id: 'sos', label: 'SOS', empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS උදව් පිළිගත් විට එම කාර්මිකයා සමඟ මෙහි කතා කළ හැක.' } },
-  { id: 'done', label: 'අවසන්' },
+  { id: 'all', label: 'සියල්ල', icon: (on) => <Icon name="message-circle" size={16} color={tint(on)} /> },
+  { id: 'garages', label: 'ගරාජ', icon: (on) => <ScheduleLineIcon active size={16} color={tint(on)} />, match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry', empty: { icon: '🔧', title: 'ගරාජ කතාබහ නැත', text: 'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.' } },
+  { id: 'shops', label: 'වෙළඳසැල්', icon: (on) => <OnMartIcon size={16} color={tint(on)} />, match: (t) => t.kind === 'mart', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දෙන වෙළඳසැල් මෙහි පෙන්වයි.' } },
+  { id: 'sos', label: 'SOS', icon: (on) => <SosLineIcon active size={16} color={tint(on)} />, empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS උදව් පිළිගත් විට එම කාර්මිකයා සමඟ මෙහි කතා කළ හැක.' } },
 ];
 const OWNER_INBOX_SECTIONS: InboxSection[] = [
   { title: 'ඔබේ පිළිතුර අවශ්‍යයි', match: (t) => !!t.needsReply },
@@ -344,7 +345,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         visible={inbox}
         onClose={() => setInbox(false)}
         /* A notice drops below the inbox's header, search and chips instead of over them. */
-        overlay={<Toast topOffset={Platform.OS === 'web' ? 176 : 202} />}
+        overlay={<Toast topOffset={214} />}
         me="owner"
         threads={threads}
         readable

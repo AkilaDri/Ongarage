@@ -8,6 +8,8 @@ export const EN_CHAT: Record<string, string> = {
   'මිල එවා ඇත': 'Price sent',
   'කොටස ඇති බව දන්වා ඇත': 'Says it has the part',
   // inbox: empty states
+  'අවසන් වූ කතාබහ නැත': 'No ended chats',
+  'රැකියාවක් අවසන් වූ පසු එහි කතාබහ මෙහි තබා ගනී.': 'When a job ends its chat is kept here.',
   'ගරාජ කතාබහ නැත': 'No garage chats',
   'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.': 'When you book a garage or pick a bid, its chat shows here.',
   'වෙළඳසැල් කතාබහ නැත': 'No shop chats',
