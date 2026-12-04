@@ -13,9 +13,6 @@ Entry format:
 
 ## Entries
 
-## 2026-12-04 · Owner OnMart landing · step 4, shorter page
-- Principles used: C2 and UPD 148 (one offers section, five shops), UX 24 (kits or deals, not both), UX 45 (filters live with the full list), C7 (selected chip text was navy on navy, now white).
-
 ## 2026-12-04 · Owner OnMart landing · made to read like Home
 - Principles used: C5 and UPD 035 (Home's section titles, spacing and garage card), C2 and UPD 148 (card cut to three lines, one ad mark per card, no emoji), C3 (live stock shown where it helps choose), UPD 006 alignment (all-shops list moved to 16px).
 
