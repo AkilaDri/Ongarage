@@ -328,7 +328,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const spendRows = [
     { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length, amount: jobsSpent, color: '#1e3a8a' },
     { icon: '🚨', label: 'SOS සේවා', count: sosRecords.length, amount: sosSpent, color: '#f43f5e' },
-    { icon: '🛍️', label: 'OnMart කොටස්', count: boughtParts.length, amount: partsSpent, color: '#facc15' },
+    { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: '#facc15' },
   ];
 
   return (
