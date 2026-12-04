@@ -14,17 +14,29 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.clickLabel('Close map');
   await t.wait(500);
   t.check("Quick Parts shows the vehicle's part categories", (await t.labels('Part group engine')).length > 0 && (await t.labels('Part group electrical')).length > 0 && (await t.labels('Part group hybrid')).length > 0 && (await t.labels('Part group suspension')).length > 0);
+  await t.clickLabel('See all shops');
+  await t.wait(600);
+  t.check('the full list holds the sorting and distance filters', (await t.labels('Sort price')).length > 0 && (await t.labels('Range wider')).length + (await t.labels('Range nearby')).length > 0);
   await t.clickLabel('Open shop stock');
   t.check('shop stock opens in a separate window', (await t.has('වෙළඳසැල් තොගයේ කොටස්')) && (await t.has('Galle Auto Parts')));
   await t.clickLabel('Close shop stock');
-  t.check('the landing page: ad banners, offer tiles, kits and deals', (await t.has('දැන්වීම')) && (await t.has('ගනුදෙනු සහ දීමනා')) && (await t.has('සේවා කට්ටල')) && (await t.has('ඔබට ළඟම දීමනා')));
+  await t.wait(600);
+  await t.clickLabel('Close sheet');
+  await t.wait(600);
+  t.check('the landing page: ad banners, offer tiles, kits and deals', (await t.has('දැන්වීම')) && (await t.has('ගනුදෙනු සහ දීමනා')) && (await t.has('කට්ටල')) && (await t.has('වට්ටම්')));
+  await t.clickLabel('Offer view deals');
   t.check('deal cards show the discount', await t.has('−15%'));
+  await t.clickLabel('Offer view kits');
   t.check('shop rows: one nearby row with its three choices, and the paid Featured row', (await t.has('විශේෂාංග · දැන්වීම්')) && (await t.has('ඔබට ළඟම')) && (await t.has('ඉහළ ශ්‍රේණිය')) && (await t.has('ඉක්මන් පිළිතුරු')));
   await t.clickLabel('Part group brakes');
   t.check('a part group opens the search with availability', (await t.has('Brake pads (front)')) && (await t.has('✓ තොගයේ ඇත')));
   await t.clickLabel('Clear search');
+  await t.clickLabel('See all shops');
+  await t.wait(600);
   await t.clickLabel('Sort price');
   t.check('shops can be sorted', await t.has('Galle Auto Parts'));
+  await t.clickLabel('Close sheet');
+  await t.wait(600);
 
   // Service kit comparison
   await t.clickLabel('Kit brake');

@@ -201,6 +201,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [category, setCategory] = useState<PartCategoryOption | null>(null);
   const [shop, setShop] = useState<ShopListing | null>(null);
   const [stockWindowOpen, setStockWindowOpen] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
+  const [offerView, setOfferView] = useState<'kits' | 'deals'>('kits');
   const [composer, setComposer] = useState<{ open: boolean; prefill?: EnquiryPrefill }>({ open: false });
   const [reserving, setReserving] = useState<{ offer: ShopOffer; brief: PartBrief; jobRef?: JobPartsRef } | null>(null);
   const [thread, setThread] = useState<ThreadTarget | null>(null);
@@ -236,7 +238,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // "See all" for the saved and bought rows.
   const [shopList, setShopList] = useState<{ title: string; shops: ShopListing[] } | null>(null);
   const kitBest = useMemo(() => Object.fromEntries(SERVICE_KITS.map((k) => [k.id, kitOffers(k, shopsInRing(all, 'wider'))[0]])), [all]);
-  const allY = useRef(0);
   const landingY = useRef(0);
   // The bar that stays appears once the action card has scrolled off the top.
   const belowY = useRef(0);
@@ -422,11 +423,19 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     } else if (t.kind === 'search') setQuery(t.query);
     else if (t.kind === 'kit') setKit(SERVICE_KITS.find((k) => k.id === t.kitId) ?? null);
     else if (t.kind === 'wall') setSegment('wall');
-    else scrollRef.current?.scrollTo({ y: landingY.current + dealsY.current, animated: true });
+    else {
+      setOfferView('deals');
+      scrollRef.current?.scrollTo({ y: landingY.current + dealsY.current, animated: true });
+    }
   };
   const seeAll = (by?: MartSort) => {
     if (by) setSort(by);
-    scrollRef.current?.scrollTo({ y: landingY.current + allY.current, animated: true });
+    setAllOpen(true);
+  };
+  // The landing has no filters, so it goes back to nearest first when the full list closes.
+  const closeAll = () => {
+    setAllOpen(false);
+    setSort('distance');
   };
   const clearSearch = () => {
     setQuery('');
@@ -444,11 +453,44 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     if (s) setShop(s);
   };
 
-  const offersSection = (
-    <View style={styles.homeSection}>
-      <Text style={styles.homeTitle}>ගනුදෙනු සහ දීමනා</Text>
-      <OfferTiles offers={offers} onOpen={(o) => openTarget(o.target)} />
-    </View>
+  const shopCard = (s: ShopListing) => <ShopCard material availabilityFirst key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />;
+  const listControls = (
+    <>
+      {/* Sorting and distance belong to the shop list, so they sit at its head (the map has its own distance choices). */}
+      <View style={styles.sortBleed}>
+        <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
+      </View>
+      <View style={styles.chips}>
+        {SEARCH_RINGS.map((r) => (
+          <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Range ${r.ring}`}>
+            <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.countRow}>
+        <Text style={[styles.count, styles.flex1]}>
+          {shops.length} වෙළඳසැල්
+        </Text>
+        <Pressable style={styles.stockButton} onPress={() => setStockWindowOpen(true)} accessibilityLabel="Open shop stock">
+          <Text style={styles.stockButtonText}>🧰 තොගය</Text>
+        </Pressable>
+      </View>
+      <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — ඔබ තෝරන ක්‍රමයට පමණි.</Text>
+    </>
+  );
+  const listResults = (
+    <>
+      {shops.length === 0 ? (
+        <EmptyPage inline icon="🔩" title="ළඟ වෙළඳසැල් නැත" text={widerRing ? 'පරාසය විශාල කර බලන්න.' : 'වෙළඳසැල් හමු නොවීය.'} link={widerRing ? { label: 'පරාසය විශාල කරන්න ›', onPress: () => setRing(widerRing) } : undefined} />
+      ) : (
+        shops.map(shopCard)
+      )}
+      {shops.length > 0 && widerRing && (
+        <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Show more shops">
+          <Text style={styles.suggestText}>තවත් වෙළඳසැල් බලන්න · {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} ›</Text>
+        </Pressable>
+      )}
+    </>
   );
 
   const wallPosts = enquiries.filter((m) => onWall(m.enquiry.audience) && m.enquiry.status !== 'cancelled');
@@ -700,21 +742,23 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               onOpen={setShop}
               onSeeAll={() => setShopList({ title: 'ඔබ පෙර මිලදී ගත් වෙළඳසැල්', shops: boughtShops.shops })}
             />
-            {offersSection}
-            <Reveal delay={140}>
+            {/* One offers section: the tiles, then service kits or deals, one at a time. */}
+            <Reveal delay={140} onLayout={(e) => (dealsY.current = e.nativeEvent.layout.y)}>
               <View style={styles.homeSection}>
-                <Text style={styles.homeTitle}>සේවා කට්ටල</Text>
-                <KitCards kits={SERVICE_KITS} best={kitBest} onOpen={setKit} />
+                <Text style={styles.homeTitle}>ගනුදෙනු සහ දීමනා</Text>
+                <OfferTiles offers={offers} onOpen={(o) => openTarget(o.target)} />
+                {deals.length > 0 && (
+                  <View style={styles.chips}>
+                    {([['kits', 'කට්ටල'], ['deals', 'වට්ටම්']] as const).map(([id, label]) => (
+                      <Pressable key={id} style={[styles.chip, offerView === id && styles.chipOn]} onPress={() => setOfferView(id)} accessibilityLabel={`Offer view ${id}`} accessibilityState={{ selected: offerView === id }}>
+                        <Text style={[styles.chipText, offerView === id && styles.chipTextOn]}>{label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+                {offerView === 'deals' && deals.length > 0 ? <DealsSection deals={deals} now={now} onOpen={openDeal} /> : <KitCards kits={SERVICE_KITS} best={kitBest} onOpen={setKit} />}
               </View>
             </Reveal>
-            {deals.length > 0 && (
-              <Reveal delay={210} onLayout={(e) => (dealsY.current = e.nativeEvent.layout.y)}>
-                <View style={styles.homeSection}>
-                  <Text style={styles.homeTitle}>ඔබට ළඟම දීමනා</Text>
-                  <DealsSection deals={deals} now={now} onOpen={openDeal} />
-                </View>
-              </Reveal>
-            )}
             <ShopRow
               title="ඔබට ළඟම"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
@@ -726,13 +770,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               onSeeAll={() => seeAll(nearbySort)}
             />
             <ShopRow title="විශේෂාංග · දැන්වීම්" ad shops={featured} onOpen={setShop} />
-            <View onLayout={(e) => (allY.current = e.nativeEvent.layout.y)}>
-              <Text style={styles.homeTitle}>සියලු වෙළඳසැල්</Text>
-              <Text style={styles.sub}>දැන්වීම් පෙළ අනුපිළිවෙලට කිසිදු බලපෑමක් නොකරයි.</Text>
-            </View>
           </View>
         )}
 
+        {/* Searching: the results are the full list, so its filters sit with them. Otherwise five shops and the way to the rest. */}
         {segment === 'shops' && (
           <View style={styles.allList}>
             {searching && (
@@ -767,35 +808,23 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
             {/* The part being looked for is named over its list, as OnGarage names the service over its garages. */}
             {searching && <Text style={styles.resultsHeading}>{`${partName ?? q} තිබෙන වෙළඳසැල්`}</Text>}
-            {/* Sorting and distance belong to the shop list, so they sit at its head (the map has its own distance choices). */}
-            <View style={styles.sortBleed}>
-              <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
-            </View>
-            <View style={styles.chips}>
-              {SEARCH_RINGS.map((r) => (
-                <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Range ${r.ring}`}>
-                  <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View style={styles.countRow}>
-              <Text style={[styles.count, styles.flex1]}>
-                {shops.length} වෙළඳසැල්
-              </Text>
-              <Pressable style={styles.stockButton} onPress={() => setStockWindowOpen(true)} accessibilityLabel="Open shop stock">
-                <Text style={styles.stockButtonText}>🧰 තොගය</Text>
-              </Pressable>
-            </View>
-            <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — ඔබ තෝරන ක්‍රමයට පමණි.</Text>
-            {shops.length === 0 ? (
-              <EmptyPage inline icon="🔩" title="ළඟ වෙළඳසැල් නැත" text={widerRing ? 'පරාසය විශාල කර බලන්න.' : 'වෙළඳසැල් හමු නොවීය.'} link={widerRing ? { label: 'පරාසය විශාල කරන්න ›', onPress: () => setRing(widerRing) } : undefined} />
+            {searching ? (
+              <>
+                {listControls}
+                {listResults}
+              </>
             ) : (
-              shops.map((s) => <ShopCard material availabilityFirst key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />)
-            )}
-            {shops.length > 0 && widerRing && (
-              <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Show more shops">
-                <Text style={styles.suggestText}>තවත් වෙළඳසැල් බලන්න · {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} ›</Text>
-              </Pressable>
+              <View style={styles.homeSection}>
+                <Pressable style={styles.allHead} onPress={() => seeAll()} accessibilityLabel="See all shops">
+                  <Text style={styles.homeTitle}>සියලු වෙළඳසැල්</Text>
+                  <Text style={styles.allArrow}>›</Text>
+                </Pressable>
+                <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — දැන්වීම් එයට බලපෑමක් නොකරයි.</Text>
+                {shops.slice(0, 5).map(shopCard)}
+                <Pressable style={styles.suggest} onPress={() => seeAll()} accessibilityLabel="Show all shops">
+                  <Text style={styles.suggestText}>{'සියලු වෙළඳසැල් සහ\u00a0පෙරහන්\u00a0›'}</Text>
+                </Pressable>
+              </View>
             )}
           </View>
         )}
@@ -882,6 +911,13 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </Pressable>
         </View>
       )}
+      {/* The full shop list, with its sorting, distance and stock. It steps aside while a shop or the stock window is open. */}
+      <Sheet visible={allOpen && !shop && !stockWindowOpen} title="සියලු වෙළඳසැල්" onClose={closeAll}>
+        <View style={styles.sheetList}>
+          {listControls}
+          {listResults}
+        </View>
+      </Sheet>
       <Sheet visible={!!shopList} title={shopList?.title ?? ''} onClose={() => setShopList(null)}>
         {shopList?.shops.map((m) => (
           <ShopCard
@@ -1049,6 +1085,9 @@ const styles = themedStyles(() =>
     allList: { paddingHorizontal: 10, gap: 12 },
     // The sort chips bring their own 16px, so their strip spans the full width.
     sortBleed: { marginHorizontal: -16 },
+    sheetList: { gap: 12 },
+    allHead: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 32 },
+    allArrow: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },
     // With the 14px block gap this gives Home's distance from the search bar to the first title.
     quick: { marginTop: 10 },
     homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
@@ -1100,7 +1139,7 @@ const styles = themedStyles(() =>
     mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
     mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    chipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    chipTextOn: { color: '#ffffff' },
     // Google Material filter chips: 8dp corners, outlined, the selected one tonal blue with a check.
     pastHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6 },
     pastToggle: { fontSize: 12, color: Colors.textMuted },
