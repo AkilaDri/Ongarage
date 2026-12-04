@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+2026-12-04: bought order details like the job report: `apps/user/src/components/mart/OrderDetailView.tsx`, `BoughtOrderBody.tsx` (new).
 
 ## Seen on the other machine
 
