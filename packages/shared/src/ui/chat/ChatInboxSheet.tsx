@@ -221,6 +221,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
           <FilterChips
             plain
             onBlue
+            hug
             radius={10}
             items={filters.map((f) => ({ id: f.id, label: f.label, tone: 'blue' as const, count: all.filter((t) => inChip(f, t) && t.unread > 0).length }))}
             value={filter}
