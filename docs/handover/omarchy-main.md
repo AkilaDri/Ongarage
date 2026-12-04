@@ -4,11 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**OnMart as a space inside OnGarage** (2026-12-04): new header and sections on top, no bottom bar in OnMart, stand-in part pictures. **The owner moved this job from omarchy-left to this machine**, so omarchy-left should release its OnMart home claim and leave these files:
-
-- `apps/user/src/screens/MartScreen.tsx`, `apps/user/src/App.tsx`, `apps/user/src/components/OwnerNav.tsx`
-- `apps/user/src/components/mart/MartSpaceHeader.tsx` (new), `MartTop.tsx`, `PartCategoryGrid.tsx`, `MartBandHeader.tsx`
-- `e2e/specs/32-owner-mart.cjs`
+Nothing. **The owner had the OnMart "sections on top" work reverted (2026-12-04).** OnMart is back to its greeting header and bottom bar (`App.tsx`, `OwnerNav.tsx`, `MartScreen.tsx`, `MartBandHeader.tsx`, `RequestsHeader.tsx`; `MartSpaceHeader.tsx` removed). Kept: the stand-in part pictures in `PartCategoryGrid.tsx`. These files are free again. The pinned cart bar you asked for is not started.
 
 ## Seen on the other machine
 

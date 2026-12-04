@@ -1,6 +1,5 @@
 import { HomeHeader } from '../components/home/HomeHeader';
 import { MartActions } from '../components/mart/MartTop';
-import { MartSpaceHeader } from '../components/mart/MartSpaceHeader';
 import { OnMartLogo } from '../components/mart/OnMartLogo';
 import { PartTiles } from '../components/mart/PartTiles';
 import { toggleSavedShop, useSavedShops } from '../utils/savedShops';
@@ -155,11 +154,9 @@ type MartScreenProps = {
   searchSeed?: string;
   /** A shop whose page should open as soon as OnMart shows (from an order record in an SOS job). */
   openShopRequest?: { id: string; at: number; ask?: boolean } | null;
-  /** Leave OnMart for OnGarage (the back arrow in OnMart's header). */
-  onLeave: () => void;
 };
 
-export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onVehicleChange, onSegmentChange, onHeaderVisibilityChange, searchSeed, openShopRequest, onLeave }) => {
+export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onVehicleChange, onSegmentChange, onHeaderVisibilityChange, searchSeed, openShopRequest }) => {
   const { coords } = useUserLocation();
   const [reqTab, setReqTab] = useState<RequestTab>('received');
   // The Requests header folds with its list, as on Bids: 0 whole, 1 only the tabs. The list keeps room for the whole band, so folding never moves it.
@@ -719,7 +716,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the
           // header and card leave empty slots behind, so the search field is not rebuilt and keeps the keyboard.
           <View style={styles.topWrap}>
-            {!searching && <MartSpaceHeader section={segment} onSection={setSegment} onLeave={onLeave} vehicleId={activeVehicle} onSelectVehicle={onVehicleChange} />}
+            {!searching && <HomeHeader vehicleId={activeVehicle} onSelectVehicle={onVehicleChange} logo={<OnMartLogo />} />}
             <View style={[styles.below, searching && styles.belowSearching]} onLayout={(e) => (belowY.current = e.nativeEvent.layout.y)}>
               {!searching && (
                 <View onLayout={(e) => (actionsBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>

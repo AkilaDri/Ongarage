@@ -8,7 +8,7 @@ import { partNeedOf, useJobPartStatuses } from '../utils/jobParts';
 import { MART_TABS, USER_TABS, type MartNavId, type TabId } from '../constants/tabs';
 
 /** What waits for the owner, as the red counts on the bottom bars. */
-export const useOwnerCounts = () => {
+const useOwnerCounts = () => {
   const { jobs } = useBids();
   const { bookings } = useBookings();
   const { workshops } = useWorkshops();

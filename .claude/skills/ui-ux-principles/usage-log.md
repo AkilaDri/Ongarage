@@ -13,6 +13,16 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart sections on top (steps 1 and 2) · reverted
+- Principles used: none; a revert.
+- Core missing: none. Do not move OnMart's sections to the top or remove its bottom bar or greeting unless the user asks again.
+- Outcome: the user saw steps 1 and 2 and asked for the previous design back. Stand-in part pictures kept. Typechecked; checked in the browser.
+
+## 2026-12-04 · Owner OnMart as a space inside OnGarage, step 1 of 5 · header and sections on top
+- Principles used: UPD 113 and C5 (back arrow = leaving a space; sections of the space on top), C2 and UPD 148 (greeting removed), C3 (vehicle always visible, sections visible with badges), UPD 069 noted (top tabs are a longer reach), C14 (stand-in pictures instead of empty circles).
+- Core missing: none. Open: the bottom bar still duplicates the sections until the other three have the header.
+- Outcome: user approved. Typechecked; 412 and 360 checked; OnMart browser test: only the open wall checks fail, as before. Not on a phone.
+
 ## 2026-12-04 · Owner offer cards · chevron on details
 - Principles used: C1 and UPD 005 (the chevron says it opens more), C5 (same as the card's own "විස්තර ›" link).
 
