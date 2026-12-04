@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnMart Requests · one request apart from the next
+- Principles used: C5 and UPD 035 (the Bids job block and grey band, Received only), UPD 152 proximity and 067 figure-ground.
+
 ## 2026-12-04 · Owner OnChat inbox header · measured as Activity's
 - Principles used: C5 and UPD 035 (Activity's band, title row, pill tabs and icon chips, same positions), C3 (current and ended as visible tabs), UX 24 (four chips), UX 50 (search behind a visible icon, as Activity's calendar).
 - Core missing: none. Trade-off: search is one tap away instead of always on screen.

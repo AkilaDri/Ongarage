@@ -48,10 +48,10 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.type('Search parts', 'brake pad');
   t.check('availability shows on the shops that publish stock', (await t.has('✓ තොගයේ ඇත')) && (await t.has('Brake pads (front)')));
   await t.clickText('සියලු වෙළඳසැල්වලින් අසන්න');
-  t.check('a named part opens the request at its details', (await t.has('OnMart ඉල්ලීම')) && (await t.has('කොටස විස්තර කරන්න')));
+  t.check('a named part opens the request at its details', (await t.has('OnMart කොටස් ඉල්ලීම')) && (await t.has('කොටස විස්තර කරන්න')));
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
-  t.check('the summary carries the part and the vehicle before sending', (await t.has('ඔබේ ඉල්ලීම')) && (await t.has('Brake pads')) && (await t.has('Premio')));
+  t.check('the summary carries the part and the vehicle before sending', (await t.has('ඔබේ කොටස් ඉල්ලීම')) && (await t.has('Brake pads')) && (await t.has('Premio')));
   await t.clickText('ඉල්ලීම වෙළඳසැල් වෙත යවන්න');
   // A shop takes about 40 s to find a part. The offers are cards on the request.
   await t.wait(45000);

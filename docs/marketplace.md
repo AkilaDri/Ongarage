@@ -90,3 +90,5 @@ Every owner flow has a garage counterpart: SOS request → accept/quote → assi
 
 
 **Owner privacy in OnMart:** a vehicle owner's phone number is never sent to parts shops (`PartEnquiry.buyer` carries the name only); shops talk to the owner in OnChat. The owner app opens OnMart without a permission pop-up of its own.
+
+**Requests list look (owner app):** Received draws each request as Bids draws a job (no box, a thick grey band between requests); Pending and Expired keep boxed cards, as on Bids.
