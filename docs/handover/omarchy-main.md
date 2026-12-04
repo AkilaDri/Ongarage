@@ -12,6 +12,7 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- Then: removed the මැප් button from the Shops search bar (the header icon opens the map); `32-owner-mart` updated to match. Not run.
 - Then: OnMart Shops' vehicle sentence replaced by the Requests vehicle chip on the logo's row, with a map icon (opens the shop map). `32-owner-mart`'s vehicle check updated to the chip's label. Not type-checked or browser-tested.
 - Then: the OnMart logo replaces the titles on Requests / On Feed / Orders, and on Shops it takes the location pill's place (pill removed on OnMart only). Not type-checked or browser-tested.
 - Then, same day: OnMart headers take Bids' row positions (title "Your Requests" / "Your Orders" / "On Feed", vehicle and icons on top; section tabs on Bids' tab line, Shops too). Not type-checked or browser-tested (the owner asked for the change only).
