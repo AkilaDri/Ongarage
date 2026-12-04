@@ -533,6 +533,8 @@ Entry format:
 - 2026-12-04, owner OnMart Orders completed: Activity's total spending card (shared SpendCard), split into job parts and own parts. C5.
 - 2026-12-04, owner OnMart Orders completed: same card spacing as Activity (also when empty), kind chips removed, demo bought parts. C2, C5.
 
+- 2026-12-04 · owner OnMart bought order details · C2, C5, C13: same card order and spacing as the completed job report; dropped bought badge, finished progress bars, repeated message button · missing: none
+
 ## Review history
 
 - 2026-11-09: core set created (C1–C13) from the refinements above. Nothing demoted yet. Next review due after 10 entries.

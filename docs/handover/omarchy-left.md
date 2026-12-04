@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-04: bought order details like the job report: `apps/user/src/components/mart/OrderDetailView.tsx`, `BoughtOrderBody.tsx` (new).
+Nothing.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- 2026-12-04: bought order details laid out like the completed job report (`OrderDetailView.tsx`, new `BoughtOrderBody.tsx`). Not type-checked.
 
 - Orders completed: no kind chips, card spaced as Activity's; three demo bought parts seeded in the owner `MartContext` (they also count in Activity's totals). Not type-checked or spec-tested.
 
