@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat inbox, step 2 of 6 · sections, five chips, empty states
+- Principles used: UPD 099 and C4 ("needs your reply" first, by the same ownerNeed rule as the job cards), UX 24 (seven chips to five), C14 (a message and a next step for each chip and for a search), UX 06 and C5 (tags use the chips' words).
+- Core missing: none. Open for step 3: the fifth chip is still off screen at 412; row tags repeat the section heading.
+- Outcome: user approved. Typechecked all apps; checked in the browser at 412x915, not on a phone.
+
 ## 2026-12-04 · Owner OnChat inbox, step 1 of 6 · truthful rows
 - Principles used: C4 and C14 (a shop's quote shows instead of "no messages"), C3 and UPD 155 (each row names its part or job), C7 and Typography 20 (row text 12px and up, preview 13.5px), UPD 035 (row tags match the filter chips' words).
 - Core missing: none. Opt-in props and optional fields; other apps unchanged.
