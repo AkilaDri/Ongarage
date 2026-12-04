@@ -12,6 +12,8 @@ omarchy-main has taken over the OnMart home page and OnMart's new layout (the ow
 
 ## Done
 
+- OnMart header: no greeting, sections as pill tabs, `UnderTabs` for Received / Pending / Expired and the order states, chips on the page. Shared `SegmentTabs` got optional `fit` and item `a11y`. Not type-checked or spec-tested (the owner asked to wait).
+
 - Owner OnMart: OnGarage's bottom bar stays inside it; section tabs on top (`MartSectionTabs`), `OwnerMartNav` removed. Not type-checked or browser-tested yet (the owner asked to wait); specs that use OnMart's old bar may need updating.
 
 - Pinned cart bar on OnMart Requests (`PinnedCart.tsx`), built here: do not build it again. Also touched `MartScreen.tsx`, both request cards, `App.tsx` and `utils/chatDock.ts` (`chatLift`). `35-owner-basket` passes; `32-owner-mart` fails only its wall checks, as before.

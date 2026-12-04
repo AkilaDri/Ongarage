@@ -1,11 +1,12 @@
 import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { pageHeaderBlue, SegmentTabs, themedStyles } from '@ongarage/shared';
+import { pageHeaderBlue, themedStyles } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
+import { UnderTabs } from './UnderTabs';
 
 /**
- * The header of OnMart's Requests and Orders: a blue band with OnMart's sections, the vehicle row, then the page's tab pills and chips.
- * As the list scrolls (`fold` 0 to 1) the vehicle row folds away; the sections, tabs and chips stay pinned.
+ * The header of OnMart's Requests and Orders: a blue band with OnMart's sections, the vehicle row, then the page's own underlined tabs.
+ * As the list scrolls (`fold` 0 to 1) the vehicle row folds away; the sections and tabs stay pinned.
  */
 export function MartBandHeader<T extends string>({ sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
   /** OnMart's section tabs. */
@@ -19,7 +20,7 @@ export function MartBandHeader<T extends string>({ sections, fold, titleH, onTit
   onTabChange: (tab: T) => void;
   /** Icons at the end of the vehicle row. */
   icons?: React.ReactNode;
-  /** The chips under the tabs. */
+  /** Anything more under the tabs. */
   children?: React.ReactNode;
 }) {
   return (
@@ -33,7 +34,7 @@ export function MartBandHeader<T extends string>({ sections, fold, titleH, onTit
         </View>
       </Animated.View>
       <View style={styles.nav}>
-        <SegmentTabs pills equal radius={12} items={tabs} value={tab} onChange={onTabChange} />
+        <UnderTabs items={tabs} value={tab} onChange={onTabChange} />
         {children}
       </View>
     </View>
@@ -46,6 +47,6 @@ const styles = themedStyles(() =>
     titleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingVertical: 4, minHeight: 52 },
     flex1: { flex: 1 },
     icons: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    nav: { marginBottom: 10 },
+    nav: { marginBottom: 2 },
   })
 );

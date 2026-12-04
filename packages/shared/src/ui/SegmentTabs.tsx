@@ -8,20 +8,20 @@ import { TOP_BAR } from './topBar';
 const brandBlue = () => getAppTone().header?.bg ?? '#2563eb';
 import { Icon, type IconName } from './Icons';
 
-export type SegmentItem<T extends string = string> = { id: T; label: string; icon?: IconName; count?: number; /** The count needs action: it is red. */ alert?: boolean };
+export type SegmentItem<T extends string = string> = { id: T; label: string; icon?: IconName; count?: number; /** The count needs action: it is red. */ alert?: boolean; /** The accessibility label, when it differs from the word shown. */ a11y?: string };
 
 /**
  * The tabs under a page header, one track: the open tab is a light blue segment with a blue label and its count in a small blue chip, the others
  * are plain slate. The same in every app.
  */
-export function SegmentTabs<T extends string>({ items, value, onChange, pills, radius, equal }: { items: SegmentItem<T>[]; value: T; onChange: (id: T) => void; /** A white bar with round chips; the open one is filled blue. */ pills?: boolean; /** Corner radius of the pill bar (box-like when small); the chips follow it. Default: the round pill. */ radius?: number; /** With `pills`: every tab keeps the same width, chosen or not (otherwise the chosen one fits its label and the rest share what is left). */ equal?: boolean }) {
+export function SegmentTabs<T extends string>({ items, value, onChange, pills, radius, equal, fit }: { items: SegmentItem<T>[]; value: T; onChange: (id: T) => void; /** A white bar with round chips; the open one is filled blue. */ pills?: boolean; /** Corner radius of the pill bar (box-like when small); the chips follow it. Default: the round pill. */ radius?: number; /** With `pills`: every tab keeps the same width, chosen or not (otherwise the chosen one fits its label and the rest share what is left). */ equal?: boolean; /** With `pills`: each tab is as wide as its label plus an even share of the rest, chosen or not, so a long word is not cut. */ fit?: boolean }) {
   const [narrow, setNarrow] = useState(false);
   const body = (
     <>
       {items.map((t) => {
         const on = t.id === value;
         return (
-          <Pressable key={t.id} style={[styles.chip, on && styles.chipOn, pills && styles.pillChip, pills && radius !== undefined && { borderRadius: radius }, pills && !!t.count && t.count > 0 && styles.pillChipCount, pills && on && styles.pillChipOn, pills && equal && styles.pillChipEqual]} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label}>
+          <Pressable key={t.id} style={[styles.chip, on && styles.chipOn, pills && styles.pillChip, pills && radius !== undefined && { borderRadius: radius }, pills && !!t.count && t.count > 0 && styles.pillChipCount, pills && on && styles.pillChipOn, pills && equal && styles.pillChipEqual, pills && fit && styles.pillChipFit]} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.a11y ?? t.label}>
             {!!t.icon && !(pills && narrow) && <Icon name={t.icon} size={pills ? TOP_BAR.nav.iconSize : 14} color={pills && on ? '#ffffff' : on ? (getThemeMode() === 'dark' ? '#8db1ff' : brandBlue()) : '#94a3b8'} />}
             <Text style={[styles.text, on && styles.textOn, pills && styles.pillText, pills && on && styles.pillTextOn]} numberOfLines={1}>
               {t.label}
@@ -61,6 +61,7 @@ const styles = themedStyles(() =>
     pillChipOn: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: brandBlue(), borderBottomColor: 'transparent' },
     // Same share for every tab: nothing moves when another is chosen, only the blue fill.
     pillChipEqual: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+    pillChipFit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 4 },
     pillText: { fontSize: TOP_BAR.nav.labelSize, fontFamily: FONTS.bodySemiBold },
     pillTextOn: { color: '#ffffff' },
     chipOn: { borderBottomColor: brandBlue() },

@@ -75,9 +75,12 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
         </View>
         {logo ?? <OnGarageLogo width={104} height={34} />}
       </View>
-      <Text style={hh.hi} numberOfLines={1}>
-        Hi {fullName},
-      </Text>
+      {/* A page with its own row on top (OnMart) is not greeted again: Home has done that. */}
+      {!top && (
+        <Text style={hh.hi} numberOfLines={1}>
+          Hi {fullName},
+        </Text>
+      )}
       <View style={hh.vehicleRow} accessibilityLabel={vehicle ? `Your vehicle ${vehicle.name} ${vehicle.plate}` : 'Your vehicle'}>
         <Text style={hh.ready}>ඔබේ වාහනය</Text>
         {vehicle && (
@@ -111,9 +114,9 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 /** The Home header band, written with plain styles so it matches the design exactly. */
 const hh = StyleSheet.create({
   wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
-  wrapTop: { paddingTop: 4 },
+  wrapTop: { paddingTop: 8 },
   // The row reaches nearly to the screen's edges, past the band's own padding.
-  top: { marginHorizontal: -16, marginBottom: 14 },
+  top: { marginHorizontal: -14, marginBottom: 6 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   cityPin: { fontSize: 13.5, color: '#facc15' },

@@ -594,6 +594,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     };
   });
 
+  const ink = getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a';
   const sections = <MartSectionTabs section={segment} onSection={setSegment} />;
 
   return (
@@ -622,24 +623,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               reqFoldAt.current = 0;
               reqFold.setValue(0);
             }}
-          >
-            <FilterChips
-              plain
-              onBlue
-              radius={10}
-              items={ORDER_CHIPS.map((c) => ({
-                id: c.id,
-                label: c.label,
-                tone: 'blue' as const,
-                icon: (on: boolean) => <c.Icon active size={16} color={on ? '#facc15' : '#ffffff'} />,
-                // As on Activity, the numbers are for what is still going.
-                count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
-              }))}
-              value={orderKind}
-              // One chip is always open.
-              onChange={(id) => id && setOrderKind(id)}
-            />
-          </MartBandHeader>
+          />
         </View>
       )}
       {segment === 'mine' && (
@@ -677,12 +661,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               reqFoldAt.current = 0;
               reqFold.setValue(0);
             }}
-          >
-            {/* As on Bids: the sort chips show where there are offers to put in order. */}
-            {reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
-              <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))} plain onBlue scroll radius={10} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
-            )}
-          </RequestsHeader>
+          />
         </View>
       )}
       {segment === 'wall' && (
@@ -735,6 +714,29 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         />
       )}
       <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {/* The order of the offers, and the kind of order: at the head of the list, scrolling away with it. */}
+        {segment === 'mine' && reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
+          <View>
+          <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: <SortChipIcon id={x.id} on={offerSort === x.id} color={ink} /> }))} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
+          </View>
+        )}
+        {segment === 'orders' && (
+          <View>
+          <FilterChips
+            items={ORDER_CHIPS.map((c) => ({
+              id: c.id,
+              label: c.label,
+              tone: 'blue' as const,
+              icon: <c.Icon active size={16} color={ink} />,
+              // As on Activity, the numbers are for what is still going.
+              count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
+            }))}
+            value={orderKind}
+            // One chip is always open.
+            onChange={(id) => id && setOrderKind(id)}
+          />
+          </View>
+        )}
         {/* Parts a garage is waiting for come first, among what is still going. */}
         {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} needsAction />}
 

@@ -1158,8 +1158,8 @@ const BidSum: React.FC<{ work: number; travel: number; total: number }> = ({ wor
   );
 };
 
-export const SortChipIcon: React.FC<{ id: BidSort; on: boolean }> = ({ id, on }) => {
-  const c = on ? '#facc15' : '#ffffff';
+export const SortChipIcon: React.FC<{ id: BidSort; on: boolean; /** On a light page instead of the blue band. */ color?: string }> = ({ id, on, color }) => {
+  const c = color ?? (on ? '#facc15' : '#ffffff');
   return (
     <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       {id === 'price' && (
