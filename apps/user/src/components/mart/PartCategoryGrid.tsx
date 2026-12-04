@@ -3,19 +3,49 @@ import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } fr
 import { Colors, FONTS, getThemeMode, themedStyles, type PartCategoryOption } from '@ongarage/shared';
 
 /**
- * The part category pictures, by category id. Empty for now, so every tile shows the placeholder. To add a picture, put the
- * file in assets/parts and add a line here, for example: brakes: require('../../../assets/parts/brakes.png').
- * An id means the same thing for every vehicle; use a key like 'Motorbike:brakes' where a vehicle needs its own picture.
+ * The part category pictures, by category id. These are stand-ins (the app's service category icons) until the real part pictures arrive: put the file in
+ * assets/parts and point the id at it, for example brakes: require('../../../assets/parts/brakes.png'). An id means the same thing for every vehicle;
+ * use a key like 'Motorbike:brakes' where a vehicle needs its own picture.
  */
-const PART_ART: Record<string, ImageSourcePropType> = {};
+const icon = {
+  ac: require('../../../assets/home/category-icons/ac.png'),
+  battery: require('../../../assets/home/category-icons/battery.png'),
+  brakes: require('../../../assets/home/category-icons/brakes.png'),
+  electrical: require('../../../assets/home/category-icons/electrical.png'),
+  hybrid: require('../../../assets/home/category-icons/hybrid.png'),
+  mechanical: require('../../../assets/home/category-icons/mechanical.png'),
+  paint: require('../../../assets/home/category-icons/paint.png'),
+  scan: require('../../../assets/home/category-icons/scan.png'),
+  tuning: require('../../../assets/home/category-icons/tuning.png'),
+  tyres: require('../../../assets/home/category-icons/tyres.png'),
+  wash: require('../../../assets/home/category-icons/wash.png'),
+};
+const PART_ART: Record<string, ImageSourcePropType> = {
+  brakes: icon.brakes,
+  oils: icon.wash,
+  engine: icon.mechanical,
+  suspension: icon.tuning,
+  electrical: icon.electrical,
+  battery: icon.battery,
+  lights: icon.scan,
+  cooling: icon.ac,
+  body: icon.paint,
+  glass: icon.wash,
+  tyres: icon.tyres,
+  gearbox: icon.mechanical,
+  exhaust: icon.tuning,
+  hybrid: icon.hybrid,
+  interior: icon.wash,
+  safety: icon.scan,
+  locks: icon.electrical,
+};
 
 const SHOWN_FIRST = 7;
 
-export const PartCategoryIcon: React.FC<{ id: string; vehicleType: string }> = ({ id, vehicleType }) => {
-  const art = PART_ART[`${vehicleType}:${id}`] ?? PART_ART[id];
-  if (art) return <Image source={art} style={styles.art} resizeMode="contain" />;
-  return <View style={styles.dummy} />;
-};
+export const PartCategoryIcon: React.FC<{ id: string; vehicleType: string }> = ({ id, vehicleType }) => (
+  // A category with no picture of its own shows the spanner rather than an empty circle.
+  <Image source={PART_ART[`${vehicleType}:${id}`] ?? PART_ART[id] ?? icon.mechanical} style={styles.art} resizeMode="contain" />
+);
 
 /** The vehicle's part categories in four columns: the first seven, then a "+N" tile that opens the rest. */
 export const PartCategoryGrid: React.FC<{
@@ -77,8 +107,6 @@ const styles = themedStyles(() =>
     box: { width: '86%', height: 68, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(143, 155, 176, 0.14)' },
     boxOn: { borderColor: '#1a73e8' },
     art: { width: 52, height: 52 },
-    // The placeholder until the real part pictures are added.
-    dummy: { width: 34, height: 34, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.textMuted },
     tick: { position: 'absolute', top: -8, right: -8, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
     tickText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     label: { alignSelf: 'stretch', paddingHorizontal: 2, fontSize: 11.5, lineHeight: 18, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

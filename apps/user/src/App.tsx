@@ -598,6 +598,11 @@ function AppShell() {
               searchSeed={martSeed}
               openShopRequest={martShopReq}
               onHeaderVisibilityChange={setMartHeaderVisible}
+              onLeave={() => {
+                // As the middle button of OnMart's bar does: OnMart opens on Shops the next time.
+                setMartSegment('shops');
+                setActiveTab('home');
+              }}
             />
           ) : (
             <ProfileScreen activeVehicle={selectedVehicle} onVehicleChange={setSelectedVehicle} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} />
