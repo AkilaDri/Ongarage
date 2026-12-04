@@ -521,6 +521,7 @@ Entry format:
 - Principles used: C1, C2, C5, C6, C7, C8, C10, C13 (header and tabs, count label above the list, amber countdown chip, price receipt with a green total, price-as-button rows, delete moved to the detail view).
 - Core missing: a rule for consistency across screens; added section 0a and benchmark-bids.md.
 - Outcome: signed off by the user as the reference page; later recommendations must follow it.
+- 2026-12-04, owner OnMart Requests, add to cart: the added button now reads "තහවුරු කරන්න ›" and opens the cart, with "තවම වෙන් කර නැත" and "ඉවත් කරන්න" under it. C4 feedback that says what next, C1 visible controls, C6 primary action near the tap.
 
 ## Review history
 

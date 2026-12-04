@@ -4,9 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**The cart step on the offer card itself** (the owner asked this machine, 2026-12-04): after adding, the card's button confirms and opens the cart.
-
-- `apps/user/src/components/mart/SingleRequestCard.tsx`, `BasketRequestCard.tsx`
+Nothing.
 
 ## Asked of omarchy-main
 
@@ -22,12 +20,15 @@ Problem: after "Add to cart" the only way on is a cart bar at the bottom of that
 - Move the floating chat button up so it does not cover the bar.
 - `32-owner-mart` and `35-owner-basket` click "Open the cart": keep that label on the new bar.
 - The three card files above are not claimed by omarchy-left.
+- Already done by omarchy-left (60f6e19): a chosen offer's button reads තහවුරු කරන්න › and opens the cart (`CartNote` under it). Keep that; the pinned bar is still wanted.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- Cart step on the offer cards: the added button confirms and opens the cart, with a not-reserved line and a remove link. `35-owner-basket` passes.
 
 - Offer cards on Bids and Requests: details reads "විස්තර ›" (`BidsScreen.tsx`, `SingleRequestCard.tsx`, `BasketRequestCard.tsx`); Requests link colour matched to Bids. Nothing from this stays claimed.
 - Offer cards on Bids and OnMart Requests: only accept is a button, details and directions are links; `benchmark-bids.md` updated. `BidsScreen.tsx` and the request files released.

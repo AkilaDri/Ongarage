@@ -448,7 +448,7 @@ export const OfferRow: React.FC<{ name: string; sub: string; warn?: string; pric
 /** Under a chosen offer: it is not reserved yet (the button above confirms), with the way to take it out. */
 export const CartNote: React.FC<{ onRemove: () => void; name: string }> = ({ onRemove, name }) => (
   <View style={requestStyles.cartNote}>
-    <Text style={requestStyles.cartNoteText}>{'✓ Cart එකේ · තවම වෙන්\u00a0කර\u00a0නැත'}</Text>
+    <Text style={requestStyles.cartNoteText}>{'✓ Cart එකේ\nතවම වෙන් කර නැත'}</Text>
     <Pressable style={requestStyles.cartNoteRemove} onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${name} from the cart`}>
       <Text style={requestStyles.linkActionText}>ඉවත් කරන්න</Text>
     </Pressable>
