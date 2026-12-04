@@ -476,11 +476,11 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
           <Text style={styles.fbCountText}>📍 {bid.distanceKm} km</Text>
         </View>
         <View style={styles.fbActions}>
-          <Pressable style={styles.fbAction} onPress={() => setBidView({ job, bid })} accessibilityLabel="Open bid details">
-            <Text style={styles.fbActionText}>📄 විස්තර</Text>
+          <Pressable style={styles.fbLink} onPress={() => setBidView({ job, bid })} accessibilityLabel="Open bid details">
+            <Text style={styles.fbLinkText}>📄 විස්තර</Text>
           </Pressable>
-          <Pressable style={styles.fbAction} onPress={() => Linking.openURL(directionsUrl(bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
-            <Text style={styles.fbActionText}>🗺️ දිශාවන්</Text>
+          <Pressable style={styles.fbLink} onPress={() => Linking.openURL(directionsUrl(bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
+            <Text style={styles.fbLinkText}>🗺️ දිශාවන්</Text>
           </Pressable>
           {isAccepted ? (
             job.booking && job.booking.status !== 'confirmed' ? (
@@ -894,7 +894,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
           </Text>
           <View style={styles.pinCardBtns}>
             <Pressable
-              style={styles.pinCardBtn}
+              style={styles.pinCardLink}
               onPress={() => {
                 const v = pinBid;
                 setPinBid(null);
@@ -902,10 +902,10 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
               }}
               accessibilityLabel="Open bid details"
             >
-              <Text style={styles.pinCardBtnText}>📄 විස්තර</Text>
+              <Text style={styles.pinCardLinkText}>📄 විස්තර</Text>
             </Pressable>
-            <Pressable style={styles.pinCardBtn} onPress={() => Linking.openURL(directionsUrl(pinBid.bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
-              <Text style={styles.pinCardBtnText}>🗺️ දිශාවන්</Text>
+            <Pressable style={styles.pinCardLink} onPress={() => Linking.openURL(directionsUrl(pinBid.bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
+              <Text style={styles.pinCardLinkText}>🗺️ දිශාවන්</Text>
             </Pressable>
             <Pressable
               style={styles.pinCardAccept}
@@ -1429,13 +1429,16 @@ const styles = themedStyles(() => StyleSheet.create({
   fbCounts: { flexDirection: 'row', justifyContent: 'flex-start', paddingLeft: 16, paddingRight: 16, paddingVertical: 8 },
   fbStars: { color: '#f5a623', letterSpacing: 1 },
   fbCountText: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-  fbActions: { flexDirection: 'row', gap: 10, marginHorizontal: 8, marginBottom: 12, paddingVertical: 2 },
-  fbAction: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? '#18233a' : '#f1f6fe' },
+  fbActions: { flexDirection: 'row', gap: 8, marginHorizontal: 8, marginBottom: 12, paddingVertical: 2 },
+  // Only accepting is a button; details and directions are blue links with the same tap height (as on OnMart Requests).
+  fbLink: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
+  fbLinkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+  fbAction: { flex: 1.2, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? '#18233a' : '#f1f6fe' },
   fbActionText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   fbActionPrimary: { color: '#1e3a8a' },
   // The booking button's label is longer than the other two ("වේලාව තෝරන්න"): it takes more of the row, the other two stay as wide as before, and the label stays on one line.
   fbActionWide: { flex: 1.5, paddingHorizontal: 6 },
-  fbActionAccept: { backgroundColor: '#bfdbfe', borderRadius: 20 },
+  fbActionAccept: { backgroundColor: '#bfdbfe', borderRadius: 22 },
   fbActionDone: { backgroundColor: '#fde68a', borderRadius: 20 },
   fbActionLowest: { backgroundColor: '#bbf7d0' },
   fbActionLowestText: { color: '#15803d' },
@@ -1463,7 +1466,7 @@ const styles = themedStyles(() => StyleSheet.create({
   pricePin: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#1e40af', borderWidth: 1.5, borderColor: '#fff' },
   pricePinOn: { backgroundColor: '#7c3aed', transform: [{ scale: 1.15 }] },
   pricePinDear: { backgroundColor: '#d97706' },
-  pinCardBtns: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  pinCardBtns: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   pinCardAccept: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: '#1e3a8a' },
   pinCardAcceptText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   // On the full map the summary sits at the bottom, above the floating tab bar.
@@ -1477,8 +1480,8 @@ const styles = themedStyles(() => StyleSheet.create({
   pinCardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pinCardPrice: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.success },
   pinCardMeta: { fontSize: 11.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-  pinCardBtn: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.18)' : '#e3ecfd' },
-  pinCardBtnText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+  pinCardLink: { height: 44, paddingHorizontal: 6, justifyContent: 'center' },
+  pinCardLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
   pricePinLowest: { backgroundColor: Colors.success },
   pricePinText: { fontSize: 10, fontWeight: '800', color: '#fff' },
   meDot: {

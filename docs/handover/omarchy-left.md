@@ -4,11 +4,6 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**Owner app offer-card buttons: details and directions as links, accept highlighted**, claimed 2026-12-04.
-
-- `apps/user/src/components/mart/SingleRequestCard.tsx`, `BasketRequestCard.tsx`, `RequestDetailView.tsx`, `RequestsMap.tsx`
-- Bids (`BidsScreen.tsx`) needs the same change but is claimed by omarchy-main: waiting for it to be released.
-
 **Owner app OnMart home page (Shops landing)**, claimed 2026-12-04 07:05. One item left: saying on the first action that a photo is enough (after checking the request form takes one for every part).
 
 - `apps/user/src/screens/MartScreen.tsx`
@@ -22,6 +17,7 @@ omarchy-main claims the owner app's OnChat files, including `apps/user/src/compo
 
 ## Done
 
+- Offer cards on Bids and OnMart Requests: only accept is a button, details and directions are links; `benchmark-bids.md` updated. `BidsScreen.tsx` and the request files released.
 - For omarchy-main: the two stale part request checks in `32-owner-mart` now match the new titles and pass.
 - OnMart Requests, Received tab: each request is drawn as Bids draws a job (flat block, thick grey band between), in `SingleRequestCard.tsx` and `BasketRequestCard.tsx`. Claim released.
 - OnMart home made to read like OnGarage Home: its section titles and spacing, shop cards like garage cards with demo photos, free delivery moved to the shop page.
