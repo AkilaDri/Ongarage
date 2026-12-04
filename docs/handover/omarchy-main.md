@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. The OnChat inbox header was matched to the Activity header and is finished (2026-12-04): `ChatInboxSheet.tsx`, `Sheet.tsx` (`barColor` replaced by `noBar`), `ChatContext.tsx`, `en-chat.ts`.
+Nothing. OnChat empty states now use the app's `EmptyPage`, as Activity does (2026-12-04): `ChatInboxSheet.tsx`, `ChatContext.tsx`.
 
 ## Seen on the other machine
 

@@ -10,6 +10,7 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { useOwnerNeed } from '../utils/jobParts';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import { Toast } from '../components/Toast';
+import { EmptyPage } from '../components/EmptyPage';
 import { ChatJobCards } from '../components/ChatJobCards';
 import { ChatCancelAction } from '../components/ChatCancelAction';
 import { ChatFitAction } from '../components/ChatFitAction';
@@ -352,6 +353,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         band
         filters={OWNER_INBOX_FILTERS}
         sections={OWNER_INBOX_SECTIONS}
+        renderEmpty={(empty) => <EmptyPage {...empty} />}
         kindLabels={{ direct: 'ගරාජ', job: 'ගරාජ', inquiry: 'ගරාජ', mart: 'වෙළඳසැල' }}
         kindAs={{ direct: 'inquiry', job: 'inquiry' }}
         onOpen={(t) => {

@@ -14,14 +14,14 @@ export type SegmentItem<T extends string = string> = { id: T; label: string; ico
  * The tabs under a page header, one track: the open tab is a light blue segment with a blue label and its count in a small blue chip, the others
  * are plain slate. The same in every app.
  */
-export function SegmentTabs<T extends string>({ items, value, onChange, pills, radius }: { items: SegmentItem<T>[]; value: T; onChange: (id: T) => void; /** A white bar with round chips; the open one is filled blue. */ pills?: boolean; /** Corner radius of the pill bar (box-like when small); the chips follow it. Default: the round pill. */ radius?: number }) {
+export function SegmentTabs<T extends string>({ items, value, onChange, pills, radius, equal }: { items: SegmentItem<T>[]; value: T; onChange: (id: T) => void; /** A white bar with round chips; the open one is filled blue. */ pills?: boolean; /** Corner radius of the pill bar (box-like when small); the chips follow it. Default: the round pill. */ radius?: number; /** With `pills`: every tab keeps the same width, chosen or not (otherwise the chosen one fits its label and the rest share what is left). */ equal?: boolean }) {
   const [narrow, setNarrow] = useState(false);
   const body = (
     <>
       {items.map((t) => {
         const on = t.id === value;
         return (
-          <Pressable key={t.id} style={[styles.chip, on && styles.chipOn, pills && styles.pillChip, pills && radius !== undefined && { borderRadius: radius }, pills && !!t.count && t.count > 0 && styles.pillChipCount, pills && on && styles.pillChipOn]} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label}>
+          <Pressable key={t.id} style={[styles.chip, on && styles.chipOn, pills && styles.pillChip, pills && radius !== undefined && { borderRadius: radius }, pills && !!t.count && t.count > 0 && styles.pillChipCount, pills && on && styles.pillChipOn, pills && equal && styles.pillChipEqual]} onPress={() => onChange(t.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label}>
             {!!t.icon && !(pills && narrow) && <Icon name={t.icon} size={pills ? TOP_BAR.nav.iconSize : 14} color={pills && on ? '#ffffff' : on ? (getThemeMode() === 'dark' ? '#8db1ff' : brandBlue()) : '#94a3b8'} />}
             <Text style={[styles.text, on && styles.textOn, pills && styles.pillText, pills && on && styles.pillTextOn]} numberOfLines={1}>
               {t.label}
@@ -59,6 +59,8 @@ const styles = themedStyles(() =>
     pillCountText: { color: '#111827' },
     pillChip: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, paddingHorizontal: 6, gap: 4, height: TOP_BAR.nav.chipHeight, borderRadius: TOP_BAR.nav.chipRadius, borderBottomWidth: 0 },
     pillChipOn: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', backgroundColor: brandBlue(), borderBottomColor: 'transparent' },
+    // Same share for every tab: nothing moves when another is chosen, only the blue fill.
+    pillChipEqual: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
     pillText: { fontSize: TOP_BAR.nav.labelSize, fontFamily: FONTS.bodySemiBold },
     pillTextOn: { color: '#ffffff' },
     chipOn: { borderBottomColor: brandBlue() },

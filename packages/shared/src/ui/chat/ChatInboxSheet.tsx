@@ -88,6 +88,8 @@ export type InboxFilter = {
 };
 /** A heading in the "all" list; each conversation goes under the first one that takes it. */
 export type InboxSection = { title: string; match: (thread: InboxThread) => boolean };
+/** What an empty list says, for an app that draws its own empty page. */
+export type InboxEmpty = { icon: string; title: string; text: string; link?: { label: string; onPress: () => void } };
 const inChip = (f: InboxFilter, t: InboxThread) => (f.match ? !t.done && f.match(t) : inInboxFilter(t, f.id));
 export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
   { id: 'all', label: 'සියල්ල' },
@@ -104,7 +106,7 @@ export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
  * unread first; tap one to chat. The same list serves the garage app and the owner app.
  * `me` is who is reading: a last message from them gets the sent tick.
  */
-export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels, kindAs, sections, band }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
+export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels, kindAs, sections, band, renderEmpty }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
   /** Opt-in (owner app): larger row text, 13px and up for Sinhala. */
   readable?: boolean;
   /** Opt-in: an app's own names for the row tags, so they match its filter chips. */
@@ -114,7 +116,9 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   /** Opt-in: headings in the "all" list. */
   sections?: InboxSection[];
   /** Opt-in: the app's page header (title row, current / ended tabs, icon chips on the header blue), the rows in white cards on the page grey. With it, `filters` has no "done" chip: that is the second tab. */
-  band?: boolean }) {
+  band?: boolean;
+  /** Opt-in: the app's own empty page (no card, centred), in place of the card with a button under it. */
+  renderEmpty?: (empty: InboxEmpty) => React.ReactNode }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   // The page-header look: current and ended conversations are tabs, and search opens from its icon.
@@ -175,26 +179,34 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   // In the card look the rows of a block share one white card, and say their kind only where kinds are mixed.
   const group = (items: T[], mixed: boolean) =>
     band ? <View style={styles.card}>{items.map((t) => row(t, mixed))}</View> : items.map((t) => row(t));
+  // What an empty list says, and the next step when something narrows it (a search, or a chip other than "all").
+  const nothing = (): InboxEmpty =>
+    q
+      ? { icon: '🔍', title: 'ගැළපෙන කතාබහක් නැත', text: `“${query.trim()}” සඳහා කිසිවක් හමු නොවීය.` }
+      : ended
+        ? { icon: '✅', title: 'අවසන් වූ කතාබහ නැත', text: 'රැකියාවක් අවසන් වූ පසු එහි කතාබහ මෙහි තබා ගනී.' }
+        : chip.empty
+          ? chip.empty
+          : filter === 'done'
+            ? { icon: '✅', title: 'අවසන් වූ රැකියා නැත', text: "රැකියාවක් අවසන් වූ පසු (වසා දැමූ, සම්පූර්ණ කළ හෝ අවලංගු කළ) එහි කතාබහ මෙහි තබා ගනී. එය 'සියල්ල' හි නොපෙන්වයි." }
+            : { icon: '💬', title: 'පණිවිඩ නැත', text: 'ඍජු ඉල්ලීමක්, දිනූ ලංසුවක් හෝ පිළිගත් SOS එකක් ඇති විට එහි පාරිභෝගිකයා සමඟත්, OnMart හි ඔබගේ ඉල්ලීම්වලට පිළිතුරු දුන් වෙළඳසැල් සමඟත් මෙහි කතා කළ හැක.' };
+  const nextStep = q ? { label: 'සෙවීම හිස් කරන්න', onPress: () => setQuery('') } : filter !== 'all' ? { label: 'සියලු කතාබහ බලන්න', onPress: () => setFilter('all') } : undefined;
+  const emptyList = () => {
+    const e = nothing();
+    if (renderEmpty) return renderEmpty({ ...e, link: nextStep && { ...nextStep, label: `${nextStep.label} ›` } });
+    return (
+      <View style={styles.emptyWrap}>
+        <EmptyState icon={e.icon} title={e.title} text={e.text} />
+        {!!nextStep && (
+          <Pressable style={styles.emptyAction} onPress={nextStep.onPress} accessibilityRole="button" accessibilityLabel={q ? 'Clear the search' : 'Show every chat'}>
+            <Text style={styles.emptyActionText}>{nextStep.label}</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  };
   const list = (threads.length === 0 ? (
-        <View style={styles.emptyWrap}>
-          {q ? (
-            <EmptyState icon="🔍" title="ගැළපෙන කතාබහක් නැත" text={`“${query.trim()}” සඳහා කිසිවක් හමු නොවීය.`} />
-          ) : ended ? (
-            <EmptyState icon="✅" title="අවසන් වූ කතාබහ නැත" text="රැකියාවක් අවසන් වූ පසු එහි කතාබහ මෙහි තබා ගනී." />
-          ) : chip.empty ? (
-            <EmptyState icon={chip.empty.icon} title={chip.empty.title} text={chip.empty.text} />
-          ) : filter === 'done' ? (
-            <EmptyState icon="✅" title="අවසන් වූ රැකියා නැත" text="රැකියාවක් අවසන් වූ පසු (වසා දැමූ, සම්පූර්ණ කළ හෝ අවලංගු කළ) එහි කතාබහ මෙහි තබා ගනී. එය 'සියල්ල' හි නොපෙන්වයි." />
-          ) : (
-            <EmptyState icon="💬" title="පණිවිඩ නැත" text="ඍජු ඉල්ලීමක්, දිනූ ලංසුවක් හෝ පිළිගත් SOS එකක් ඇති විට එහි පාරිභෝගිකයා සමඟත්, OnMart හි ඔබගේ ඉල්ලීම්වලට පිළිතුරු දුන් වෙළඳසැල් සමඟත් මෙහි කතා කළ හැක." />
-          )}
-          {/* The next step: clear the words, or go back to every conversation. */}
-          {(!!q || filter !== 'all') && (
-            <Pressable style={styles.emptyAction} onPress={() => (q ? setQuery('') : setFilter('all'))} accessibilityRole="button" accessibilityLabel={q ? 'Clear the search' : 'Show every chat'}>
-              <Text style={styles.emptyActionText}>{q ? 'සෙවීම හිස් කරන්න' : 'සියලු කතාබහ බලන්න'}</Text>
-            </Pressable>
-          )}
-        </View>
+        emptyList()
       ) : filter === 'all' && sections && !ended ? (
         sections.map((section, i) => {
           const under = threads.filter((t) => section.match(t) && !sections.slice(0, i).some((x) => x.match(t)));
@@ -251,6 +263,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
           <View style={styles.bandNav}>
             <SegmentTabs
               pills
+              equal
               radius={12}
               items={[
                 { id: 'current' as const, label: 'පවතින', count: count(false) },
@@ -270,7 +283,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
             />
           </View>
         </View>
-        <ScrollView style={styles.page} contentContainerStyle={styles.pageBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.page} contentContainerStyle={[styles.pageBody, threads.length === 0 && !!renderEmpty && styles.pageEmpty]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {list}
         </ScrollView>
       </Sheet>
@@ -350,6 +363,8 @@ const styles = themedStyles(() =>
     bandIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     searchOnBand: { flex: 1, height: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: dark() ? '#2a2f3a' : '#ffffff' },
     bandNav: { marginBottom: 10 },
+    // An empty page fills the space, and sits at the height Activity's does (clear of where its bottom bar would be).
+    pageEmpty: { flexGrow: 1, paddingBottom: 130 },
     page: { flex: 1, backgroundColor: Colors.bgBody },
     pageBody: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 28, gap: 8 },
     card: { paddingHorizontal: 12, paddingVertical: 6, gap: 2, borderRadius: 26, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark() ? 0.6 : 0.12, shadowRadius: 22, elevation: 4 },

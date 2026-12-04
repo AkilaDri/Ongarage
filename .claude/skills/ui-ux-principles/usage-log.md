@@ -15,6 +15,10 @@ Entry format:
 
 ## 2026-12-04 · Owner OnMart Requests · one request apart from the next
 - Principles used: C5 and UPD 035 (the Bids job block and grey band, Received only), UPD 152 proximity and 067 figure-ground.
+## 2026-12-04 · Owner OnChat empty states · the app's empty page
+- Principles used: C5 and UPD 035 (EmptyPage as on Bids and Activity: no card, centred, same height), C14 (each chip and the search keep their message and a next-step link).
+- Core missing: none.
+- Outcome: user asked for it. Typechecked all apps; measured in the browser at 412 against Activity; not on a phone.
 
 ## 2026-12-04 · Owner OnChat inbox header · measured as Activity's
 - Principles used: C5 and UPD 035 (Activity's band, title row, pill tabs and icon chips, same positions), C3 (current and ended as visible tabs), UX 24 (four chips), UX 50 (search behind a visible icon, as Activity's calendar).
