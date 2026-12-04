@@ -523,6 +523,7 @@ Entry format:
 - Outcome: signed off by the user as the reference page; later recommendations must follow it.
 - 2026-12-04, owner OnMart Requests, add to cart: the added button now reads "තහවුරු කරන්න ›" and opens the cart, with "තවම වෙන් කර නැත" and "ඉවත් කරන්න" under it. C4 feedback that says what next, C1 visible controls, C6 primary action near the tap.
 - 2026-12-04, owner OnMart Requests, pinned cart bar: one bar above the tabs, in-card bars removed, chosen offers open the cart, shop swap said on the bar, no add toast. C6, C4, C5, C7, C2, C8.
+- 2026-12-04, owner OnMart navigation: OnGarage's bottom bar stays; sections as underlined tabs on the blue band, above the pill status tabs. C5, C11, C13, C3.
 
 ## Review history
 

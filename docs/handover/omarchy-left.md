@@ -4,16 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**OnMart sections on top, OnGarage's bottom bar kept** (the owner asked this machine, 2026-12-04).
-
-- `apps/user/src/App.tsx`, `components/OwnerNav.tsx`, `components/home/HomeHeader.tsx`, `screens/MartScreen.tsx`
-- `apps/user/src/components/mart/MartSectionTabs.tsx` (new), `MartBandHeader.tsx`, `RequestsHeader.tsx`
+Nothing.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- Owner OnMart: OnGarage's bottom bar stays inside it; section tabs on top (`MartSectionTabs`), `OwnerMartNav` removed. Not type-checked or browser-tested yet (the owner asked to wait); specs that use OnMart's old bar may need updating.
 
 - Pinned cart bar on OnMart Requests (`PinnedCart.tsx`), built here: do not build it again. Also touched `MartScreen.tsx`, both request cards, `App.tsx` and `utils/chatDock.ts` (`chatLift`). `35-owner-basket` passes; `32-owner-mart` fails only its wall checks, as before.
 - Not done: the same bar on the Requests map and details views.
