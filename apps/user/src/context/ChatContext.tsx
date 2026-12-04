@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { openMartFor, openMartSegment, openShopFor } from '../utils/martBridge';
 import { jobPartLines } from '../utils/jobParts';
 import { openBookingFor } from '../utils/bookingBridge';
@@ -342,7 +343,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
       <ChatInboxSheet
         visible={inbox}
         onClose={() => setInbox(false)}
-        overlay={<Toast topOffset={40} />}
+        /* A notice drops below the inbox's header, search and chips instead of over them. */
+        overlay={<Toast topOffset={Platform.OS === 'web' ? 176 : 202} />}
         me="owner"
         threads={threads}
         readable

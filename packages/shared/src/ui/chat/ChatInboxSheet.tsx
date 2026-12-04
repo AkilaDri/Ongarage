@@ -135,7 +135,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
                 </View>
                 {t.vehicle ? (
                   <VehicleLabel type={t.vehicle.type} style={[styles.vehicle, readable && styles.contextLarge]} numberOfLines={1}>
-                    {t.context ? `${t.context} · ` : ''}{t.vehicle.name} · {t.vehicle.registrationNo || t.vehicle.plate}
+                    {t.context ?? t.vehicle.name} · {t.vehicle.registrationNo || t.vehicle.plate}
                   </VehicleLabel>
                 ) : !!t.context && (
                   <Text style={[styles.vehicle, readable && styles.contextLarge]} numberOfLines={1}>
