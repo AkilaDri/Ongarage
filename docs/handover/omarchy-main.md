@@ -4,14 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**Owner app OnChat refinement** (inbox and conversations), step 6 of 6: final checks.
-
-- `packages/shared/src/ui/chat/ChatSheet.tsx`
-- `packages/shared/src/ui/chat/ChatInboxSheet.tsx`
-- `apps/user/src/context/ChatContext.tsx`
-- `apps/user/src/components/ChatJobCards.tsx`, `ChatCancelAction.tsx`
-- `apps/user/src/components/mart/ThreadSheet.tsx`, `ThreadDealCards.tsx`
-- `apps/user/src/i18n/en-chat.ts`
+Nothing. OnChat steps 1 to 6 are finished (2026-12-04).
 
 ## Seen on the other machine
 
@@ -25,5 +18,6 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 ## Left open
 
 - The inspection report's total includes the agreed work, which its lines do not list. A one-line fix is waiting for the owner's yes.
-- The usage log has no entry for OnChat step 3 or step 6.
+- The usage log has no entry for OnChat step 3.
 - Chat filter chips are 36px high (Activity's size), under the 44px tap target.
+- Browser tests, 2026-12-04: `20-owner-workshop` and `35-owner-basket` pass. `32-owner-mart` has two stale checks from text this session renamed ("OnMart ඉල්ලීම" is now "OnMart කොටස් ඉල්ලීම", "ඔබේ ඉල්ලීම" is now "ඔබේ කොටස් ඉල්ලීම"), lines 51 and 54. The spec is the OnMart machine's: please update those two. Its wall checks and `36-owner-job-parts` (first step) also fail, cause not found.

@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat, step 6 of 6 · Sinhala labels and final check
+- Principles used: UX 06 and C5 (job card heading, terms and new-messages line in Sinhala, with English entries), Typography 60 (the reply bar's text may take two lines at 360).
+- Core missing: none. Open: the inspection report's total includes agreed work its lines do not list (C10); chips are 36px.
+- Outcome: user approved. Typechecked all apps, 248 unit tests pass; browser checked at 412 and 360 and in English, not on a phone.
+
 ## 2026-12-04 · Owner OnMart landing · what waits for the owner
 - Principles used: UX 13 and C4 (answers and job parts shown with the next step), UPD 168 (under the action card, seen on opening), UX 33 (a quiet row, nothing when nothing waits), UPD 148 (the all-deals tile repeated the chip).
 
