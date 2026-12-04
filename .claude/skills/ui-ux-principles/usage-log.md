@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat inbox header · measured as Activity's
+- Principles used: C5 and UPD 035 (Activity's band, title row, pill tabs and icon chips, same positions), C3 (current and ended as visible tabs), UX 24 (four chips), UX 50 (search behind a visible icon, as Activity's calendar).
+- Core missing: none. Trade-off: search is one tap away instead of always on screen.
+- Outcome: user asked for it. Typechecked all apps; measured in the browser at 412, checked at 360; not on a phone.
+
 ## 2026-12-04 · Owner OnChat, step 6 of 6 · Sinhala labels and final check
 - Principles used: UX 06 and C5 (job card heading, terms and new-messages line in Sinhala, with English entries), Typography 60 (the reply bar's text may take two lines at 360).
 - Core missing: none. Open: the inspection report's total includes agreed work its lines do not list (C10); chips are 36px.

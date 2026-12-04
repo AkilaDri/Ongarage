@@ -239,7 +239,7 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
             </Pressable>
             {searching ? (
               <View style={styles.searchOnBand}>
-                <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} autoFocus placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
+                <TextInput style={[styles.searchInput, { outlineStyle: 'none' } as object]} value={query} onChangeText={setQuery} autoFocus placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
               </View>
             ) : (
               <View style={styles.titleLogo}>{logo}</View>

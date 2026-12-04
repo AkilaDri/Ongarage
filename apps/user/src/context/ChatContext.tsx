@@ -345,7 +345,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         visible={inbox}
         onClose={() => setInbox(false)}
         /* A notice drops below the inbox's header, search and chips instead of over them. */
-        overlay={<Toast topOffset={214} />}
+        overlay={<Toast topOffset={226} />}
         me="owner"
         threads={threads}
         readable

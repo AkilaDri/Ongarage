@@ -4,10 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**OnChat inbox header, matched to the Activity header** (2026-12-04).
-
-- `packages/shared/src/ui/chat/ChatInboxSheet.tsx`, `packages/shared/src/ui/Sheet.tsx`
-- `apps/user/src/context/ChatContext.tsx`, `apps/user/src/i18n/en-chat.ts`
+Nothing. The OnChat inbox header was matched to the Activity header and is finished (2026-12-04): `ChatInboxSheet.tsx`, `Sheet.tsx` (`barColor` replaced by `noBar`), `ChatContext.tsx`, `en-chat.ts`.
 
 ## Seen on the other machine
 
