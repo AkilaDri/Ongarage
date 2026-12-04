@@ -305,6 +305,34 @@ const seedRequests = (now: number): { enquiries: MartEnquiry[]; offers: ShopOffe
   return { enquiries, offers };
 };
 
+/** Demo bought parts, so Orders → completed and the spending totals are not empty on first open: two of the owner's own and one for a garage's job. */
+const seedPurchases = (now: number): MartPurchase[] => {
+  const add = (id: string, name: string, shopId: string, price: number, daysAgo: number, extra: { vehicle?: PartVehicle; stars?: number; fee?: number; jobRef?: PartPurchase['jobRef'] } = {}): MartPurchase[] => {
+    const shop = MART_SHOPS.find((s) => s.id === shopId);
+    if (!shop) return [];
+    const brief: PartBrief = { id: `${id}-brief`, name, qty: 1, partType: 'OEM', vehicle: extra.vehicle ?? DEMO_PREMIO };
+    const offer: ShopOffer = { id: `${id}-offer`, enquiryId: id, briefId: brief.id, shop, available: true, partType: 'OEM', unitPrice: price, qty: 1, total: price, fitmentConfirmed: true, warrantyMonths: 6, readyInMin: 15, holdHours: 2, at: now - daysAgo * DAY };
+    const boughtAt = now - daysAgo * DAY;
+    return [
+      {
+        purchase: { id: `${id}-order`, offerId: offer.id, briefId: brief.id, shop, code: '482913', status: 'bought', fulfilment: extra.fee ? 'delivery' : 'pickup', reservedUntil: boughtAt, amount: price, invoiceNo: `INV-${id.slice(-1)}0482`, boughtAt, returnBy: boughtAt + RETURN_DAYS * DAY, jobRef: extra.jobRef },
+        offer,
+        brief,
+        stage: 'bought',
+        createdAt: boughtAt,
+        delivery: extra.fee ? { fee: extra.fee, rider: { name: 'Nuwan', phone: '077 000 0000' }, etaAt: boughtAt } : undefined,
+        warrantyUntil: warrantyEnd(boughtAt, 6),
+        rating: extra.stars ? { stars: extra.stars, at: boughtAt } : undefined,
+      },
+    ];
+  };
+  return [
+    ...add('po-seed-1', 'Brake pads (front)', 'ps1', 5850, 3, { fee: 250, stars: 5 }),
+    ...add('po-seed-2', 'Wiper blades', 'ps4', 2400, 12, { vehicle: DEMO_ALTO }),
+    ...add('po-seed-3', 'Oil filter', 'ps3', 1850, 24, { stars: 4, jobRef: { bookingId: 'seed-job', lineId: 'seed-line', garage: { id: 'g-seed', name: 'AutoTech Motors' }, recommendedShopIds: [] } }),
+  ];
+};
+
 export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { notify } = useNotice();
   const { fullName } = useProfile();
@@ -314,7 +342,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [enquiries, setEnquiries] = useState<MartEnquiry[]>(seed.enquiries);
   const enquirySeq = useRef(0);
   const [offers, setOffers] = useState<ShopOffer[]>(seed.offers);
-  const [purchases, setPurchases] = useState<MartPurchase[]>([]);
+  const [purchases, setPurchases] = useState<MartPurchase[]>(() => seedPurchases(Date.now()));
   const [threads, setThreads] = useState<PartsThread[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
 

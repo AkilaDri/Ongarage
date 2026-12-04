@@ -12,6 +12,10 @@ omarchy-main has taken over the OnMart home page and OnMart's new layout (the ow
 
 ## Done
 
+- Orders completed: no kind chips, card spaced as Activity's; three demo bought parts seeded in the owner `MartContext` (they also count in Activity's totals). Not type-checked or spec-tested.
+
+- OnMart Orders completed has the total spending card; Activity's card moved to `components/SpendCard.tsx`. Not type-checked.
+
 - OnMart header: no greeting, sections as pill tabs, `UnderTabs` for Received / Pending / Expired and the order states, chips on the page. Shared `SegmentTabs` got optional `fit` and item `a11y`. Not type-checked or spec-tested (the owner asked to wait).
 
 - Owner OnMart: OnGarage's bottom bar stays inside it; section tabs on top (`MartSectionTabs`), `OwnerMartNav` removed. Not type-checked or browser-tested yet (the owner asked to wait); specs that use OnMart's old bar may need updating.

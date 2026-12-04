@@ -530,6 +530,8 @@ Entry format:
 - 2026-12-04, owner OnMart Requests, pinned cart bar: one bar above the tabs, in-card bars removed, chosen offers open the cart, shop swap said on the bar, no add toast. C6, C4, C5, C7, C2, C8.
 - 2026-12-04, owner OnMart navigation: OnGarage's bottom bar stays; sections as underlined tabs on the blue band, above the pill status tabs. C5, C11, C13, C3.
 - 2026-12-04, owner OnMart header: greeting removed; sections as Activity's pill tabs, status lists as underlined tabs (UnderTabs), sort and order chips on the page. C2, C5, C11, C13, UX 24.
+- 2026-12-04, owner OnMart Orders completed: Activity's total spending card (shared SpendCard), split into job parts and own parts. C5.
+- 2026-12-04, owner OnMart Orders completed: same card spacing as Activity (also when empty), kind chips removed, demo bought parts. C2, C5.
 
 ## Review history
 

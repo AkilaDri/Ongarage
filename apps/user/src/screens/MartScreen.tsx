@@ -72,6 +72,7 @@ import { flyTo } from '../utils/fly';
 import { MartBandHeader, MART_FOLD_PAD } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
+import { SpendCard } from '../components/SpendCard';
 import { VehicleChip } from '../components/VehicleChip';
 import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
@@ -454,8 +455,22 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
   const open = (prefill?: EnquiryPrefill) => setComposer({ open: true, prefill });
   // Whether the open Orders tab has anything to show: an order, or (among what is still going) the reminder of a job's part.
+  // A chip left on from another tab must not hide anything on the completed one, which shows no chips.
+  const shownKind = orderTab === 'done' ? 'all' : orderKind;
   const ordersHaveContent =
-    purchases.some((p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
+    purchases.some((p) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind)) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
+  const boughtParts = purchases.filter((p) => p.stage === 'bought');
+  const spentOn = (list: typeof boughtParts) => list.reduce((sum, p) => sum + p.offer.total + (p.delivery?.fee ?? 0), 0);
+  const partsSpent = spentOn(boughtParts);
+  const partsSpendRows = (
+    [
+      { kind: 'job', label: 'රැකියා කොටස්', color: '#1e3a8a' },
+      { kind: 'own', label: 'මගේ කොටස්', color: '#facc15' },
+    ] as const
+  ).map((r) => {
+    const list = boughtParts.filter((p) => orderKindOf(p) === r.kind);
+    return { label: r.label, color: r.color, count: list.length, amount: spentOn(list) };
+  });
   const buyForJob = (i: JobPartItem) =>
     open({
       name: i.line.name,
@@ -706,14 +721,17 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + (orderTab === 'done' ? 12 : 22) }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* The order of the offers, and the kind of order: at the head of the list, scrolling away with it. */}
         {segment === 'mine' && reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
           <View>
           <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: <SortChipIcon id={x.id} on={offerSort === x.id} color={ink} /> }))} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
           </View>
         )}
-        {segment === 'orders' && (
+        {/* As on Activity's completed list: what the bought parts came to (delivery included), split into a job's parts and the owner's own. */}
+        {segment === 'orders' && orderTab === 'done' && <View style={{ paddingHorizontal: 6 }}><SpendCard total={partsSpent} rows={partsSpendRows} /></View>}
+        {/* The completed list has no chips: the total card already splits it, and every bought part is listed. */}
+        {segment === 'orders' && orderTab !== 'done' && (
           <View>
           <FilterChips
             items={ORDER_CHIPS.map((c) => ({
@@ -953,7 +971,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         )}
         {segment === 'orders' && (
           <OrdersList
-            show={(p) => orderTabOf(p.stage) === orderTab && (orderKind === 'all' || orderKindOf(p) === orderKind)}
+            show={(p) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind)}
             onChooseShop={(enquiryId) => {
               const there = requests.find((r) => r.items.some((m) => m.enquiry.id === enquiryId))?.tab;
               forceTab();
@@ -961,11 +979,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               setSegment('mine');
             }}
             empty={
-              ordersHaveContent ? null : orderKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
+              ordersHaveContent ? null : shownKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
                 // The chip is hiding orders of the other kind: say so, and offer the way to them.
                 <EmptyPage {...ORDERS_EMPTY[orderTab]} title={`“${ORDER_CHIPS.find((c) => c.id === orderKind)!.label}” යටතේ ඇණවුම් නැත`} text={'මේ ටැබයේ වෙනත් ඇණවුම් ඇත.'} link={{ label: 'සියල්ල බලන්න ›', onPress: () => setOrderKind('all') }} />
               ) : (
-                <EmptyPage {...ORDERS_EMPTY[orderTab]} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />
+                <EmptyPage {...ORDERS_EMPTY[orderTab]} inline={orderTab === 'done'} post={orderTab === 'current' ? () => open() : undefined} postLabel="කොටසක් ඉල්ලන්න" />
               )
             }
           />

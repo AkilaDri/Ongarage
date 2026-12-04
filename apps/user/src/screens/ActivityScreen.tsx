@@ -7,7 +7,7 @@ import { elevation1, outline, pageBg } from '../utils/material';
 import { PAGE_TITLE_H } from '../constants/layout';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, getThemeMode, Gradient, MoneyIcon, OnMartIcon, pageHeaderBlue, themedStyles, ReceiptLineIcon, ScheduleLineIcon, SosLineIcon } from '@ongarage/shared';
+import { Colors, getThemeMode, OnMartIcon, pageHeaderBlue, themedStyles, ReceiptLineIcon, ScheduleLineIcon, SosLineIcon } from '@ongarage/shared';
 import { FONTS } from '@ongarage/shared';
 import { categoryInfo, SERVICE_CATEGORIES } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
@@ -43,6 +43,7 @@ import { RatingSheet } from '../components/workshop/RatingSheet';
 import { useWorkshops, type OwnerWorkshop } from '../context/WorkshopContext';
 import { money } from '../utils/format';
 import type { DirectBooking } from '../types';
+import { SpendCard } from '../components/SpendCard';
 
 const MONTHS = ['ජන.', 'පෙබ.', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ.', 'සැප්.', 'ඔක්.', 'නොවැ.', 'දෙසැ.'];
 
@@ -69,12 +70,6 @@ const RatingLine: React.FC<{ rating?: number; onRate?: () => void }> = ({ rating
     </Pressable>
   ) : null;
 
-// The main summary card's colour: blue through indigo to violet, with a soft light disc in its corner.
-const SPEND_GRADIENT = [
-  { offset: '0', color: '#e0edff' },
-  { offset: '0.55', color: '#cfe2ff' },
-  { offset: '1', color: '#bcd5fd' },
-];
 
 const formatDate = (d: Date) => `${d.getFullYear()} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
@@ -426,40 +421,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       >
 
 
-        {kind === 'done' && (
-          <View style={styles.spendCard} accessibilityLabel="Total spending detail">
-            <Gradient stops={SPEND_GRADIENT} />
-            <View style={styles.spendGlow} pointerEvents="none" />
-            <Text style={styles.spendCaption}>මුළු වියදම</Text>
-            <View style={styles.spendTotalRow}>
-              <Text style={styles.spendTotal}>{money(totalSpent)}</Text>
-              <View style={{ marginTop: -8 }}><MoneyIcon size={30} /></View>
-            </View>
-            <View style={styles.spendBar}>
-              {totalSpent > 0 ? (
-                spendRows.filter((r) => r.amount > 0).map((r) => <View key={r.label} style={{ flex: r.amount, backgroundColor: r.color, borderRadius: 4 }} />)
-              ) : (
-                <View style={{ flex: 1, backgroundColor: Colors.subtleBorder }} />
-              )}
-            </View>
-            <View style={styles.spendCols}>
-              {spendRows.map((r) => (
-                <View key={r.label} style={styles.spendCol}>
-                  <View style={styles.spendLabelRow}>
-                    <View style={[styles.spendDot, { backgroundColor: r.color }]} />
-                    <Text style={styles.spendLabel} numberOfLines={1}>
-                      {r.label}
-                    </Text>
-                  </View>
-                  <Text style={styles.spendAmount} numberOfLines={1} adjustsFontSizeToFit>
-                    {money(r.amount)}
-                  </Text>
-                  <Text style={styles.spendCount}>{r.count > 0 ? `${r.count} ක්` : '—'}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
+        {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} />}
 
         {kind === 'done' && <PayablesCard />}
 
@@ -634,22 +596,6 @@ const styles = themedStyles(() => StyleSheet.create({
   // A finished job: a little tighter, and the price in green.
   cardDone: { paddingVertical: 16, paddingHorizontal: 8, gap: 12 },
   priceDone: { color: Colors.textSoft },
-  // Simple and modern: a flat card in a soft tint of the app's blue, no shadow, dark-blue figures.
-  // The detailed summary: a flat card in a soft tint of the app's blue with a thin border, dark-blue figures.
-  spendCard: { padding: 16, borderRadius: 26, borderWidth: 1.5, borderColor: '#facc15', gap: 4, overflow: 'hidden', backgroundColor: '#cfe2ff', shadowColor: '#93c5fd', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
-  spendGlow: { position: 'absolute', top: -60, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255, 255, 255, 0.12)' },
-  spendCaption: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: '#000000' },
-  // The money icon sits a little further right of the total.
-  spendTotalRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  spendTotal: { fontSize: 24, fontFamily: FONTS.titleBold, color: '#000000' },
-  spendBar: { flexDirection: 'row', height: 10, borderRadius: 5, overflow: 'hidden', gap: 3, marginTop: 8, marginBottom: 10 },
-  spendCols: { flexDirection: 'row', gap: 12 },
-  spendCol: { flex: 1, gap: 2 },
-  spendLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  spendDot: { width: 9, height: 9, borderRadius: 5 },
-  spendLabel: { flex: 1, fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: '#000000' },
-  spendAmount: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: '#000000' },
-  spendCount: { fontSize: 10, fontFamily: FONTS.bodyRegular, color: '#000000' },
   segment: { flexDirection: 'row', gap: 6, marginTop: 14 },
   segItem: { flex: 1, height: 40, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, overflow: 'visible', borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
   segItemOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8edf8', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#c3cde3' },
