@@ -129,7 +129,9 @@ export const ChatSheet: React.FC<{
   replyBar?: { title: string; detail: string };
   /** Leave out the "no messages yet" note (a card on screen already says something). */
   hideEmpty?: boolean;
-}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction, replyBar, hideEmpty }) => {
+  /** Opt-in (owner app): the job card's heading, its terms row and the new-messages line in Sinhala. */
+  sinhalaLabels?: boolean;
+}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction, replyBar, hideEmpty, sinhalaLabels }) => {
   const st = whatsapp ? wa : styles;
   // An update line the app wrote (a step of the job) is changed in the form it came from, never in the typing box; one with no form has no edit chip.
   const formEdit = (m: ChatMessage) => !m.deleted && !!onEditReport && !!m.update && (editFormFor ? editFormFor(m) : !!m.report && (m.report.kind === 'diagnosis' || m.report.kind === 'extra'));
@@ -543,7 +545,7 @@ export const ChatSheet: React.FC<{
               )}
               <View style={st.record}>
                 <View style={[st.recordHead, left]}>
-                  <Text style={st.recordHeadText}>{heading}</Text>
+                  <Text style={st.recordHeadText}>{sinhalaLabels ? heading.replace('OnJob Info', 'OnJob විස්තර') : heading}</Text>
                 </View>
                 <View style={[st.recordBody, left]}>
                   <Text style={[st.recordTitle, compactRecord && styles.recordTitleLeft]}>{title}</Text>
@@ -560,7 +562,7 @@ export const ChatSheet: React.FC<{
                 <>
                 {/* The terms and rules are part of the record, folded until someone wants to read them. */}
                 <Pressable style={st.termsRow} onPress={() => setMoreTerms(!moreTerms)} accessibilityRole="button" accessibilityState={{ expanded: moreTerms }} accessibilityLabel={moreTerms ? 'Hide terms' : 'Read terms'}>
-                  <Text style={st.termsRowText}>Terms & Conditions</Text>
+                  <Text style={st.termsRowText}>{sinhalaLabels ? 'නියම සහ කොන්දේසි' : 'Terms & Conditions'}</Text>
                   <Text style={st.termsRowText}>{moreTerms ? '▴' : '▾'}</Text>
                 </Pressable>
                 {moreTerms && (
@@ -703,7 +705,7 @@ export const ChatSheet: React.FC<{
               {m.id === firstNewId && (
                 <View style={st.newDivider} accessibilityLabel={`${fresh.length} new messages`}>
                   <View style={st.newLine} />
-                  <Text style={st.newText}>{fresh.length} new {fresh.length === 1 ? 'message' : 'messages'}</Text>
+                  <Text style={st.newText}>{sinhalaLabels ? `නව පණිවිඩ ${fresh.length}` : `${fresh.length} new ${fresh.length === 1 ? 'message' : 'messages'}`}</Text>
                   <View style={st.newLine} />
                 </View>
               )}

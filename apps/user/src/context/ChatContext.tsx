@@ -381,6 +381,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         cards={target ? <ChatJobCards id={target.id} onUpdate={(text) => store.postUpdate(target.id, text, 'owner')} onOpenMart={openMartFromChat} onOpenBasket={setBasketFor} /> : undefined}
         callRound
         compactRecord
+        sinhalaLabels
         replyBar={target && ownerNeed(workshops[target.id]) ? { title: 'ඔබේ පිළිතුර අවශ්‍යයි', detail: ownerNeed(workshops[target.id])! } : undefined}
         recordAction={target ? <ChatCancelAction id={target.id} /> : undefined}
         martPartOf={(m) => {

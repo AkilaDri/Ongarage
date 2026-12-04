@@ -1,3 +1,4 @@
+import { EN_CHAT } from './en-chat';
 import { EN_MART } from './en-mart';
 import { EN_SOS } from './en-sos';
 
@@ -208,4 +209,4 @@ const EN_BASE: Record<string, string> = {
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */
-export const EN: Record<string, string> = { ...EN_BASE, ...EN_SOS, ...EN_MART };
+export const EN: Record<string, string> = { ...EN_BASE, ...EN_SOS, ...EN_MART, ...EN_CHAT };

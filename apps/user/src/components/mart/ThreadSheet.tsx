@@ -53,6 +53,7 @@ export const ThreadSheet: React.FC<{ target: ThreadTarget | null; onClose: () =>
       subtitle="කොටස ගැන වෙළඳසැලෙන් අසන්න"
       phone={s.shop.phone}
       callRound
+      sinhalaLabels
       // A quote already on screen says the shop has answered: no "no messages yet" above it.
       hideEmpty={offersFor(s.enquiryId).some((o) => o.shop.id === s.shop.id && o.available)}
       messages={messages}
