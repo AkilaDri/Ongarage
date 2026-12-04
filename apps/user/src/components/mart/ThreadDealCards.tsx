@@ -163,19 +163,22 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
         offers.map((o) => (
           <View key={o.id} style={styles.card} accessibilityLabel="Shop offer">
             <Text style={styles.head}>💬 වෙළඳසැලේ පිළිතුර — {enquiry?.enquiry.briefs.find((b) => b.id === o.briefId)?.name ?? ''}</Text>
-            <Text style={styles.text}>
-              {o.partType}{o.brand ? ` · ${o.brand}` : ''} ×{o.qty} · {o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}
-              {'\n'}{o.fitmentConfirmed ? '✓ ඔබගේ වාහනයට ගැළපෙන බව පරීක්ෂා කළා' : 'ගැළපීම කවුන්ටරයේදී පරීක්ෂා කරන්න'}
-              {o.warrantyMonths ? ` · 🛡️ මාස ${o.warrantyMonths} වගකීම` : ''}
-              {'\n'}මිනිත්තු {o.readyInMin}කින් සූදානම් · පැය {o.holdHours} ක් තබා ගනී
-              {o.note ? `\n“${o.note}”` : ''}
-            </Text>
-            <View style={styles.buttons}>
-              <Pressable style={[styles.btn, styles.yes]} onPress={() => reserve(o.id, 'pickup')} accessibilityLabel="Reserve to collect">
+            {/* The price leads, as on a bid: what it is on the left, the amount large and green on the right. */}
+            <View style={styles.priceRow}>
+              <Text style={styles.priceLabel}>{o.partType}{o.brand ? ` · ${o.brand}` : ''} ×{o.qty}</Text>
+              <Text style={styles.price}>{o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}</Text>
+            </View>
+            <Text style={styles.fact}>{o.fitmentConfirmed ? '✓ ඔබගේ වාහනයට ගැළපෙන බව පරීක්ෂා කළා' : 'ගැළපීම කවුන්ටරයේදී පරීක්ෂා කරන්න'}</Text>
+            {!!o.warrantyMonths && <Text style={styles.fact}>🛡️ මාස {o.warrantyMonths} වගකීම</Text>}
+            <Text style={styles.fact}>⏱️ මිනිත්තු {o.readyInMin}කින් සූදානම් · පැය {o.holdHours} ක් තබා ගනී</Text>
+            {!!o.note && <Text style={styles.fact}>“{o.note}”</Text>}
+            {/* One under the other, so neither label wraps. */}
+            <View style={styles.offerButtons}>
+              <Pressable style={[styles.btn, styles.offerBtn, styles.yes]} onPress={() => reserve(o.id, 'pickup')} accessibilityLabel="Reserve to collect">
                 <Text style={styles.yesText}>🔒 වෙන් කරන්න</Text>
               </Pressable>
               {!!o.delivery && (
-                <Pressable style={[styles.btn, styles.part]} onPress={() => reserve(o.id, 'delivery')} accessibilityLabel="Reserve with delivery">
+                <Pressable style={[styles.btn, styles.offerBtn, styles.part]} onPress={() => reserve(o.id, 'delivery')} accessibilityLabel="Reserve with delivery">
                   <Text style={styles.partText}>🛵 ගෙදරටම · LKR {o.delivery.fee.toLocaleString()}</Text>
                 </Pressable>
               )}
@@ -221,6 +224,13 @@ const styles = themedStyles(() =>
     stars: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
     star: { fontSize: 24, color: '#f59e0b' },
     buttons: { flexDirection: 'row', gap: 8, marginTop: 4 },
+    priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: Colors.subtleFill },
+    priceLabel: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    price: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
+    fact: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    offerButtons: { gap: 8, marginTop: 4 },
+    // In a column: full width, its own height (flex: 1 would share a height it does not have).
+    offerBtn: { flex: 0, minHeight: 44, borderRadius: 22 },
     btn: { flex: 1, minHeight: 40, paddingHorizontal: 8, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
     part: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     partText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: BLUE() },

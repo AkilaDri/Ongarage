@@ -287,7 +287,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
           <Text style={styles.total}>{dxPicked.length === p.diagnosis!.lines.length ? `මුළු අගය ${money(p.diagnosis!.revisedTotal)}` : `තෝරපු අගය ${money(p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)).reduce((s, l) => s + l.price, 0))}`}</Text>
           {ownerBuys(p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)))}
           <View style={styles.buttons}>
-            <Pressable style={[styles.btn, styles.yes, !dxPicked.length && { opacity: 0.5 }]} disabled={!dxPicked.length} onPress={() => approveDiagnosis(id, dxPicked)} accessibilityLabel="Approve ticked diagnosis lines">
+            <Pressable style={[styles.btn, styles.yes, styles.wide, !dxPicked.length && { opacity: 0.5 }]} disabled={!dxPicked.length} onPress={() => approveDiagnosis(id, dxPicked)} accessibilityLabel="Approve ticked diagnosis lines">
               <Text style={styles.yesText}>{dxPicked.length === p.diagnosis!.lines.length ? '✓ සියල්ල අනුමත කරන්න' : `✓ තෝරපු ${dxPicked.length} අනුමත කරන්න`}</Text>
             </Pressable>
             <Pressable style={[styles.btn, styles.no]} onPress={() => declineDiagnosis(id)} accessibilityLabel="Decline diagnosis">
@@ -317,7 +317,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
             </View>
           )}
           <View style={styles.buttons}>
-            <Pressable style={[styles.btn, styles.yes]} onPress={() => decideExtra(id, extra.id, extra.lines.map((l) => l.id))} accessibilityLabel="Approve all extra lines">
+            <Pressable style={[styles.btn, styles.yes, styles.wide]} onPress={() => decideExtra(id, extra.id, extra.lines.map((l) => l.id))} accessibilityLabel="Approve all extra lines">
               <Text style={styles.yesText}>{extraBoth ? '✓ දෙකම අනුමත' : '✓ අනුමත කරන්න'}</Text>
             </Pressable>
             <Pressable style={[styles.btn, styles.no]} onPress={() => decideExtra(id, extra.id, [])} accessibilityLabel="Decline extra work">
@@ -413,6 +413,8 @@ const styles = themedStyles(() =>
     starOn: { color: '#f59e0b' },
     buttons: { flexDirection: 'row', gap: 8, marginTop: 6 },
     btn: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+    // The main action of a pair is the wider one.
+    wide: { flex: 2 },
     yes: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.3)' : '#ceead6' },
     yesText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     no: { backgroundColor: Colors.bgCard, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },

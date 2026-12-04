@@ -125,7 +125,11 @@ export const ChatSheet: React.FC<{
   compactRecord?: boolean;
   /** With `compactRecord`: an action at the foot of the opened record (the owner's "cancel the job"). */
   recordAction?: React.ReactNode;
-}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction }) => {
+  /** Opt-in: something in this chat waits on the reader. A bar above the typing box says what; a tap brings its card into view. */
+  replyBar?: { title: string; detail: string };
+  /** Leave out the "no messages yet" note (a card on screen already says something). */
+  hideEmpty?: boolean;
+}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction, replyBar, hideEmpty }) => {
   const st = whatsapp ? wa : styles;
   // An update line the app wrote (a step of the job) is changed in the form it came from, never in the typing box; one with no form has no edit chip.
   const formEdit = (m: ChatMessage) => !m.deleted && !!onEditReport && !!m.update && (editFormFor ? editFormFor(m) : !!m.report && (m.report.kind === 'diagnosis' || m.report.kind === 'extra'));
@@ -138,6 +142,8 @@ export const ChatSheet: React.FC<{
   const vehHidden = useRef(false);
   const lastY = useRef(0);
   const autoScrollAt = useRef(0);
+  // Where the cards that wait on the reader start, for the reply bar.
+  const cardsY = useRef(0);
   const setVehicleBar = (open: boolean) => {
     if (vehHidden.current === !open) return;
     vehHidden.current = !open;
@@ -323,10 +329,31 @@ export const ChatSheet: React.FC<{
     </>
   );
 
+  // The cards, measured when a reply bar needs to find them.
+  const pendingBlock = replyBar ? <View onLayout={(e) => { cardsY.current = e.nativeEvent.layout.y; }}>{pending}</View> : pending;
+
   // Ready-made replies, the error and the input row: pinned under the messages in the full-screen look.
   const footer = (
     <View style={st.composer}>
         {actions}
+        {!!replyBar && (
+          <Pressable
+            style={styles.replyBar}
+            onPress={() => {
+              // The tap is the reader's own scroll: the list must not be pulled back to the foot.
+              autoScrollAt.current = Date.now();
+              scroll.current?.scrollTo({ y: Math.max(0, cardsY.current - 8), animated: true });
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Show what needs your reply"
+          >
+            <View style={styles.replyText}>
+              <Text style={styles.replyTitle}>{replyBar.title}</Text>
+              <Text style={styles.replyDetail} numberOfLines={1}>{replyBar.detail}</Text>
+            </View>
+            <Text style={styles.replyGo}>බලන්න ›</Text>
+          </Pressable>
+        )}
         <View style={st.composerInner}>
         {/* The app's own chips (the owner's "fit a new part") sit in a row of their own, above the ready-made replies. */}
         {!!tagBarExtra && <View style={st.tagBar}>{tagBarExtra}</View>}
@@ -476,7 +503,7 @@ export const ChatSheet: React.FC<{
           else if (dy > 3 && y > 12) setVehicleBar(false);
         }}
       >
-        {!messages.length && <Text style={st.empty}>තවම පණිවිඩ නැත. පහත ඉක්මන් පිළිතුරක් තෝරන්න, නැත්නම් පණිවිඩයක් ලියන්න.</Text>}
+        {!messages.length && !hideEmpty && <Text style={st.empty}>තවම පණිවිඩ නැත. පහත ඉක්මන් පිළිතුරක් තෝරන්න, නැත්නම් පණිවිඩයක් ලියන්න.</Text>}
         {messages.map((m, i) => {
           const row = ((): React.ReactElement => {
           if (m.record) {
@@ -681,11 +708,11 @@ export const ChatSheet: React.FC<{
                 </View>
               )}
               {row}
-              {i === anchorAt && pending}
+              {i === anchorAt && pendingBlock}
             </React.Fragment>
           );
         })}
-        {anchorAt < 0 && pending}
+        {anchorAt < 0 && pendingBlock}
       </ScrollView>
 
       {!whatsapp && footer}
@@ -768,6 +795,11 @@ const styles = themedStyles(() =>
     recordMore: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     recordMoreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     recordFoot: { alignItems: 'center' },
+    replyBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, marginHorizontal: 8, marginTop: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : '#fff7e6' },
+    replyText: { flex: 1 },
+    replyTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
+    replyDetail: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    replyGo: { fontSize: 14, fontFamily: FONTS.bodyBold, color: BLUE() },
     terms: { alignSelf: 'center', width: '92%', marginBottom: 8, gap: 5 },
     termsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 40, borderTopWidth: 1, borderTopColor: outline(), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.08)' : '#f8fafd' },
     termsRowText: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: BLUE() },

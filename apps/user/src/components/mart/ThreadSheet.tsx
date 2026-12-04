@@ -23,7 +23,7 @@ const QUICK: { id: PartsQuickAsk; label: string }[] = [
  * to move the deal off the app (a phone number, paying elsewhere) is held back; there is always a call button.
  */
 export const ThreadSheet: React.FC<{ target: ThreadTarget | null; onClose: () => void }> = ({ target, onClose }) => {
-  const { threadFor, sendMessage, editMessage, removeMessage } = useMart();
+  const { offersFor, threadFor, sendMessage, editMessage, removeMessage } = useMart();
   const [shown, setShown] = useState<ThreadTarget | null>(target);
   useEffect(() => {
     if (target) setShown(target);
@@ -52,6 +52,9 @@ export const ThreadSheet: React.FC<{ target: ThreadTarget | null; onClose: () =>
       title={s.shop.name}
       subtitle="කොටස ගැන වෙළඳසැලෙන් අසන්න"
       phone={s.shop.phone}
+      callRound
+      // A quote already on screen says the shop has answered: no "no messages yet" above it.
+      hideEmpty={offersFor(s.enquiryId).some((o) => o.shop.id === s.shop.id && o.available)}
       messages={messages}
       // The deal itself, from the offer to the part in hand, is done in the chat: reserve, collect or have it delivered, inspect and buy, rate, return.
       cards={<ThreadDealCards enquiryId={s.enquiryId} shopId={s.shop.id} />}
