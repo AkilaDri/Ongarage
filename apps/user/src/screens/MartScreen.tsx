@@ -445,8 +445,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   };
 
   const offersSection = (
-    <View>
-      <Text style={styles.sectionTitle}>ගනුදෙනු සහ දීමනා</Text>
+    <View style={styles.homeSection}>
+      <Text style={styles.homeTitle}>ගනුදෙනු සහ දීමනා</Text>
       <OfferTiles offers={offers} onOpen={(o) => openTarget(o.target)} />
     </View>
   );
@@ -671,7 +671,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   <Text style={styles.mapButtonText}>මැප්</Text>
                 </Pressable>
               </View>
-              {!searching && <PartTiles categories={partCategoriesFor(car.type, car.fuelType)} vehicleType={car.type} onSelect={openGroup} />}
+              {!searching && (
+                <View style={styles.quick}>
+                  <PartTiles categories={partCategoriesFor(car.type, car.fuelType)} vehicleType={car.type} onSelect={openGroup} />
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -685,7 +689,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             <ShopRow
               title="සුරැකි වෙළඳසැල්"
               shops={savedShops.slice(0, 6)}
-              info={info}
               onOpen={setShop}
               onSeeAll={() => setShopList({ title: 'සුරැකි වෙළඳසැල්', shops: savedShops })}
             />
@@ -694,12 +697,24 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               shops={boughtShops.shops.slice(0, 6)}
               notes={boughtShops.notes}
               hint
-              info={info}
               onOpen={setShop}
               onSeeAll={() => setShopList({ title: 'ඔබ පෙර මිලදී ගත් වෙළඳසැල්', shops: boughtShops.shops })}
             />
-            {/* With a shop bought from, the offers follow that row; otherwise the nearby shops come before the offers. */}
-            {boughtShops.shops.length > 0 && offersSection}
+            {offersSection}
+            <Reveal delay={140}>
+              <View style={styles.homeSection}>
+                <Text style={styles.homeTitle}>සේවා කට්ටල</Text>
+                <KitCards kits={SERVICE_KITS} best={kitBest} onOpen={setKit} />
+              </View>
+            </Reveal>
+            {deals.length > 0 && (
+              <Reveal delay={210} onLayout={(e) => (dealsY.current = e.nativeEvent.layout.y)}>
+                <View style={styles.homeSection}>
+                  <Text style={styles.homeTitle}>ඔබට ළඟම දීමනා</Text>
+                  <DealsSection deals={deals} now={now} onOpen={openDeal} />
+                </View>
+              </Reveal>
+            )}
             <ShopRow
               title="ඔබට ළඟම"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
@@ -707,31 +722,19 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               choice={nearbySort}
               onChoice={(id) => setNearbySort(id as NearbySort)}
               hint={boughtShops.shops.length === 0}
-              info={info}
               onOpen={setShop}
               onSeeAll={() => seeAll(nearbySort)}
             />
-            {boughtShops.shops.length === 0 && offersSection}
-            <Reveal delay={210}>
-              <Text style={styles.sectionTitle}>සේවා කට්ටල</Text>
-              <KitCards kits={SERVICE_KITS} best={kitBest} onOpen={setKit} />
-            </Reveal>
-            {deals.length > 0 && (
-              <Reveal delay={280} onLayout={(e) => (dealsY.current = e.nativeEvent.layout.y)}>
-                <Text style={styles.sectionTitle}>🏷️ ඔබට ළඟම දීමනා</Text>
-                <DealsSection deals={deals} now={now} onOpen={openDeal} />
-              </Reveal>
-            )}
-            <ShopRow title="විශේෂාංග · දැන්වීම්" ad shops={featured} info={info} onOpen={setShop} />
+            <ShopRow title="විශේෂාංග · දැන්වීම්" ad shops={featured} onOpen={setShop} />
             <View onLayout={(e) => (allY.current = e.nativeEvent.layout.y)}>
-              <Text style={styles.sectionTitle}>සියලු වෙළඳසැල්</Text>
+              <Text style={styles.homeTitle}>සියලු වෙළඳසැල්</Text>
               <Text style={styles.sub}>දැන්වීම් පෙළ අනුපිළිවෙලට කිසිදු බලපෑමක් නොකරයි.</Text>
             </View>
           </View>
         )}
 
         {segment === 'shops' && (
-          <>
+          <View style={styles.allList}>
             {searching && (
               <View style={styles.partFocus} accessibilityLabel="Selected part">
                 <View style={styles.partFocusHead}>
@@ -765,7 +768,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             {/* The part being looked for is named over its list, as OnGarage names the service over its garages. */}
             {searching && <Text style={styles.resultsHeading}>{`${partName ?? q} තිබෙන වෙළඳසැල්`}</Text>}
             {/* Sorting and distance belong to the shop list, so they sit at its head (the map has its own distance choices). */}
-            <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
+            <View style={styles.sortBleed}>
+              <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
+            </View>
             <View style={styles.chips}>
               {SEARCH_RINGS.map((r) => (
                 <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Range ${r.ring}`}>
@@ -792,7 +797,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                 <Text style={styles.suggestText}>තවත් වෙළඳසැල් බලන්න · {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} ›</Text>
               </Pressable>
             )}
-          </>
+          </View>
         )}
 
         {segment === 'mine' &&
@@ -1038,6 +1043,15 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     landing: { paddingHorizontal: 10, paddingTop: 12, gap: 24 },
+    // Home's section rhythm and title (the same values as HomeScreen and GarageGrid).
+    homeSection: { gap: 10 },
+    // The all-shops controls and cards sit at the same 16px sides as the sections above.
+    allList: { paddingHorizontal: 10, gap: 12 },
+    // The sort chips bring their own 16px, so their strip spans the full width.
+    sortBleed: { marginHorizontal: -16 },
+    // With the 14px block gap this gives Home's distance from the search bar to the first title.
+    quick: { marginTop: 10 },
+    homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     stickyBar: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
     stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
