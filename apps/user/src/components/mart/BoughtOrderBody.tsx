@@ -41,7 +41,6 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
         </View>
         <View style={styles.softBox}>
           <Text style={styles.title}>{`${p.brief.name} ×${o.qty}`}</Text>
-          <Text style={styles.kind}>{`${o.partType}${o.brand ? ` · ${o.brand}` : ''}`}</Text>
           <View style={styles.nameRow}>
             <LkPlate plate={vehicle.plate} small />
             <Text style={styles.vehicleName}>{vehicle.name}</Text>
@@ -61,7 +60,7 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
         <>
           <Text style={styles.section}>බිල සහ ගෙවීම</Text>
           <View style={styles.card}>
-            {row(`${p.brief.name} ×${o.qty}`, money(o.total))}
+            {row(`${p.brief.name} ×${o.qty} · ${o.partType}${o.brand ? ` · ${o.brand}` : ''}`, money(o.total))}
             {fee > 0 && row('🛵 බෙදාහැරීම', money(fee))}
             <View style={styles.line} />
             {row('මුළු මුදල', total, true)}
@@ -113,7 +112,6 @@ const styles = themedStyles(() => {
     meta: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
     softBox: { gap: 10, padding: 12, borderRadius: 22, backgroundColor: dark ? Colors.subtleFill : '#f1f1f2' },
     title: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    kind: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: -10 },
     nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     vehicleName: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: dark ? Colors.borderColor : '#e2e2e6' },
