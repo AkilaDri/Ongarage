@@ -49,8 +49,10 @@ export const Sheet: React.FC<{
   scrollTarget?: { y: number; key: number };
   /** The colour behind the sheet instead of the usual dark dim (it fades in with the sheet and dissolves when it closes). */
   backdropColor?: string;
+  /** A full-screen sheet whose top bar sits on this colour (a page's header band): white back arrow, no line under it. */
+  barColor?: string;
   children: React.ReactNode;
-}> = ({ visible, title, subtitle, onClose, footer, overlay, hero, compact, roomy, noDividers, noClose, fullScreen, bare, headerRight, titleIcon, scrollToTopKey, topInset, heroSticky, scrollTarget, backdropColor, heroFull, onHeroScrolled, children }) => {
+}> = ({ visible, title, subtitle, onClose, footer, overlay, hero, compact, roomy, noDividers, noClose, fullScreen, bare, headerRight, titleIcon, scrollToTopKey, topInset, heroSticky, scrollTarget, backdropColor, heroFull, onHeroScrolled, barColor, children }) => {
   const { height: windowH } = useWindowDimensions();
   const bodyRef = useRef<ScrollView>(null);
   useEffect(() => {
@@ -115,9 +117,9 @@ export const Sheet: React.FC<{
         <Animated.View style={[styles.sheet, topInset && !fullScreen ? { maxHeight: Math.max(240, windowH - topInset) } : null, hero ? styles.sheetHero : null, hero && (full || heroFull) ? [styles.sheetFull, { maxHeight: windowH - (topInset ?? 76), height: windowH - (topInset ?? 76) }] : null, fullScreen ? styles.sheetScreen : null, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [700, 0] }) }, { translateY: dragY }] }]} {...(fullScreen ? {} : pan.panHandlers)}>
           {hero || fullScreen ? null : <View style={[styles.handle, webNoPan]} />}
           {fullScreen && (
-            <View style={styles.appBar}>
+            <View style={[styles.appBar, barColor ? { backgroundColor: barColor, borderBottomWidth: 0 } : null]}>
               <Pressable style={styles.backBtn} onPress={onClose} hitSlop={8} accessibilityLabel="Back">
-                <Icon name="arrow-left" size={22} color={Colors.textMain} />
+                <Icon name="arrow-left" size={22} color={barColor ? '#ffffff' : Colors.textMain} />
               </Pressable>
               {titleIcon}
               <View style={styles.flex1}>

@@ -346,6 +346,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         me="owner"
         threads={threads}
         readable
+        band
         filters={OWNER_INBOX_FILTERS}
         sections={OWNER_INBOX_SECTIONS}
         kindLabels={{ direct: 'ගරාජ', job: 'ගරාජ', inquiry: 'ගරාජ', mart: 'වෙළඳසැල' }}

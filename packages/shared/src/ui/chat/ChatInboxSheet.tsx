@@ -10,6 +10,8 @@ import { EmptyState } from '../Glass';
 import { Icon } from '../Icons';
 import { vehicleIcon } from '../../constants/vehicles';
 import { Sheet } from '../Sheet';
+import { FilterChips } from '../FilterChips';
+import { pageHeaderBlue } from '../PageHeader';
 import type { ChatMessage, ChatSide } from '../../types';
 import { inInboxFilter } from '../../marketplace/chat';
 
@@ -99,7 +101,7 @@ export const DEFAULT_INBOX_FILTERS: InboxFilter[] = [
  * unread first; tap one to chat. The same list serves the garage app and the owner app.
  * `me` is who is reading: a last message from them gets the sent tick.
  */
-export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels, kindAs, sections }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
+export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overlay, me, threads: all, onOpen, filters = DEFAULT_INBOX_FILTERS, readable, kindLabels, kindAs, sections, band }: { visible: boolean; onClose: () => void; overlay?: React.ReactNode; me: ChatSide; filters?: InboxFilter[]; threads: T[]; onOpen: (thread: T) => void;
   /** Opt-in (owner app): larger row text, 13px and up for Sinhala. */
   readable?: boolean;
   /** Opt-in: an app's own names for the row tags, so they match its filter chips. */
@@ -107,13 +109,15 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   /** Opt-in: draw a kind's tag like another's (one look for kinds an app treats as one). */
   kindAs?: Partial<Record<InboxThread['kind'], InboxThread['kind']>>;
   /** Opt-in: headings in the "all" list. */
-  sections?: InboxSection[] }) {
+  sections?: InboxSection[];
+  /** Opt-in: the app's page look - search and chips on the header blue, the rows in white cards on the page grey. */
+  band?: boolean }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const chip = filters.find((f) => f.id === filter) ?? filters[0];
   const threads = all.filter((t) => inChip(chip, t) && (!q || t.title.toLowerCase().includes(q) || (t.context ?? '').toLowerCase().includes(q) || (t.last?.text ?? '').toLowerCase().includes(q)));
-  const row = (t: T) => {
+  const row = (t: T, tag = true) => {
           const kind = KIND[kindAs?.[t.kind] ?? t.kind];
           const at = t.last?.at ?? t.previewAt;
           return (
@@ -145,9 +149,11 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
                       {t.last ? (t.last.deleted ? '🚫 පණිවිඩය මකා දමන ලදී' : (t.last.text ?? '📷 ඡායාරූපයක්')) : (t.preview ?? 'තවම පණිවිඩ නැත — කතා කරන්න')}
                     </Text>
                   </View>
-                  <View style={[styles.kind, readable && styles.kindLarge, { backgroundColor: kind.bg() }]}>
-                    <Text style={[styles.kindText, readable && styles.kindTextLarge, { color: kind.color() }]}>{kindLabels?.[t.kind] ?? kind.label}</Text>
-                  </View>
+                  {tag && (
+                    <View style={[styles.kind, readable && styles.kindLarge, { backgroundColor: kind.bg() }]}>
+                      <Text style={[styles.kindText, readable && styles.kindTextLarge, { color: kind.color() }]}>{kindLabels?.[t.kind] ?? kind.label}</Text>
+                    </View>
+                  )}
                   {t.unread > 0 && (
                     <View style={[styles.badge, readable && styles.badgeLarge]}>
                       <Text style={[styles.badgeText, readable && styles.badgeTextLarge]}>{t.unread > 99 ? '99+' : t.unread}</Text>
@@ -158,30 +164,10 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
             </Pressable>
           );
   };
-  return (
-    <Sheet visible={visible} title="" titleIcon={<View accessibilityRole="header" accessibilityLabel="OnChat"><OnChatLogo height={32} /></View>} onClose={onClose} overlay={overlay} fullScreen>
-      <View style={styles.search}>
-        <Icon name="search" size={17} color={Colors.textMuted} />
-        <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-        {filters.map((f) => {
-          const on = filter === f.id;
-          const unread = all.filter((t) => inChip(f, t) && t.unread > 0).length;
-          return (
-            <Pressable key={f.id} style={[styles.filter, on && styles.filterOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`} accessibilityState={{ selected: on }}>
-              {on && <Text style={styles.filterTextOn}>✓</Text>}
-              <Text style={[styles.filterText, on && styles.filterTextOn]}>{f.label}</Text>
-              {unread > 0 && (
-                <View style={[styles.filterBadge, on && styles.filterBadgeOn]}>
-                  <Text style={[styles.filterBadgeText, on && styles.filterBadgeTextOn]}>{unread}</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      {threads.length === 0 ? (
+  // In the card look the rows of a block share one white card, and say their kind only where kinds are mixed.
+  const group = (items: T[], mixed: boolean) =>
+    band ? <View style={styles.card}>{items.map((t) => row(t, mixed))}</View> : items.map((t) => row(t));
+  const list = (threads.length === 0 ? (
         <View style={styles.emptyWrap}>
           {q ? (
             <EmptyState icon="🔍" title="ගැළපෙන කතාබහක් නැත" text={`“${query.trim()}” සඳහා කිසිවක් හමු නොවීය.`} />
@@ -207,13 +193,67 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
               <Text style={styles.sectionTitle} accessibilityRole="header">
                 {section.title}
               </Text>
-              {under.map(row)}
+              {group(under, under.some((t) => t.needsReply))}
             </React.Fragment>
           );
         })
       ) : (
-        threads.map(row)
-      )}
+        group(threads, filter === 'done' || filter === 'all')
+      )
+  );
+  const search = (
+    <View style={[styles.search, band && styles.searchOnBand]}>
+      <Icon name="search" size={17} color={Colors.textMuted} />
+      <TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
+    </View>
+  );
+  const logo = (
+    <View accessibilityRole="header" accessibilityLabel="OnChat">
+      <OnChatLogo height={32} />
+    </View>
+  );
+  if (band) {
+    const blue = pageHeaderBlue().from;
+    return (
+      <Sheet visible={visible} title="" titleIcon={logo} onClose={onClose} overlay={overlay} fullScreen bare barColor={blue}>
+        <View style={[styles.band, { backgroundColor: blue }]}>
+          {search}
+          <FilterChips
+            plain
+            onBlue
+            radius={10}
+            items={filters.map((f) => ({ id: f.id, label: f.label, tone: 'blue' as const, count: all.filter((t) => inChip(f, t) && t.unread > 0).length }))}
+            value={filter}
+            onChange={(id) => setFilter(id ?? 'all')}
+          />
+        </View>
+        <ScrollView style={styles.page} contentContainerStyle={styles.pageBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {list}
+        </ScrollView>
+      </Sheet>
+    );
+  }
+  return (
+    <Sheet visible={visible} title="" titleIcon={<View accessibilityRole="header" accessibilityLabel="OnChat"><OnChatLogo height={32} /></View>} onClose={onClose} overlay={overlay} fullScreen>
+      {search}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {filters.map((f) => {
+          const on = filter === f.id;
+          const unread = all.filter((t) => inChip(f, t) && t.unread > 0).length;
+          return (
+            <Pressable key={f.id} style={[styles.filter, on && styles.filterOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`} accessibilityState={{ selected: on }}>
+              {on && <Text style={styles.filterTextOn}>✓</Text>}
+              <Text style={[styles.filterText, on && styles.filterTextOn]}>{f.label}</Text>
+              {unread > 0 && (
+                <View style={[styles.filterBadge, on && styles.filterBadgeOn]}>
+                  <Text style={[styles.filterBadgeText, on && styles.filterBadgeTextOn]}>{unread}</Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {list}
     </Sheet>
   );
 }
@@ -260,6 +300,11 @@ const styles = themedStyles(() =>
     badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, backgroundColor: dark() ? '#8db1ff' : GREEN, alignItems: 'center', justifyContent: 'center' },
     badgeText: { fontSize: 10.5, fontWeight: '800', color: dark() ? '#0b1b3a' : '#ffffff' },
     nameLarge: { fontSize: 15.5, lineHeight: 22 },
+    band: { paddingHorizontal: 10, paddingBottom: 10 },
+    searchOnBand: { height: 44, borderRadius: 22, marginHorizontal: 6, backgroundColor: dark() ? '#2a2f3a' : '#ffffff' },
+    page: { flex: 1, backgroundColor: Colors.bgBody },
+    pageBody: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 28, gap: 8 },
+    card: { paddingHorizontal: 12, paddingVertical: 6, gap: 2, borderRadius: 26, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark() ? 0.6 : 0.12, shadowRadius: 22, elevation: 4 },
     sectionTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, marginTop: 8 },
     emptyWrap: { gap: 12 },
     emptyAction: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 24, borderRadius: 22, justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
