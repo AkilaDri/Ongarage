@@ -1,7 +1,8 @@
 import React from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
-import { FilterChips, FONTS, Icon, pageHeaderBlue, themedStyles, type IconName } from '@ongarage/shared';
+import { Animated, StyleSheet, View } from 'react-native';
+import { FilterChips, Icon, pageHeaderBlue, themedStyles, type IconName } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
+import { OnMartLogo } from './OnMartLogo';
 
 // The Bids header's top padding, open and folded.
 const OPEN_TOP = 46;
@@ -10,11 +11,10 @@ const FOLDED_TOP = 12;
 export const MART_FOLD_PAD = OPEN_TOP - FOLDED_TOP;
 
 /**
- * The header of OnMart's Requests, Orders and On Feed, laid out as the Bids one: the title row (title, vehicle, icons), then OnMart's sections where Bids has its
+ * The header of OnMart's Requests, Orders and On Feed, laid out as the Bids one: the top row (the OnMart logo, vehicle, icons), then OnMart's sections where Bids has its
  * tabs, then the page's own chips. As the list scrolls (`fold` 0 to 1) the title row folds away; the sections and chips stay pinned.
  */
-export function MartBandHeader<T extends string>({ title, sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
-  title: string;
+export function MartBandHeader<T extends string>({ sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
   /** OnMart's section tabs. */
   sections: React.ReactNode;
   fold: Animated.Value;
@@ -34,7 +34,7 @@ export function MartBandHeader<T extends string>({ title, sections, fold, titleH
     <Animated.View style={[styles.band, { paddingTop: fold.interpolate({ inputRange: [0, 1], outputRange: [OPEN_TOP, FOLDED_TOP] }) }]}>
       <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? fold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
         <View style={styles.titleRow} onLayout={(e) => onTitleHeight(Math.round(e.nativeEvent.layout.height))}>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+          <View style={styles.logo}><OnMartLogo /></View>
           <VehicleChip onBlue />
           <View style={styles.icons}>{icons}</View>
         </View>
@@ -66,7 +66,7 @@ const styles = themedStyles(() =>
     // The Bids header's measures.
     band: { paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
     titleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14, minHeight: 44 },
-    title: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
+    logo: { flex: 1, alignItems: 'flex-start' },
     icons: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     nav: { marginBottom: 10 },
   })

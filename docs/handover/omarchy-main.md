@@ -12,6 +12,8 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- Then: OnMart Shops' vehicle sentence replaced by the Requests vehicle chip on the logo's row, with a map icon (opens the shop map). `32-owner-mart`'s vehicle check updated to the chip's label. Not type-checked or browser-tested.
+- Then: the OnMart logo replaces the titles on Requests / On Feed / Orders, and on Shops it takes the location pill's place (pill removed on OnMart only). Not type-checked or browser-tested.
 - Then, same day: OnMart headers take Bids' row positions (title "Your Requests" / "Your Orders" / "On Feed", vehicle and icons on top; section tabs on Bids' tab line, Shops too). Not type-checked or browser-tested (the owner asked for the change only).
 - OnMart pinned headers matched to Bids / Activity (2026-12-04), on top of your sections-on-top layout: `MartBandHeader` draws the lists as Bids' chips (`UnderTabs.tsx` deleted), On Feed uses the same band and fold (`WallFilters` restyled for blue), Shops' pinned sections have the same flat band. Fixed a type error in `MartSectionTabs.tsx` (`MartSegment` is imported from `constants/tabs`). Typecheck passes, `35-owner-basket` passes, `32-owner-mart` still fails only at its wall checks.
 - OnChat steps 1 to 6 for the owner app: truthful inbox rows, sections and five filters, the app's page look, short job card with round call button, reply bar and quote card, Sinhala labels with English entries.

@@ -21,4 +21,4 @@ export const RequestsHeader: React.FC<{
   onTabChange: (tab: RequestTab) => void;
   icons?: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ counts, ...rest }) => <MartBandHeader<RequestTab> {...rest} title="Your Requests" tabs={TABS.map((t) => ({ ...t, count: counts[t.id] }))} />;
+}> = ({ counts, ...rest }) => <MartBandHeader<RequestTab> {...rest} tabs={TABS.map((t) => ({ ...t, count: counts[t.id] }))} />;

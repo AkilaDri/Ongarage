@@ -601,7 +601,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader<OrderTab>
-            title="Your Orders"
             sections={sections}
             fold={reqFold}
             titleH={reqTitleH}
@@ -667,7 +666,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader
-            title="On Feed"
             sections={sections}
             fold={reqFold}
             titleH={reqTitleH}
@@ -739,7 +737,20 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the
           // header and card leave empty slots behind, so the search field is not rebuilt and keeps the keyboard.
           <View style={styles.topWrap}>
-            {!searching && <HomeHeader vehicleId={activeVehicle} onSelectVehicle={onVehicleChange} logo={<OnMartLogo />} top={sections} />}
+            {!searching && <HomeHeader
+              logo={<OnMartLogo />}
+              top={sections}
+              actions={
+                <>
+                  <VehicleChip onBlue />
+                  <Pressable style={styles.reqIcon} onPress={() => setMapOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open the map">
+                    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+                      <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
+                    </Svg>
+                  </Pressable>
+                </>
+              }
+            />}
             <View style={[styles.below, searching && styles.belowSearching]} onLayout={(e) => (belowY.current = e.nativeEvent.layout.y)}>
               {!searching && (
                 <View onLayout={(e) => (actionsBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
