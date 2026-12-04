@@ -33,7 +33,7 @@ export function MartBandHeader<T extends string>({ title, fold, titleH, onTitleH
         </View>
       </Animated.View>
       <View style={styles.nav}>
-        <SegmentTabs pills radius={12} items={tabs} value={tab} onChange={onTabChange} />
+        <SegmentTabs pills equal radius={12} items={tabs} value={tab} onChange={onTabChange} />
         {children}
       </View>
     </Animated.View>

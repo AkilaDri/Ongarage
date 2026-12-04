@@ -367,6 +367,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
         <View style={styles.bandNav}>
           <SegmentTabs
             pills
+            equal
             radius={12}
             items={[
               { id: 'current' as const, label: 'පවතින', count: ongoing.length + liveBookings.length },

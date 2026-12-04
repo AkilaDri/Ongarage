@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. OnChat empty states now use the app's `EmptyPage`, as Activity does (2026-12-04): `ChatInboxSheet.tsx`, `ChatContext.tsx`.
+**Equal tab widths** on Activity, Bids, Requests and Orders (2026-12-04): `ActivityScreen.tsx`, `BidsScreen.tsx`, `components/mart/MartBandHeader.tsx`. `MartScreen.tsx` is not touched.
 
 ## Seen on the other machine
 

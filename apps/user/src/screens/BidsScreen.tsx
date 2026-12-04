@@ -537,6 +537,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
   const renderTabs = () => (
     <SegmentTabs
       pills
+      equal
       radius={12}
       items={tabs.map((t) => ({ id: t.id, label: t.label, count: t.count }))}
       value={tab}

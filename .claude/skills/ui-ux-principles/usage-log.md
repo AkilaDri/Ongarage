@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner OnChat header tabs · equal and still
+- Principles used: Typography 31 and C13 (a selected tab keeps its width), UPD 035, UPD 069 (two large equal targets).
+- Core missing: none. Deviates from Activity and Bids, where the chosen tab still fits its label.
+- Outcome: user reported it looked like a bug. Measured the same width for both choices at 412 and 360; not on a phone.
+
 ## 2026-12-04 · Owner OnMart Requests · one request apart from the next
 - Principles used: C5 and UPD 035 (the Bids job block and grey band, Received only), UPD 152 proximity and 067 figure-ground.
 ## 2026-12-04 · Owner OnChat empty states · the app's empty page
