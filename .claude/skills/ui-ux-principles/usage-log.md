@@ -13,6 +13,9 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner offer cards · chevron on details
+- Principles used: C1 and UPD 005 (the chevron says it opens more), C5 (same as the card's own "විස්තර ›" link).
+
 ## 2026-12-04 · Owner Bids, Activity, Requests, Orders tabs · equal width, badges kept
 - Principles used: Typography 31 and C13 (a chosen tab keeps its width), UPD 035 (all five tab rows the same, with OnChat), UPD 069 (equal targets), C4 (count badges unchanged and always readable).
 - Core missing: none. The benchmark note "the open pill keeps its width" now also holds for position.

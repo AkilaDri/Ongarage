@@ -17,6 +17,7 @@ omarchy-main claims the owner app's OnChat files, including `apps/user/src/compo
 
 ## Done
 
+- Offer cards on Bids and Requests: details reads "විස්තර ›" (`BidsScreen.tsx`, `SingleRequestCard.tsx`, `BasketRequestCard.tsx`); Requests link colour matched to Bids. Nothing from this stays claimed.
 - Offer cards on Bids and OnMart Requests: only accept is a button, details and directions are links; `benchmark-bids.md` updated. `BidsScreen.tsx` and the request files released.
 - For omarchy-main: the two stale part request checks in `32-owner-mart` now match the new titles and pass.
 - OnMart Requests, Received tab: each request is drawn as Bids draws a job (flat block, thick grey band between), in `SingleRequestCard.tsx` and `BasketRequestCard.tsx`. Claim released.

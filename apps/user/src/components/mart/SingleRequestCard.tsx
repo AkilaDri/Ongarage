@@ -196,7 +196,7 @@ export const SingleRequestCard: React.FC<{
         </View>
         <View style={requestStyles.actions}>
           <Pressable style={requestStyles.linkAction} onPress={() => setOfferId(o.id)} accessibilityLabel={`Offer from ${o.shop.name}`}>
-            <Text style={requestStyles.linkActionText}>📄 විස්තර</Text>
+            <Text style={requestStyles.linkActionText}>විස්තර ›</Text>
           </Pressable>
           <Pressable style={requestStyles.linkAction} onPress={() => directions(o.shop.id)} accessibilityLabel={`Directions to ${o.shop.name}`}>
             <Text style={requestStyles.linkActionText}>🗺️ දිශාවන්</Text>

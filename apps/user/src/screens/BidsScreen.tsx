@@ -477,7 +477,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
         </View>
         <View style={styles.fbActions}>
           <Pressable style={styles.fbLink} onPress={() => setBidView({ job, bid })} accessibilityLabel="Open bid details">
-            <Text style={styles.fbLinkText}>📄 විස්තර</Text>
+            <Text style={styles.fbLinkText}>විස්තර ›</Text>
           </Pressable>
           <Pressable style={styles.fbLink} onPress={() => Linking.openURL(directionsUrl(bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
             <Text style={styles.fbLinkText}>🗺️ දිශාවන්</Text>
@@ -902,7 +902,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
               }}
               accessibilityLabel="Open bid details"
             >
-              <Text style={styles.pinCardLinkText}>📄 විස්තර</Text>
+              <Text style={styles.pinCardLinkText}>විස්තර ›</Text>
             </Pressable>
             <Pressable style={styles.pinCardLink} onPress={() => Linking.openURL(directionsUrl(pinBid.bid.coords, user.coords))} accessibilityLabel="Directions to the garage">
               <Text style={styles.pinCardLinkText}>🗺️ දිශාවන්</Text>

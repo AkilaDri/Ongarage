@@ -252,7 +252,7 @@ export const BasketRequestCard: React.FC<{
           <View style={styles.actions}>
             {!inSheet && (
               <Pressable style={styles.linkAction} onPress={() => setShopId(c.shopId)} accessibilityLabel={`Offer from ${c.shopName}`}>
-                <Text style={styles.linkActionText}>📄 විස්තර</Text>
+                <Text style={styles.linkActionText}>විස්තර ›</Text>
               </Pressable>
             )}
             <Pressable style={styles.linkAction} onPress={() => directions(c.shopId)} accessibilityLabel={`Directions to ${c.shopName}`}>

@@ -34,7 +34,7 @@ Order, top to bottom:
 3. **Facts:** one line, "🛡️ මාස 3 වගකීම · 🕒 පැය 1" (15px).
 4. **Market note:** one line under the facts ("≈ සාමාන්‍ය වෙළඳපොළ මිල" / "වෙළඳපොළ මිලට වඩා 18% අඩුයි"), 12px semi-bold, green when cheaper.
 5. **Distance** on its own muted row ("📍 1.2 km").
-6. **Actions** (changed 2026-12-04 at the user's request; OnMart Requests uses the same): one row, 44px high. "📄 විස්තර" and "🗺️ දිශාවන්" are blue links (13.5px semi-bold `Colors.primary`, no fill or edge); only "✓ පිළිගන්න" is a button, a slightly wider (flex 1.2) soft blue pill `#bfdbfe` with no edge (soft green `#bbf7d0` with green text for the lowest bid). Deleting a bid is **not** on the card; it is a quiet "ලංසුව ඉවත් කරන්න" link in the bid's detail sheet.
+6. **Actions** (changed 2026-12-04 at the user's request; OnMart Requests uses the same): one row, 44px high. "විස්තර ›" (a trailing chevron, no icon) and "🗺️ දිශාවන්" are blue links (13.5px semi-bold `Colors.primary`, no fill or edge); only "✓ පිළිගන්න" is a button, a slightly wider (flex 1.2) soft blue pill `#bfdbfe` with no edge (soft green `#bbf7d0` with green text for the lowest bid). Deleting a bid is **not** on the card; it is a quiet "ලංසුව ඉවත් කරන්න" link in the bid's detail sheet.
 - The lowest bid's card edge is green `rgba(16,185,129,.55)`.
 
 ## 4. Rows view (the ☰ switch)
