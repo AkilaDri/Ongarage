@@ -1,0 +1,2 @@
+# Two machines add entries at the top of this log: keep both sides instead of stopping on a conflict.
+.claude/skills/ui-ux-principles/usage-log.md merge=union

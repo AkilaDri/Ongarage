@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Two machines
+
+The owner runs Claude Code on two machines against this repository. Before editing, read [docs/handover/README.md](docs/handover/README.md) and the notes beside it: claim your files in your own machine's note, and leave files the other machine has claimed.
+
 ## OnGarage monorepo
 
 Four Expo (SDK 57, React Native 0.86, React 19.2, TypeScript) apps that are the sides of one marketplace, plus the code they share. npm workspaces; one `node_modules` and one `package-lock.json` at the root.
