@@ -204,16 +204,18 @@ export const SingleRequestCard: React.FC<{
           {open && (
             <Pressable
               style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, lowest && requestStyles.actionLowest, inCart && requestStyles.actionDone]}
-              onPress={() => (inCart ? removeFromCart(e.id) : addToCart([o.id]))}
+              onPress={() => (inCart ? setCartOpen(true) : addToCart([o.id]))}
               accessibilityRole="button"
               accessibilityState={{ selected: inCart }}
+              accessibilityLabel={inCart ? `Confirm from ${o.shop.name}` : undefined}
             >
               <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
-                {inCart ? '✓ Cart එකේ' : 'Add to cart'}
+                {inCart ? 'තහවුරු කරන්න ›' : 'Add to cart'}
               </Text>
             </Pressable>
           )}
         </View>
+        {open && inCart && <CartNote onRemove={() => removeFromCart(e.id)} name={o.shop.name} />}
       </SwipeCard>
     );
   };
@@ -443,6 +445,16 @@ export const OfferRow: React.FC<{ name: string; sub: string; warn?: string; pric
   </View>
 );
 
+/** Under a chosen offer: it is not reserved yet (the button above confirms), with the way to take it out. */
+export const CartNote: React.FC<{ onRemove: () => void; name: string }> = ({ onRemove, name }) => (
+  <View style={requestStyles.cartNote}>
+    <Text style={requestStyles.cartNoteText}>{'✓ Cart එකේ · තවම වෙන්\u00a0කර\u00a0නැත'}</Text>
+    <Pressable style={requestStyles.cartNoteRemove} onPress={onRemove} accessibilityRole="button" accessibilityLabel={`Remove ${name} from the cart`}>
+      <Text style={requestStyles.linkActionText}>ඉවත් කරන්න</Text>
+    </Pressable>
+  </View>
+);
+
 export const requestStyles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
@@ -495,6 +507,9 @@ export const requestStyles = themedStyles(() => {
     // On an offer card only the accept action is a button; the others are blue links with the same 44px tap height.
     linkAction: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
     linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: dark ? '#8db1ff' : '#1e3a8a' },
+    cartNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: -10, marginBottom: 4, paddingHorizontal: 16 },
+    cartNoteText: { flexShrink: 1, fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    cartNoteRemove: { height: 44, justifyContent: 'center' },
     acceptOnly: { borderWidth: 0, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : '#bfdbfe' },
     none: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },
     noneTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },

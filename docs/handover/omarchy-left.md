@@ -4,7 +4,9 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+**The cart step on the offer card itself** (the owner asked this machine, 2026-12-04): after adding, the card's button confirms and opens the cart.
+
+- `apps/user/src/components/mart/SingleRequestCard.tsx`, `BasketRequestCard.tsx`
 
 ## Asked of omarchy-main
 

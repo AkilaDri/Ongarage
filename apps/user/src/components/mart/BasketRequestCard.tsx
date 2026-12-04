@@ -9,7 +9,7 @@ import { CartPanel } from './CartSheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
-import { hasIt, kmText, OfferRow, requestStyles as styles, timeLeft, type OfferSort } from './SingleRequestCard';
+import { CartNote, hasIt, kmText, OfferRow, requestStyles as styles, timeLeft, type OfferSort } from './SingleRequestCard';
 
 const HELD = ['reserved', 'ready', 'dispatched', 'arrived', 'bought'];
 
@@ -260,16 +260,17 @@ export const BasketRequestCard: React.FC<{
             </Pressable>
             <Pressable
               style={[styles.action, styles.actionMain, styles.acceptOnly, lowest && styles.actionLowest, all && styles.actionDone]}
-              onPress={() => (all ? c.have.forEach(removeFromCart) : addToCart(offerIds))}
+              onPress={() => (all ? setCartOpen(true) : addToCart(offerIds))}
               accessibilityRole="button"
               accessibilityState={{ selected: all }}
-              accessibilityLabel={`Add ${c.shopName} parts to the cart`}
+              accessibilityLabel={all ? `Confirm from ${c.shopName}` : `Add ${c.shopName} parts to the cart`}
             >
               <Text style={[styles.actionText, styles.actionMainText]} numberOfLines={1}>
-                {all ? '✓ Cart එකේ' : 'Add to cart'}
+                {all ? 'තහවුරු කරන්න ›' : 'Add to cart'}
               </Text>
             </Pressable>
           </View>
+          {all && <CartNote onRemove={() => c.have.forEach(removeFromCart)} name={c.shopName} />}
         </View>
       </SwipeCard>
     );
