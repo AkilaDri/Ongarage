@@ -13,6 +13,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-04 · Owner Bids, Activity, Requests, Orders tabs · equal width, badges kept
+- Principles used: Typography 31 and C13 (a chosen tab keeps its width), UPD 035 (all five tab rows the same, with OnChat), UPD 069 (equal targets), C4 (count badges unchanged and always readable).
+- Core missing: none. The benchmark note "the open pill keeps its width" now also holds for position.
+- Outcome: user asked for it. Measured at 412 and 360, including two-digit counts; not on a phone.
+
 ## 2026-12-04 · Owner OnChat header tabs · equal and still
 - Principles used: Typography 31 and C13 (a selected tab keeps its width), UPD 035, UPD 069 (two large equal targets).
 - Core missing: none. Deviates from Activity and Bids, where the chosen tab still fits its label.

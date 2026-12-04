@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-**Equal tab widths** on Activity, Bids, Requests and Orders (2026-12-04): `ActivityScreen.tsx`, `BidsScreen.tsx`, `components/mart/MartBandHeader.tsx`. `MartScreen.tsx` is not touched.
+Nothing. Tabs on Activity, Bids, Requests and Orders are now equal width (2026-12-04): `ActivityScreen.tsx`, `BidsScreen.tsx`, `components/mart/MartBandHeader.tsx`.
 
 ## Seen on the other machine
 

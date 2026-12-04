@@ -12,7 +12,7 @@ How to use it:
 
 - **Header band:** one solid sky-blue band (`pageHeaderBlue()`), top padding 46 (12 once folded). Rows: title ("Your Bids", white, bold) with the list and map icons at the right end; then the tabs; then the chips. The tab's title row folds away on scroll; tabs and chips stay pinned.
 - **Page colour:** the sheet and list are the page grey (`pageBg()`); **cards are white** (`Colors.bgCard`). Cards are separated from the page by outline, shadow and radius, not by colour changes.
-- **Tabs:** `SegmentTabs pills radius={12}`: a white track, three equal pills (label + count only, no icons), the open pill filled navy `#1e3a8a` with white label, the count in a small yellow chip. The open pill keeps its width (same font weight selected or not).
+- **Tabs:** `SegmentTabs pills radius={12}`: a white track, three equal pills (label + count only, no icons), the open pill filled navy `#1e3a8a` with white label, the count in a small yellow chip. The three tabs are equal width (`SegmentTabs equal`), so nothing moves when another is chosen; same font weight selected or not.
 - **Chips:** `FilterChips plain onBlue scroll radius={10}`: navy chips with a white edge, the chosen one with a thicker yellow edge, sliding sideways.
 - **Floating chat pill:** stays at the bottom right, over the end of the list; keep the last card's actions clear of it.
 - **Language:** Sinhala copy; English only for proper nouns and category names.
