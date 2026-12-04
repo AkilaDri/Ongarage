@@ -83,6 +83,7 @@ import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
 import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
+import { PinnedCart } from '../components/mart/PinnedCart';
 import { useWorkshops } from '../context/WorkshopContext';
 import { partNeedOf, useJobPartStatuses } from '../utils/jobParts';
 import { JobPartsToBuy, type JobPartItem, useJobPartsNeedingAction } from '../components/mart/JobPartsToBuy';
@@ -174,6 +175,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // The request whose details are open (its batch id, or its own id).
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
   const [offerSort, setOfferSort] = useState<OfferSort>('price');
   // The header's two icons, as on Bids: one row per shop, and the full-screen map of the offers.
   const [reqRows, setReqRows] = useState(false);
@@ -334,6 +336,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const gone = requests.filter((r) => r.tab === 'orders').map((r) => r.key).join(',');
   const goneBefore = useRef(gone);
   useEffect(() => {
+    // Not while the cart is open: it stays where it is until the owner closes it.
+    if (cartOpen) return;
     const before = goneBefore.current.split(',');
     goneBefore.current = gone;
     if (segment === 'mine' && gone.split(',').some((k) => k && !before.includes(k))) {
@@ -342,7 +346,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       setOrderKind('all');
       onSegmentChange('orders');
     }
-  }, [gone, segment, onSegmentChange]);
+  }, [gone, segment, onSegmentChange, cartOpen]);
 
   // What waits for the owner, shown at the head of the landing: a job's parts first, then shops' answers.
   const { workshops } = useWorkshops();
@@ -875,6 +879,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               now,
               sort: offerSort,
               rows: reqRows && reqTab === 'received',
+              onOpenCart: () => setCartOpen(true),
               onOpenShop: openShop,
               onWindow: (isOpen: boolean) => setHeldRequest((held) => (isOpen ? key : held === key ? null : held)),
               onEdit: open,
@@ -942,6 +947,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           />
         )}
       </ScrollView>
+      <PinnedCart shown={segment === 'mine'} open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
 
       {segment === 'shops' && !searching && stuck && (
         <View style={styles.stickyBar}>

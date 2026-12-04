@@ -11,3 +11,6 @@ export const chatDockDrop = chatDockOffset.interpolate({ inputRange: [0, 14, 200
 
 /** 0 = the floating chat icon is shown, 1 = it is hidden (a screen sets it while its page scrolls up and clears it on a drag down). */
 export const chatHide = new Animated.Value(0);
+
+/** How far the icon moves up (a negative number) over something pinned at the bottom, such as the OnMart cart bar. */
+export const chatLift = new Animated.Value(0);

@@ -63,7 +63,7 @@ import { setBookingOpener } from './utils/bookingBridge';
 import type { AppliedOffer } from './types';
 import { MOCK_GARAGES } from './constants/mockData';
 import { usePayStanding } from './context/PayStanding';
-import { chatDockOffset, chatHide } from './utils/chatDock';
+import { chatDockOffset, chatHide, chatLift } from './utils/chatDock';
 import { openActivityCalendar } from './utils/activityCalendar';
 import { openFeedRecord } from './utils/feedRecord';
 import { focusActivity } from './utils/activityFocus';
@@ -636,7 +636,7 @@ function AppShell() {
         {/* The chat icon floats at the bottom right, just above the tab bar, in the same place on every tab. */}
         {(
           <Animated.View
-            style={[styles.floatChat, styles.floatChatHome, { opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }] }]}
+            style={[styles.floatChat, styles.floatChatHome, { opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatLift }, { translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }] }]}
             pointerEvents={chatBlocked ? 'none' : 'box-none'}
           >
             <ChatHeaderButton scrolled={activeTab === 'home' ? sheetScroll : martHeaderCollapse} />

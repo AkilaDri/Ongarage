@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, ago, cartLeftMin, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { Sheet } from '../Sheet';
-import { CartPanel } from './CartSheet';
 import { ShopSheet } from './ShopSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
@@ -54,7 +53,9 @@ export const SingleRequestCard: React.FC<{
   onResent: (wallOnly: boolean) => void;
   /** Opens the request's details (a full-screen view). */
   onOpenDetails: () => void;
-}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows, band }) => {
+  /** Opens the screen's cart (the bar pinned at the bottom of Requests does the same). */
+  onOpenCart: () => void;
+}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band }) => {
   const { offersFor, cart, addToCart, removeFromCart, searchWithin, cancelEnquiry, createEnquiry } = useMart();
   const { vehicles } = useVehicles();
   const [summary, setSummary] = useState(false);
@@ -63,11 +64,10 @@ export const SingleRequestCard: React.FC<{
   const e = me.enquiry;
   const brief = e.briefs[0];
   const [offerId, setOfferId] = useState<string | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
 
   // While a window of this card is open, the card must stay where it is: moving it would close the window.
-  const windowOpen = !!offerId || cartOpen || rangeOpen || summary || deleting;
+  const windowOpen = !!offerId || rangeOpen || summary || deleting;
   const tell = useRef(onWindow);
   tell.current = onWindow;
   useEffect(() => {
@@ -94,7 +94,6 @@ export const SingleRequestCard: React.FC<{
   const nobody = open && !me.searching && have.length === 0 && checking.length === 0;
   const canPost = open && !onWall && have.length === 0 && (currentKm === 'all' || currentKm >= 100);
   const myCart = cart.filter((l) => l.enquiryId === e.id);
-  const cartTotal = myCart.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
   const left = e.quoteUntil - now;
   const urgent = left < 3600000;
   const status: Record<string, string> = { reserved: 'වෙන් කළා', bought: 'මිලදී ගත්තා', cancelled: 'අවලංගු කළා', expired: 'කල් ඉකුත් විය' };
@@ -204,7 +203,7 @@ export const SingleRequestCard: React.FC<{
           {open && (
             <Pressable
               style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, lowest && requestStyles.actionLowest, inCart && requestStyles.actionDone]}
-              onPress={() => (inCart ? setCartOpen(true) : addToCart([o.id]))}
+              onPress={() => (inCart ? onOpenCart() : addToCart([o.id], { silent: true }))}
               accessibilityRole="button"
               accessibilityState={{ selected: inCart }}
               accessibilityLabel={inCart ? `Confirm from ${o.shop.name}` : undefined}
@@ -283,7 +282,7 @@ export const SingleRequestCard: React.FC<{
                 added={added}
                 lowest={cheapest?.id === o.id && have.length > 1}
                 onDetails={() => setOfferId(o.id)}
-                onToggle={open ? () => (added ? removeFromCart(e.id) : addToCart([o.id])) : undefined}
+                onToggle={open ? () => (added ? onOpenCart() : addToCart([o.id], { silent: true })) : undefined}
                 a11y={`Row cart ${o.shop.name}`}
               />
             );
@@ -304,16 +303,6 @@ export const SingleRequestCard: React.FC<{
           {checking.length > 0 && waiting > 0 ? ' · ' : ''}
           {waiting > 0 ? `පිළිතුරු බලා සිටින වෙළඳසැල් ${waiting}` : ''}
         </Text>
-      )}
-
-      {myCart.length > 0 && (
-        <Pressable style={requestStyles.cartBar} onPress={() => setCartOpen(true)} accessibilityRole="button" accessibilityLabel="Open the cart">
-          <View style={requestStyles.flex1}>
-            <Text style={requestStyles.cartTitle}>🛒 Cart · {cartTotal ? money(cartTotal) : 'කවුන්ටරයේදී'}</Text>
-            <Text style={requestStyles.cartTime}>⏳ මිනි. {Math.min(...myCart.map((l) => cartLeftMin(l.addedAt, now)))} ක් ඉතිරියි</Text>
-          </View>
-          <Text style={requestStyles.cartGo}>තහවුරු කරන්න ›</Text>
-        </Pressable>
       )}
 
       {open && hasRange && !(rows && have.length > 0) && (
@@ -398,15 +387,11 @@ export const SingleRequestCard: React.FC<{
         onCartToggle={() => {
           if (!viewed) return;
           if (myCart.some((l) => l.offerId === viewed.id)) removeFromCart(e.id);
-          else addToCart([viewed.id]);
+          else addToCart([viewed.id], { silent: true });
         }}
         onClose={() => setOfferId(null)}
         onAsk={() => undefined}
       />
-
-      <Sheet visible={cartOpen} title="Cart" subtitle={brief.name} onClose={() => setCartOpen(false)}>
-        <CartPanel items={[me]} />
-      </Sheet>
 
       <Sheet visible={rangeOpen} title="සෙවුම් පරාසය" subtitle="රවුම ඔබට ඕන තරමට වෙනස් කර සොයන්න" onClose={() => setRangeOpen(false)}>
         <ReachPanel
@@ -440,7 +425,7 @@ export const OfferRow: React.FC<{ name: string; sub: string; warn?: string; pric
     </Pressable>
     <Pressable style={[requestStyles.rowPrice, lowest && requestStyles.rowPriceLowest, added && requestStyles.rowPriceAdded]} onPress={onToggle} disabled={!onToggle} accessibilityRole="button" accessibilityState={{ selected: added }} accessibilityLabel={a11y}>
       <Text style={[requestStyles.rowPriceText, added && requestStyles.rowPriceTextAdded]}>{price}</Text>
-      <Text style={[requestStyles.rowPriceAction, added && requestStyles.rowPriceTextAdded]}>{added ? '✓ Cart එකේ' : action}</Text>
+      <Text style={[requestStyles.rowPriceAction, added && requestStyles.rowPriceTextAdded]}>{added ? '✓ Cart එකේ ›' : action}</Text>
     </Pressable>
   </View>
 );

@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { ActionButton, ago, cartLeftMin, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
-import { CartPanel } from './CartSheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
@@ -32,7 +31,9 @@ export const BasketRequestCard: React.FC<{
   onResent: (wallOnly: boolean) => void;
   /** Opens the request's details (a full-screen view). */
   onOpenDetails: () => void;
-}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows, band }) => {
+  /** Opens the screen's cart (the bar pinned at the bottom of Requests does the same). */
+  onOpenCart: () => void;
+}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band }) => {
   const { offers, purchases, cart, addToCart, removeFromCart, askShops, postToWall, searchWithin, cancelEnquiry, createBatch } = useMart();
   // In the order the parts were asked (the list of requests holds the newest first).
   const items = [...unordered].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -40,12 +41,11 @@ export const BasketRequestCard: React.FC<{
   const { vehicles } = useVehicles();
   const [shopId, setShopId] = useState<string | null>(null);
   const [codeKey, setCodeKey] = useState<string | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const windowOpen = !!shopId || !!codeKey || cartOpen || rangeOpen || summary || deleting;
+  const windowOpen = !!shopId || !!codeKey || rangeOpen || summary || deleting;
   const tell = useRef(onWindow);
   tell.current = onWindow;
   useEffect(() => {
@@ -92,7 +92,6 @@ export const BasketRequestCard: React.FC<{
   const mixOffers = mix.picks.map((p) => offerAt(p.offer.shop.id, p.enquiryId)!);
 
   const myCart = cart.filter((l) => ids.includes(l.enquiryId));
-  const cartTotal = myCart.reduce((t, l) => t + (mine.find((o) => o.id === l.offerId)?.total ?? 0), 0);
 
   const asked = [...new Set(items.flatMap((m) => m.askedShopIds))];
   const answered = new Set(mine.map((o) => o.shop.id));
@@ -220,7 +219,7 @@ export const BasketRequestCard: React.FC<{
                     </View>
                     <Text style={styles.billPrice}>{o.total ? money(o.total) : 'කවුන්ටරයේදී'}</Text>
                     {inSheet && (
-                      <Pressable style={[styles.pick, picked && styles.actionDone]} onPress={() => (picked ? removeFromCart(id) : addToCart([o.id]))} accessibilityRole="button" accessibilityState={{ selected: picked }} accessibilityLabel={`${picked ? 'Unpick' : 'Pick'} ${nameOf(id)}`}>
+                      <Pressable style={[styles.pick, picked && styles.actionDone]} onPress={() => (picked ? removeFromCart(id) : addToCart([o.id], { silent: true }))} accessibilityRole="button" accessibilityState={{ selected: picked }} accessibilityLabel={`${picked ? 'Unpick' : 'Pick'} ${nameOf(id)}`}>
                         <Text style={styles.actionText}>{picked ? '✓' : '＋'}</Text>
                       </Pressable>
                     )}
@@ -260,7 +259,7 @@ export const BasketRequestCard: React.FC<{
             </Pressable>
             <Pressable
               style={[styles.action, styles.actionMain, styles.acceptOnly, lowest && styles.actionLowest, all && styles.actionDone]}
-              onPress={() => (all ? setCartOpen(true) : addToCart(offerIds))}
+              onPress={() => (all ? onOpenCart() : addToCart(offerIds, { silent: true }))}
               accessibilityRole="button"
               accessibilityState={{ selected: all }}
               accessibilityLabel={all ? `Confirm from ${c.shopName}` : `Add ${c.shopName} parts to the cart`}
@@ -293,7 +292,7 @@ export const BasketRequestCard: React.FC<{
         added={added}
         lowest={lowestShop === c.shopId}
         onDetails={() => setShopId(c.shopId)}
-        onToggle={() => (added ? c.have.forEach(removeFromCart) : addToCart(offerIds))}
+        onToggle={() => (added ? onOpenCart() : addToCart(offerIds, { silent: true }))}
         a11y={`Row cart ${c.shopName}`}
       />
     );
@@ -416,7 +415,7 @@ export const BasketRequestCard: React.FC<{
             <Text style={[styles.priceLabel, styles.flex1]}>{mix.complete ? 'මුළු එකතුව' : `කොටස් ${mix.picks.length}ට පමණයි`}</Text>
             <Text style={styles.price}>{mix.total ? money(mix.total) : 'කවුන්ටරයේදී'}{mix.total && mixOffers.some((o) => !o.total) ? ' +' : ''}</Text>
           </View>
-          <ActionButton label="Add to cart" icon="🛒" variant="ghost" compact onPress={() => addToCart(mixOffers.map((o) => o.id), { cheapest: true })} />
+          <ActionButton label="Add to cart" icon="🛒" variant="ghost" compact onPress={() => addToCart(mixOffers.map((o) => o.id), { cheapest: true, silent: true })} />
         </View>
       )}
 
@@ -428,16 +427,6 @@ export const BasketRequestCard: React.FC<{
           {ranged.length > 0 && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
           {wallable.length > 0 && <ActionButton label={`නැති කොටස් ${wallable.length} විවෘත පෝස්ට් එකට`} icon="📣" variant="ghost" compact onPress={() => wallable.forEach((m) => postToWall(m.enquiry.id))} />}
         </View>
-      )}
-
-      {myCart.length > 0 && (
-        <Pressable style={styles.cartBar} onPress={() => setCartOpen(true)} accessibilityRole="button" accessibilityLabel="Open the cart">
-          <View style={styles.flex1}>
-            <Text style={styles.cartTitle}>🛒 Cart ({myCart.length}) · {cartTotal ? money(cartTotal) : 'කවුන්ටරයේදී'}</Text>
-            <Text style={styles.cartTime}>⏳ මිනි. {Math.min(...myCart.map((l) => cartLeftMin(l.addedAt, now)))} ක් ඉතිරියි</Text>
-          </View>
-          <Text style={styles.cartGo}>තහවුරු කරන්න ›</Text>
-        </Pressable>
       )}
 
       {isOpen && ranged.length > 0 && !(rows && listed.length > 0) && (
@@ -479,10 +468,6 @@ export const BasketRequestCard: React.FC<{
             <Text style={styles.muted}>{code.rows.map((p) => p.brief.name).join(', ')}</Text>
           </View>
         )}
-      </Sheet>
-
-      <Sheet visible={cartOpen} title="Cart" subtitle={title} onClose={() => setCartOpen(false)}>
-        <CartPanel items={items} />
       </Sheet>
 
       <Sheet visible={rangeOpen} title="සෙවුම් පරාසය" subtitle="රවුම ඔබට ඕන තරමට වෙනස් කර සොයන්න" onClose={() => setRangeOpen(false)}>
