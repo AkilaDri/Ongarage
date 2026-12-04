@@ -23,6 +23,8 @@ export const BasketRequestCard: React.FC<{
   sort: OfferSort;
   /** The ☰ view: one row per shop. */
   rows?: boolean;
+  /** Received draws each request as Bids draws a job: no box, and a thick grey band before every one after the first. */
+  band?: 'first' | 'next';
   onOpenShop: (shopId: string) => void;
   onChat: (offer: ShopOffer) => void;
   onWindow?: (open: boolean) => void;
@@ -30,7 +32,7 @@ export const BasketRequestCard: React.FC<{
   onResent: (wallOnly: boolean) => void;
   /** Opens the request's details (a full-screen view). */
   onOpenDetails: () => void;
-}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows }) => {
+}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows, band }) => {
   const { offers, purchases, cart, addToCart, removeFromCart, askShops, postToWall, searchWithin, cancelEnquiry, createBatch } = useMart();
   // In the order the parts were asked (the list of requests holds the newest first).
   const items = [...unordered].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -301,7 +303,7 @@ export const BasketRequestCard: React.FC<{
   const category = partCategoryOfBrief(first.briefs[0]);
 
   return (
-    <View style={styles.card} accessibilityLabel="Request">
+    <View style={[styles.card, band && styles.post, band === 'next' && styles.postSep]} accessibilityLabel="Request">
       <View style={styles.head}>
         <View style={styles.picture}>
           <PartCategoryIcon id={category?.id ?? ''} vehicleType={vehicle.type} />

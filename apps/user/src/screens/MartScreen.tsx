@@ -887,11 +887,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               },
             });
             if (shown.length)
-              return shown.map((r) =>
+              return shown.map((r, i) =>
                 r.items.length === 1 ? (
-                  <SingleRequestCard key={r.key} me={r.items[0]} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
+                  <SingleRequestCard band={reqTab === 'received' ? (i === 0 ? 'first' : 'next') : undefined} key={r.key} me={r.items[0]} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
                 ) : (
-                  <BasketRequestCard key={r.key} items={r.items} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
+                  <BasketRequestCard band={reqTab === 'received' ? (i === 0 ? 'first' : 'next') : undefined} key={r.key} items={r.items} {...requestProps(r.key)} onChat={(offer) => setThread({ enquiryId: offer.enquiryId, shop: offer.shop })} />
                 )
               );
             // As on Bids: an empty tab points to where the owner's requests are, or offers to ask for a part.

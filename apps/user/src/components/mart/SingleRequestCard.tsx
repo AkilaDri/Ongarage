@@ -42,6 +42,8 @@ export const SingleRequestCard: React.FC<{
   sort: OfferSort;
   /** The ☰ view: one row per shop. */
   rows?: boolean;
+  /** Received draws each request as Bids draws a job: no box, and a thick grey band before every one after the first. */
+  band?: 'first' | 'next';
   onOpenShop: (shopId: string) => void;
   onChat: (offer: ShopOffer) => void;
   /** Told when one of the card's own windows opens or closes. */
@@ -52,7 +54,7 @@ export const SingleRequestCard: React.FC<{
   onResent: (wallOnly: boolean) => void;
   /** Opens the request's details (a full-screen view). */
   onOpenDetails: () => void;
-}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows }) => {
+}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, rows, band }) => {
   const { offersFor, cart, addToCart, removeFromCart, searchWithin, cancelEnquiry, createEnquiry } = useMart();
   const { vehicles } = useVehicles();
   const [summary, setSummary] = useState(false);
@@ -217,7 +219,7 @@ export const SingleRequestCard: React.FC<{
   };
 
   return (
-    <View style={requestStyles.card} accessibilityLabel="Request">
+    <View style={[requestStyles.card, band && requestStyles.post, band === 'next' && requestStyles.postSep]} accessibilityLabel="Request">
       <Pressable style={requestStyles.head} onPress={onOpenDetails} accessibilityLabel={`Part ${brief.name}`}>
         <View style={requestStyles.picture}>
           <PartCategoryIcon id={category?.id ?? ''} vehicleType={brief.vehicle.type} />
@@ -446,6 +448,9 @@ export const requestStyles = themedStyles(() => {
   return StyleSheet.create({
     flex1: { flex: 1 },
     card: { gap: 12, paddingVertical: 16, paddingHorizontal: 8, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+    // The Bids job block (BidsScreen jobBox / jobSep); the margins cancel the list's own side padding and gap.
+    post: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, marginHorizontal: -6, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
+    postSep: { borderTopWidth: 6, borderTopColor: dark ? '#0b1220' : '#e5e7eb', marginTop: -12 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
     picture: { width: 50, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
     title: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.titleBold, color: Colors.textMain },
