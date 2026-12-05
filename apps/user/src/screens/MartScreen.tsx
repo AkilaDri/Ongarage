@@ -74,6 +74,7 @@ import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
 import { SpendCard } from '../components/SpendCard';
 import { VehicleChip } from '../components/VehicleChip';
+import { SpendCard } from '../components/SpendCard';
 import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
@@ -455,8 +456,22 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
   const open = (prefill?: EnquiryPrefill) => setComposer({ open: true, prefill });
   // Whether the open Orders tab has anything to show: an order, or (among what is still going) the reminder of a job's part.
+<<<<<<< HEAD
   // A chip left on from another tab must not hide anything on the completed one, which shows no chips.
   const shownKind = orderTab === 'done' ? 'all' : orderKind;
+=======
+  // What the owner has spent at parts shops (bought orders, delivery included), by shop: the two biggest and the rest together.
+  const bought = purchases.filter((p) => p.stage === 'bought');
+  const byShop = new Map<string, { label: string; count: number; amount: number }>();
+  bought.forEach((p) => {
+    const row = byShop.get(p.offer.shop.id) ?? { label: p.offer.shop.name, count: 0, amount: 0 };
+    byShop.set(p.offer.shop.id, { ...row, count: row.count + 1, amount: row.amount + p.offer.total + (p.delivery?.fee ?? 0) });
+  });
+  const shopsSpent = [...byShop.values()].sort((a, b) => b.amount - a.amount);
+  const rest = shopsSpent.slice(2).reduce((sum, r) => ({ label: 'අනෙක් වෙළඳසැල්', count: sum.count + r.count, amount: sum.amount + r.amount }), { label: 'අනෙක් වෙළඳසැල්', count: 0, amount: 0 });
+  const spendRows = (shopsSpent.length > 3 ? [...shopsSpent.slice(0, 2), rest] : shopsSpent).map((r, i) => ({ ...r, color: ['#1e3a8a', '#f43f5e', '#facc15'][i] }));
+  const showSpend = orderTab === 'done' && bought.length > 0;
+>>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
   const ordersHaveContent =
     purchases.some((p) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind)) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
   const boughtParts = purchases.filter((p) => p.stage === 'bought');
@@ -721,17 +736,27 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
+<<<<<<< HEAD
       <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + (orderTab === 'done' ? 12 : 22) }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+=======
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent || showSpend ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+>>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
         {/* The order of the offers, and the kind of order: at the head of the list, scrolling away with it. */}
         {segment === 'mine' && reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
           <View>
           <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: <SortChipIcon id={x.id} on={offerSort === x.id} color={ink} /> }))} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
           </View>
         )}
+<<<<<<< HEAD
         {/* As on Activity's completed list: what the bought parts came to (delivery included), split into a job's parts and the owner's own. */}
         {segment === 'orders' && orderTab === 'done' && <View style={{ paddingHorizontal: 6 }}><SpendCard total={partsSpent} rows={partsSpendRows} /></View>}
         {/* The completed list has no chips: the total card already splits it, and every bought part is listed. */}
         {segment === 'orders' && orderTab !== 'done' && (
+=======
+        {/* The completed orders open on what has been spent at parts shops, as Activity's completed list does. */}
+        {segment === 'orders' && showSpend && <SpendCard caption="කොටස් සඳහා මුළු වියදම" total={shopsSpent.reduce((sum, r) => sum + r.amount, 0)} rows={spendRows} />}
+        {segment === 'orders' && (
+>>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
           <View>
           <FilterChips
             items={ORDER_CHIPS.map((c) => ({
@@ -996,8 +1021,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           {tabsGone && <View style={styles.stickyTabs}>{sections}</View>}
           {stuck && (
             <View style={styles.stickyBar}>
-          <Pressable style={({ pressed }) => [styles.stickyAsk, pressed && { opacity: 0.9 }]} onPress={() => open()} accessibilityRole="button" accessibilityLabel="Ask for a part from the bar">
+          <Pressable style={({ pressed }) => [styles.stickyAsk, styles.stickyWide, pressed && { opacity: 0.9 }]} onPress={() => open()} accessibilityRole="button" accessibilityLabel="Ask for a part from the bar">
             <Text style={styles.stickyAskText}>＋ කොටසක් ඉල්ලන්න</Text>
+          </Pressable>
+          {/* The header's map icon has scrolled away by now, so the bar carries one. */}
+          <Pressable style={({ pressed }) => [styles.stickyAsk, styles.stickyMap, pressed && { opacity: 0.9 }]} onPress={() => setMapOpen(true)} accessibilityRole="button" accessibilityLabel="Open the map from the bar">
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+              <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
+            </Svg>
           </Pressable>
             </View>
           )}
@@ -1186,8 +1217,10 @@ const styles = themedStyles(() =>
     stickyTabs: { paddingHorizontal: 10, paddingTop: 12, backgroundColor: pageHeaderBlue().from },
     wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    stickyBar: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
+    stickyBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
     stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
+    stickyWide: { flex: 1 },
+    stickyMap: { width: 46 },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.
     searchBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, paddingVertical: 4, paddingLeft: 14, paddingRight: 4, borderRadius: 8, backgroundColor: '#ffffff', shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 4, borderWidth: 1.5, borderColor: 'transparent' },

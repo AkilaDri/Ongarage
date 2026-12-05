@@ -62,6 +62,8 @@ const EN_BASE: Record<string, string> = {
   'SOS සේවා': 'SOS services',
   'OnMart කොටස්': 'OnMart parts',
   'මුළු වියදම': 'Total spent',
+  'කොටස් සඳහා මුළු වියදම': 'Total spent on parts',
+  'අනෙක් වෙළඳසැල්': 'Other shops',
   'සක්‍රීය SOS නැත': 'No active SOS',
   'SOS ඉල්ලීමක් පිළිගත් විට එය මෙහි පෙන්වනු ඇත; අවසන් වූ විට ‘සම්පූර්ණ’ යටතට යයි.': 'An SOS request shows here once accepted; when it ends it moves to Completed.',
   'සක්‍රීය වෙන් කිරීම් නැත': 'No active bookings',
