@@ -12,7 +12,7 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
-- Spend card on OnMart's completed orders (total on parts, by shop). Activity's card moved into `apps/user/src/components/SpendCard.tsx`, used by both. Not type-checked or browser-tested.
+- 2026-12-05: commit b563731 held conflict markers in `ActivityScreen.tsx` and `MartScreen.tsx`. Resolved by keeping your spend card (job / own split); this side's by-shop version is dropped.
 - Then: a map button in Shops' pinned ask bar.
 - Then: removed the මැප් button from the Shops search bar (the header icon opens the map); `32-owner-mart` updated to match. Not run.
 - Then: OnMart Shops' vehicle sentence replaced by the Requests vehicle chip on the logo's row, with a map icon (opens the shop map). `32-owner-mart`'s vehicle check updated to the chip's label. Not type-checked or browser-tested.

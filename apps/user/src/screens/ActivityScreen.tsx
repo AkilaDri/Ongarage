@@ -44,7 +44,6 @@ import { useWorkshops, type OwnerWorkshop } from '../context/WorkshopContext';
 import { money } from '../utils/format';
 import { SpendCard } from '../components/SpendCard';
 import type { DirectBooking } from '../types';
-import { SpendCard } from '../components/SpendCard';
 
 const MONTHS = ['ජන.', 'පෙබ.', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ.', 'සැප්.', 'ඔක්.', 'නොවැ.', 'දෙසැ.'];
 
@@ -71,10 +70,7 @@ const RatingLine: React.FC<{ rating?: number; onRate?: () => void }> = ({ rating
     </Pressable>
   ) : null;
 
-<<<<<<< HEAD
 
-=======
->>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
 const formatDate = (d: Date) => `${d.getFullYear()} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
 /** The sub chips' icons: the same line icons as the bottom navigation bar. */
@@ -425,13 +421,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       >
 
 
-<<<<<<< HEAD
         {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} />}
-=======
-        {kind === 'done' && (
-          <SpendCard caption="මුළු වියදම" total={totalSpent} rows={spendRows} />
-        )}
->>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
 
         {kind === 'done' && <PayablesCard />}
 
@@ -606,11 +596,6 @@ const styles = themedStyles(() => StyleSheet.create({
   // A finished job: a little tighter, and the price in green.
   cardDone: { paddingVertical: 16, paddingHorizontal: 8, gap: 12 },
   priceDone: { color: Colors.textSoft },
-<<<<<<< HEAD
-=======
-  // Simple and modern: a flat card in a soft tint of the app's blue, no shadow, dark-blue figures.
-  // The detailed summary: a flat card in a soft tint of the app's blue with a thin border, dark-blue figures.
->>>>>>> 2d5f625 (feat: implement SpendCard component for displaying total spending on parts by shop in OnMart; integrate into ActivityScreen and MartScreen)
   segment: { flexDirection: 'row', gap: 6, marginTop: 14 },
   segItem: { flex: 1, height: 40, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, overflow: 'visible', borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
   segItemOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8edf8', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#c3cde3' },
