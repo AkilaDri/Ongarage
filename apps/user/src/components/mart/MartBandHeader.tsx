@@ -1,72 +1,71 @@
 import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { FilterChips, Icon, pageHeaderBlue, themedStyles, type IconName } from '@ongarage/shared';
+import { SegmentTabs, pageHeaderBlue, themedStyles } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
 import { OnMartLogo } from './OnMartLogo';
 
-// The Bids header's top padding, open and folded.
-const OPEN_TOP = 46;
-const FOLDED_TOP = 12;
-/** How much shorter the folded band is, besides its title row. */
-export const MART_FOLD_PAD = OPEN_TOP - FOLDED_TOP;
+/** Space that opens above the page's tabs as the vehicle row folds, so the pinned tabs do not touch the sections' line. */
+export const MART_FOLD_GAP = 8;
+
+/** The height of the logo's row above OnMart's sections. */
+export const MART_LOGO_ROW = 48;
 
 /**
- * The header of OnMart's Requests, Orders and On Feed, laid out as the Bids one: the top row (the OnMart logo, vehicle, icons), then OnMart's sections where Bids has its
- * tabs, then the page's own chips. As the list scrolls (`fold` 0 to 1) the title row folds away; the sections and chips stay pinned.
+ * The header of OnMart's Requests, Orders and On Feed: the OnMart logo, OnMart's sections under it, then the vehicle and icons, then the page's own tabs in the white bar
+ * on the line where Bids has its tabs, with its chips under them. As the list scrolls (`fold` 0 to 1) the logo and vehicle rows fold away; the rest stays pinned.
  */
-export function MartBandHeader<T extends string>({ sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
+export function MartBandHeader<T extends string>({ noVehicle, sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
+  /** The page has no vehicle selector, so no vehicle row. */
+  noVehicle?: boolean;
   /** OnMart's section tabs. */
   sections: React.ReactNode;
   fold: Animated.Value;
-  /** The title row's measured height (0 until measured). */
+  /** The vehicle row's measured height (0 until measured). */
   titleH: number;
   onTitleHeight: (h: number) => void;
-  /** The page's own lists (Received, Pending ...), drawn as the Bids page's chips. */
-  tabs?: { id: T; label: string; count?: number; icon?: IconName }[];
+  /** The page's own lists (Received, Pending ...), drawn as the Bids page's tabs. */
+  tabs?: { id: T; label: string; count?: number }[];
   tab?: T;
   onTabChange?: (tab: T) => void;
-  /** Icons at the end of the title row. */
+  /** Icons at the end of the vehicle row. */
   icons?: React.ReactNode;
-  /** The page's own chip row, when it is not a list of `tabs`. */
+  /** The page's chip row, under the tabs. */
   children?: React.ReactNode;
 }) {
   return (
-    <Animated.View style={[styles.band, { paddingTop: fold.interpolate({ inputRange: [0, 1], outputRange: [OPEN_TOP, FOLDED_TOP] }) }]}>
-      <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? fold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
-        <View style={styles.titleRow} onLayout={(e) => onTitleHeight(Math.round(e.nativeEvent.layout.height))}>
-          <View style={styles.logo}><OnMartLogo /></View>
-          <VehicleChip onBlue />
-          <View style={styles.icons}>{icons}</View>
+    <View style={styles.band}>
+      {/* As on Home: the logo at the top right, over everything. It folds away with the vehicle row. */}
+      <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: fold.interpolate({ inputRange: [0, 1], outputRange: [MART_LOGO_ROW, 0] }) }}>
+        <View style={styles.logoRow}>
+          <OnMartLogo />
         </View>
       </Animated.View>
-      <View style={styles.nav}>
-        {sections}
-        {!!tabs && (
-          <FilterChips
-            plain
-            onBlue
-            radius={10}
-            items={tabs.map((t) => {
-              const glyph = t.icon;
-              return { id: t.id, label: t.label, count: t.count, tone: 'blue' as const, icon: glyph ? (on: boolean) => <Icon name={glyph} size={16} color={on ? '#facc15' : '#ffffff'} /> : undefined };
-            })}
-            value={tab ?? null}
-            // Touching the open chip again leaves it open: one list is always shown.
-            onChange={(id) => id && onTabChange?.(id)}
-          />
-        )}
+      {sections}
+      {!noVehicle && (
+        <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? fold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
+          <View style={styles.titleRow} onLayout={(e) => onTitleHeight(Math.round(e.nativeEvent.layout.height))}>
+            <View style={styles.spacer} />
+            <VehicleChip onBlue />
+            <View style={styles.icons}>{icons}</View>
+          </View>
+        </Animated.View>
+      )}
+      <Animated.View style={[styles.nav, { marginTop: noVehicle ? MART_FOLD_GAP : fold.interpolate({ inputRange: [0, 1], outputRange: [0, MART_FOLD_GAP] }) }]}>
+        {/* A tab is always chosen: one list is always shown. */}
+        {!!tabs && tab !== undefined && <SegmentTabs pills equal radius={12} items={tabs} value={tab} onChange={(id) => onTabChange?.(id)} />}
         {children}
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    // The Bids header's measures.
-    band: { paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
-    titleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14, minHeight: 44 },
-    logo: { flex: 1, alignItems: 'flex-start' },
+    band: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
+    titleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 4, minHeight: 48 },
+    spacer: { flex: 1 },
+    // The logo ends 24 from the screen's edge, as Home's does.
+    logoRow: { height: MART_LOGO_ROW, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 14 },
     icons: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     nav: { marginBottom: 10 },
   })

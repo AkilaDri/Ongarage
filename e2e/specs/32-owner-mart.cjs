@@ -4,10 +4,10 @@ const { spec } = require('../lib.cjs');
 // reserving the offer, the purchase code, inspecting and buying at the counter, the warranty card and rating;
 // service kits and the open wall.
 module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (t) => {
-  await t.clickText('OnMart');
+  await t.clickLabel('OnMart');
   t.check('opens on nearby shops', await t.has('Galle Auto Parts'));
   t.check('OnMart sections use the bottom navigation', (await t.labels('OnMart shops')).length > 0 && (await t.labels('OnMart mine')).length > 0 && (await t.labels('OnMart wall')).length > 0 && (await t.labels('OnMart orders')).length > 0);
-  t.check('the page opens with Home\'s top: the vehicle and the two actions', (await t.labels('Vehicle Premio. Change vehicle')).length > 0 && (await t.labels('Ask for a part')).length > 0 && (await t.labels('Open wall shortcut')).length > 0);
+  t.check('the page opens with Home\'s top: the vehicle and the two actions', (await t.labels('Your vehicle Premio CAD-8821')).length > 0 && (await t.labels('Ask for a part')).length > 0 && (await t.labels('Open wall shortcut')).length > 0);
   await t.clickLabel('Open the map');
   await t.wait(500);
   t.check('nearby shop map shows the owner and shop locations', (await t.labels('My location')).length > 0 && (await t.labels('Map shop')).length > 0);

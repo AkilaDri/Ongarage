@@ -15,6 +15,8 @@ export type NavItem<T extends string> = {
   path?: string;
   icon?: React.ComponentType<{ active: boolean; size?: number }>;
   badge?: number;
+  /** A brand's own logo, shown in place of both the icon and the label (the open tab gets a short line under it). */
+  art?: React.ReactNode;
   /**
    * A light around the icon that says what is going on, so it can be read without opening the tab:
    * 'incoming' a red emergency strobe (new requests waiting for an answer), 'approval' a fast red / amber strobe with a shake (something critical waits for
@@ -139,7 +141,9 @@ export function BottomNav<T extends string>({ items, activeTab, onTabChange }: B
         <Pressable key={item.id} style={styles.navItem} onPress={() => onTabChange(item.id)} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label}>
           <View>
             <AlertIcon kind={item.alert === true ? 'incoming' : item.alert || undefined}>
-            {item.icon ? (
+            {item.art ? (
+              item.art
+            ) : item.icon ? (
               <item.icon active={activeTab === item.id} size={26} />
             ) : (
               <Svg width={22} height={22} viewBox="0 0 24 24">
@@ -153,7 +157,12 @@ export function BottomNav<T extends string>({ items, activeTab, onTabChange }: B
               </View>
             )}
           </View>
-          <Text style={[styles.label, { color }]}>{item.label}</Text>
+          {item.art ? (
+            // The logo keeps its colours either way, so the line is what says the tab is open.
+            <View style={[styles.artLine, activeTab === item.id && { backgroundColor: color }]} />
+          ) : (
+            <Text style={[styles.label, { color }]}>{item.label}</Text>
+          )}
         </Pressable>
       );
     })}
@@ -182,6 +191,7 @@ const styles = themedStyles(() => StyleSheet.create({
   },
   navItem: { alignItems: 'center', gap: 4, width: 70 },
   label: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold },
+  artLine: { width: 24, height: 3, borderRadius: 2, marginTop: 6 },
   alertWrap: { alignItems: 'center', justifyContent: 'center' },
   lamp: { position: 'absolute', width: 32, height: 32, borderRadius: 16, backgroundColor: '#f26b6b' },
   lampAmber: { backgroundColor: '#f59e0b' },

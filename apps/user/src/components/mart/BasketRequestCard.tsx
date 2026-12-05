@@ -8,7 +8,7 @@ import { Sheet } from '../Sheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
-import { CartNote, hasIt, kmText, OfferRow, requestStyles as styles, timeLeft, type OfferSort } from './SingleRequestCard';
+import { CartNote, hasIt, kmText, OfferRow, OfferViewButtons, requestStyles as styles, timeLeft, type OfferSort } from './SingleRequestCard';
 
 const HELD = ['reserved', 'ready', 'dispatched', 'arrived', 'bought'];
 
@@ -33,7 +33,10 @@ export const BasketRequestCard: React.FC<{
   onOpenDetails: () => void;
   /** Opens the screen's cart (the bar pinned at the bottom of Requests does the same). */
   onOpenCart: () => void;
-}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band }) => {
+  /** With both, a request that has offers shows its rows and map icons. */
+  onToggleRows?: () => void;
+  onOpenMap?: () => void;
+}> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band, onToggleRows, onOpenMap }) => {
   const { offers, purchases, cart, addToCart, removeFromCart, askShops, postToWall, searchWithin, cancelEnquiry, createBatch } = useMart();
   // In the order the parts were asked (the list of requests holds the newest first).
   const items = [...unordered].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -327,6 +330,7 @@ export const BasketRequestCard: React.FC<{
             <Text style={styles.endedText}>{items.every((m) => m.enquiry.status === 'cancelled') ? 'අවලංගු කළා' : 'කල් ඉකුත් විය'}</Text>
           </View>
         )}
+        {covers.length > 0 && onToggleRows && onOpenMap && <OfferViewButtons rows={rows} onToggleRows={onToggleRows} onOpenMap={onOpenMap} />}
       </View>
 
       {isOpen && !isPending && (

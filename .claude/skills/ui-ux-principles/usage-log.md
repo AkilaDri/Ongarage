@@ -13,6 +13,16 @@ Entry format:
 
 ## Entries
 
+## 2026-12-05 · Owner OnMart header trial 2: sections as underlined text tabs
+- Principles used: C5 (white tab bar and blue-band chips exactly as Bids), C13 / UPD 035 (two tab levels look different; one weight, so no word moves), UPD 030 (the open section has a line as well as brighter text).
+- Open: notices cover the section tabs while shown; awaits the owner's keep / revert.
+- Core missing: none.
+
+## 2026-12-05 · Owner OnMart header trial: sections as icons on top
+- Principles used: C5 (Received / Pending / Expired and order states use Bids' tabs on Bids' line), C11 / UPD 127 (the order is sections, then identity, then the page's lists), UPD 030 (the chosen section has a filled backing, not only yellow), C7 (44px section targets).
+- Result: reverted at the owner's request the same day.
+- Core missing: none.
+
 ## 2026-12-04 · Owner OnMart pinned headers matched to Bids / Activity
 - Principles used: consistency (same band, spacing, flat foot and chip style as Bids, the benchmark), recognition (Received / Pending / Expired keep Bids' icons and counts).
 - Core missing: none.

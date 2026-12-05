@@ -57,7 +57,7 @@ const Glow: React.FC<{ size: number; color: string; opacity: number; style: obje
   </Svg>
 );
 
-export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: string) => void; /** Another brand's logo (OnMart uses this header). */ logo?: React.ReactNode; /** A row above everything else (OnMart's sections). */ top?: React.ReactNode; /** With `top`: what follows the logo on its row (OnMart's vehicle chip and map), in place of the vehicle sentence. */ actions?: React.ReactNode }> = ({ vehicleId, onSelectVehicle, logo, top, actions }) => {
+export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: string) => void; /** Another brand's logo (OnMart uses this header). */ logo?: React.ReactNode; /** A row above everything else (OnMart's sections). */ top?: React.ReactNode; /** With `top`: what follows the vehicle on the row under it (OnMart's map), in place of the vehicle sentence. */ actions?: React.ReactNode }> = ({ vehicleId, onSelectVehicle, logo, top, actions }) => {
   const { fullName } = useProfile();
   const { findVehicle } = useVehicles();
   const vehicle = vehicleId ? findVehicle(vehicleId) : undefined;
@@ -65,34 +65,8 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
   const [pickerOpen, setPickerOpen] = useState(false);
   const anchorRef = useRef<View>(null);
 
-  return (
-    <View style={[hh.wrap, !!top && hh.wrapTop]}>
-      {/* A page with its own sections (OnMart) shows its logo and actions here, as OnMart's other sections do; Home shows the city and the OnGarage logo. */}
-      <View style={[hh.topRow, !!top && hh.topRowTop]}>
-        {!top && (
-          <View style={hh.cityPill}>
-            <Text style={hh.cityPin}>📍</Text>
-            <Text style={hh.cityText}>{MOCK_USER.city}</Text>
-          </View>
-        )}
-        {logo ?? <OnGarageLogo width={104} height={34} />}
-        {!!top && (
-          <>
-            <View style={hh.spacer} />
-            {actions}
-          </>
-        )}
-      </View>
-      {/* OnMart's sections, on the line where Bids has its tabs. */}
-      {!!top && <View style={hh.top}>{top}</View>}
-      {/* A page with its own row on top (OnMart) is not greeted again: Home has done that. */}
-      {!top && (
-        <Text style={hh.hi} numberOfLines={1}>
-          Hi {fullName},
-        </Text>
-      )}
-      {!top && (
-      <View style={hh.vehicleRow} accessibilityLabel={vehicle ? `Your vehicle ${vehicle.name} ${vehicle.plate}` : 'Your vehicle'}>
+  const sentence = (
+      <View style={[hh.vehicleRow, !!top && hh.vehicleRowTop]} accessibilityLabel={vehicle ? `Your vehicle ${vehicle.name} ${vehicle.plate}` : 'Your vehicle'}>
         <Text style={hh.ready}>ඔබේ වාහනය</Text>
         {vehicle && (
           <>
@@ -109,7 +83,36 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
           </>
         )}
       </View>
+  );
+
+  return (
+    <View style={[hh.wrap, !!top && hh.wrapTop]}>
+      {/* A page with its own sections (OnMart) shows its vehicle and actions here, as OnMart's other sections do; Home shows the city and the OnGarage logo. */}
+      {/* A page with its own sections (OnMart): its logo at the top right, as Home's, with the sections under it. */}
+      {!!top && <View style={hh.topLogo}>{logo}</View>}
+      {!!top && <View style={hh.top}>{top}</View>}
+      <View style={[hh.topRow, !!top && hh.topRowTop]}>
+        {!top && (
+          <View style={hh.cityPill}>
+            <Text style={hh.cityPin}>📍</Text>
+            <Text style={hh.cityText}>{MOCK_USER.city}</Text>
+          </View>
+        )}
+        {!top && (logo ?? <OnGarageLogo width={104} height={34} />)}
+        {!!top && (
+          <>
+            {sentence}
+            {actions}
+          </>
+        )}
+      </View>
+      {/* A page with its own row on top (OnMart) is not greeted again: Home has done that. */}
+      {!top && (
+        <Text style={hh.hi} numberOfLines={1}>
+          Hi {fullName},
+        </Text>
       )}
+      {!top && sentence}
       {vehicleId && (
         <VehiclePicker
           visible={pickerOpen}
@@ -126,12 +129,14 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 /** The Home header band, written with plain styles so it matches the design exactly. */
 const hh = StyleSheet.create({
   wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
-  wrapTop: { paddingTop: 46 },
-  // As tall as the Bids title row with its gap; the logo sits where the other sections have it (16 from the screen's edge).
-  topRowTop: { minHeight: 44, marginBottom: 14, marginHorizontal: -8, justifyContent: 'flex-start', gap: 8 },
-  spacer: { flex: 1 },
+  wrapTop: { paddingTop: 8 },
+  // OnMart's vehicle row: the sentence starts and the map ends where Home's text does.
+  topRowTop: { minHeight: 48, paddingBottom: 4, marginBottom: 0, justifyContent: 'flex-start', gap: 8 },
+  // In the row with the map: it takes the room left, and wraps onto a second line on a narrow phone.
+  vehicleRowTop: { flex: 1, marginTop: 0 },
   // The row reaches nearly to the screen's edges, past the band's own padding.
-  top: { marginHorizontal: -14, marginBottom: 10 },
+  top: { marginHorizontal: -14 },
+  topLogo: { height: 48, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   cityPin: { fontSize: 13.5, color: '#facc15' },

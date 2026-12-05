@@ -3,7 +3,7 @@ const { spec } = require('../lib.cjs');
 // Owner parts basket: a service kit asked as one group of requests, shops answering part by part, the shops' offer cards on the request,
 // adding one shop's parts to the cart and confirming them there: one order, collected at the shop.
 module.exports = spec('Owner · parts basket, compare and reserve together', 'user', async (t) => {
-  await t.clickText('OnMart');
+  await t.clickLabel('OnMart');
   await t.clickLabel('Kit brake');
   await t.clickText('කොටස් 3 ම ඉල්ලන්න');
   await t.wait(500);

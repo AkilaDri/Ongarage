@@ -1,12 +1,50 @@
 import React from 'react';
-import { SegmentTabs } from '@ongarage/shared';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FONTS } from '@ongarage/shared';
 import { MART_TABS, type MartSegment } from '../../constants/tabs';
 import { useOwnerCounts } from '../OwnerNav';
 
-/** OnMart's sections, at the top of each of its pages (the bottom bar stays OnGarage's): the same tabs as Activity's, with what is new on each. */
+/**
+ * OnMart's main sections at the top of each of its pages' blue header (the bottom bar stays OnGarage's): words with a yellow line under the open one,
+ * so they do not look like the page's own tabs in the white bar below. Each carries what is new on it.
+ */
 export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next: MartSegment) => void }> = ({ section, onSection }) => {
   const counts = useOwnerCounts();
   const news: Partial<Record<MartSegment, number>> = { mine: counts.mart.requests, wall: counts.mart.wall, orders: counts.mart.orders };
-  const items = MART_TABS.filter((t) => t.id !== 'ongarage').map((t) => ({ id: t.id as MartSegment, label: t.label, a11y: t.accessibilityLabel, count: news[t.id as MartSegment] }));
-  return <SegmentTabs pills fit radius={12} items={items} value={section} onChange={onSection} />;
+  return (
+    <View style={styles.row}>
+      {MART_TABS.filter((t) => t.id !== 'ongarage').map((t) => {
+        const id = t.id as MartSegment;
+        const on = id === section;
+        const count = news[id] ?? 0;
+        return (
+          <Pressable key={id} style={styles.tab} onPress={() => onSection(id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.accessibilityLabel}>
+            <View style={styles.word}>
+              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>
+                {t.label}
+              </Text>
+              {count > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{count}</Text>
+                </View>
+              )}
+            </View>
+            {on && <View style={styles.line} />}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 };
+
+// Always on the blue band, so the colours are fixed. One weight chosen or not, so no word moves.
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', marginHorizontal: 6, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.2)' },
+  tab: { flexGrow: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
+  word: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  label: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.bodyBold, color: 'rgba(255, 255, 255, 0.72)' },
+  labelOn: { color: '#ffffff' },
+  line: { position: 'absolute', left: 8, right: 8, bottom: -1, height: 3, borderRadius: 2, backgroundColor: '#facc15' },
+  badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#facc15' },
+  badgeText: { fontSize: 9, fontFamily: FONTS.bodyBold, color: '#111827' },
+});

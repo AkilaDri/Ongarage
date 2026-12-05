@@ -3,22 +3,18 @@ import { Animated } from 'react-native';
 import type { RequestTab } from '@ongarage/shared';
 import { MartBandHeader } from './MartBandHeader';
 
-// The Bids page's tab icons.
-const TABS: { id: RequestTab; label: string; icon: 'inbox' | 'clock' | 'x' }[] = [
-  { id: 'received', label: 'Received', icon: 'inbox' },
-  { id: 'pending', label: 'Pending', icon: 'clock' },
-  { id: 'expired', label: 'Expired', icon: 'x' },
+const TABS: { id: RequestTab; label: string }[] = [
+  { id: 'received', label: 'Received' },
+  { id: 'pending', label: 'Pending' },
+  { id: 'expired', label: 'Expired' },
 ];
 
-/** The Requests header, as on Bids: Received / Pending / Expired with their counts, the rows and map icons, and the sort chips as children. */
+/** The Requests header: Received / Pending / Expired with their counts, and the sort chips as children. The rows and map icons are on each request's card. */
 export const RequestsHeader: React.FC<{
   sections: React.ReactNode;
   fold: Animated.Value;
-  titleH: number;
-  onTitleHeight: (h: number) => void;
   tab: RequestTab;
   counts: Record<RequestTab, number>;
   onTabChange: (tab: RequestTab) => void;
-  icons?: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ counts, ...rest }) => <MartBandHeader<RequestTab> {...rest} tabs={TABS.map((t) => ({ ...t, count: counts[t.id] }))} />;
+}> = ({ counts, ...rest }) => <MartBandHeader<RequestTab> {...rest} noVehicle titleH={0} onTitleHeight={() => {}} tabs={TABS.map((t) => ({ ...t, count: counts[t.id] }))} />;

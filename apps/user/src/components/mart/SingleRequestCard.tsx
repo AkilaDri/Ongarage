@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { ActionButton, ago, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
@@ -9,6 +10,24 @@ import { Sheet } from '../Sheet';
 import { ShopSheet } from './ShopSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
+
+/** A request's own two icons: all its prices as rows, and the shops that sent them on the map. */
+export const OfferViewButtons: React.FC<{ rows?: boolean; onToggleRows: () => void; onOpenMap: () => void }> = ({ rows, onToggleRows, onOpenMap }) => {
+  // Plain line icons, as they were on the blue header, in the muted ink: they must not compete with the part's name.
+  const ink = Colors.textMuted;
+  return (
+    <View style={requestStyles.views}>
+      <Pressable style={requestStyles.viewBtn} hitSlop={6} onPress={onToggleRows} accessibilityRole="button" accessibilityLabel={rows ? 'Show the offers as cards' : 'Show all the offers as rows'}>
+        <Text style={[requestStyles.viewIcon, { color: ink }]}>{rows ? '▤' : '☰'}</Text>
+      </Pressable>
+      <Pressable style={requestStyles.viewBtn} hitSlop={6} onPress={onOpenMap} accessibilityRole="button" accessibilityLabel="Open the map">
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
+          <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
+        </Svg>
+      </Pressable>
+    </View>
+  );
+};
 
 export type OfferSort = 'price' | 'rating' | 'near' | 'fast';
 
@@ -55,7 +74,10 @@ export const SingleRequestCard: React.FC<{
   onOpenDetails: () => void;
   /** Opens the screen's cart (the bar pinned at the bottom of Requests does the same). */
   onOpenCart: () => void;
-}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band }) => {
+  /** With both, a request that has offers shows its rows and map icons. */
+  onToggleRows?: () => void;
+  onOpenMap?: () => void;
+}> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band, onToggleRows, onOpenMap }) => {
   const { offersFor, cart, addToCart, removeFromCart, searchWithin, cancelEnquiry, createEnquiry } = useMart();
   const { vehicles } = useVehicles();
   const [summary, setSummary] = useState(false);
@@ -221,7 +243,8 @@ export const SingleRequestCard: React.FC<{
 
   return (
     <View style={[requestStyles.card, band && requestStyles.post, band === 'next' && requestStyles.postSep]} accessibilityLabel="Request">
-      <Pressable style={requestStyles.head} onPress={onOpenDetails} accessibilityLabel={`Part ${brief.name}`}>
+      <View style={requestStyles.headRow}>
+      <Pressable style={[requestStyles.head, requestStyles.flex1]} onPress={onOpenDetails} accessibilityLabel={`Part ${brief.name}`}>
         <View style={requestStyles.picture}>
           <PartCategoryIcon id={category?.id ?? ''} vehicleType={brief.vehicle.type} />
         </View>
@@ -247,6 +270,9 @@ export const SingleRequestCard: React.FC<{
           </View>
         )}
       </Pressable>
+        {/* Beside the head, not inside it: a button within a button would open the details too. */}
+        {open && have.length > 0 && onToggleRows && onOpenMap && <OfferViewButtons rows={rows} onToggleRows={onToggleRows} onOpenMap={onOpenMap} />}
+      </View>
 
       {open && !isPending && (
         <View style={[requestStyles.timeChip, urgent && requestStyles.timeChipUrgent]} accessibilityLabel="Time left for offers">
@@ -449,6 +475,10 @@ export const requestStyles = themedStyles(() => {
     post: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, marginHorizontal: -6, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
     postSep: { borderTopWidth: 6, borderTopColor: dark ? '#0b1220' : '#e5e7eb', marginTop: -12 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+    headRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+    views: { flexDirection: 'row', gap: 10, marginRight: 4 },
+    viewBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+    viewIcon: { fontSize: 19, lineHeight: 22 },
     picture: { width: 50, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
     title: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.titleBold, color: Colors.textMain },
     vehicle: { fontSize: 11.5, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginBottom: 2 },

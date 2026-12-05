@@ -1,6 +1,5 @@
 import { HomeHeader } from '../components/home/HomeHeader';
 import { MartActions } from '../components/mart/MartTop';
-import { OnMartLogo } from '../components/mart/OnMartLogo';
 import { PartTiles } from '../components/mart/PartTiles';
 import { toggleSavedShop, useSavedShops } from '../utils/savedShops';
 import { formatDate } from '../utils/format';
@@ -69,11 +68,12 @@ import { RequestsMap } from '../components/mart/RequestsMap';
 import { MapPin, RangeRing } from '../components/MapPins';
 import { BasketRequestCard } from '../components/mart/BasketRequestCard';
 import { flyTo } from '../utils/fly';
-import { MartBandHeader, MART_FOLD_PAD } from '../components/mart/MartBandHeader';
+import { MartBandHeader, MART_FOLD_GAP, MART_LOGO_ROW } from '../components/mart/MartBandHeader';
 import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
 import { SpendCard } from '../components/SpendCard';
-import { VehicleChip } from '../components/VehicleChip';
+import { SpendVehiclePick } from '../components/SpendVehiclePick';
+import { OnMartLogo } from '../components/mart/OnMartLogo';
 import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
@@ -170,30 +170,31 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [reqTitleH, setReqTitleH] = useState(0);
   const [reqBandH, setReqBandH] = useState(156);
   const [listH, setListH] = useState(0);
-  // The scroll that folds the header: its title row and the padding above it.
-  const reqFoldBy = (reqTitleH || 58) + MART_FOLD_PAD;
+  // The scroll that folds the header: its logo row, and on On Feed its vehicle row less the space that opens above (Requests and Orders have none).
+  const reqFoldBy = MART_LOGO_ROW + (segment === 'wall' ? (reqTitleH || 48) - MART_FOLD_GAP : 0);
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
   // Orders, laid out as Activity: its tab, and the chip under it.
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
   const [orderKind, setOrderKind] = useState<'all' | OrderKind>('all');
+  const [spendVehicle, setSpendVehicle] = useState('');
   const jobPartsToBuy = useJobPartsNeedingAction();
   // The request whose details are open (its batch id, or its own id).
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const [heldRequest, setHeldRequest] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [offerSort, setOfferSort] = useState<OfferSort>('price');
-  // The header's two icons, as on Bids: one row per shop, and the full-screen map of the offers.
-  const [reqRows, setReqRows] = useState(false);
-  const [reqMap, setReqMap] = useState(false);
-  const closeReqMap = useCallback(() => setReqMap(false), []);
+  // Each request card's two icons: the requests shown as one row per shop, and the one whose shops are on the full-screen map.
+  const [rowKeys, setRowKeys] = useState<string[]>([]);
+  const [mapKey, setMapKey] = useState<string | null>(null);
+  const closeReqMap = useCallback(() => setMapKey(null), []);
   // The floating chat button would sit over the map's offer card.
   useEffect(() => {
-    if (!reqMap) return;
+    if (!mapKey) return;
     chatHide.setValue(1);
     return () => chatHide.setValue(0);
-  }, [reqMap]);
+  }, [mapKey]);
   useEffect(() => {
-    setReqMap(false);
+    setMapKey(null);
     chatHide.setValue(0);
   }, [segment, reqTab]);
   useEffect(() => () => chatHide.setValue(0), []);
@@ -264,7 +265,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     previousScrollY.current = 0;
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   };
-  const car = useVehicles().findVehicle(activeVehicle);
+  const { findVehicle } = useVehicles();
+  const car = findVehicle(activeVehicle);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollProps.onScroll(e);
     const y = e.nativeEvent.contentOffset.y;
@@ -279,8 +281,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       if (reqSettle.current) clearTimeout(reqSettle.current);
       if (fold > 0.001 && fold < 0.999) reqSettle.current = setTimeout(() => scrollRef.current?.scrollTo({ y: fold < 0.5 ? 0 : reqFoldBy, animated: true }), 160);
     }
-    // The Shops header's sections sit 104 down; the pinned copy takes over as they reach its place.
-    if ((y > 92) !== tabsGone) setTabsGone(y > 92);
+    // The Shops header's sections are under its logo: the pinned copy takes over as they reach its place.
+    if ((y > MART_LOGO_ROW) !== tabsGone) setTabsGone(y > MART_LOGO_ROW);
     const gone = actionsBottom.current > 0 && y > belowY.current + actionsBottom.current;
     if (gone !== stuck) setStuck(gone);
     if (y > previousScrollY.current + 8 && y > 12) onHeaderVisibilityChange(false);
@@ -457,9 +459,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // Whether the open Orders tab has anything to show: an order, or (among what is still going) the reminder of a job's part.
   // A chip left on from another tab must not hide anything on the completed one, which shows no chips.
   const shownKind = orderTab === 'done' ? 'all' : orderKind;
+  // The total card's vehicle choice: every vehicle by default, or one.
+  const spendPlate = spendVehicle ? findVehicle(spendVehicle).plate : '';
+  // On the completed list the total card's vehicle choice filters the orders too, so they add up to the card.
+  const orderShown = (p: (typeof purchases)[number]) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind) && (orderTab !== 'done' || !spendPlate || p.brief.vehicle.plate === spendPlate);
   const ordersHaveContent =
-    purchases.some((p) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind)) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
-  const boughtParts = purchases.filter((p) => p.stage === 'bought');
+    purchases.some(orderShown) || (orderTab === 'current' && orderKind !== 'own' && jobPartsToBuy.length > 0);
+  const allBought = purchases.filter((p) => p.stage === 'bought');
+  const boughtParts = spendPlate ? allBought.filter((p) => p.brief.vehicle.plate === spendPlate) : allBought;
   const spentOn = (list: typeof boughtParts) => list.reduce((sum, p) => sum + p.offer.total + (p.delivery?.fee ?? 0), 0);
   const partsSpent = spentOn(boughtParts);
   const partsSpendRows = (
@@ -616,14 +623,15 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader<OrderTab>
+            noVehicle
             sections={sections}
             fold={reqFold}
-            titleH={reqTitleH}
-            onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
+            titleH={0}
+            onTitleHeight={() => {}}
             tabs={[
-              { id: 'current', label: 'පවතින', count: currentOrderCards(purchases), icon: 'clock' },
-              { id: 'done', label: 'සම්පූර්ණ', icon: 'check-circle' },
-              { id: 'ended', label: 'අවලංගු', icon: 'x' },
+              { id: 'current', label: 'පවතින', count: currentOrderCards(purchases) },
+              { id: 'done', label: 'සම්පූර්ණ' },
+              { id: 'ended', label: 'අවලංගු' },
             ]}
             tab={orderTab}
             onTabChange={(t) => {
@@ -632,7 +640,27 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               reqFoldAt.current = 0;
               reqFold.setValue(0);
             }}
-          />
+          >
+            {/* The completed list has no chips: the total card already splits it, and every bought part is listed. */}
+            {orderTab !== 'done' && (
+              <FilterChips
+                plain
+                onBlue
+                radius={10}
+                items={ORDER_CHIPS.map((c) => ({
+                  id: c.id,
+                  label: c.label,
+                  tone: 'blue' as const,
+                  icon: (on: boolean) => <c.Icon active size={16} color={on ? '#facc15' : '#ffffff'} />,
+                  // As on Activity, the numbers are for what is still going.
+                  count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
+                }))}
+                value={orderKind}
+                // One chip is always open.
+                onChange={(id) => id && setOrderKind(id)}
+              />
+            )}
+          </MartBandHeader>
         </View>
       )}
       {segment === 'mine' && (
@@ -646,31 +674,20 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <RequestsHeader
             sections={sections}
             fold={reqFold}
-            titleH={reqTitleH}
-            onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
             tab={reqTab}
             counts={reqCounts}
-            icons={
-              reqTab === 'received' && reqCounts.received > 0 ? (
-                <>
-                  <Pressable style={styles.reqIcon} onPress={() => setReqRows((v) => !v)} hitSlop={8} accessibilityRole="button" accessibilityLabel={reqRows ? 'Show the offers as cards' : 'Show all the offers as rows'}>
-                    <Text style={styles.reqIconText}>{reqRows ? '▤' : '☰'}</Text>
-                  </Pressable>
-                  <Pressable style={styles.reqIcon} onPress={() => setReqMap(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open the map">
-                    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-                      <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
-                    </Svg>
-                  </Pressable>
-                </>
-              ) : undefined
-            }
             onTabChange={(t) => {
               setReqTab(t);
               toTop();
               reqFoldAt.current = 0;
               reqFold.setValue(0);
             }}
-          />
+          >
+            {/* As on Bids: the sort chips show where there are offers to put in order. */}
+            {reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
+              <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))} plain onBlue scroll radius={10} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
+            )}
+          </RequestsHeader>
         </View>
       )}
       {segment === 'wall' && (
@@ -711,43 +728,19 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         />
       )}
-      {segment === 'mine' && reqMap && (
+      {segment === 'mine' && mapKey && (
         <RequestsMap
-          requests={requests.filter((r) => r.tab === 'received')}
+          requests={requests.filter((r) => r.tab === 'received' && r.key === mapKey)}
           onClose={closeReqMap}
           onOpenShop={(id) => {
-            setReqMap(false);
+            setMapKey(null);
             openShop(id);
           }}
         />
       )}
       <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} onScroll={onScroll} onLayout={(e) => setListH(Math.round(e.nativeEvent.layout.height))} contentContainerStyle={segment === 'shops' ? styles.sheetBody : segment === 'wall' ? [styles.body, { paddingTop: reqBandH + 12 }, listH > 0 && { minHeight: listH + reqFoldBy }] : segment === 'mine' ? [styles.body, { paddingTop: reqBandH + 12 }, requests.some((r) => r.tab === reqTab) ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + 22 }]] : segment === 'orders' ? [styles.body, { paddingTop: reqBandH + 12 }, ordersHaveContent ? listH > 0 && { minHeight: listH + reqFoldBy } : [emptyPageBody, { paddingTop: reqBandH + (orderTab === 'done' ? 12 : 22) }]] : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {/* The order of the offers, and the kind of order: at the head of the list, scrolling away with it. */}
-        {segment === 'mine' && reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
-          <View>
-          <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: <SortChipIcon id={x.id} on={offerSort === x.id} color={ink} /> }))} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
-          </View>
-        )}
         {/* As on Activity's completed list: what the bought parts came to (delivery included), split into a job's parts and the owner's own. */}
-        {segment === 'orders' && orderTab === 'done' && <View style={{ paddingHorizontal: 6 }}><SpendCard total={partsSpent} rows={partsSpendRows} /></View>}
-        {/* The completed list has no chips: the total card already splits it, and every bought part is listed. */}
-        {segment === 'orders' && orderTab !== 'done' && (
-          <View>
-          <FilterChips
-            items={ORDER_CHIPS.map((c) => ({
-              id: c.id,
-              label: c.label,
-              tone: 'blue' as const,
-              icon: <c.Icon active size={16} color={ink} />,
-              // As on Activity, the numbers are for what is still going.
-              count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
-            }))}
-            value={orderKind}
-            // One chip is always open.
-            onChange={(id) => id && setOrderKind(id)}
-          />
-          </View>
-        )}
+        {segment === 'orders' && orderTab === 'done' && <View style={{ paddingHorizontal: 6 }}><SpendCard total={partsSpent} rows={partsSpendRows} control={<SpendVehiclePick value={spendVehicle} onChange={setSpendVehicle} />} /></View>}
         {/* Parts a garage is waiting for come first, among what is still going. */}
         {segment === 'orders' && orderTab === 'current' && orderKind !== 'own' && <JobPartsToBuy onBuy={buyForJob} needsAction />}
 
@@ -757,10 +750,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <View style={styles.topWrap}>
             {!searching && <HomeHeader
               logo={<OnMartLogo />}
+              vehicleId={activeVehicle}
+              onSelectVehicle={onVehicleChange}
               top={sections}
               actions={
                 <>
-                  <VehicleChip onBlue />
                   <Pressable style={styles.reqIcon} onPress={() => setMapOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open the map">
                     <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
                       <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
@@ -920,7 +914,9 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             const requestProps = (key: string) => ({
               now,
               sort: offerSort,
-              rows: reqRows && reqTab === 'received',
+              rows: rowKeys.includes(key) && reqTab === 'received',
+              onToggleRows: reqTab === 'received' ? () => setRowKeys((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key])) : undefined,
+              onOpenMap: reqTab === 'received' ? () => setMapKey(key) : undefined,
               onOpenCart: () => setCartOpen(true),
               onOpenShop: openShop,
               onWindow: (isOpen: boolean) => setHeldRequest((held) => (isOpen ? key : held === key ? null : held)),
@@ -971,7 +967,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         )}
         {segment === 'orders' && (
           <OrdersList
-            show={(p) => orderTabOf(p.stage) === orderTab && (shownKind === 'all' || orderKindOf(p) === shownKind)}
+            show={orderShown}
             onChooseShop={(enquiryId) => {
               const there = requests.find((r) => r.items.some((m) => m.enquiry.id === enquiryId))?.tab;
               forceTab();
@@ -979,7 +975,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               setSegment('mine');
             }}
             empty={
-              ordersHaveContent ? null : shownKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
+              ordersHaveContent ? null : orderTab === 'done' && spendPlate && purchases.some((p) => orderTabOf(p.stage) === 'done') ? (
+                // The chosen vehicle has none, though others do: say so, and offer the way back.
+                <EmptyPage {...ORDERS_EMPTY.done} title="මේ වාහනයට මිලදී ගත් කොටස් නැත" text={'අනෙක් වාහනවලට කොටස් ඇත.'} inline link={{ label: 'සියලු වාහන බලන්න ›', onPress: () => setSpendVehicle('') }} />
+              ) : shownKind !== 'all' && purchases.some((p) => orderTabOf(p.stage) === orderTab) ? (
                 // The chip is hiding orders of the other kind: say so, and offer the way to them.
                 <EmptyPage {...ORDERS_EMPTY[orderTab]} title={`“${ORDER_CHIPS.find((c) => c.id === orderKind)!.label}” යටතේ ඇණවුම් නැත`} text={'මේ ටැබයේ වෙනත් ඇණවුම් ඇත.'} link={{ label: 'සියල්ල බලන්න ›', onPress: () => setOrderKind('all') }} />
               ) : (
@@ -1188,8 +1187,8 @@ const styles = themedStyles(() =>
     quick: { marginTop: 10 },
     homeTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     stickyTop: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20 },
-    // The pinned sections on Shops: the same band as the other sections' (12 above, 10 at the sides, a straight foot).
-    stickyTabs: { paddingHorizontal: 10, paddingTop: 12, backgroundColor: pageHeaderBlue().from },
+    // The pinned sections on Shops: the same band as the other sections' (8 above, 10 at the sides, a straight foot).
+    stickyTabs: { paddingHorizontal: 10, paddingTop: 8, backgroundColor: pageHeaderBlue().from },
     wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     stickyBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
@@ -1218,7 +1217,6 @@ const styles = themedStyles(() =>
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
     reqIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-    reqIconText: { fontSize: 22, lineHeight: 24, color: '#ffffff' },
     categoryHeading: { paddingHorizontal: 18, marginBottom: -5, fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     ownerMarker: { position: 'absolute', width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: '#ffffff', backgroundColor: '#2589f5', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
     ownerMarkerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#ffffff' },

@@ -19,6 +19,8 @@ const POPOVER_WIDTH = 264;
 const EDGE_GAP = 12;
 
 interface VehiclePickerProps {
+  /** The "every vehicle" row of a filter that keeps its own choice, in place of `withAll`'s app-wide one. */
+  allRow?: { checked: boolean; onPress: () => void; subtitle?: string };
   visible: boolean;
   activeVehicle: string;
   anchorRef: React.RefObject<View | null>;
@@ -30,7 +32,7 @@ interface VehiclePickerProps {
 
 type Placement = { top: number; left: number; originX: number };
 
-export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVehicle, anchorRef, onSelect, onClose, withAll }) => {
+export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVehicle, anchorRef, onSelect, onClose, withAll, allRow }) => {
   // Every picker can add a vehicle: the row at the bottom opens the same add form, and the new vehicle is chosen when it is saved.
   const [addOpen, setAddOpen] = useState(false);
   const { width: screenW } = useWindowDimensions();
@@ -39,6 +41,8 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
   const { vehicles, showAllVehicles, setShowAllVehicles } = useVehicles();
   const rows = useMemo(() => vehicles.map(() => new Animated.Value(0)), [vehicles.length]);
   const closing = useRef(false);
+  // A caller's own "every vehicle" row (a filter) leaves the app-wide all-vehicles view alone.
+  const allOn = allRow ? allRow.checked : showAllVehicles;
 
   useEffect(() => {
     if (!visible) {
@@ -78,6 +82,36 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
     );
   };
 
+  const everyRow = (withAll || allRow) && (
+    <Pressable
+      style={({ pressed }) => [styles.row, allOn && styles.rowActive, pressed && !allOn && styles.rowPressed]}
+      onPress={() => {
+        if (allRow) allRow.onPress();
+        else setShowAllVehicles(!showAllVehicles);
+        close();
+      }}
+      accessibilityRole="checkbox"
+      accessibilityLabel="Show every vehicle"
+      accessibilityState={{ checked: allOn }}
+    >
+      <View style={[styles.iconTile, allOn && styles.iconTileActive]}>
+        {allOn && <Gradient stops={GRADIENTS.issue} />}
+        <Text style={{ fontSize: 20 }}>🚗</Text>
+      </View>
+      <View style={styles.rowText}>
+        <Text style={[styles.name, allOn && styles.nameActive]}>සියලු වාහන</Text>
+        <Text style={styles.plate}>{allRow?.subtitle ?? 'ඔබගේ සියලු වාහනවල ලංසු සහ වියදම්'}</Text>
+      </View>
+      {allOn ? (
+        <View style={styles.check}>
+          <Text style={styles.checkText}>✓</Text>
+        </View>
+      ) : (
+        <View style={styles.radio} />
+      )}
+    </Pressable>
+  );
+
   return (
     <>
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
@@ -111,6 +145,8 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
           </View>
 
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+          {/* Every vehicle at once comes first, where it is easiest to reach. */}
+          {everyRow}
           {vehicles.map((vehicle, i) => {
             const active = activeVehicle === vehicle.id;
             return (
@@ -148,34 +184,6 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
               </Animated.View>
             );
           })}
-          {withAll && (
-            <Pressable
-              style={({ pressed }) => [styles.row, showAllVehicles && styles.rowActive, pressed && !showAllVehicles && styles.rowPressed]}
-              onPress={() => {
-                setShowAllVehicles(!showAllVehicles);
-                close();
-              }}
-              accessibilityRole="checkbox"
-              accessibilityLabel="Show every vehicle"
-              accessibilityState={{ checked: showAllVehicles }}
-            >
-              <View style={[styles.iconTile, showAllVehicles && styles.iconTileActive]}>
-                {showAllVehicles && <Gradient stops={GRADIENTS.issue} />}
-                <Text style={{ fontSize: 20 }}>🚗</Text>
-              </View>
-              <View style={styles.rowText}>
-                <Text style={[styles.name, showAllVehicles && styles.nameActive]}>සියලු වාහන</Text>
-                <Text style={styles.plate}>ඔබගේ සියලු වාහනවල ලංසු සහ වියදම්</Text>
-              </View>
-              {showAllVehicles ? (
-                <View style={styles.check}>
-                  <Text style={styles.checkText}>✓</Text>
-                </View>
-              ) : (
-                <View style={styles.radio} />
-              )}
-            </Pressable>
-          )}
           {(
             <Pressable
               style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}

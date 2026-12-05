@@ -12,6 +12,26 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- 2026-12-05 (uncommitted): "සියලු වාහන" is the first row of the vehicle list wherever it is offered (spend card, Bids, Activity). Not type-checked.
+
+- 2026-12-05 (uncommitted): the spend card's vehicle choice is quiet text that opens the app's `VehiclePicker` as an overlay (`SpendVehiclePick.tsx`; `VehiclePicker` takes an optional `allRow`; `SpendCard` takes `control`). Not type-checked or browser-tested (the owner asked not to).
+
+- 2026-12-05 (uncommitted): OnMart Orders has no vehicle row in its header; the completed list's total card has a vehicle choice (all by default; `SpendCard` takes an optional `picker`, Activity unchanged). The list under the card follows the choice. Not type-checked or browser-tested (the owner asked not to).
+
+- 2026-12-05 (uncommitted): OnMart Shops shows Home's full vehicle sentence in place of the vehicle chip, with the map icon beside it; `32-owner-mart`'s check follows the new label (not run). Typecheck passes.
+
+- 2026-12-05 (uncommitted): the OnMart logo is on its own row at the top right, above the OnMart sections, on all four sections; it folds away on scroll. Not type-checked or browser-tested (the owner asked not to).
+
+- 2026-12-05 (uncommitted): the OnMart logo is back in the headers of Shops, Requests and Orders (not On Feed); it also stays in the bottom bar. Requests' row holds only the logo and folds again.
+
+- 2026-12-05 (uncommitted): OnMart Requests has no vehicle selector or header icons; each Received request card has its own rows (☰) and map icons (`OfferViewButtons` in `SingleRequestCard.tsx`, used by `BasketRequestCard.tsx` too), showing that request only. Not type-checked or browser-tested (the owner asked not to). Reverting trial 2 also removes this.
+
+- 2026-12-05 (uncommitted, part of trial 2): the OnMart logo replaces the bottom bar's OnMart icon and label (shared `BottomNav` items take an optional `art`; other apps unchanged) and is removed from OnMart's headers. `32-owner-mart` and `35-owner-basket` open OnMart by label. Reverting trial 2 also means restoring `BottomNav.tsx`, `constants/tabs.ts` and those two specs.
+
+- 2026-12-05, TRIAL 2 (uncommitted, the owner decides keep or revert): OnMart sections are underlined text tabs at the top of the blue header; each page's tabs are back in the white bar on Bids' line, with sort / order-kind chips back on the blue band. To revert: restore `MartBandHeader.tsx`, `RequestsHeader.tsx`, `MartSectionTabs.tsx`, `home/HomeHeader.tsx` and `MartScreen.tsx` from 412b312. Typecheck passes.
+
+- 2026-12-05: tried OnMart sections as icons on top of the header with each page's tabs on Bids' line; the owner had it reverted. The code is as in 412b312.
+
 - 2026-12-05: commit b563731 held conflict markers in `ActivityScreen.tsx` and `MartScreen.tsx`. Resolved by keeping your spend card (job / own split); this side's by-shop version is dropped.
 - Then: a map button in Shops' pinned ask bar.
 - Then: removed the මැප් button from the Shops search bar (the header icon opens the map); `32-owner-mart` updated to match. Not run.
