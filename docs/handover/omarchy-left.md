@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-06: task left-01 (direct-booking details). Files: `apps/user/src/components/OwnerDetailView.tsx` (booking branch), `DirectBookingCard.tsx` if needed.
+Nothing.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- 2026-12-06: task left-01, direct-booking details (`OwnerDetailView.tsx`, booking branch only; `DirectBookingCard.tsx` not changed). The booking details now follow the posted-job details: the subject card (category photo, service, chat at the right, the request in the soft box, vehicle, BKG tag), a status chip, the garage as a bid card (photo or icon, rating, estimate, when, service place, address, phone), the proposed time as a warning card, the map as a round card, then the workshop, completed record and sent photos / voice notes in one card. Old timing row and helper removed. Typecheck passes. Checked at 412 × 915 in light theme on the seeded confirmed booking (Speed Works Garage, diagnosis waiting): the top and bottom of the page look right. Not checked on screen: the requested and proposed states, and a posted job's details (its branch was not edited, but not screenshotted either). Not committed: the code change (owner asked to decide).
 
 - 2026-12-04: bought order details laid out like the completed job report (`OrderDetailView.tsx`, new `BoughtOrderBody.tsx`). Not type-checked.
 
@@ -40,6 +42,7 @@ omarchy-main has taken over the OnMart home page and OnMart's new layout (the ow
 
 ## Left open
 
+- Left-01: on a confirmed booking the status chip is amber, which reads like a warning; a green confirmed chip would be clearer (owner to decide). The requested and proposed states still need a screen check.
 Handed to omarchy-main with the OnMart home job:
 
 - Saying on the first action that a photo is enough, after checking the request form takes one for every part.
