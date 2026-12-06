@@ -15,17 +15,20 @@ import { MediaAttachments } from '../MediaAttachments';
 import { SPARE_PARTS } from '../../constants/labels';
 import { flyTo } from '../../utils/fly';
 import { PartCategoryGrid } from './PartCategoryGrid';
+import { RangeSlider } from './RangeSlider';
 import { Toast } from '../Toast';
 import { martInk, martSwap } from '../../utils/martInk';
 
 export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string | string[]; /** The other parts of a several-parts request being edited, and its name. */ more?: PartBrief[]; batchTitle?: string };
 
 const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
-  { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'තෝරාගත් පරාසය ඇතුළත වෙළඳසැල් වෙතට ඉල්ලීම යැවේ.' },
-  { id: 'wall', title: 'On Feed එකට පමණි', text: 'ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ — දුර්ලභ කොටස් සඳහා.' },
-  { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද.' },
+  { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'ඉක්මන් මිල · තෝරන පරාසය තුළ' },
+  { id: 'wall', title: 'On Feed එකට පමණි', text: 'දුර්ලභ කොටස් · මුළු ලංකාවටම පෙනේ' },
+  { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද' },
 ];
 const DAYS = [1, 3, 7];
+/** The range slider's stop names, short enough for three across. */
+const RING_SHORT: Record<SearchRing, string> = { nearby: 'km 10', wider: 'km 50', nationwide: 'මුළු ලංකාව' };
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
 const KINDS: { id: PartType; label: string; help: string }[] = SPARE_PARTS.map((k) => (k.id === 'GarageChoice' ? { id: 'GarageChoice' as const, label: 'ඕනෑම වර්ගයක්', help: 'වෙළඳසැල් ළඟ ඇති වර්ග සියල්ලේම මිල එවයි.' } : { ...k, id: k.id as PartType }));
 /** The name a request carries when the owner only sent a photo. */
@@ -452,47 +455,48 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       {step === 'details' && detailsStep}
 
       {step === 'who' && (
-        <FlowStepCard step={4} title="ඉල්ලීම ලැබෙන්නේ" done optional>
+        <FlowStepCard step={4} title="කාට යවන්නද" done optional>
           {direct ? (
             <Text style={styles.strong}>🏪 {prefill?.shopName ?? 'තෝරාගත් වෙළඳසැල'}</Text>
           ) : (
             AUDIENCES.map((a) => {
               const on = audience === a.id;
+              // The range belongs to the shops: it opens inside the option that sends to shops, and stays out of the way for On Feed only.
+              const showRange = on && a.id !== 'wall';
               return (
-                <Pressable
-                  key={a.id}
-                  style={[styles.option, on && styles.optionOn]}
-                  onPress={() => {
-                    setAudience(a.id);
-                    // The On Feed post stays open longer by default; the owner can still change it on the summary.
-                    if (a.id === 'wall' && days === 3) setDays(7);
-                    if (a.id !== 'wall' && days === 7) setDays(3);
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={`Audience ${a.id}`}
-                >
-                  <Text style={styles.strong}>{a.title}</Text>
-                  <Text style={styles.help}>{a.text}</Text>
-                </Pressable>
+                <View key={a.id} style={[styles.option, on && styles.optionOn]}>
+                  <Pressable
+                    style={styles.optionHead}
+                    onPress={() => {
+                      setAudience(a.id);
+                      // The On Feed post stays open longer by default; the owner can still change it on the summary.
+                      if (a.id === 'wall' && days === 3) setDays(7);
+                      if (a.id !== 'wall' && days === 7) setDays(3);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={`Audience ${a.id}`}
+                  >
+                    <Text style={styles.strong}>{a.title}</Text>
+                    <Text style={styles.help}>{a.text}</Text>
+                  </Pressable>
+                  {showRange && (
+                    <View style={styles.rangeBox}>
+                      <Text style={styles.eyebrow}>{SEARCH_RINGS.find((r) => r.ring === ring)!.label}</Text>
+                      <Text style={styles.help} numberOfLines={2}>
+                        📍 {user.address} · වෙළඳසැල් {shopsInRing(shopsNear(user.coords), ring).length}ක් ඔබේ ඉල්ලීම දකියි
+                      </Text>
+                      <RangeSlider
+                        stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(shopsNear(user.coords), r.ring).length}ක්` }))}
+                        index={SEARCH_RINGS.findIndex((r) => r.ring === ring)}
+                        onChange={(i) => setRing(SEARCH_RINGS[i].ring)}
+                      />
+                      {a.id === 'both' && <Text style={styles.help}>පරාසය ළඟ වෙළඳසැල් සඳහා පමණි.</Text>}
+                    </View>
+                  )}
+                </View>
               );
             })
-          )}
-          {!direct && audience !== 'wall' && (
-            <>
-              <Text style={styles.eyebrow}>වෙළඳසැල් සෙවුම් පරාසය</Text>
-              <View style={styles.wrap}>
-                {SEARCH_RINGS.map((r) => (
-                  <Pressable key={r.ring} style={[styles.quick, ring === r.ring && styles.quickOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Request range ${r.ring}`} accessibilityState={{ selected: ring === r.ring }}>
-                    <Text style={[styles.quickText, ring === r.ring && styles.onText]}>{r.label}</Text>
-                  </Pressable>
-                ))}
-              </View>
-              {/* The number is the fact that matters: it follows the distance chosen above. */}
-              <Text style={styles.help} numberOfLines={2}>
-                📍 {user.address} · පරාසයේ වෙළඳසැල් {shopsInRing(shopsNear(user.coords), ring).length}ක්
-              </Text>
-            </>
           )}
         </FlowStepCard>
       )}
@@ -553,6 +557,8 @@ const styles = themedStyles(() =>
     quick: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
     quickOn: { backgroundColor: martInk(), borderColor: martInk() },
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    optionHead: { gap: 2 },
+    rangeBox: { gap: 8, paddingTop: 10, marginTop: 10, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e6e1fa' },
     option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     optionOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     // A settled part: flat and tinted, no shadow or edge, so it reads as finished next to the lifted card being filled in.
