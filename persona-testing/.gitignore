@@ -1,0 +1,5 @@
+# Requests and results are local to the machine that runs the tester; only the rules and templates are shared.
+requests/*
+recommendations/*
+!requests/.gitkeep
+!recommendations/.gitkeep
