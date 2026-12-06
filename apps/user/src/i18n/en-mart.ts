@@ -150,7 +150,7 @@ export const EN_MART: Record<string, string> = {
   '🧰 තොගය': '🧰 Stock',
   'කොටසක් ඉල්ලන්න': 'Ask for a part',
   'ළඟ වෙළඳසැල්වලින් මිල ගන්න': 'Get prices from nearby shops',
-  'ළඟම වෙළඳසැල් වලින් විමසන්න.': 'Ask the nearest shops',
+  'ළඟම වෙළඳසැල් වලින් විමසන්න': 'Ask the nearest shops',
   'ලංකාව පුරා': 'Across Sri Lanka',
   'දුර්ලභ කොටස් වෝල්': 'Rare parts wall',
   'සියලු වෙළඳසැල්වලට එකවර': 'To all shops at once',
