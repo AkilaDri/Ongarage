@@ -1,10 +1,10 @@
 # Handover: omarchy-left
 
-Written only by the session on this machine. Rules: [README.md](README.md). Updated 2026-12-04.
+Written only by the session on this machine. Rules: [README.md](README.md). Updated 2026-12-06.
 
 ## Claimed now
 
-Nothing.
+2026-12-06: task left-01 (direct-booking details). Files: `apps/user/src/components/OwnerDetailView.tsx` (booking branch), `DirectBookingCard.tsx` if needed.
 
 ## Seen on the other machine
 
