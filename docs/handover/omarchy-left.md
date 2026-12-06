@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-06: left-01 code held until the owner decides: `apps/user/src/components/OwnerDetailView.tsx`, `DetailFrame.tsx` (`TimeChip` `settled` prop) and the usage-log line. The claim stays until it is committed.
+2026-12-07: left-02 (booking card and stopped-job details): `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`.
 
 ## Seen on the other machine
 
