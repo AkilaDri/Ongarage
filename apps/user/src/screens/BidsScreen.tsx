@@ -1,4 +1,5 @@
 import { GarageHistoryTag, useUsedGarages } from '../components/GarageHistory';
+import { TOP_GAP } from '../utils/topGap';
 import { FlowButton } from '../components/FlowButton';
 import { EmptyPage } from '../components/EmptyPage';
 import { garageProfileContent } from '../constants/garageProfile';
@@ -794,7 +795,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
       {/* The Bids header, the same as Activity's: the title row (with the list and map icons), the tabs and the sort chips, on one blue band. */}
       {!(tab === 'received' && mapOpen) && (
         <Animated.View
-          style={[styles.bidsHeader, { paddingTop: listFold.interpolate({ inputRange: [0, 1], outputRange: [46, 12] }) }]}
+          style={[styles.bidsHeader, { paddingTop: listFold.interpolate({ inputRange: [0, 1], outputRange: [TOP_GAP, 12] }) }]}
           onLayout={(e) => {
             // Folding changes the band's height every frame: only an unfolded band is a new size for the sheet.
             if (foldVal.current > 0.001) return;
@@ -846,7 +847,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
       {/* The header's blue carries on behind the tabs and ends in round corners (as on Activity), so the tab bar overlaps it. */}
       {tab !== 'received' && <Animated.View pointerEvents="none" style={[styles.floatBand, { opacity: mapP }]} />}
 
-      {tab === 'received' && !mapOpen && <View pointerEvents="none" style={styles.headBlock} />}
+      {tab === 'received' && !mapOpen && <View pointerEvents="none" style={[styles.headBlock, { height: 100 - (46 - TOP_GAP) }]} />}
 
 
       {/* My location: a round button on the map that rides the sheet's top edge (right side), so it always sits just above the sheet; it reads the GPS again and shows the owner's dot. */}
@@ -1058,7 +1059,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
         bid={bidView?.bid}
         lowestBid={!!bidView && bidView.bid.id === lowestBidId(bidView.job.bids)}
         // The pop-up rises over the tab bar but stops under the "Your Bids" title (the tabs start where the title row ends).
-        topInset={insets.top + 46 + (titleH || 56) - 2}
+        topInset={insets.top + TOP_GAP + (titleH || 56) - 2}
         onClose={() => setBidView(null)}
         onAccept={
           bidView && !bidView.job.acceptedBidId
@@ -1305,7 +1306,7 @@ const styles = themedStyles(() => StyleSheet.create({
   bidRowAccept: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 16, backgroundColor: '#1e3a8a' },
   bidRowAcceptLowest: { backgroundColor: '#188038' },
   bidRowAcceptText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-  bidsHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, paddingTop: 46, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
+  bidsHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, paddingTop: TOP_GAP, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
   bidsTitleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14, minHeight: 44 },
   bidsTitle: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
   bidsIcons: { flexDirection: 'row', alignItems: 'center', gap: 10 },

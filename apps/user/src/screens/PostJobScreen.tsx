@@ -755,6 +755,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
 
         {/* The whole job at a glance before it is posted: the owner checks it once. */}
         <FlowSummary
+          compact
           title="ඔබේ රැකියාව"
           rows={[
             { label: 'සේවාව', value: (categoryId && shortCategoryName(categoryId)) || '—' },
@@ -900,8 +901,8 @@ const styles = themedStyles(() => StyleSheet.create({
   timerHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   timerBig: { fontSize: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
   timerPrompt: { fontSize: 18, color: Colors.textSoft },
-  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quickChip: { paddingHorizontal: 14, height: 36, borderRadius: 18, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, justifyContent: 'center' },
+  quickRow: { flexDirection: 'row', gap: 6 },
+  quickChip: { flex: 1, alignItems: 'center', paddingHorizontal: 2, height: 40, borderRadius: 18, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, justifyContent: 'center' },
   quickChipOn: { backgroundColor: '#1d4ed8', borderColor: '#1d4ed8' },
   quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   quickTextOn: { color: '#ffffff' },
