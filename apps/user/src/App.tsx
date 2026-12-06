@@ -276,16 +276,16 @@ function AppShell() {
     switching.current = true;
     const native = Platform.OS !== 'web';
     Animated.parallel([
-      Animated.timing(veil, { toValue: 1, duration: 140, easing: Easing.out(Easing.quad), useNativeDriver: native }),
-      Animated.timing(logoGrow, { toValue: 1, duration: 230, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }),
+      Animated.timing(veil, { toValue: 1, duration: 280, easing: Easing.out(Easing.quad), useNativeDriver: native }),
+      Animated.timing(logoGrow, { toValue: 1, duration: 450, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }),
     ]).start(() => {
       setActiveTab(next);
       setTimeout(() => {
-        Animated.timing(veil, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: native }).start(() => {
+        Animated.timing(veil, { toValue: 0, duration: 350, easing: Easing.in(Easing.quad), useNativeDriver: native }).start(() => {
           logoGrow.setValue(0);
           switching.current = false;
         });
-      }, 40);
+      }, 900);
     });
   };
   useEffect(() => {
@@ -776,11 +776,6 @@ function AppShell() {
           <OnGarageLogo width={190} height={62} optical />
           {/* The line under the logo stays on one line on every screen: its size follows the width (about 0.6 of its size per letter). */}
           <Text style={[styles.tagline, { fontSize: Math.min(20, Math.max(12, Math.floor((winW - 44) / (TAGLINE.length * 0.62)))) }]} numberOfLines={1}>{TAGLINE}</Text>
-          <View style={styles.taglineRule}>
-            <View style={styles.taglineLine} />
-            <Text style={styles.taglineDiamond}>◆</Text>
-            <View style={styles.taglineLine} />
-          </View>
         </Animated.View>
       </Animated.View>
     </SafeAreaProvider>
