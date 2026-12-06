@@ -15,7 +15,7 @@ module.exports = spec('Owner · Home SOS, garages, all services, ads, offers', '
     const at = (label) => document.querySelector(`[aria-label="${label}"]`)?.getBoundingClientRect().top ?? NaN;
     const used = at('See all ඔබ පෙර භාවිතා කළ ගරාජ');
     const offer = at('Offer අලුත් ගරාජ');
-    const near = at('See all ඔබට ළඟම');
+    const near = at('See all ඔබට ළඟම ගරාජ');
     const paid = at('See all විශේෂාංග · දැන්වීම්');
     return used < offer && offer < near && near < paid;
   }));
@@ -26,7 +26,7 @@ module.exports = spec('Owner · Home SOS, garages, all services, ads, offers', '
   await t.escape();
 
   // "See all" on a row, and a category from the all services list
-  await t.clickLabel('See all ඔබට ළඟම');
+  await t.clickLabel('See all ඔබට ළඟම ගරාජ');
   t.check('see-all lists the garages of the row', (await t.labels('Garage ')).length >= 9);
   await t.escape();
   await t.clickLabel('See all services');

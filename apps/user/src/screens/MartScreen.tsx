@@ -122,8 +122,8 @@ const TYPES: { id: PartType; label: string }[] = [
 
 /** The one nearby row's ways of ordering, as on Home. Fast replies counts only shops with enough orders behind the figure (marketplace/deals). */
 type NearbySort = 'distance' | 'rating' | 'response';
+// No "nearest" choice: the row is already the nearest shops; a choice re-orders within them and touching it again goes back to nearest first.
 const NEARBY_CHOICES: { id: NearbySort; label: string }[] = [
-  { id: 'distance', label: 'ළඟම' },
   { id: 'rating', label: 'ඉහළ ශ්‍රේණිය' },
   { id: 'response', label: 'ඉක්මන් පිළිතුරු' },
 ];
@@ -843,13 +843,13 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               </View>
             </Reveal>
             <ShopRow
-              title="ඔබට ළඟම"
+              title="ඔබට ළඟම ගරාජ"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
               // The row says what it is sorted by: the reply time shows only while that choice is on.
               notes={nearbySort === 'response' ? Object.fromEntries(nearbyRow.map((s) => [s.id, `පිළිතුර\u00a0මිනි.\u00a0${s.stats.avgResponseMin}`])) : undefined}
               choices={NEARBY_CHOICES}
               choice={nearbySort}
-              onChoice={(id) => setNearbySort(id as NearbySort)}
+              onChoice={(id) => setNearbySort(nearbySort === id ? 'distance' : (id as NearbySort))}
               hint={boughtShops.shops.length === 0}
               onOpen={setShop}
               onSeeAll={() => seeAll(nearbySort)}

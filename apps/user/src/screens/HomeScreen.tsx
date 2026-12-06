@@ -131,15 +131,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
   );
   const nearbySection = (
       <GarageGridSection
-        title="ඔබට ළඟම"
+        title="ඔබට ළඟම ගරාජ"
         hint={usedGarages.length === 0}
         garages={nearbyList.slice(0, 4)}
-        chips={[
-          { id: 'near', label: 'ළඟම' },
-          { id: 'rating', label: 'ඉහළ ශ්‍රේණිය' },
-        ]}
+        // The row is already the nearest garages, so there is no "nearest" chip: a chip re-orders within them, and touching it again goes back to nearest first.
+        chips={[{ id: 'rating', label: 'ඉහළ ශ්‍රේණිය' }]}
         activeChip={nearbySort}
-        onChip={(id) => setNearbySort(id as 'near' | 'rating')}
+        onChip={(id) => setNearbySort(nearbySort === id ? 'near' : (id as 'near' | 'rating'))}
         onOpen={setOpen}
         onSaveChange={save}
         onSeeAll={() => setList({ title: 'ඔබට ළඟම ගරාජ', garages: nearbyList })}
