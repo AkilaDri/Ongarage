@@ -5,7 +5,6 @@ import { FONTS } from '@ongarage/shared';
 import { useProfile } from '../context/ProfileContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { LkPlate, VehicleIcon3D } from '@ongarage/shared';
-import { Gradient, GRADIENTS } from '@ongarage/shared';
 import WeatherAnimation, { periodOf, skyInk, useHour } from './WeatherAnimation';
 import { MOCK_USER } from '../constants/mockData';
 import { AddVehicleSheet } from './AddVehicleSheet';
@@ -95,7 +94,6 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
       accessibilityState={{ checked: allOn }}
     >
       <View style={[styles.iconTile, allOn && styles.iconTileActive]}>
-        {allOn && <Gradient stops={GRADIENTS.issue} />}
         <Text style={{ fontSize: 20 }}>🚗</Text>
       </View>
       <View style={styles.rowText}>
@@ -166,7 +164,6 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
                   }}
                 >
                   <View style={[styles.iconTile, active && styles.iconTileActive]}>
-                    {active && <Gradient stops={GRADIENTS.issue} />}
                     <VehicleIcon3D type={vehicle.type} size={18} />
                   </View>
                   <View style={styles.rowText}>
@@ -407,7 +404,7 @@ const styles = themedStyles(() => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconTileActive: { borderWidth: 0 },
+  iconTileActive: { borderWidth: 1.5, borderColor: Colors.primary },
   iconText: { fontSize: 15 },
   rowText: { flex: 1 },
   name: { fontSize: 12.5, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

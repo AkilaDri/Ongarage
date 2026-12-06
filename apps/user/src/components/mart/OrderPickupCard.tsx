@@ -61,6 +61,7 @@ export const OrderPickupCard: React.FC<{
       : null;
   const total = parts.reduce((t, p) => t + p.offer.total, 0);
   const unpriced = parts.some((p) => !p.offer.total);
+  const fee = delivery ? parts.reduce((t, p) => t + (p.delivery?.fee ?? 0), 0) : 0;
   const vehicle = first.brief.vehicle;
   const oneVehicle = parts.every((p) => p.brief.vehicle.plate === vehicle.plate);
   const single = parts.length === 1;
@@ -129,12 +130,12 @@ export const OrderPickupCard: React.FC<{
               )}
             </View>
           ))}
-          {!single && (
+          {(!single || fee > 0) && (
             <>
               <View style={requestStyles.rule} />
               <View style={styles.totalRow}>
-                <Text style={requestStyles.priceLabel}>කොටස් {parts.length} · එකතුව</Text>
-                <Text style={styles.total}>{total ? `${money(total)}${unpriced ? ' +' : ''}` : 'කවුන්ටරයේදී'}</Text>
+                <Text style={requestStyles.priceLabel}>{fee > 0 ? 'මුළු · බෙදාහැරීම සමඟ' : `කොටස් ${parts.length} · එකතුව`}</Text>
+                <Text style={styles.total}>{total ? `${money(total + fee)}${unpriced ? ' +' : ''}` : 'කවුන්ටරයේදී'}</Text>
               </View>
             </>
           )}

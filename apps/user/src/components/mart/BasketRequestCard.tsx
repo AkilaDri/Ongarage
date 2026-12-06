@@ -8,7 +8,7 @@ import { Sheet } from '../Sheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
-import { CartNote, hasIt, kmText, OfferRow, OfferViewButtons, requestStyles as styles, timeLeft, type OfferSort } from './SingleRequestCard';
+import { CartNote, hasIt, kmText, OfferRow, OfferViewButtons, requestStyles as styles, rowTerms, timeLeft, type OfferSort } from './SingleRequestCard';
 
 const HELD = ['reserved', 'ready', 'dispatched', 'arrived', 'bought'];
 
@@ -289,6 +289,7 @@ export const BasketRequestCard: React.FC<{
         key={c.shopId}
         name={c.shopName}
         sub={`★ ${shopOf(c.shopId).rating.toFixed(1)} · ${kmText(shopOf(c.shopId).distanceKm)} km · ඇත ${c.have.length}/${openIds.length}`}
+        terms={rowTerms(offersOf(c))}
         warn={warn}
         price={c.total ? `${money(c.total)}${c.unpriced ? ' +' : ''}` : 'කවුන්ටරයේදී'}
         action={`＋ කොටස් ${c.have.length}`}
@@ -429,7 +430,7 @@ export const BasketRequestCard: React.FC<{
         <View style={styles.none}>
           <Text style={styles.noneTitle}>නැති කොටස් {unfound.length} · {unfound.map((m) => m.enquiry.briefs[0].name).join(', ')}</Text>
           {ranged.length > 0 && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
-          {wallable.length > 0 && <ActionButton label={`නැති කොටස් ${wallable.length} විවෘත පෝස්ට් එකට`} icon="📣" variant="ghost" compact onPress={() => wallable.forEach((m) => postToWall(m.enquiry.id))} />}
+          {wallable.length > 0 && <ActionButton label={`නැති කොටස් ${wallable.length} On Feed එකට`} icon="📣" variant="ghost" compact onPress={() => wallable.forEach((m) => postToWall(m.enquiry.id))} />}
         </View>
       )}
 

@@ -1,6 +1,6 @@
 # Handover: omarchy-main
 
-Written only by the session on this machine. Rules: [README.md](README.md). Updated 2026-12-04.
+Written only by the session on this machine. Rules: [README.md](README.md). Updated 2026-12-06.
 
 ## Claimed now
 
@@ -11,6 +11,14 @@ Nothing.
 The owner says it is refining the **OnMart home page**. Its commits today touched `apps/user/src/screens/MartScreen.tsx`, `apps/user/src/components/mart/ShopSheet.tsx`, `ShopRow.tsx`, `MartWaiting.tsx`, `e2e/specs/32-owner-mart.cjs`, `docs/marketplace.md` and `apps/user/CLAUDE.md`. This session leaves those alone.
 
 ## Done
+
+- 2026-12-06: committed and pushed the persona-testing setup and today's OnMart fixes. Typecheck and unit tests pass (the check caught the missing price-row line in `RequestDetailView.tsx`, now added). Browser specs were not run. Older "uncommitted" / "not type-checked" notes below are superseded.
+
+- 2026-12-06 (uncommitted): the total with delivery shows from the cart to the buy button (cart top line, chat message, thread and Orders cards, order details, inspect sheet); the feed form title is "On Feed පෝස්ට් එක". Not type-checked; a one-part delivery order was clicked through (the order details screen and a several-parts delivery were not).
+
+- 2026-12-06 (uncommitted): OnMart fixes from the persona check: cart bar on all four tabs; pickup / delivery per shop in the cart (one fee per trip); warranty and delivery on price rows; map range chips inside the bottom card; the feed named "On Feed" everywhere; part-type explanation in search; selected vehicle picture visible (`Header.tsx`); warranty years (`formatDateYear`, new in shared `format.ts`). `32-owner-mart` updated for the new post button (not run). Not type-checked (the owner asked not to); clicked through in a headless browser.
+
+- 2026-12-05 (uncommitted): added `persona-testing/` (Claude ↔ OpenBot feature checks) and a short section for it in `CLAUDE.md`. Request and answer files are git-ignored and exist only on this machine.
 
 - 2026-12-05 (uncommitted): "සියලු වාහන" is the first row of the vehicle list wherever it is offered (spend card, Bids, Activity). Not type-checked.
 

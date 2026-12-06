@@ -79,7 +79,7 @@ export const OrderDetailView: React.FC<{
           name={`${p.brief.name} ×${o.qty}`}
           meta={`${o.shop.name} · ${ago(now - p.createdAt)} ඇණවුම් කළා`}
           trailing={<ChatBubbleButton onPress={() => onChat(p)} label={`Chat with ${o.shop.name}`} />}
-          text={`${o.partType}${o.brand ? ` · ${o.brand}` : ''} · ${o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}`}
+          text={`${o.partType}${o.brand ? ` · ${o.brand}` : ''} · ${o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}${p.delivery?.fee ? ` · බෙදාහැරීම ${money(p.delivery.fee)}${o.total && !p.purchase.groupId ? ` · මුළු ${money(o.total + p.delivery.fee)}` : ''}` : ''}`}
           vehicle={{ plate: vehicle.plate, name: vehicle.name }}
           tag={<TxnTag kind="ORD" source={p.purchase.id} />}
         />

@@ -12,7 +12,7 @@ import { CartPanel } from './CartSheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
-import { hasIt, kmText, OfferRow, requestStyles } from './SingleRequestCard';
+import { hasIt, kmText, OfferRow, requestStyles, rowTerms } from './SingleRequestCard';
 
 const MAP_H = 150;
 const rowsOf = (items: MartEnquiry[]) => [...items].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -96,7 +96,7 @@ export const RequestDetailView: React.FC<{
   const category = partCategoryOfBrief(brief);
   const kindLabel = (b: typeof brief) => (b.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : b.partType);
   const onlyShop = items[items.length - 1].onlyShopIds;
-  const audience = onlyShop?.length ? martShop(onlyShop[0])?.name ?? 'තෝරාගත් වෙළඳසැල' : first.audience === 'wall' ? 'විවෘත පෝස්ට් එක' : first.audience === 'both' ? `${ring?.label ?? ''} සහ විවෘත පෝස්ට් එක` : ring?.label ?? '';
+  const audience = onlyShop?.length ? martShop(onlyShop[0])?.name ?? 'තෝරාගත් වෙළඳසැල' : first.audience === 'wall' ? 'On Feed එක' : first.audience === 'both' ? `${ring?.label ?? ''} සහ On Feed එක` : ring?.label ?? '';
   const photos = items.flatMap((m) => m.enquiry.briefs[0].photos ?? []);
   const voices = items.flatMap((m) => m.enquiry.briefs[0].voiceNotes ?? []);
   const currentKm: number | 'all' = first.radiusKm ?? (ringKm(first.ring) === Infinity ? 'all' : ringKm(first.ring));
@@ -170,6 +170,7 @@ export const RequestDetailView: React.FC<{
         key={c.shopId}
         name={c.shopName}
         sub={`★ ${shop.rating.toFixed(1)} · ${kmText(shop.distanceKm)} km${many ? ` · ඇත ${c.have.length}/${openIds.length}` : ` · ${own[0].partType}`}`}
+        terms={rowTerms(own)}
         warn={warn}
         price={c.total ? `${money(c.total)}${c.unpriced ? ' +' : ''}` : 'කවුන්ටරයේදී'}
         action={many ? `＋ කොටස් ${c.have.length}` : '＋ Cart'}
@@ -362,13 +363,13 @@ export const RequestDetailView: React.FC<{
             {ranged.length > 0 && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
             {wallable.map((m) => (
               <View key={m.enquiry.id} style={styles.wall}>
-                <Text style={requestStyles.facts}>📣 {m.enquiry.briefs[0].name} විවෘත පෝස්ට් එකට දමන්න</Text>
+                <Text style={requestStyles.facts}>📣 {m.enquiry.briefs[0].name} On Feed එකට දමන්න</Text>
                 <TextInput style={styles.input} multiline placeholder="මාදිලිය, වර්ෂය, කොටස් අංකය…" placeholderTextColor={Colors.textMuted} value={wallText} onChangeText={setWallText} maxLength={200} accessibilityLabel={`Wall description ${m.enquiry.briefs[0].name}`} />
                 {!!wallError && <Text style={requestStyles.warn}>{wallError}</Text>}
                 <ActionButton label="පෝස්ට් එකක් ලෙස දමන්න" icon="📣" variant="primary" compact onPress={() => void post(m)} />
               </View>
             ))}
-            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>km 100 දක්වා සෙවූ පසු විවෘත පෝස්ට් එකට දැමිය හැක.</Text>}
+            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>km 100 දක්වා සෙවූ පසු On Feed එකට දැමිය හැක.</Text>}
           </View>
         )}
 

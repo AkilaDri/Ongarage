@@ -14,11 +14,18 @@ import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   const { cart, offers, removeFromCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
+  // Which of the cart's boxes are to be delivered; the rest are collected at the shop.
+  const [send, setSend] = useState<Record<string, boolean>>({});
   const ids = items.map((m) => m.enquiry.id);
   const mine = cart.filter((l) => ids.includes(l.enquiryId));
   const groups = groupCartByShop(mine.filter((l) => !l.cheapest));
   const cheapGroups = groupCartByShop(mine.filter((l) => l.cheapest));
   const now = Date.now();
+  // The top line counts the delivery of every box set to be delivered, as that box's button does.
+  const rides = [...groups.map((g) => ({ g, key: `false-${g.shopId}` })), ...cheapGroups.map((g) => ({ g, key: `true-${g.shopId}` }))].reduce(
+    (t, { g, key }) => t + (send[key] ? g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean)?.fee ?? 0 : 0),
+    0,
+  );
   const nameOf = (enquiryId: string) => items.find((m) => m.enquiry.id === enquiryId)?.enquiry.briefs[0]?.name ?? '';
   const total = mine.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
 
@@ -26,8 +33,12 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
     const shop = offers.find((o) => o.shop.id === g.shopId)?.shop;
     const sum = g.lines.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
     const left = Math.min(...g.lines.map((l) => cartLeftMin(l.addedAt, now)));
+    const key = `${cheapest}-${g.shopId}`;
+    const delivery = g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean);
+    const delivered = !!delivery && !!send[key];
+    const due = sum + (delivered ? delivery.fee : 0);
     return (
-      <View key={`${cheapest}-${g.shopId}`} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
+      <View key={key} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
         <Text style={styles.shop} numberOfLines={1}>{shop?.name ?? g.shopId}</Text>
         <Text style={styles.warn}>⏳ මිනිත්තු {left} ක් ඇතුළත තහවුරු කරන්න</Text>
         {g.lines.map((l) => {
@@ -50,15 +61,28 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
             </View>
           );
         })}
+        <View style={styles.how}>
+          {([false, true] as const).map((ride) => {
+            if (ride && !delivery) return null;
+            const on = delivered === ride;
+            return (
+              <Pressable key={String(ride)} style={[styles.way, on && styles.wayOn]} onPress={() => setSend((s) => ({ ...s, [key]: ride }))} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${ride ? 'Deliver from' : 'Pick up from'} ${shop?.name ?? g.shopId}`}>
+                <Text style={[styles.wayText, on && styles.wayTextOn]}>{ride ? '🛵 ගෙදරටම' : '🏪 වෙළඳසැලෙන් ගන්නවා'}</Text>
+                <Text style={[styles.waySub, on && styles.wayTextOn]}>{ride ? (delivery!.fee ? `+${money(delivery!.fee)}` : 'නොමිලේ') : 'ගාස්තුවක් නැත'}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {delivered && <Text style={styles.sub}>මිනිත්තු {delivery.etaMin}ක් පමණ · දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>}
         <Pressable
           style={styles.confirm}
           onPress={() => {
-            const eid = confirmCart(g.shopId, cheapest);
+            const eid = confirmCart(g.shopId, cheapest, delivered ? 'delivery' : 'pickup');
             if (eid && shop) setThread({ enquiryId: eid, shop });
           }}
           accessibilityLabel={`Confirm the order at ${shop?.name ?? g.shopId}`}
         >
-          <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(sum)}` : ''}</Text>
+          <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(due)}` : ''}</Text>
         </Pressable>
         <Text style={styles.sub}>තහවුරු කළාම ඒ shop එකේ chat එක ඇරෙනවා — එහිදී කොටස් වල විස්තරත්, තොගය තියෙනවාද කියලත් තහවුරු කරගන්න.</Text>
       </View>
@@ -68,7 +92,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   return (
     <>
       <View style={styles.panel}>
-        {mine.length > 0 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {total.toLocaleString()}</Text>}
+        {mine.length > 0 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {(total + rides).toLocaleString()}{rides ? ' (බෙදාහැරීම සමඟ)' : ''}</Text>}
         {mine.length === 0 && <EmptyPage inline icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
         {cheapGroups.length > 0 && (
           <View style={styles.mixWrap} accessibilityLabel="Cheapest for every part">
@@ -80,7 +104,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
         {/* The rules, before anything is confirmed: nothing is paid in the app, the part is looked at first, and it can be brought back. */}
         {mine.length > 0 && (
           <View style={styles.rules} accessibilityLabel="How buying works">
-            <Text style={styles.rule}>💳 ගෙවන්නේ වෙළඳසැලේදී, කොටස පරීක්ෂා කළ පසු — app එකෙන් ගෙවීමක් නැත.</Text>
+            <Text style={styles.rule}>💳 ගෙවන්නේ කොටස පරීක්ෂා කළ පසු, වෙළඳසැලේදී හෝ දොරකඩදී — app එකෙන් ගෙවීමක් නැත.</Text>
             <Text style={styles.rule}>🔍 ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න — ඔබ ගෙවන්නේ නැත.</Text>
             <Text style={styles.rule}>{'↩️ මිලදී ගත් කොටස දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
           </View>
@@ -108,6 +132,12 @@ const styles = themedStyles(() =>
     part: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     price: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     remove: { fontSize: 15, color: Colors.textMuted },
+    how: { flexDirection: 'row', gap: 8 },
+    way: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: outline() },
+    wayOn: { backgroundColor: '#1e3a8a', borderColor: '#1e3a8a' },
+    wayText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
+    waySub: { fontSize: 11.5, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    wayTextOn: { color: '#ffffff' },
     confirm: { minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
     confirmText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   })

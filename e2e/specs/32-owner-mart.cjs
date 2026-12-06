@@ -141,7 +141,7 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.type('Part name', 'Wagon R wiper motor');
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
-  await t.clickText('ඉල්ලීම වෙළඳසැල් වෙත යවන්න');
+  await t.clickText('On Feed එකට දමන්න');
   await t.wait(1500);
   await t.clickText('මගේ පෝස්ට් (');
   await t.wait(500);

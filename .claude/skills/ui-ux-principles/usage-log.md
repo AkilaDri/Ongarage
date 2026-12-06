@@ -6,6 +6,7 @@ Entry format:
 
 ```
 ## YYYY-MM-DD · screen · short description
+- 2026-12-06 · owner OnMart persona fixes (cart bar on all tabs, pickup / delivery in the cart, price rows, map card, On Feed naming, part-type help, vehicle picture, warranty year) · C4, C5, C10, C7, C1 · missing: none
 - Principles used: C-numbers first, then fallback numbers (UX/UPD/Typography).
 - Core missing: none, or the case the core set did not cover and what was used instead.
 - Outcome: what changed, and whether the user accepted it.

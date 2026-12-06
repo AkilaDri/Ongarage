@@ -27,6 +27,12 @@ export const formatDate = (t: number) => {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 };
 
+/** The date, with its year when that is not this year (warranties run past New Year). */
+export const formatDateYear = (t: number) => {
+  const year = new Date(t).getFullYear();
+  return year === new Date().getFullYear() ? formatDate(t) : `${formatDate(t)}, ${year}`;
+};
+
 export const formatTime = (t: number) => {
   const d = new Date(t);
   const h = d.getHours();

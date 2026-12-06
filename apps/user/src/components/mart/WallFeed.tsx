@@ -305,7 +305,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ වෝල් එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
+        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
         shown.map((p) => <PostCard key={p.id} post={p} now={now} />)
       )}

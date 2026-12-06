@@ -170,7 +170,7 @@ type MartState = {
   addToCart: (offerIds: string[], opts?: { cheapest?: boolean; silent?: boolean }) => void;
   removeFromCart: (enquiryId: string) => void;
   /** Confirm the parts in the cart for one shop: they are reserved there and the buyer's order goes into the shop's chat (where the part details and availability are checked). Returns the request whose chat holds it. */
-  confirmCart: (shopId: string, cheapest?: boolean) => string | undefined;
+  confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery') => string | undefined;
   /** The part checked at the counter (or the door) and paid for. */
   buy: (purchaseId: string) => void;
   /** The part is not as agreed: the reservation ends and the enquiry reopens. */
@@ -446,7 +446,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         patch(e.id, (m) => ({ ...m, searching: false }));
         const got = live.current.offers.some((o) => o.enquiryId === e.id && (o.available || o.reply === 'check'));
         if (!got && cur.enquiry.status === 'open') {
-          notify({ icon: '🔎', title: `${brief.name} තවම හමු වී නැත`, body: nextRing(cur.enquiry.ring) ? 'සෙවුම් පරාසය විශාල කරන්න, නැත්නම් විවෘත පෝස්ට් එකට දමන්න.' : 'විවෘත පෝස්ට් එකට දමා සිටින්න — වෙළඳසැලක් සතුව ඇත්නම් දැනුම් දෙයි.', tone: 'danger' });
+          notify({ icon: '🔎', title: `${brief.name} තවම හමු වී නැත`, body: nextRing(cur.enquiry.ring) ? 'සෙවුම් පරාසය විශාල කරන්න, නැත්නම් On Feed එකට දමන්න.' : 'On Feed එකට දමා සිටින්න — වෙළඳසැලක් සතුව ඇත්නම් දැනුම් දෙයි.', tone: 'danger' });
         }
       }, last + 1500);
       // The open wall keeps working: a shop lists the part a little later and the owner is told (simulated).
@@ -460,7 +460,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const line: ShopStockLine = { name: brief.name, partType: type, price: Math.round((partMarketPrice(brief.name, type) * candidate.stats.priceLevel) / 50) * 50, qty: brief.qty };
             const offer = makeOffer(cur.enquiry, brief, candidate, line);
             setOffers((prev) => [...prev.filter((o) => o.id !== offer.id), offer]);
-            notify({ icon: '🔔', title: `${candidate.name} දැන් ${brief.name} ලැයිස්තුගත කළා`, body: `ඔබගේ විවෘත පෝස්ට් එකට පිළිතුරක් · LKR ${offer.unitPrice.toLocaleString()}`, tone: 'success' });
+            notify({ icon: '🔔', title: `${candidate.name} දැන් ${brief.name} ලැයිස්තුගත කළා`, body: `ඔබගේ On Feed එකට පිළිතුරක් · LKR ${offer.unitPrice.toLocaleString()}`, tone: 'success' });
           }, last + 24000);
         }
       }
@@ -505,7 +505,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (input.replaces) setCart((prev) => prev.filter((l) => !replaced.includes(l.enquiryId)));
       const asked = reachesShops(input.audience) ? runRound(me, 'shops', []) : [];
       if (onWall(input.audience)) runRound(me, 'wall', asked);
-      if (!input.silent) notify({ icon: '📨', title: 'ඉල්ලීම යැව්වා', body: onWall(input.audience) ? 'වෙළඳසැල් සහ විවෘත පෝස්ට් එක වෙත.' : 'ළඟ වෙළඳසැල් වෙත — පිළිතුරු ලැබෙන විට දැනුම් දෙමු.', tone: 'primary' });
+      if (!input.silent) notify({ icon: '📨', title: 'ඉල්ලීම යැව්වා', body: onWall(input.audience) ? 'වෙළඳසැල් සහ On Feed එක වෙත.' : 'ළඟ වෙළඳසැල් වෙත — පිළිතුරු ලැබෙන විට දැනුම් දෙමු.', tone: 'primary' });
       return id;
     },
     [coords, fullName, notify, runRound]
@@ -560,7 +560,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const me = live.current.enquiries.find((m) => m.enquiry.id === enquiryId);
       if (!me) return;
       const ids = runRound({ ...me, onlyShopIds: undefined }, 'shops', me.askedShopIds);
-      if (!ids.length) notify({ icon: '🔎', title: 'මෙම පරාසයේ තවත් වෙළඳසැල් නැත', body: 'පරාසය විශාල කරන්න, නැත්නම් විවෘත පෝස්ට් එකට දමන්න.', tone: 'danger' });
+      if (!ids.length) notify({ icon: '🔎', title: 'මෙම පරාසයේ තවත් වෙළඳසැල් නැත', body: 'පරාසය විශාල කරන්න, නැත්නම් On Feed එකට දමන්න.', tone: 'danger' });
     },
     [notify, runRound]
   );
@@ -585,7 +585,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, briefs, audience: 'both' } };
       patch(enquiryId, () => updated);
       runRound(updated, 'wall', me.askedShopIds);
-      notify({ icon: '📣', title: 'විවෘත පෝස්ට් එකට දැම්මා', body: 'කොටස අලෙවි කරන ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ.', tone: 'primary' });
+      notify({ icon: '📣', title: 'On Feed එකට දැම්මා', body: 'කොටස අලෙවි කරන ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ.', tone: 'primary' });
     },
     [notify, patch, runRound]
   );
@@ -640,7 +640,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         stage: 'reserved',
         createdAt: now,
         delivery: del
-          ? { toGarage, courier: del.courier, fee: del.fee, rider: del.courier ? { name: 'සමන් කුමාර', phone: '0771230099' } : { name: `${offer.shop.name} රියදුරා`, phone: offer.shop.phone }, etaAt: 0 }
+          ? { toGarage, courier: del.courier, fee: group && group.seq > 0 ? 0 : del.fee, rider: del.courier ? { name: 'සමන් කුමාර', phone: '0771230099' } : { name: `${offer.shop.name} රියදුරා`, phone: offer.shop.phone }, etaAt: 0 }
           : undefined,
       };
       const id = mp.purchase.id;
@@ -711,13 +711,13 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const removeFromCart = useCallback((enquiryId: string) => setCart((prev) => prev.filter((l) => l.enquiryId !== enquiryId)), []);
 
   const confirmCart = useCallback(
-    (shopId: string, cheapest?: boolean): string | undefined => {
+    (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup'): string | undefined => {
       const { cart: lines, offers: os, enquiries: es } = live.current;
       const mine = lines.filter((l) => l.shopId === shopId && (cheapest === undefined || !!l.cheapest === cheapest) && !cartExpired(l.addedAt, Date.now()) && es.find((m) => m.enquiry.id === l.enquiryId)?.enquiry.status === 'open');
       if (!mine.length) return undefined;
       const offersOf = mine.map((l) => os.find((o) => o.id === l.offerId)).filter((o): o is (typeof os)[number] => !!o);
       if (!offersOf.length) return undefined;
-      reserveMany(offersOf.map((o) => o.id), 'pickup');
+      reserveMany(offersOf.map((o) => o.id), fulfilment);
       setCart((prev) => prev.filter((l) => !mine.some((m) => m.enquiryId === l.enquiryId)));
       // The order goes into the shop's chat, where the shop and the buyer check the part details and that it is there.
       const first = offersOf[0];
@@ -726,10 +726,11 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return `• ${b?.name ?? 'කොටස'}${o.qty > 1 ? ` ×${o.qty}` : ''} — ${o.total ? `LKR ${o.total.toLocaleString()}` : 'මිල කවුන්ටරයේදී'}`;
       });
       const sum = offersOf.reduce((t, o) => t + o.total, 0);
+      const ride = fulfilment === 'delivery' ? first.delivery : undefined;
       const line: PartsMessage = {
         id: `m-${Date.now()}-cart`,
         from: 'buyer',
-        text: `🛒 ඇණවුම තහවුරු කළා:\n${rows.join('\n')}${sum ? `\nඑකතුව LKR ${sum.toLocaleString()}` : ''}\nකරුණාකර කොටස් වල විස්තර (වර්ගය, අංකය) සහ තොගය තහවුරු කරන්න.`,
+        text: `🛒 ඇණවුම තහවුරු කළා:\n${rows.join('\n')}${sum ? `\nඑකතුව LKR ${sum.toLocaleString()}` : ''}${ride ? `\n🛵 ගෙදරටම එවන්න · බෙදාහැරීම ${ride.fee ? `LKR ${ride.fee.toLocaleString()}` : 'නොමිලේ'}` : ''}${ride?.fee && sum ? `\nමුළු LKR ${(sum + ride.fee).toLocaleString()}` : ''}\nකරුණාකර කොටස් වල විස්තර (වර්ගය, අංකය) සහ තොගය තහවුරු කරන්න.`,
         at: Date.now(),
       };
       const key = `${first.enquiryId}:${shopId}`;
@@ -767,7 +768,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setStatus(cur.purchase.enquiryId, 'bought');
       // A part a garage asked the owner to buy: the garage is told the shop verified the purchase.
       if (cur.purchase.jobRef) markPartBought(cur.purchase.jobRef.bookingId, cur.purchase.jobRef.lineId, { shopName: cur.offer.shop.name, amount: cur.offer.total, partType: cur.offer.partType });
-      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · LKR ${cur.offer.total.toLocaleString()}`, tone: 'success' });
+      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · LKR ${(cur.offer.total + (cur.delivery?.fee ?? 0)).toLocaleString()}`, tone: 'success' });
     },
     [markPartBought, moveStage, notify, setStatus]
   );

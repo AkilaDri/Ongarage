@@ -88,6 +88,7 @@ import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind,
 import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
 import { PinnedCart } from '../components/mart/PinnedCart';
+import { SPARE_PARTS } from '../constants/labels';
 import { useWorkshops } from '../context/WorkshopContext';
 import { partNeedOf, useJobPartStatuses } from '../utils/jobParts';
 import { JobPartsToBuy, type JobPartItem, useJobPartsNeedingAction } from '../components/mart/JobPartsToBuy';
@@ -879,11 +880,13 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                     </Pressable>
                   ))}
                 </View>
+                {/* What the chosen type means, in the words the request forms use: the price can double between types. */}
+                <Text style={styles.focusTypeHelp}>{(partType !== 'GarageChoice' && SPARE_PARTS.find((x) => x.id === partType)?.help) || 'කොටසේ වර්ගය අනුව මිලත්, වගකීමත් වෙනස් වේ. විස්තරය බලන්න වර්ගයක් තෝරන්න.'}</Text>
                 <Pressable style={styles.focusAsk} onPress={() => askAbout('shops')} accessibilityLabel="Ask all shops">
                   <OnMartAsk label="සියලු වෙළඳසැල්වලින් අසන්න" textStyle={styles.focusAskText} />
                 </Pressable>
                 <Pressable style={styles.partFocusLink} onPress={() => askAbout('wall')} accessibilityLabel="Post on the wall">
-                  <Text style={styles.partFocusLinkText}>📣 දුර්ලභ කොටසක්ද? වෝල් එකට දමන්න ›</Text>
+                  <Text style={styles.partFocusLinkText}>📣 දුර්ලභ කොටසක්ද? On Feed එකට දමන්න ›</Text>
                 </Pressable>
                 {partName && !anyHave && widerRing && (
                   <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Widen range">
@@ -988,7 +991,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           />
         )}
       </ScrollView>
-      <PinnedCart shown={segment === 'mine'} open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
+      <PinnedCart open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
 
       {segment === 'shops' && !searching && (tabsGone || stuck) && (
         <View style={styles.stickyTop}>
@@ -1081,24 +1084,23 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             </Pressable>
             <View style={styles.mapTitle}>
               <Text style={styles.mapTitleText} numberOfLines={1}>
-                {partName ?? q}
+                {(partName ?? q) || 'ළඟ වෙළඳසැල්'}
               </Text>
             </View>
           </View>
           {/* The count of what is on the map, as the OnGarage map's sheet says "ගරාජ N ක් මෙය කරයි"; the list stays one tap away. */}
           <View style={styles.mapPanel}>
             <Text style={styles.mapPanelTitle}>{mapShops.length} වෙළඳසැල් ළඟ</Text>
-            <Text style={styles.mapPanelSub}>{SEARCH_RINGS.find((r) => r.ring === ring)!.label}</Text>
+            <View style={styles.mapRings}>
+              {SEARCH_RINGS.map((r) => (
+                <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Map range ${r.ring}`}>
+                  <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
+                </Pressable>
+              ))}
+            </View>
             <Pressable style={styles.mapPanelBtn} onPress={() => setMapOpen(false)} accessibilityLabel="Back to the shop list" accessibilityRole="button">
               <Text style={styles.mapPanelBtnText}>ලැයිස්තුව බලන්න</Text>
             </Pressable>
-          </View>
-          <View style={styles.mapRings}>
-            {SEARCH_RINGS.map((r) => (
-              <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Map range ${r.ring}`}>
-                <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
-              </Pressable>
-            ))}
           </View>
         </View>
       </Modal>
@@ -1212,7 +1214,7 @@ const styles = themedStyles(() =>
     mapCloseText: { fontSize: 18, color: Colors.textMain },
     mapTitle: { flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 22, backgroundColor: Colors.bgCard, ...softShadow() },
     mapTitleText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    mapRings: { position: 'absolute', left: 12, right: 12, bottom: 28, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+    mapRings: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
     // Day theme: the wall sits on a light grey so each white post stands apart from the page (dark theme keeps its own surfaces).
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
@@ -1233,7 +1235,6 @@ const styles = themedStyles(() =>
     chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
     mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 20, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
     mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    mapPanelSub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
     mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
@@ -1257,6 +1258,7 @@ const styles = themedStyles(() =>
     focusChipOn: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
     focusChipText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     focusChipTextOn: { color: '#3a68e0' },
+    focusTypeHelp: { fontSize: 12.5, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#ffffff' },
     focusAsk: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },
     focusAskText: { fontSize: 14, fontFamily: FONTS.titleBold, color: '#3a68e0' },
     focusSuggestText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff', textDecorationLine: 'underline' },

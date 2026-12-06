@@ -21,8 +21,8 @@ export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: Ma
 
 const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
   { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'තෝරාගත් පරාසය ඇතුළත වෙළඳසැල් වෙතට ඉල්ලීම යැවේ.' },
-  { id: 'wall', title: 'විවෘත දුර්ලභ කොටස් පෝස්ට් එකට පමණි', text: 'ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ — දුර්ලභ කොටස් සඳහා.' },
-  { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, විවෘත පෝස්ට් එකට ද.' },
+  { id: 'wall', title: 'On Feed එකට පමණි', text: 'ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ — දුර්ලභ කොටස් සඳහා.' },
+  { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද.' },
 ];
 const DAYS = [1, 3, 7];
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
@@ -96,6 +96,8 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
 
   if (!brief) return null;
   const direct = !!prefill?.onlyShopIds?.length || !!prefill?.jobRef;
+  // Going to the feed and nowhere else: the title and the last button say so.
+  const toFeed = !direct && audience === 'wall';
   // A photo alone is enough: many owners do not know a part's name.
   const filled = brief.name.trim().length > 0 || !!brief.photos?.length;
   const named = (b: PartBrief): PartBrief => ({ ...b, name: b.name.trim() || UNKNOWN_PART });
@@ -169,13 +171,13 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     ) : step === 'kind' ? (
       <FlowButton label="ඊළඟ ›" onPress={() => setStep('time')} />
     ) : (
-      <FlowButton label={busy ? 'යවමින්…' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
+      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
     );
 
   return (
     <BookingShell
       visible={visible}
-      title="OnMart කොටස් ඉල්ලීම"
+      title={toFeed ? 'On Feed පෝස්ට් එක' : 'OnMart කොටස් ඉල්ලීම'}
       icon="🔩"
       steps={STEPS.map((s) => STEP_NAMES[s])}
       step={index}
@@ -269,7 +271,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
             </View>
             <Text style={styles.eyebrow}>කොටස් අංකය (ඇත්නම්)</Text>
             <TextInput style={styles.input} value={brief.partNo ?? ''} onChangeText={(t) => set({ partNo: t || undefined })} placeholder="උදා: 04465-20520" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Part number" />
-            <Text style={styles.eyebrow}>වෙළඳසැලට දැන ගැනීමට (විකල්ප)</Text>
+            <Text style={styles.eyebrow}>{toFeed ? 'පෝස්ට් එකේ විස්තර (විකල්ප)' : 'වෙළඳසැලට දැන ගැනීමට (විකල්ප)'}</Text>
             <FlowField value={brief.note ?? ''} onChangeText={(t) => set({ note: t || undefined })} placeholder="වම් පැත්තේ, ඉදිරිපස… පැරණි කොටසේ තත්ත්වය" multiline accessibilityLabel="Note for the shop" />
           </FlowStepCard>
           <FlowButton label="＋ තවත් කොටසක් එකතු කරන්න" variant="ghost" disabled={!filled || parts.length + 1 >= MAX_BASKET_PARTS} onPress={addPart} a11y="Add another part" />

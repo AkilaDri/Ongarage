@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedStyles, formatDateYear } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { CounterSheet } from './CounterSheet';
@@ -42,6 +42,10 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
   const purchaseCard = (p: MartPurchase) => {
     const o = p.offer;
     const del = p.purchase.fulfilment === 'delivery';
+    // One trip's fee rides on one purchase of the order, so that card gives the whole order's figure.
+    const fee = p.delivery?.fee ?? 0;
+    const order = p.purchase.groupId ? purchases.filter((x) => x.purchase.groupId === p.purchase.groupId) : [p];
+    const due = order.reduce((t, x) => t + x.offer.total, 0) + fee;
     const steps = del ? DELIVERY_STEPS : PICKUP_STEPS;
     const step = steps.findIndex((s) => s.id === p.stage);
     const failed = p.stage === 'rejected' || p.stage === 'released' || p.stage === 'returned';
@@ -49,6 +53,7 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
     return (
       <View key={p.purchase.id} style={styles.card} accessibilityLabel="Part purchase">
         <Text style={styles.head}>🛍️ {p.brief.name} ×{o.qty} · {o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}</Text>
+        {!failed && fee > 0 && o.total > 0 && <Text style={styles.head}>🛵 බෙදාහැරීම {money(fee)} · මුළු {money(due)}</Text>}
         {!failed && (
           <View style={styles.steps}>
             {steps.map((s, i) => (
@@ -93,7 +98,7 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
         )}
         {p.stage === 'arrived' && (
           <>
-            <Text style={styles.text}>🚪 රියදුරු දොරකඩ — කොටස පරීක්ෂා කර ගෙවන්න{p.delivery?.fee ? ` (බෙදාහැරීම LKR ${p.delivery.fee.toLocaleString()})` : ''}.</Text>
+            <Text style={styles.text}>🚪 රියදුරු දොරකඩ — කොටස පරීක්ෂා කර ගෙවන්න{fee && o.total ? ` — මුළු ${money(due)} (බෙදාහැරීම ${money(fee)} ඇතුළුව)` : ''}.</Text>
             <Pressable style={[styles.btn, styles.yes]} onPress={() => setInspect(p)} accessibilityLabel="Inspect the part">
               <Text style={styles.yesText}>🔍 කොටස පරීක්ෂා කරන්න</Text>
             </Pressable>
@@ -104,7 +109,7 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
           <>
             <Text style={styles.text}>
               ✅ මිලදී ගත්තා · බිල්පත {p.purchase.invoiceNo} · {formatDate(p.purchase.boughtAt!)}
-              {'\n'}🛡️ {p.warrantyUntil ? `වගකීම ${formatDate(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}
+              {'\n'}🛡️ {p.warrantyUntil ? `වගකීම ${formatDateYear(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}
               {canReturn ? ` · ආපසු දීමට ${formatDate(p.purchase.returnBy!)} දක්වා` : ''}
             </Text>
             {p.rating ? (

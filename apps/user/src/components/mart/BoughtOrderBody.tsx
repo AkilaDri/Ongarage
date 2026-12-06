@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, formatDate, getThemeMode, LkPlate, money, MoneyText, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, formatDate, getThemeMode, LkPlate, money, MoneyText, themedStyles, formatDateYear } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
 import { CallIconButton } from '../CallIconButton';
 import { outline } from '../../utils/material';
@@ -50,7 +50,7 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
             <MoneyText icon={!!o.total} style={styles.price}>{total}</MoneyText>
           </View>
         </View>
-        <Text style={styles.facts}>🛡️ {p.warrantyUntil ? `වගකීම ${formatDate(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}</Text>
+        <Text style={styles.facts}>🛡️ {p.warrantyUntil ? `වගකීම ${formatDateYear(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}</Text>
         <TxnTag kind="ORD" source={p.purchase.id} />
       </View>
 

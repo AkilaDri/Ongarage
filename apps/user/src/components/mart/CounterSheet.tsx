@@ -32,6 +32,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
   const delivered = p.purchase.fulfilment === 'delivery';
   const all = checked.every(Boolean);
   const v = p.brief.vehicle;
+  const fee = p.delivery?.fee ?? 0;
 
   const accept = () => {
     buy(p.purchase.id);
@@ -57,7 +58,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
               <ActionButton label="ප්‍රතික්ෂේප කරන්න" icon="✕" variant="ghost" compact onPress={() => setRejecting(true)} />
             </View>
             <View style={styles.flex2}>
-              <ActionButton label={p.offer.total ? `මිලදී ගන්න · ${money(p.offer.total)}` : 'මිලදී ගන්න'} icon="✓" variant="success" compact disabled={!all} onPress={accept} />
+              <ActionButton label={p.offer.total ? `මිලදී ගන්න · ${money(p.offer.total + fee)}` : 'මිලදී ගන්න'} icon="✓" variant="success" compact disabled={!all} onPress={accept} />
             </View>
           </View>
         )
@@ -95,7 +96,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
               <Text style={[styles.sub, styles.flex1]}>{c}</Text>
             </Pressable>
           ))}
-          <Text style={styles.sub}>මුදල {delivered ? 'දොරකඩදී' : 'කවුන්ටරයේදී'} වෙළඳසැලට ගෙවන්න{p.delivery?.fee ? ` (බෙදාහැරීම LKR ${p.delivery.fee.toLocaleString()} අමතරව)` : ''}. වෙළඳසැල ඔබගේ කේතය {p.purchase.code.slice(0, 3)} {p.purchase.code.slice(3)} පරීක්ෂා කර බිල්පතක් දෙයි.</Text>
+          <Text style={styles.sub}>මුදල {delivered ? 'දොරකඩදී' : 'කවුන්ටරයේදී'} වෙළඳසැලට ගෙවන්න{fee ? ` (බෙදාහැරීම ${money(fee)} ඇතුළුව)` : ''}. වෙළඳසැල ඔබගේ කේතය {p.purchase.code.slice(0, 3)} {p.purchase.code.slice(3)} පරීක්ෂා කර බිල්පතක් දෙයි.</Text>
         </>
       )}
     </Sheet>

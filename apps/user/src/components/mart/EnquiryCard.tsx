@@ -65,7 +65,7 @@ export const EnquiryCard: React.FC<{
 
       <View style={styles.chips}>
         {reachesShops(e.audience) && <Chip text={me.onlyShopIds?.length ? '🏪 තෝරාගත් වෙළඳසැල' : `🏪 ${ring.label}`} />}
-        {audienceOnWall(e.audience) && <Chip text="📣 විවෘත පෝස්ට් එක" accent />}
+        {audienceOnWall(e.audience) && <Chip text="📣 On Feed එක" accent />}
         {open && <Chip text={`⏳ ${countdown(left)}`} />}
         {!!brief.photos?.length && <Chip text={`📷 ${brief.photos.length}`} />}
       </View>
@@ -157,8 +157,8 @@ export const EnquiryCard: React.FC<{
       {open && !me.searching && yes.length === 0 && (
         <View style={styles.escalate}>
           <Text style={styles.escalateTitle}>තවම කොටස හමු වී නැත</Text>
-          <Text style={styles.sub}>කොටස හමු වී නැත්නම් සෙවුම් පරාසය card එකේ map එකෙන් විශාල කරන්න, නැත්නම් විවෘත පෝස්ට් එකට දමන්න.</Text>
-          {!audienceOnWall(e.audience) && <ActionButton label="විවෘත දුර්ලභ කොටස් පෝස්ට් එකට දමන්න" icon="📣" variant="success" compact onPress={onWall} />}
+          <Text style={styles.sub}>කොටස හමු වී නැත්නම් සෙවුම් පරාසය card එකේ map එකෙන් විශාල කරන්න, නැත්නම් On Feed එකට දමන්න.</Text>
+          {!audienceOnWall(e.audience) && <ActionButton label="On Feed එකට දමන්න" icon="📣" variant="success" compact onPress={onWall} />}
         </View>
       )}
 

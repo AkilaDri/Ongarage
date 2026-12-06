@@ -10,10 +10,10 @@ import { CartPanel } from './CartSheet';
 const NAV_HEIGHT = 72;
 
 /**
- * The cart of OnMart Requests: one bar above the bottom tabs while anything waits in it, whatever the list shows or how far it is scrolled.
+ * OnMart's cart: one bar above the bottom tabs while anything waits in it, on every OnMart tab and however far it is scrolled (the hour's timer runs on all of them).
  * The sheet it opens stays mounted with the bar hidden, so confirming the last shop does not close the chat that opens over it.
  */
-export const PinnedCart: React.FC<{ shown: boolean; open: boolean; onOpen: () => void; onClose: () => void }> = ({ shown, open, onOpen, onClose }) => {
+export const PinnedCart: React.FC<{ open: boolean; onOpen: () => void; onClose: () => void }> = ({ open, onOpen, onClose }) => {
   const { cart, offers, enquiries } = useMart();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -42,7 +42,7 @@ export const PinnedCart: React.FC<{ shown: boolean; open: boolean; onOpen: () =>
     return () => clearTimeout(t);
   }, [swapped]);
 
-  const visible = shown && cart.length > 0;
+  const visible = cart.length > 0;
   const [height, setHeight] = useState(0);
   // The floating chat button moves up by the bar's height, so neither covers the other.
   useEffect(() => {

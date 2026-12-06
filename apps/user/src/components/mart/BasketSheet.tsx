@@ -10,7 +10,7 @@ import { jobPartLines } from '../../utils/jobParts';
 
 const AUDIENCES: { id: MartAudience; label: string }[] = [
   { id: 'shops', label: 'ළඟ වෙළඳසැල්' },
-  { id: 'both', label: 'වෙළඳසැල් + විවෘත පෝස්ට්' },
+  { id: 'both', label: 'වෙළඳසැල් + On Feed' },
 ];
 
 /** The parts of a job the owner still has to buy: not bought yet, and not already asked for in OnMart. */

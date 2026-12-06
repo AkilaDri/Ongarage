@@ -50,6 +50,16 @@ export const timeLeft = (ms: number) => {
 
 export const kmText = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
+/** A row's second line: what the price comes with. */
+export const rowTerms = (offers: ShopOffer[]) => {
+  const months = offers.map((o) => o.warrantyMonths);
+  const low = Math.min(...months);
+  const high = Math.max(...months);
+  const warranty = !high ? 'වගකීමක් නැත' : `🛡️ මාස ${low === high ? low : `${low}–${high}`}`;
+  const delivery = offers.find((o) => o.delivery)?.delivery;
+  return `${warranty} · ${delivery ? `🛵 ${delivery.fee ? `+${money(delivery.fee)}` : 'නොමිලේ'}` : '🏪 වෙළඳසැලෙන් පමණි'}`;
+};
+
 /**
  * A request for one part, laid out as a job card on Bids: the part and the vehicle, the time left, and every shop that has it as an offer card on the page,
  * with Details, Directions and Add to cart. Everything else (who was asked, the wall post, cancelling) is in the request's details.
@@ -136,7 +146,7 @@ export const SingleRequestCard: React.FC<{
     ['🔩 කොටස', `${brief.name}${brief.qty > 1 ? ` ×${brief.qty}` : ''}`],
     ['🚗 වාහනය', `${brief.vehicle.name} · ${brief.vehicle.plate}`],
     ['🏷️ වර්ගය', kindLabel],
-    ['🏪 ලැබෙන්නේ', me.onlyShopIds?.length ? 'තෝරාගත් වෙළඳසැල' : e.audience === 'wall' ? 'විවෘත පෝස්ට් එක' : e.audience === 'both' ? `${ringLabel} සහ විවෘත පෝස්ට් එක` : ringLabel],
+    ['🏪 ලැබෙන්නේ', me.onlyShopIds?.length ? 'තෝරාගත් වෙළඳසැල' : e.audience === 'wall' ? 'On Feed එක' : e.audience === 'both' ? `${ringLabel} සහ On Feed එක` : ringLabel],
     ['⏱️ ඉල්ලීම් කාලය', `දින ${validDays}`],
   ];
 
@@ -302,6 +312,7 @@ export const SingleRequestCard: React.FC<{
                 key={o.id}
                 name={o.shop.name}
                 sub={`★ ${o.shop.rating.toFixed(1)} · ${kmText(o.shop.distanceKm)} km · ${o.partType}`}
+                terms={rowTerms([o])}
                 warn={warn}
                 price={o.total ? money(o.total) : 'කවුන්ටරයේදී'}
                 action="＋ Cart"
@@ -319,7 +330,7 @@ export const SingleRequestCard: React.FC<{
         <View style={requestStyles.none}>
           <Text style={requestStyles.noneTitle}>තවම කොටස හමු වී නැත</Text>
           {hasRange && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
-          {canPost && <ActionButton label="විවෘත පෝස්ට් එකට දමන්න" icon="📣" variant="ghost" compact onPress={onOpenDetails} />}
+          {canPost && <ActionButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" compact onPress={onOpenDetails} />}
         </View>
       )}
 
@@ -440,13 +451,14 @@ export const SingleRequestCard: React.FC<{
  * A shop in one row (the ☰ view, as on Bids): its name, rating and distance, and its price as the button that adds it to the cart.
  * Touching the rest of the row opens the details.
  */
-export const OfferRow: React.FC<{ name: string; sub: string; warn?: string; price: string; action: string; added: boolean; lowest: boolean; onDetails: () => void; onToggle?: () => void; a11y: string }> = ({ name, sub, warn, price, action, added, lowest, onDetails, onToggle, a11y }) => (
+export const OfferRow: React.FC<{ name: string; sub: string; /** Warranty and delivery. */ terms: string; warn?: string; price: string; action: string; added: boolean; lowest: boolean; onDetails: () => void; onToggle?: () => void; a11y: string }> = ({ name, sub, terms, warn, price, action, added, lowest, onDetails, onToggle, a11y }) => (
   <View style={[requestStyles.row, lowest && requestStyles.offerLowest]}>
     <Pressable style={requestStyles.flex1} onPress={onDetails} accessibilityRole="button" accessibilityLabel={`Offer from ${name}`}>
       <Text style={requestStyles.rowTitle} numberOfLines={2}>
         {name}
       </Text>
       <Text style={requestStyles.billSub}>{sub}</Text>
+      <Text style={requestStyles.billSub}>{terms}</Text>
       {!!warn && <Text style={[requestStyles.billSub, requestStyles.warnText]}>{warn}</Text>}
     </Pressable>
     <Pressable style={[requestStyles.rowPrice, lowest && requestStyles.rowPriceLowest, added && requestStyles.rowPriceAdded]} onPress={onToggle} disabled={!onToggle} accessibilityRole="button" accessibilityState={{ selected: added }} accessibilityLabel={a11y}>

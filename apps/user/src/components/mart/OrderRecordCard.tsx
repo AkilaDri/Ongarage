@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, formatDate, FONTS, getThemeMode, LkPlate, money, SwipeCard, themedStyles } from '@ongarage/shared';
+import { Colors, formatDate, FONTS, getThemeMode, LkPlate, money, SwipeCard, themedStyles, formatDateYear } from '@ongarage/shared';
 import type { MartPurchase } from '../../context/MartContext';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
@@ -77,7 +77,7 @@ export const OrderRecordCard: React.FC<{
 
         {bought && (
           <View style={styles.cover}>
-            <Text style={requestStyles.facts}>🛡️ {p.warrantyUntil ? `වගකීම ${formatDate(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}</Text>
+            <Text style={requestStyles.facts}>🛡️ {p.warrantyUntil ? `වගකීම ${formatDateYear(p.warrantyUntil)} දක්වා` : 'වගකීමක් නැත'}</Text>
             <Text style={requestStyles.muted}>{canReturn ? `↩️ ආපසු දීමට ${formatDate(p.purchase.returnBy!)} දක්වා` : 'ආපසු දීමේ කාලය අවසන්'}</Text>
           </View>
         )}
