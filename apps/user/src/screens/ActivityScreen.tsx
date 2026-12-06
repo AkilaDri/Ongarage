@@ -1,4 +1,5 @@
 import { StoppedPickup } from '../components/workshop/StoppedPickup';
+import { TOP_GAP } from '../utils/topGap';
 import { formatDateYear, INSPECTION_FEE, LkPlate } from '@ongarage/shared';
 import { VehicleChip } from '../components/VehicleChip';
 import { DoneTag, PostBody, PostHead, PriceText, StoppedTag } from '../components/PostCard';
@@ -370,7 +371,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       {/* The shared top of the page (the garage's Garage layout): title, calendar, the tabs, and the kind-of-record chips under them. */}
       {/* Under the tabs: the kind of record (bids, bookings, SOS), one always open, the number of each on its chip. */}
       {/* The garage's Jobs layout: the title row, then the pill tabs, then the filter chips, all on the same blue band. */}
-      <Animated.View style={[styles.bandHead, { paddingTop: edge.interpolate({ inputRange: [0, 1], outputRange: [46, 12] }) }]}>
+      <Animated.View style={[styles.bandHead, { paddingTop: edge.interpolate({ inputRange: [0, 1], outputRange: [TOP_GAP, 12] }) }]}>
         {/* Scrolling folds the title row away: only the tabs and the chips stay pinned. */}
         <Animated.View style={{ overflow: 'hidden', opacity: edge.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? edge.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
         <View style={styles.bandTitleRow} onLayout={(e) => setTitleH(Math.round(e.nativeEvent.layout.height))}>
@@ -577,7 +578,7 @@ const styles = themedStyles(() => StyleSheet.create({
   // Room under the last card for the floating OnChat button as well as the tab bar: its details link must stay tappable.
   body: { paddingHorizontal: 12, paddingTop: 0, gap: 12, paddingBottom: 150 },
   // Opaque and full width (the negative margin cancels the body padding), so the lists scroll underneath it.
-  bandHead: { paddingTop: 46, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
+  bandHead: { paddingTop: TOP_GAP, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
   bandTitleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14, minHeight: 44 },
   bandIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   bandTitle: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },

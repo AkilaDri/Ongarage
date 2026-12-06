@@ -1,4 +1,5 @@
 import { useSavedGarages } from '../context/SavedGaragesContext';
+import { TOP_GAP } from '../utils/topGap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pageBg } from '../utils/material';
 import React, { useMemo, useRef, useState } from 'react';
@@ -196,6 +197,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
         {sponsoredSection}
         </Animated.View>
       </ScrollView>
+      {/* The header's blue runs up under the phone's status bar; it fades as the compact bar takes over. */}
+      {insets.top > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: -insets.top, left: 0, right: 0, height: insets.top, backgroundColor: '#1e3a8a', opacity: scrollAnim.interpolate({ inputRange: [stickyFrom - 40, stickyFrom + 20], outputRange: [1, 0], extrapolate: 'clamp' }) }}
+        />
+      )}
       {/* Once the big action card has scrolled away, the two actions stay at the top of the screen as a compact bar. */}
       <Animated.View
         pointerEvents={stuck ? 'auto' : 'none'}
@@ -229,8 +237,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
       />
       <GarageReviewsSheet
         garage={open}
-        // The profile stops at the same line as on the Bids tab (46 header padding + 42 title row - 2); the backdrop is the header blue and dissolves on close.
-        topInset={insets.top + 86}
+        // The profile stops at the same line as on the Bids tab (header padding + 42 title row - 2); the backdrop is the header blue and dissolves on close.
+        topInset={insets.top + TOP_GAP + 40}
         backdropColor="rgba(30, 58, 138, 0.94)"
         onClose={() => setOpen(null)}
         onReopen={setOpen}

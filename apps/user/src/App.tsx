@@ -2,7 +2,7 @@ import { FlyLayer } from './components/FlyLayer';
 import { pageBg } from './utils/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, View, StyleSheet, Modal, Text, Pressable, useWindowDimensions } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import {
@@ -139,6 +139,10 @@ const JOB_GRADIENT = [
 type SOSStage = 'closed' | 'map' | 'flow';
 
 SplashScreen.preventAutoHideAsync();
+
+// A phone with the three-button (or two-button) navigation bar reports a tall bottom inset (48 dp); gesture navigation reports a thin one (24 dp or less).
+// Only the tall one is cleared, so the tab bar sits above the buttons; with gestures the bar keeps the edge-to-edge look.
+const NAV_BAR_INSET = (initialWindowMetrics?.insets.bottom ?? 0) > 30 ? initialWindowMetrics!.insets.bottom : 0;
 
 export default function App() {
   return (
@@ -477,7 +481,7 @@ function AppShell() {
     <ChatProvider inboxReturn={activeTab === 'home'}>
     <SafeAreaProvider>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <SafeAreaView style={[styles.container, styles.containerFull, (activeTab === 'activity' || activeTab === 'mart' || activeTab === 'bids') && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
+      <SafeAreaView style={[styles.container, styles.containerFull, { paddingBottom: NAV_BAR_INSET }, (activeTab === 'activity' || activeTab === 'mart' || activeTab === 'bids') && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
         {/* Every other tab starts with its title; it folds away with the page scroll like the old header did. */}
         {activeTab !== 'home' && activeTab !== 'activity' && activeTab !== 'bids' && activeTab !== 'mart' && !!TAB_TITLES[activeTab] && (
           <Animated.View style={{ height: martHeaderCollapse.interpolate({ inputRange: [0, 1], outputRange: [PAGE_TITLE_H, 0] }), overflow: 'hidden', backgroundColor: pageHeaderBlue().from, marginBottom: -2 }}>
@@ -625,7 +629,7 @@ function AppShell() {
         {/* The chat icon floats at the bottom right, just above the tab bar, in the same place on every tab. */}
         {(
           <Animated.View
-            style={[styles.floatChat, styles.floatChatHome, { opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatLift }, { translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }] }]}
+            style={[styles.floatChat, styles.floatChatHome, { marginBottom: NAV_BAR_INSET },{ opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatLift }, { translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }] }]}
             pointerEvents={chatBlocked ? 'none' : 'box-none'}
           >
             <ChatHeaderButton scrolled={activeTab === 'home' ? sheetScroll : martHeaderCollapse} />
