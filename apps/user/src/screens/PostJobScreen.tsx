@@ -5,7 +5,7 @@ import { FlowButton } from '../components/FlowButton';
 import { FlowSummary } from '../components/FlowSummary';
 import { jobDescription, problemTold } from '../utils/jobText';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, TextStyle, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TextStyle, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, getThemeMode, themedStyles } from '@ongarage/shared';
 import { FONTS } from '@ongarage/shared';
@@ -15,7 +15,7 @@ import { useVehicles } from '../context/VehiclesContext';
 import { VehiclePicker } from '../components/Header';
 import { GoogleMap } from '@ongarage/shared';
 import { Gradient, GRADIENTS } from '@ongarage/shared';
-import { ActionButton, GlassIcon, glassStyle } from '@ongarage/shared';
+import { ActionButton, glassStyle } from '@ongarage/shared';
 import { Slider } from '@ongarage/shared';
 import { useUserLocation } from '../context/LocationContext';
 import { useBids } from '../context/BidsContext';
@@ -26,6 +26,7 @@ import { CategoryPhoto } from '../components/home/CategoryPhoto';
 import { AppMap } from '../components/map/AppMap';
 import { FlowHeader } from '../components/FlowHeader';
 import { FlowStepCard } from '../components/FlowStepCard';
+import { StayToggle } from '../components/StayToggle';
 
 type Question = { id: string; question: string; options: string[] };
 type Profile = {
@@ -717,14 +718,15 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
         </FlowStepCard>
 
         <FlowStepCard step={5} title="පැමිණෙන ආකාරය" done optional>
-          <View style={[styles.toggleRow, doorstep && styles.toggleRowOn]}>
-            <GlassIcon emoji="🚛" small />
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>නිවසටම පැමිණ රැගෙන යාම</Text>
-              <Text style={styles.cardSub}>ගරාජයෙන් පැමිණ වාහනය රැගෙන ගොස් අලුත්වැඩියා කර නැවත ගෙනැවිත් දෙයි.</Text>
-            </View>
-            <Switch value={doorstep} onValueChange={setDoorstep} trackColor={{ false: Colors.subtleBorder, true: '#1a73e8' }} accessibilityLabel="Collect from my home" />
-          </View>
+          {/* Two answers, both always shown: the owner takes the vehicle to the garage (the default), or the garage collects it and brings it back. */}
+          <StayToggle
+            value={doorstep}
+            options={[
+              { stays: false, label: 'මම ගරාජයට යනවා', about: 'ඔබ වාහනය ගරාජයට රැගෙන යයි.', a11y: 'I will go to the garage' },
+              { stays: true, label: 'ගරාජය නිවසට පැමිණේ', about: 'ගරාජයෙන් පැමිණ වාහනය රැගෙන ගොස් අලුත්වැඩියා කර නැවත ගෙනැවිත් දෙයි.', a11y: 'Collect from my home' },
+            ]}
+            onChange={setDoorstep}
+          />
         </FlowStepCard>
 
           </>
