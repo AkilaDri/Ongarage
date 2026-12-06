@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-07: left-02, code held for the owner's look: `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`, `apps/user/src/components/workshop/WorkshopTracker.tsx`. The claim stays until it is committed.
+Nothing.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- 2026-12-07, left-02 committed (`feat(user): booking card approved total, stopped job wording`), claim released. Merged with origin/main first (no conflict in `WorkshopTracker.tsx`; both changes kept). Typecheck passes; `20-owner-workshop` 14 of 14; `21-owner-history` 13 of 13. The booking branch's stopped line and the card's approved total are still not seen on screen.
 
 - 2026-12-07, left-02 (booking card and stopped-job details), code NOT committed, awaiting the owner's look: (1) `DirectBookingCard.tsx` shows the approved total (`workshopBill` once a decision or handover exists) on the card's price and under the confirmed line, instead of the estimate. (2) `OwnerDetailView.tsx` booking branch: a stopped job says "ඔබ නැවැත්වූවා · date" in place of තහවුරුයි. (3) `workshop/WorkshopTracker.tsx` (added to the claim): under a stopped job the step line reads "වාහනය රැගෙන යන්න" while not collected, and no step line once collected. Typecheck passes. `20-owner-workshop` 14 of 14, `21-owner-history` 13 of 13. Seen at 412 × 915, light: a stopped posted job's details show "පියවර 7/7 · වාහනය රැගෙන යන්න". NOT seen: the booking branch's stopped line and the approved total on the card (the stop on the seeded direct booking could not be reached by script). Activity's posted-job card (omarchy-main's `ActivityScreen.tsx`) was not changed.
 
