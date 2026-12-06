@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+2026-12-07: task area 2, vehicle sheets: `apps/user/src/components/AddVehicleSheet.tsx`, `VehicleDetailsSheet.tsx`, `ServiceRecordsSheet.tsx`, `RemoveVehicleSheet.tsx`. Nothing is changed yet.
 
 ## Seen on the other machine
 
