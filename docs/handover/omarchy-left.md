@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+2026-12-06: left-01 code held until the owner decides: `apps/user/src/components/OwnerDetailView.tsx`, `DetailFrame.tsx` (`TimeChip` `settled` prop) and the usage-log line. The claim stays until it is committed.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- 2026-12-06, left-01 check (owner's decisions): the confirmed booking's chip is green now (`TimeChip settled`, the posted job's completed-tag colours); amber stays for waiting, red under an hour. Typecheck passes. `20-owner-workshop` passes 13 of 13. Posted job details (Bids → Mechanical details) look as before at 412 × 915, light. NOT checked: a requested booking, a proposed time, a declined or cancelled booking. The direct-booking form could not be finished by script: the description text went into the page's "Search text" box, not the description field (`DirectBookingSheet.tsx`, not changed). The code is not committed until the owner says.
 
 - 2026-12-06: task left-01, direct-booking details (`OwnerDetailView.tsx`, booking branch only; `DirectBookingCard.tsx` not changed). The booking details now follow the posted-job details: the subject card (category photo, service, chat at the right, the request in the soft box, vehicle, BKG tag), a status chip, the garage as a bid card (photo or icon, rating, estimate, when, service place, address, phone), the proposed time as a warning card, the map as a round card, then the workshop, completed record and sent photos / voice notes in one card. Old timing row and helper removed. Typecheck passes. Checked at 412 × 915 in light theme on the seeded confirmed booking (Speed Works Garage, diagnosis waiting): the top and bottom of the page look right. Not checked on screen: the requested and proposed states, and a posted job's details (its branch was not edited, but not screenshotted either). Not committed: the code change (owner asked to decide).
 
