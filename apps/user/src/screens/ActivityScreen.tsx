@@ -1,4 +1,4 @@
-import { INSPECTION_FEE, LkPlate } from '@ongarage/shared';
+import { formatDateYear, INSPECTION_FEE, LkPlate } from '@ongarage/shared';
 import { VehicleChip } from '../components/VehicleChip';
 import { DoneTag, PostBody, PostHead, PriceText, StoppedTag } from '../components/PostCard';
 import { WorkTimer } from '../components/WorkTimer';
@@ -16,7 +16,7 @@ import { PinnedEdge } from '../components/PinnedEdge';
 import { CategoryPhoto } from '../components/home/CategoryPhoto';
 import { PopCount } from '../components/PopCount';
 import { ActivityCalendar, type CalendarItem } from '../components/ActivityCalendar';
-import { onOpenActivityCalendar } from '../utils/activityCalendar';
+import { onOpenActivityCalendar, openActivityCalendar } from '../utils/activityCalendar';
 import { BREAKDOWN_IMAGES } from '../constants/home';
 import { OwnerDetailView, type OwnerDetailTarget } from '../components/OwnerDetailView';
 import { isHandedOver, useBids } from '../context/BidsContext';
@@ -32,7 +32,7 @@ import { ChatHeaderButton } from '../components/ChatHeaderButton';
 import { BidBookingStatus, bookingStatusText } from '../components/BidBookingStatus';
 import { VehicleBlock } from '../components/VehicleBlock';
 import { MOCK_GARAGES } from '../constants/mockData';
-import { OrdersList } from '../components/mart/OrdersList';
+import { OrdersList, orderTabOf } from '../components/mart/OrdersList';
 import { PayablesCard } from '../components/PayablesCard';
 import { JobPartsToBuy, useJobPartsToBuy } from '../components/mart/JobPartsToBuy';
 import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
@@ -80,21 +80,21 @@ const SubChipIcon: React.FC<{ id: string; on: boolean }> = ({ id, on }) => {
   return <Ico active size={16} color={on ? '#facc15' : '#ffffff'} />;
 };
 
-export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onOpenCalendar?: () => void; onHeaderProgress?: (progress: number) => void;
-/** Takes the owner to Home, where a garage is found. */ onOpenHome?: () => void; /** Opens the booking sheet (pick a time with the garage) for an accepted quote. */ onPickTime?: (jobId: string) => void }> = ({ onOpenBids, onBookAgain, onOpenMart, onOpenCalendar, onOpenHome, onHeaderProgress, onPickTime }) => {
+export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onHeaderProgress?: (progress: number) => void;
+/** Takes the owner to Home, where a garage is found. */ onOpenHome?: () => void; /** Opens the booking sheet (pick a time with the garage) for an accepted quote. */ onPickTime?: (jobId: string) => void }> = ({ onOpenBids, onBookAgain, onOpenMart, onOpenHome, onHeaderProgress, onPickTime }) => {
   const { jobs } = useBids();
   const { bookings } = useBookings();
   const { workshops } = useWorkshops();
   const needOf = useOwnerNeed();
   const { records: sosRecords } = useSOSRecords();
   const { purchases } = useMart();
-  // A workshop job the owner stopped, or saw close, moves down to the completed list.
+  // A workshop job that is over: stopped by the owner at the report, or closed and seen.
   const finished = (id: string) => {
     const w = workshops[id];
     return w?.progress.stage === 'declined' || (w?.progress.stage === 'closed' && !!w.acknowledged);
   };
-  // A job the owner cancelled with the garage moves to the "ended" list.
-  const cancelled = (id: string) => !!workshops[id]?.progress.cancelled;
+  // A job the owner cancelled with the garage, or stopped at the report, moves to the "ended" list.
+  const cancelled = (id: string) => !!workshops[id]?.progress.cancelled || workshops[id]?.progress.stage === 'declined';
   const liveBookings = bookings.filter((b) => (b.status === 'requested' || b.status === 'proposed' || b.status === 'confirmed') && !finished(b.id) && !cancelled(b.id));
   const pendingBookings = liveBookings.filter((b) => b.status === 'requested' || b.status === 'proposed');
   const activeBookings = liveBookings.filter((b) => b.status === 'confirmed');
@@ -211,6 +211,13 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const doneJobs = accepted.filter((x) => finished(x.job.id) && !cancelled(x.job.id));
   const cancelledJobs = accepted.filter((x) => cancelled(x.job.id));
 
+  // Whether the warranty still holds: its last day once the job is closed, the length until then.
+  const warrantyText = (id: string, months: number) => {
+    const until = workshops[id]?.progress.warrantyUntil;
+    if (!until) return `🛡️ මාස ${months} වගකීම`;
+    return until > Date.now() ? `🛡️ වගකීම ${formatDateYear(until)} දක්වා` : '🛡️ වගකීම අවසන්';
+  };
+
   const bidCard = (job: (typeof jobs)[number], bid: (typeof jobs)[number]['bids'][number]) => {
     // Stopped at the report: only the inspection fee is due, nothing carries a warranty and there is no repair to rate.
     const stopped = workshops[job.id]?.progress.stage === 'declined';
@@ -239,7 +246,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
               <WorkTimer startedAt={workshops[job.id]!.progress.workStartedAt!} endedAt={workshops[job.id]!.progress.handover?.readyAt} />
             ) : finished(job.id) && !cancelled(job.id) ? undefined : (
             <View style={[styles.status, finished(job.id) ? styles.statusDone : styles.statusOngoing]}>
-              <Text style={[styles.statusText, { color: cancelled(job.id) ? Colors.errorText : finished(job.id) ? Colors.success : Colors.warning }]}>{cancelled(job.id) ? '✕ අවලංගු කළා' : finished(job.id) ? '✓ සම්පූර්ණයි' : `● ${bookingStatusText(job.booking) ?? 'වෙන් කළා'}`}</Text>
+              <Text style={[styles.statusText, { color: cancelled(job.id) ? Colors.errorText : finished(job.id) ? Colors.success : Colors.warning }]}>{cancelled(job.id) ? (stopped ? '✕ ඔබ නැවැත්වූවා' : '✕ අවලංගු කළා') : finished(job.id) ? '✓ සම්පූර්ණයි' : `● ${bookingStatusText(job.booking) ?? 'වෙන් කළා'}`}</Text>
             </View>
             )
           }
@@ -253,7 +260,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           <GridRow
             left={
               <Text style={styles.sub} numberOfLines={1}>
-                {stopped ? 'අලුත්වැඩියාවක් නොකළා' : `🛡️ මාස ${bid.warrantyMonths} වගකීම`}
+                {stopped ? 'අලුත්වැඩියාවක් නොකළා · පරීක්ෂා ගාස්තුව පමණයි' : warrantyText(job.id, bid.warrantyMonths)}
               </Text>
             }
             right={
@@ -319,7 +326,8 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
   // Whether the open list is empty: its message then fills the page, in the middle, as on Bids (the completed lists keep their cards above it, so theirs sits inline).
   const jobPartsTodo = useJobPartsToBuy();
-  const martEmpty = purchases.length === 0 && jobPartsTodo.length === 0;
+  const martShown = (p: (typeof purchases)[number]) => orderTabOf(p.stage) === tab;
+  const martEmpty = !purchases.some(martShown) && !(tab === 'current' && jobPartsTodo.length > 0);
   const activityEmpty =
     (kind === 'current' && ((currentKind === 'direct' && liveBookings.length === 0) || (currentKind === 'bids' && ongoing.length === 0) || currentKind === 'sos')) ||
     (kind === 'ended' && ((endedKind === 'direct' && endedBookings.length === 0) || (endedKind === 'bids' && cancelledJobs.length === 0) || endedKind === 'sos')) ||
@@ -354,7 +362,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
         <View style={styles.bandTitleRow} onLayout={(e) => setTitleH(Math.round(e.nativeEvent.layout.height))}>
           <Text style={styles.bandTitle} numberOfLines={1} accessibilityRole="header">Activity</Text>
           <VehicleChip onBlue />
-          <Pressable style={styles.bandIcon} onPress={onOpenCalendar} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open calendar">
+          <Pressable style={styles.bandIcon} onPress={openActivityCalendar} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open calendar">
             <CalendarGridIcon size={24} color="#ffffff" />
           </Pressable>
         </View>
@@ -373,13 +381,12 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             onChange={(k) => {
               setKind(k);
               // Opening a tab lands on the chip that has something in it (the one with the notification), not an empty one.
-              const counts = k === 'current' ? [ongoing.length, liveBookings.length, 0] : k === 'done' ? [doneJobs.length, doneBookings.length, sosRecords.length] : null;
-              if (!counts) return;
+              const counts = k === 'current' ? [ongoing.length, liveBookings.length, 0] : k === 'done' ? [doneJobs.length + history.length, doneBookings.length, sosRecords.length] : [cancelledJobs.length, endedBookings.length, 0];
               const ids = ['bids', 'direct', 'sos'] as const;
-              const cur = k === 'current' ? currentKind : doneKind;
+              const cur = k === 'current' ? currentKind : k === 'done' ? doneKind : endedKind;
               if (counts[ids.indexOf(cur)] > 0) return;
               const first = ids.find((_, i) => counts[i] > 0);
-              if (first) (k === 'current' ? setCurrentKind : setDoneKind)(first);
+              if (first) (k === 'current' ? setCurrentKind : k === 'done' ? setDoneKind : setEndedKind)(first);
             }}
           />
           <FilterChips
@@ -388,8 +395,8 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             radius={10}
             items={
               tab === 'current' ? withMart(kindItems([ongoing.length, liveBookings.length, 0]))
-                : tab === 'done' ? withMart(kindItems([doneJobs.length, doneBookings.length, sosRecords.length]))
-                : withMart(kindItems([0, 0, 0]))
+                : tab === 'done' ? withMart(kindItems([doneJobs.length + history.length, doneBookings.length, sosRecords.length]))
+                : withMart(kindItems([cancelledJobs.length, endedBookings.length, 0]))
             }
             value={martOn ? 'mart' : tab === 'current' ? currentKind : tab === 'done' ? doneKind : endedKind}
             onChange={(id) => pickKind(id as 'bids' | 'direct' | 'sos' | 'mart' | null, tab === 'current' ? setCurrentKind : tab === 'done' ? setDoneKind : setEndedKind)}
@@ -427,9 +434,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
         {show('mart') && (
           <>
-            <JobPartsToBuy compact onOpenMart={onOpenMart} />
-            <OrdersList compact />
-            {martEmpty && <EmptyPage icon="📦" title="OnMart ඇණවුම් නැත" text="වෙළඳසැලක කොටසක් වෙන් කළ විට එය මෙහි පෙන්වනු ඇත." post={onOpenMart} postLabel="කොටසක් ඉල්ලන්න" />}
+            {tab === 'current' && <JobPartsToBuy compact onOpenMart={onOpenMart} />}
+            <OrdersList compact show={martShown} />
+            {martEmpty && <EmptyPage icon="📦" title={tab === 'current' ? 'පවතින OnMart ඇණවුම් නැත' : tab === 'done' ? 'මිලදී ගත් කොටස් නැත' : 'අවලංගු OnMart ඇණවුම් නැත'} text={tab === 'current' ? 'වෙළඳසැලක කොටසක් වෙන් කළ විට එය මෙහි පෙන්වනු ඇත.' : tab === 'done' ? 'ඔබ මිලදී ගන්නා කොටස් මෙහි පෙන්වනු ඇත.' : 'අවලංගු කළ හෝ ආපසු දුන් ඇණවුම් මෙහි පෙන්වනු ඇත.'} post={tab === 'current' ? onOpenMart : undefined} postLabel="කොටසක් ඉල්ලන්න" />}
           </>
         )}
 
@@ -516,7 +523,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             <View style={styles.divider} />
             <View style={styles.rowBetween}>
               <Text style={[styles.sub, styles.flex1]} numberOfLines={1}>
-                🛡️ මාස {w.warrantyMonths} වගකීම
+                {warrantyText(w.id, w.warrantyMonths)}
               </Text>
               <View style={styles.linkRow}>
                 <Text style={styles.link}>විස්තර ›</Text>

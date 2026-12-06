@@ -67,7 +67,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
 
   return (
     <>
-      {compact && <Text style={styles.heading}>OnMart කොටස් ඇණවුම්</Text>}
+      {compact && listed.length > 0 && <Text style={styles.heading}>OnMart කොටස් ඇණවුම්</Text>}
       {/* What is still going: one card for each pickup or delivery, with its next action on it. The rest keep their record cards. */}
       {listed.map((p) => {
         if (!ACTIVE_STAGES.includes(p.stage)) {

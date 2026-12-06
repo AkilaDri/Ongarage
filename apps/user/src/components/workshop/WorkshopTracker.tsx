@@ -72,6 +72,14 @@ const STAY_OPTIONS = [
   { stays: false, label: '🚶 තබා ගොස්\u00a0ඇත', about: 'අතරමැදි පියවර app එකෙන් බලා\u00a0අනුමත\u00a0කරන්න.', a11y: 'I am leaving the garage' },
 ];
 
+/** What extra work costs, split by who is paid: the garage on its bill, an OnMart shop for parts the owner buys. */
+const extraAmounts = (lines: { price: number; source?: string }[]) => {
+  const sum = (own: boolean) => lines.filter((l) => (l.source === 'owner') === own).reduce((t, l) => t + l.price, 0);
+  const garage = sum(false);
+  const parts = sum(true);
+  return [garage ? `ගරාජ බිල ${money(garage)}` : '', parts ? `OnMart කොටස් ${money(parts)}` : ''].filter(Boolean).join(' · ');
+};
+
 export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ id, detailed }) => {
   const { workshops, setStays, escalate, acknowledgeClosed, confirmReceived, disputeReceipt } = useWorkshops();
   const { openBasket, say } = useChat();
@@ -122,7 +130,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
         if (reconAsk)
           return <FlowButton label="Recon අවසරය ඉල්ලයි" detail={reconAsk.partNames.join(', ')} icon="📲" variant="primary" onPress={() => setSheet('recon')} />;
         return extraAsk ? (
-          <FlowButton label="අමතර වැඩ බලා අනුමත කරන්න" detail={money(extraAsk.lines.reduce((s, l) => s + l.price, 0))} icon="➕" variant="primary" onPress={() => setSheet('extra')} />
+          <FlowButton label="අමතර වැඩ බලා අනුමත කරන්න" detail={extraAmounts(extraAsk.lines)} icon="➕" variant="primary" onPress={() => setSheet('extra')} />
         ) : null;
       case 'readyForHandover':
         return (

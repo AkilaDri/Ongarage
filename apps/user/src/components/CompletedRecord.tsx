@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { getThemeMode, Colors, FONTS, themedStyles } from '@ongarage/shared';
+import { getThemeMode, Colors, FONTS, themedStyles, formatDateYear } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';
 import { useWorkshops } from '../context/WorkshopContext';
 import { JobTimelineSheet } from './JobTimelineSheet';
@@ -89,7 +89,7 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
           <Text style={styles.sub}>🛡️ වගකීම</Text>
           <Text style={styles.sub}>
             මාස {w.warrantyMonths}
-            {p.warrantyUntil ? ` · ${formatDate(p.warrantyUntil)} දක්වා` : ''}
+            {p.warrantyUntil ? (p.warrantyUntil > Date.now() ? ` · ${formatDateYear(p.warrantyUntil)} දක්වා` : ' · අවසන්') : ''}
           </Text>
         </View>
         {checklist.length > 0 && (
