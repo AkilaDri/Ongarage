@@ -46,6 +46,31 @@ omarchy-main has taken over the OnMart home page and OnMart's new layout (the ow
 - Waiting rows (garage job parts, shop answers) under the action card.
 - Fixed unreadable selected filter chips.
 
+## For omarchy-main: OnMart part request flow (recommendation, not built)
+
+Written 2026-12-07 at the owner's request. Nothing in `components/mart/**`, `EnquirySheet` or `packages/shared` was changed. Please take it into your task list; the owner decides the open questions below.
+
+**Problem (owner's screenshots 17–19).**
+1. Step 1 forces the owner's saved car. A person ordering for a friend's or family member's vehicle cannot enter brand and model, so they cannot order or get a code.
+2. Step 2 mixes the fields in the wrong order: name, then photo or voice, then quantity, part number, details. The owner wants: name, part number, photo or voice, details for the shop, type, quantity last.
+3. The type is chosen once for the whole request (step 3), so one request cannot mix Genuine and Reconditioned parts.
+
+**Recommendation.**
+1. **Whose vehicle?** At the top of the first step: "My vehicle" (default, the saved car chips) or "Another vehicle", which opens brand, model, year, and optional number plate, chassis and engine number (the form should say chassis helps shops most). The data model already allows this: `PartVehicle` has `make`, `model`, `year`, `chassisNo`, `engineNo`, with `name` and `plate` free text. Show that the owner's own car is not stored as "another".
+2. **One step for parts.** Each part is a card in the owner's order: name (chips plus free text), part number, photo and voice note, details for the shop, type, quantity last. The four types are the labels on the owner's screenshot 3: "Original" (`Genuine`), "OEM / Aftermarket" (`OEM`), "Reconditioned" (`Recon`), "Any" (`GarageChoice`). No new enum. Each card carries its own `partType`, which `PartBrief` already has.
+3. **Several parts.** "+ Add another part" under the open card. A finished card folds to one line (name · type · quantity · edit); one card is open at a time.
+4. **Drop the separate kind step.** Audience and place move to the last step with the time. Steps become: parts and vehicle; where and when; summary.
+5. **Continue is on only when each part has a name or a photo.** A missing name is shown on that card, not as a banner at the bottom.
+
+**Principles** (core set): C2 less is more; C3 recognition over recall (all four types visible); C11 progress (four steps down to three); C14 partial and error states; UX 35 minimise input; UX 89 sensible defaults; UX 90 say where the error is.
+
+**Open questions for the owner.**
+- A new part defaults to "Any", as now (recommended), or the owner chooses each time?
+- Should one request be able to mix parts for two vehicles? Recommended: no; a second request for the other car.
+- Quantity last after type (as built here), or type after quantity?
+
+**Ownership.** `components/mart/**`, `EnquirySheet` and `MartContext` are omarchy-main's. `PartBriefForm` (shared) needs only small, optional additions.
+
 ## Left open
 
 - Left-01: on a confirmed booking the status chip is amber, which reads like a warning; a green confirmed chip would be clearer (owner to decide). The requested and proposed states still need a screen check.
