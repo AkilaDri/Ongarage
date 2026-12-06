@@ -46,10 +46,7 @@ export const HomeTop: React.FC<{ onSOS: () => void; onPost: () => void; search: 
           </View>
           <View style={hs.rowText}>
             <Text style={hs.btnTitle} numberOfLines={1}>Repair <Text style={hs.sinhala}>එකක්ද?</Text></Text>
-            <Text style={hs.btnSub} numberOfLines={1}>Ongarage Quotes ඉල්ලන්න</Text>
-          </View>
-          <View style={hs.freePill}>
-            <Text style={hs.freePillText}>නොමිලේ</Text>
+            <Text style={hs.btnSub} numberOfLines={1}>Ongarage Quotes නොමිලේ</Text>
           </View>
         </Pressable>
       </View>
@@ -88,8 +85,6 @@ export const homeTopStyles = StyleSheet.create({
   sosPillText: { fontSize: 12, fontWeight: '800', color: '#ffffff' },
   jobCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: martSwap('#dbeafe'), borderWidth: 1, borderColor: martSwap('#bfdbfe'), alignItems: 'center', justifyContent: 'center' },
   jobCircleText: { fontSize: 26, lineHeight: 30, fontWeight: '700', color: martSwap('#2563eb') },
-  freePill: { position: 'absolute', top: 8, right: 10, backgroundColor: '#facc15', height: 26, minWidth: 74, paddingHorizontal: 10, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  freePillText: { fontSize: 12, fontWeight: '800', color: '#111827' },
   btnTitle: { fontSize: 15, lineHeight: 21, fontFamily: FONTS.bodyMedium, color: '#000000' },
   // The Sinhala words of the titles are set in Noto Sans Sinhala (the same face as the line under them), not in whatever Sinhala face the system picks first.
   sinhala: { fontFamily: 'NotoSansSinhala_500Medium' },
