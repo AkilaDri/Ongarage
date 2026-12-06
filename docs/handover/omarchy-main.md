@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-- 2026-12-06 23:55: OnMart part request flow (left's recommendation, owner approved): `apps/user/src/components/mart/EnquirySheet.tsx`, `components/FlowVehicleCard.tsx` (not changed unless needed), `apps/user/src/i18n/en-mart.ts`, `e2e/specs` that fill the request. Three steps; "another vehicle"; one card per part with its own type.
+Nothing.
 
 ## Seen on the other machine
 
 The owner says it is refining the **OnMart home page**. Its commits today touched `apps/user/src/screens/MartScreen.tsx`, `apps/user/src/components/mart/ShopSheet.tsx`, `ShopRow.tsx`, `MartWaiting.tsx`, `e2e/specs/32-owner-mart.cjs`, `docs/marketplace.md` and `apps/user/CLAUDE.md`. This session leaves those alone.
 
 ## Done
+
+- 2026-12-07 (uncommitted): OnMart part request flow, from left's recommendation, owner's answers (new part defaults to "Any"; one vehicle per request; type before quantity). `EnquirySheet.tsx` is now three steps (vehicle and parts / where and when / summary): "My vehicle" or "Another vehicle" (type, brand, model, optional year, plate, chassis, engine), one card per part (category, name, part number, photo or voice, details, type Original / OEM / Reconditioned / Any, quantity last; folded to a line when another is open), each with its own type. `FlowSummary`, `ActionButton` primary follow OnMart's violet. `32-owner-mart` follows the new steps (its map step was already stale; not run to the end). Typecheck passes; walked in the browser to a sent two-part request. Left open: English labels for the new Sinhala lines, a doc line in `docs/marketplace.md`.
 
 - 2026-12-06 Activity bugs from the persona check, and a phone-only crash (layout events read too late in `HomeServices`, `CategoryStrip`, `GarageReviewsSheet`): calendar button; stopped jobs under අවලංගු; past jobs counted on their chip; OnMart records follow the tab; warranty "until" or "over" (`ActivityScreen.tsx`, `CompletedRecord.tsx`); extra-work amounts named (`WorkshopTracker.tsx`); `OrdersList.tsx` heading. Typecheck passes; extra-work label not seen on screen. Task `left-02` written.
 
