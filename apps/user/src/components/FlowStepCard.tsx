@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { martSwap } from '../utils/martInk';
 
 /** A section of a request: a 16px heading with a tick once done, or the amber "required" note, over its contents. */
 export const FlowStepCard: React.FC<{ step: number; title: string; done: boolean; hint?: string; optional?: boolean; requiredNote?: string; children: React.ReactNode }> = ({ step, title, done, hint, optional, requiredNote, children }) => (
@@ -34,7 +35,7 @@ const styles = themedStyles(() =>
     stepCard: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6, paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
     stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     stepBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary },
-    stepBadgeDone: { backgroundColor: '#1a73e8' },
+    stepBadgeDone: { backgroundColor: martSwap('#1a73e8') },
     stepBadgeText: { fontSize: 17, fontFamily: FONTS.titleBold, color: '#ffffff' },
     stepBadgeTextDone: { color: '#ffffff', fontSize: 18 },
     stepTitle: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },

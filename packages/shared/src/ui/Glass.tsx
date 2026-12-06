@@ -105,7 +105,7 @@ export const ActionButton: React.FC<{
   const modern = !!compact;
   const tonal = modern && (variant === 'ghost' || variant === 'success');
   const dark = getThemeMode() === 'dark';
-  const tonalText = variant === 'success' ? (dark ? '#81c995' : '#137333') : dark ? '#8db1ff' : '#1a73e8';
+  const tonalText = variant === 'success' ? (dark ? '#81c995' : '#137333') : dark ? '#8db1ff' : getAppTone().primary ?? '#1a73e8';
   const textStyle = [styles.actionBtnText, modern && styles.actionBtnTextModern, tonal && !disabled && { color: tonalText }, !modern && variant === 'ghost' && { color: Colors.textMuted }, disabled && styles.actionBtnTextDisabled];
   const baseStyle = (pressed: boolean) => [
         styles.actionBtn,
@@ -125,7 +125,7 @@ export const ActionButton: React.FC<{
   ];
   const inner = (
     <>
-      {variant !== 'ghost' && !disabled && !tonal && <Gradient stops={edge && variant === 'sos' ? FLAT_SOS : BUTTON_GRADIENTS[variant]} />}
+      {variant !== 'ghost' && !disabled && !tonal && <Gradient stops={edge && variant === 'sos' ? FLAT_SOS : variant === 'primary' && getAppTone().primary ? [{ offset: '0', color: getAppTone().primary! }, { offset: '1', color: getAppTone().primary! }] : BUTTON_GRADIENTS[variant]} />}
       {!!icon && (typeof icon === 'string' ? <Text style={[textStyle, modern && styles.actionBtnIconModern]}>{icon}</Text> : icon)}
       <Text style={textStyle}>{label}</Text>
       {nudging && !!btnW && (

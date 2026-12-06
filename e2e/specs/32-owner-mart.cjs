@@ -48,7 +48,11 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.type('Search parts', 'brake pad');
   t.check('availability shows on the shops that publish stock', (await t.has('✓ තොගයේ ඇත')) && (await t.has('Brake pads (front)')));
   await t.clickText('සියලු වෙළඳසැල්වලින් අසන්න');
-  t.check('a named part opens the request at its details', (await t.has('OnMart කොටස් ඉල්ලීම')) && (await t.has('කොටස විස්තර කරන්න')));
+  // Five steps: vehicle, part, details, who, summary. The named part is already on the part step.
+  t.check('a named part opens the request on its vehicle step', (await t.has('OnMart කොටස් ඉල්ලීම')) && (await t.has('මගේ වාහනය')));
+  await t.clickText('ඊළඟ ›');
+  t.check('the part step carries the searched part', await t.has('කොටසේ නම'));
+  await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   t.check('the summary carries the part and the vehicle before sending', (await t.has('ඔබේ කොටස් ඉල්ලීම')) && (await t.has('Brake pads')) && (await t.has('Premio')));
@@ -136,9 +140,10 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   // Post a part of your own, find it under "my posts", then delete it
   await t.clickLabel('What part do you need?');
   await t.wait(800);
-  // Nothing is known yet, so it starts at step 1 (part and vehicle).
+  // Vehicle, part, details, who, then the summary.
   await t.clickText('ඊළඟ ›');
   await t.type('Part name', 'Wagon R wiper motor');
+  await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   await t.clickText('On Feed එකට දමන්න');

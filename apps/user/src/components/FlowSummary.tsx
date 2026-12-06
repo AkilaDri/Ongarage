@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { martSwap } from '../utils/martInk';
 
 type Row = { label: string; value: string; /** Show at most this many lines of the value (the rest is cut off). */ lines?: number; /** Two short items side by side: this row and the next `half` row share one line. */ half?: boolean };
 
@@ -32,7 +33,7 @@ export const FlowSummary: React.FC<{ title: string; rows: Row[]; /** Each item o
 const styles = themedStyles(() =>
   StyleSheet.create({
     card: { paddingHorizontal: 20, paddingVertical: 16, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
-    title: { fontSize: 14, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1d4ed8', paddingBottom: 6 },
+    title: { fontSize: 14, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#1d4ed8'), paddingBottom: 6 },
     line: { flexDirection: 'row', gap: 14, paddingVertical: 14 },
     rowLine: { borderBottomWidth: 1, borderBottomColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     lineCompact: { paddingVertical: 11 },

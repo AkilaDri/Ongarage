@@ -47,6 +47,8 @@ export const BasketRequestCard: React.FC<{
   const [rangeOpen, setRangeOpen] = useState(false);
   const [summary, setSummary] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // Which of the open parts the owner is cancelling: with several, he picks them, and the others stay (to buy, or to keep waiting for).
+  const [drop, setDrop] = useState<string[]>([]);
 
   const windowOpen = !!shopId || !!codeKey || rangeOpen || summary || deleting;
   const tell = useRef(onWindow);
@@ -70,6 +72,9 @@ export const BasketRequestCard: React.FC<{
   const offerAt = (shop: string, id: string) => mine.find((o) => o.shop.id === shop && o.enquiryId === id && hasIt(o));
 
   const isOpen = openItems.length > 0;
+  const several = openItems.length > 1;
+  // One open part is cancelled as before; with several, only the ticked ones.
+  const dropNow = several ? drop.filter((id) => openIds.includes(id)) : openIds;
   const taken = items.filter((m) => m.enquiry.status === 'reserved' || m.enquiry.status === 'bought');
   const isPending = isOpen && taken.length === 0 && openIds.every((id) => !have(id).length);
   const isExpired = !isOpen && taken.length === 0;
@@ -445,8 +450,8 @@ export const BasketRequestCard: React.FC<{
       {isExpired && <ActionButton label="නැවත යවන්න" icon="🔁" variant="sos" onPress={() => setSummary(true)} />}
       <View style={styles.corner}>
         {isOpen && (
-          <Pressable onPress={() => setDeleting(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this request">
-            <Text style={styles.cancelText}>{taken.length ? 'ඉතිරිය අවලංගු කරන්න' : '🗑️ මකන්න'}</Text>
+          <Pressable onPress={() => { setDrop([]); setDeleting(true); }} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this request">
+            <Text style={styles.cancelText}>{taken.length ? 'ඉතිරිය අවලංගු කරන්න' : several ? '🗑️ කොටස් මකන්න' : '🗑️ මකන්න'}</Text>
           </Pressable>
         )}
         <Pressable onPress={onOpenDetails} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
@@ -512,20 +517,45 @@ export const BasketRequestCard: React.FC<{
 
       <Sheet
         visible={deleting}
-        title={taken.length ? 'ඉතිරි කොටස් අවලංගු කරන්නද?' : 'ඉල්ලීම මකන්නද?'}
+        title={several ? 'ඉවත් කරන කොටස් තෝරන්න' : taken.length ? 'ඉතිරි කොටස් අවලංගු කරන්නද?' : 'ඉල්ලීම මකන්නද?'}
         subtitle={title}
         onClose={() => setDeleting(false)}
         footer={
           <View style={styles.buttons}>
-            <ActionButton label={taken.length ? 'ඔව්, අවලංගු කරන්න' : 'ඔව්, මකන්න'} icon="🗑️" variant="sos" onPress={() => { setDeleting(false); openIds.forEach(cancelEnquiry); }} />
+            <ActionButton
+              label={several ? (dropNow.length === openIds.length ? 'ඔව්, සියල්ල මකන්න' : `ඔව්, කොටස් ${dropNow.length} ඉවත් කරන්න`) : taken.length ? 'ඔව්, අවලංගු කරන්න' : 'ඔව්, මකන්න'}
+              icon="🗑️"
+              variant="sos"
+              disabled={!dropNow.length}
+              onPress={() => { setDeleting(false); dropNow.forEach(cancelEnquiry); }}
+            />
             <ActionButton label="තබා ගන්න" variant="ghost" onPress={() => setDeleting(false)} />
           </View>
         }
       >
+        {several && (
+          <>
+            {openItems.map((m) => {
+              const on = drop.includes(m.enquiry.id);
+              return (
+                <Pressable key={m.enquiry.id} style={styles.shopRow} onPress={() => setDrop((d) => (on ? d.filter((x) => x !== m.enquiry.id) : [...d, m.enquiry.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Cancel part ${m.enquiry.briefs[0].name}`}>
+                  <Text style={styles.rowName}>{on ? '☑' : '☐'}</Text>
+                  <Text style={[styles.rowName, styles.flex1]}>{m.enquiry.briefs[0].name}</Text>
+                  <Text style={styles.muted}>×{m.enquiry.briefs[0].qty}</Text>
+                </Pressable>
+              );
+            })}
+            <Pressable onPress={() => setDrop(drop.length === openIds.length ? [] : openIds)} hitSlop={8} accessibilityLabel="Select all parts">
+              <Text style={styles.cancelText}>{drop.length === openIds.length ? 'තේරීම් ඉවත් කරන්න' : 'සියල්ල තෝරන්න'}</Text>
+            </Pressable>
+          </>
+        )}
         <Text style={styles.facts}>
-          {taken.length
-            ? `තවම වෙන් නොකළ කොටස් ${openIds.length} අවලංගු වේ. වෙන් කළ කොටස් වෙනස් නොවේ.`
-            : 'වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.'}
+          {several
+            ? 'තෝරා නැති කොටස් ඉල්ලීමේ ඒවා ලෙසම පවතී; ඒවාට පිළිතුරු දිගටම ලැබේ. වෙන් කළ කොටස් වෙනස් නොවේ.'
+            : taken.length
+              ? `තවම වෙන් නොකළ කොටස් ${openIds.length} අවලංගු වේ. වෙන් කළ කොටස් වෙනස් නොවේ.`
+              : 'වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.'}
         </Text>
       </Sheet>
     </View>

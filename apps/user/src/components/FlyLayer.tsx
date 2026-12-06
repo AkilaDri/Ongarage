@@ -2,14 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { onFly, type FlyKind } from '../utils/fly';
 
-const LOOK: Record<FlyKind, { glyph: string; color: string; tab: number }> = {
+// `top`: lands on one of OnMart's section tabs at the top of the page (a fraction of the width: Shops, Requests, On Feed, Orders are quarters) instead of a bottom-bar tab.
+const LOOK: Record<FlyKind, { glyph: string; color: string; tab: number; top?: number }> = {
   // the tab's place in the bottom bar: Home, Bids, OnMart, Activity, Account (inside OnMart: Shops, Requests, OnGarage, On Feed, Orders)
   posted: { glyph: '📨', color: '#1e3a8a', tab: 1 },
   bidReady: { glyph: '🤝', color: '#16a34a', tab: 1 },
   booked: { glyph: '📅', color: '#1e3a8a', tab: 3 },
   done: { glyph: '✓', color: '#16a34a', tab: 3 },
-  partAsked: { glyph: '📨', color: '#1e3a8a', tab: 1 },
-  partPosted: { glyph: '📨', color: '#1e3a8a', tab: 3 },
+  partAsked: { glyph: '📨', color: '#3b2d8f', tab: 1, top: 0.375 },
+  partPosted: { glyph: '📨', color: '#3b2d8f', tab: 3, top: 0.625 },
 };
 
 /**
@@ -35,7 +36,7 @@ export const FlyLayer: React.FC = () => {
   if (!kind) return null;
   const look = LOOK[kind];
   const from = { x: width / 2, y: height * 0.5 };
-  const to = { x: width * (0.1 + look.tab * 0.2), y: height - 40 };
+  const to = look.top !== undefined ? { x: width * look.top, y: 40 } : { x: width * (0.1 + look.tab * 0.2), y: height - 40 };
   const move = t.interpolate({ inputRange: [0, 0.3, 0.85, 1], outputRange: [0, 0, 1, 1], easing: Easing.bezier(0.45, 0, 0.2, 1) });
   const x = move.interpolate({ inputRange: [0, 1], outputRange: [from.x, to.x] });
   const y = move.interpolate({ inputRange: [0, 0.5, 1], outputRange: [from.y, from.y - 80, to.y] });
