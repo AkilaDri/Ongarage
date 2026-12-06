@@ -249,7 +249,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     step === 'summary' ? (
       <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
     ) : (
-      <FlowButton label={need.ok ? 'ඊළඟ ›' : need.missing} onPress={next} />
+      <FlowButton label={need.ok ? 'ඊළඟ ›' : need.missing} detail={step === 'details' && total > 1 ? `කොටස් ${total}` : undefined} onPress={next} />
     );
 
   const ci = Math.min(openIdx, cards.length - 1);
@@ -310,59 +310,70 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     </FlowStepCard>
   );
 
-  // Step 3: how the part should be. Type and quantity have defaults; the rest waits behind one link.
+  // Step 3: how the part should be. Type and quantity have defaults; the rest waits behind one link. The parts are in the order they were added: the settled ones are
+  // flat one-line rows with a tick, the one being filled in is the lifted card with its number.
+  const firstFolded = cards.findIndex((_, i) => i !== ci);
   const detailsStep = (
     <>
-      <FlowStepCard step={ci + 1} title={`${b.name.trim() || UNKNOWN_PART}`} done optional>
-        <Text style={styles.eyebrow}>කැමති කොටස් වර්ගය</Text>
-        <View style={styles.wrap}>
-          {TYPE_CHIPS.map((k) => {
-            const on = b.partType === k.id;
-            return (
-              <Pressable key={k.id} style={[styles.choice, on && styles.choiceOn]} onPress={() => setCard(ci, { partType: k.id })} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Type ${k.id}`}>
-                <Text style={[styles.choiceText, on && styles.onText]}>{k.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Text style={styles.help}>{kind?.help}</Text>
-        <View style={styles.row}>
-          <Text style={[styles.strong, styles.flex1]}>ප්‍රමාණය</Text>
-          <Pressable style={styles.qtyBtn} onPress={() => setCard(ci, { qty: Math.max(1, b.qty - 1) })} accessibilityLabel="Decrease quantity">
-            <Text style={styles.qtySign}>−</Text>
-          </Pressable>
-          <Text style={styles.qty}>{b.qty}</Text>
-          <Pressable style={styles.qtyBtn} onPress={() => setCard(ci, { qty: Math.min(20, b.qty + 1) })} accessibilityLabel="Increase quantity">
-            <Text style={styles.qtySign}>+</Text>
-          </Pressable>
-        </View>
-        {moreOpen ? (
-          <>
-            <Text style={styles.eyebrow}>කොටස් අංකය (ඇත්නම්)</Text>
-            <TextInput style={styles.input} value={b.partNo ?? ''} onChangeText={(t) => setCard(ci, { partNo: t || undefined })} placeholder="උදා: 04465-20520" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Part number" />
-            <Text style={styles.eyebrow}>{toFeed ? 'පෝස්ට් එකේ විස්තර (විකල්ප)' : 'වෙළඳසැලට දැන ගැනීමට (විකල්ප)'}</Text>
-            <FlowField value={b.note ?? ''} onChangeText={(t) => setCard(ci, { note: t || undefined })} placeholder="වම් පැත්තේ, ඉදිරිපස… පැරණි කොටසේ තත්ත්වය" multiline accessibilityLabel="Note for the shop" />
-          </>
-        ) : (
-          <Pressable style={styles.remove} onPress={() => setMoreOpen(true)} accessibilityLabel="More details">
-            <Text style={styles.link}>තවත් විස්තර (කොටස් අංකය, සටහනක්) ›</Text>
-          </Pressable>
-        )}
-        {total > 1 && (
-          <Pressable style={styles.remove} onPress={() => removePart(ci)} accessibilityLabel={`Remove part ${ci + 1}`}>
-            <Text style={styles.help}>✕ මෙම කොටස ඉවත් කරන්න</Text>
-          </Pressable>
-        )}
-      </FlowStepCard>
-      {/* The parts already added, folded to a line each; touch one to change it. */}
       {cards.map((c, i) =>
-        i === ci ? null : (
-          <Pressable key={`card-${i}`} style={styles.fold} onPress={() => { setOpenIdx(i); setMoreOpen(!!(c.partNo || c.note)); }} accessibilityLabel={`Open part ${i + 1}`}>
-            <Text style={[styles.strong, styles.flex1]} numberOfLines={1}>
-              {`${c.name.trim() || UNKNOWN_PART} · ${typeLabel(c.partType)}${c.qty > 1 ? ` · ×${c.qty}` : ''}`}
-            </Text>
-            <Text style={styles.link}>වෙනස් කරන්න</Text>
-          </Pressable>
+        i === ci ? (
+          <FlowStepCard key={`card-${i}`} step={ci + 1} number={ci + 1} active title={`${b.name.trim() || UNKNOWN_PART}`} done hint={total > 1 ? `දැන් විස්තර එක් කරන්න · කොටස ${ci + 1}/${total}` : undefined} optional>
+            <Text style={styles.eyebrow}>කැමති කොටස් වර්ගය</Text>
+            <View style={styles.wrap}>
+              {TYPE_CHIPS.map((k) => {
+                const on = b.partType === k.id;
+                return (
+                  <Pressable key={k.id} style={[styles.choice, on && styles.choiceOn]} onPress={() => setCard(ci, { partType: k.id })} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Type ${k.id}`}>
+                    <Text style={[styles.choiceText, on && styles.onText]}>{k.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.help}>{kind?.help}</Text>
+            <View style={styles.row}>
+              <Text style={[styles.strong, styles.flex1]}>ප්‍රමාණය</Text>
+              <Pressable style={styles.qtyBtn} onPress={() => setCard(ci, { qty: Math.max(1, b.qty - 1) })} accessibilityLabel="Decrease quantity">
+                <Text style={styles.qtySign}>−</Text>
+              </Pressable>
+              <Text style={styles.qty}>{b.qty}</Text>
+              <Pressable style={styles.qtyBtn} onPress={() => setCard(ci, { qty: Math.min(20, b.qty + 1) })} accessibilityLabel="Increase quantity">
+                <Text style={styles.qtySign}>+</Text>
+              </Pressable>
+            </View>
+            {moreOpen && (
+              <>
+                <Text style={styles.eyebrow}>කොටස් අංකය (ඇත්නම්)</Text>
+                <TextInput style={styles.input} value={b.partNo ?? ''} onChangeText={(t) => setCard(ci, { partNo: t || undefined })} placeholder="උදා: 04465-20520" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Part number" />
+                <Text style={styles.eyebrow}>{toFeed ? 'පෝස්ට් එකේ විස්තර (විකල්ප)' : 'වෙළඳසැලට දැන ගැනීමට (විකල්ප)'}</Text>
+                <FlowField value={b.note ?? ''} onChangeText={(t) => setCard(ci, { note: t || undefined })} placeholder="වම් පැත්තේ, ඉදිරිපස… පැරණි කොටසේ තත්ත්වය" multiline accessibilityLabel="Note for the shop" />
+              </>
+            )}
+            <View style={styles.row}>
+              {!moreOpen ? (
+                <Pressable style={[styles.remove, styles.flex1]} onPress={() => setMoreOpen(true)} accessibilityLabel="More details">
+                  <Text style={styles.link}>තවත් විස්තර ›</Text>
+                </Pressable>
+              ) : (
+                <View style={styles.flex1} />
+              )}
+              {total > 1 && (
+                <Pressable style={styles.remove} onPress={() => removePart(ci)} accessibilityLabel={`Remove part ${ci + 1}`}>
+                  <Text style={styles.help}>✕ ඉවත් කරන්න</Text>
+                </Pressable>
+              )}
+            </View>
+          </FlowStepCard>
+        ) : (
+          <React.Fragment key={`card-${i}`}>
+            {i === firstFolded && <Text style={styles.eyebrow}>{`එකතු කළ කොටස් (${total - 1})`}</Text>}
+            <Pressable style={styles.fold} onPress={() => { setOpenIdx(i); setMoreOpen(!!(c.partNo || c.note)); }} accessibilityLabel={`Open part ${i + 1}`}>
+              <Text style={styles.foldTick}>✓</Text>
+              <Text style={[styles.strong, styles.flex1]} numberOfLines={1}>
+                {`${c.name.trim() || UNKNOWN_PART} · ${typeLabel(c.partType)}${c.qty > 1 ? ` · ×${c.qty}` : ''}`}
+              </Text>
+              <Text style={styles.link}>වෙනස් කරන්න</Text>
+            </Pressable>
+          </React.Fragment>
         )
       )}
       <FlowButton label="＋ තවත් කොටසක් එකතු කරන්න" variant="ghost" disabled={cards.length >= MAX_BASKET_PARTS} onPress={addPart} a11y="Add another part" />
@@ -544,7 +555,9 @@ const styles = themedStyles(() =>
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     optionOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
-    fold: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 16, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard },
+    // A settled part: flat and tinted, no shadow or edge, so it reads as finished next to the lifted card being filled in.
+    fold: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : martSwap('#eff6ff') },
+    foldTick: { fontSize: 15, fontFamily: FONTS.titleBold, color: martSwap('#1a73e8') },
     error: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
   })
 );
