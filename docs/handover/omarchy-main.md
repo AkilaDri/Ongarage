@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+- 2026-12-06 23:55: OnMart part request flow (left's recommendation, owner approved): `apps/user/src/components/mart/EnquirySheet.tsx`, `components/FlowVehicleCard.tsx` (not changed unless needed), `apps/user/src/i18n/en-mart.ts`, `e2e/specs` that fill the request. Three steps; "another vehicle"; one card per part with its own type.
 
 ## Seen on the other machine
 
