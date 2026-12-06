@@ -68,7 +68,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
   const edge = useRef(new Animated.Value(0)).current;
   const scrollAnim = useRef(new Animated.Value(0)).current;
   const [stuck, setStuck] = useState(false);
-  const [list, setList] = useState<{ title: string; garages: Garage[]; ad?: boolean } | null>(null);
+  const [list, setList] = useState<{ title: string; garages: Garage[]; ad?: boolean; sortable?: boolean; sort?: 'rating' | 'response' } | null>(null);
 
   // Distances from where the owner is; the rows below are organic (ratings, distance,
   // how new a garage is) — ads only appear in the labelled "Featured" row and banners.
@@ -85,8 +85,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
   const isUsed = useUsedGarages();
   const lastUsedAt = useLastUsedAt();
   const usedGarages = garages.filter((g) => isUsed(g)).sort((a, b) => lastUsedAt(b) - lastUsedAt(a));
-  const [nearbySort, setNearbySort] = useState<'near' | 'rating'>('near');
-  const nearbyList = nearbySort === 'near' ? nearest : [...garages].sort((a, b) => b.rating - a.rating);
+  // The row is the nearest garages; a chip re-orders within that nearby group (the closest few), never across every garage.
+  const [nearbySort, setNearbySort] = useState<'near' | 'rating' | 'response'>('near');
+  const nearbyPool = nearest.slice(0, 6);
+  const nearbyList = nearbySort === 'near' ? nearest : nearbySort === 'rating' ? [...nearbyPool].sort((a, b) => b.rating - a.rating) : [...nearbyPool].sort((a, b) => (GARAGE_INFO[a.id]?.replyMin ?? 99) - (GARAGE_INFO[b.id]?.replyMin ?? 99));
   const protectedGarages = garages.filter((g) => g.level === 'premier');
   // Garages the owner saved with the heart (newest first), shown as their own row at the top of the garage sections.
   const saves = useSavedGarages();
@@ -135,12 +137,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
         hint={usedGarages.length === 0}
         garages={nearbyList.slice(0, 4)}
         // The row is already the nearest garages, so there is no "nearest" chip: a chip re-orders within them, and touching it again goes back to nearest first.
-        chips={[{ id: 'rating', label: 'ඉහළ ශ්‍රේණිය' }]}
+        chips={[
+          { id: 'rating', label: 'ඉහළ ශ්‍රේණිය' },
+          { id: 'response', label: 'ඉක්මන් පිළිතුරු' },
+        ]}
         activeChip={nearbySort}
-        onChip={(id) => setNearbySort(nearbySort === id ? 'near' : (id as 'near' | 'rating'))}
+        onChip={(id) => setNearbySort(nearbySort === id ? 'near' : (id as 'rating' | 'response'))}
         onOpen={setOpen}
         onSaveChange={save}
-        onSeeAll={() => setList({ title: 'ඔබට ළඟම ගරාජ', garages: nearbyList })}
+        onSeeAll={() => setList({ title: 'ඔබට ළඟම ගරාජ', garages: nearest, sortable: true, sort: nearbySort === 'near' ? undefined : nearbySort })}
       />
   );
   const sponsoredSection = (
