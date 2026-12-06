@@ -1,4 +1,4 @@
-import { LkPlate, MoneyText } from '@ongarage/shared';
+import { INSPECTION_FEE, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
 import { garageForBid } from './GarageReviewsSheet';
@@ -238,11 +238,14 @@ export const OwnerDetailView: React.FC<{
     const st = BOOKING_STATUS[b.status];
     const when = b.scheduledAt ?? b.proposal?.at ?? b.preferredAt;
     const whenLabel = b.scheduledAt ? 'වෙන් කළ වේලාව' : b.proposal ? 'යෝජිත වේලාව' : 'ඉල්ලූ වේලාව';
-    const estimate = b.estimate || b.proposal ? (b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0) : null;
-    const cover = GARAGE_COVERS[b.garage.id];
     // A job the owner stopped at the report is not confirmed any more: the card says so, with the date.
     const w = workshops[b.id];
     const stoppedAt = w?.progress.stage === 'declined' ? w.progress.closedAt : undefined;
+    const estimate = b.estimate || b.proposal ? (b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0) : null;
+    // The headline price is the same as the card's: the inspection fee once stopped, the approved total once the report is approved.
+    const approved = w && (w.progress.decision || w.progress.handover) ? (w.progress.handover?.bill.total ?? workshopBill(w.agreedPrice, w.progress).total) : null;
+    const headline = stoppedAt !== undefined ? INSPECTION_FEE : approved ?? estimate;
+    const cover = GARAGE_COVERS[b.garage.id];
     const left = b.respondBy - now;
     return (
       <>
@@ -280,13 +283,18 @@ export const OwnerDetailView: React.FC<{
               </Text>
             </View>
           </View>
-          {estimate !== null && (
+          {headline !== null && (
             <View style={styles.priceLine}>
-              <MoneyText icon style={styles.bidPrice}>{money(estimate)}</MoneyText>
+              <MoneyText icon style={styles.bidPrice}>{money(headline)}</MoneyText>
+              {stoppedAt !== undefined && <Text style={styles.meta}>පරීක්ෂා ගාස්තුව පමණයි</Text>}
             </View>
           )}
-          <Text style={styles.facts}>🗓️ {whenLabel} · {formatDate(when)} · {formatTime(when)}</Text>
-          <Text style={styles.facts}>{b.doorstep ? '🚛 ගරාජය ඔබ වෙත පැමිණේ' : '🏠 ඔබ වාහනය ගරාජයට ගෙන යයි'}</Text>
+          {stoppedAt === undefined && (
+            <>
+              <Text style={styles.facts}>🗓️ {whenLabel} · {formatDate(when)} · {formatTime(when)}</Text>
+              <Text style={styles.facts}>{b.doorstep ? '🚛 ගරාජය ඔබ වෙත පැමිණේ' : '🏠 ඔබ වාහනය ගරාජයට ගෙන යයි'}</Text>
+            </>
+          )}
           <Text style={styles.meta}>📍 {b.garage.address}</Text>
           <Text style={styles.meta}>📞 {b.status === 'confirmed' ? b.garage.phone : 'තහවුරු වූ පසු'}</Text>
           {b.status === 'requested' && <Text style={styles.meta}>{st.label} — පැය 2ක් ඇතුළත පිළිතුරු නොදුන්නොත් වෙනත් ගරාජයක් තෝරා ගත හැක.</Text>}
