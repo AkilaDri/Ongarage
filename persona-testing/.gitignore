@@ -3,3 +3,5 @@ requests/*
 recommendations/*
 !requests/.gitkeep
 !recommendations/.gitkeep
+reviews/*
+!reviews/.gitkeep
