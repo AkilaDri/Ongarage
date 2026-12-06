@@ -12,6 +12,8 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- 2026-12-06 (code uncommitted): Activity bugs from the persona check: calendar button; stopped jobs under අවලංගු; past jobs counted on their chip; OnMart records follow the tab; warranty "until" or "over" (`ActivityScreen.tsx`, `CompletedRecord.tsx`); extra-work amounts named (`WorkshopTracker.tsx`); `OrdersList.tsx` heading. Typecheck passes; extra-work label not seen on screen. Task `left-02` written.
+
 - 2026-12-06: two-machine task flow: `user-app-plan.md`, `tasks/`, standing permission to push handover files.
 
 - 2026-12-06: committed and pushed the persona-testing setup and today's OnMart fixes. Typecheck and unit tests pass (the check caught the missing price-row line in `RequestDetailView.tsx`, now added). Browser specs were not run. Older "uncommitted" / "not type-checked" notes below are superseded.
