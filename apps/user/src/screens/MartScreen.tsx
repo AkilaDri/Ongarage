@@ -73,7 +73,6 @@ import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
 import { SpendCard } from '../components/SpendCard';
 import { SpendVehiclePick } from '../components/SpendVehiclePick';
-import { OnMartLogo } from '../components/mart/OnMartLogo';
 import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
@@ -103,6 +102,7 @@ import { ReserveSheet } from '../components/mart/ReserveSheet';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import type { MartSegment } from '../constants/tabs';
 import { chatHide } from '../utils/chatDock';
+import { martInk, martSwap } from '../utils/martInk';
 
 /**
  * OnMart: the spare-parts marketplace. It opens on the shops nearest the owner, which can be sorted by rating,
@@ -472,7 +472,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const partsSpent = spentOn(boughtParts);
   const partsSpendRows = (
     [
-      { kind: 'job', label: 'රැකියා කොටස්', color: '#1e3a8a' },
+      { kind: 'job', label: 'රැකියා කොටස්', color: martInk() },
       { kind: 'own', label: 'මගේ කොටස්', color: '#facc15' },
     ] as const
   ).map((r) => {
@@ -611,7 +611,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     };
   });
 
-  const ink = getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a';
+  const ink = getThemeMode() === 'dark' ? '#8db1ff' : martInk();
   const sections = <MartSectionTabs section={segment} onSection={setSegment} />;
 
   return (
@@ -748,7 +748,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           // header and card leave empty slots behind, so the search field is not rebuilt and keeps the keyboard.
           <View style={styles.topWrap}>
             {!searching && <HomeHeader
-              logo={<OnMartLogo />}
               vehicleId={activeVehicle}
               onSelectVehicle={onVehicleChange}
               top={sections}
@@ -772,7 +771,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               {!searching && <MartWaiting rows={waiting} />}
               {/* The search pill. The shop map opens from the icon in the page's header. */}
               <View style={[styles.searchBar, searchFocused && styles.searchBarOn]}>
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={searchFocused ? '#1e3a8a' : Colors.textMuted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={searchFocused ? martInk() : Colors.textMuted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
                   <Path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3" />
                 </Svg>
                 <TextInput
@@ -1192,13 +1191,13 @@ const styles = themedStyles(() =>
     wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     stickyBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
-    stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
+    stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : martSwap('#eff6ff') },
     stickyWide: { flex: 1 },
     stickyMap: { width: 46 },
-    stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.
     searchBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, paddingVertical: 4, paddingLeft: 14, paddingRight: 4, borderRadius: 8, backgroundColor: '#ffffff', shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 4, borderWidth: 1.5, borderColor: 'transparent' },
-    searchBarOn: { borderColor: '#1e3a8a', shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
+    searchBarOn: { borderColor: martInk(), shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
     searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: '#0f2a3d', fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
     clear: { width: 28, aspectRatio: 1, borderRadius: 8, backgroundColor: '#eef1f6', alignItems: 'center', justifyContent: 'center' },
     shopPage: { backgroundColor: pageBg() },
@@ -1233,8 +1232,8 @@ const styles = themedStyles(() =>
     chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
     mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 20, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
     mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
-    mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
+    mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#dbeafe'), borderWidth: 1.5, borderColor: '#facc15' },
+    mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: martInk() },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     chipTextOn: { color: '#ffffff' },
     // Google Material filter chips: 8dp corners, outlined, the selected one tonal blue with a check.
@@ -1246,7 +1245,7 @@ const styles = themedStyles(() =>
     title: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 17 },
     // The picked part: a tinted card, so it reads as "what you chose", not as one more shop card.
-    partFocus: { gap: 12, padding: 16, borderRadius: 12, backgroundColor: '#5a85ee', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 3 },
+    partFocus: { gap: 12, padding: 16, borderRadius: 12, backgroundColor: martSwap('#5a85ee'), shadowColor: martInk(), shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 3 },
     partFocusHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     partFocusLabel: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: 'rgba(255,255,255,0.85)', letterSpacing: 0.4 },
     partFocusClear: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.22)' },

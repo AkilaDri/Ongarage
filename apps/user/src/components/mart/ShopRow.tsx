@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { DotScroll } from '../home/DotScroll';
 import { GARAGE_COVERS } from '../../constants/home';
 import { Colors, etaMinutes, FONTS, themedStyles, type ShopListing } from '@ongarage/shared';
+import { martInk } from '../../utils/martInk';
 
 // Demo covers: the Home photos stand in until shops have their own; chosen from the shop's id so a shop keeps its picture.
 const coverFor = (id: string) => GARAGE_COVERS[String(((Number(id.replace(/\D/g, '')) || 0) % 9) + 1)];
@@ -133,7 +134,7 @@ const styles = themedStyles(() =>
     seeAll: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },
     choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     choice: { height: 32, paddingHorizontal: 14, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    choiceOn: { backgroundColor: '#1e3a8a' },
+    choiceOn: { backgroundColor: martInk() },
     choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     choiceTextOn: { color: '#ffffff' },
     // The card is Home's garage card (components/home/GarageGrid).
@@ -149,7 +150,7 @@ const styles = themedStyles(() =>
     heart: { position: 'absolute', right: 8, top: 8, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
     heartText: { fontSize: 18, color: '#6b7280' },
     heartOn: { color: '#e5283c' },
-    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: '#1e3a8a' },
+    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: martInk() },
     hintText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     body: { padding: 12, gap: 4 },
     name: { fontSize: 14.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: Colors.textMain },

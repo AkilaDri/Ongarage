@@ -10,6 +10,7 @@ import { SearchBand } from './SearchBand';
 import { DidYouMean } from './DidYouMean';
 import { applyLearnedSearch, logSearch } from '../../utils/searchLog';
 import { shortCategoryName } from './CategoryStrip';
+import { martInk } from '../../utils/martInk';
 
 // The browser draws its own focus ring on text fields; the field's blue border replaces it.
 const NO_FOCUS_RING = { outlineStyle: 'none' } as unknown as TextStyle;
@@ -284,7 +285,7 @@ const styles = themedStyles(() =>
     closeRoundText: { fontSize: 16, fontWeight: '700', color: Colors.textMain },
     fieldInBand: { height: 52, borderWidth: 0, borderRadius: 26 },
     bidChip: { flexShrink: 0, paddingHorizontal: 10, height: 30, borderRadius: 15, borderWidth: 1, borderColor: '#93c5fd', backgroundColor: '#eff6ff', justifyContent: 'center' },
-    bidChipText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#1d4ed8' },
+    bidChipText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: martInk() },
     searchSheet: { flex: 1, marginTop: -24, backgroundColor: Colors.sheetBg, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
     sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     input: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, paddingVertical: 0 },

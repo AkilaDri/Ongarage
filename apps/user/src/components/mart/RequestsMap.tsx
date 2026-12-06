@@ -4,6 +4,7 @@ import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FONTS, getThemeMode,
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { hasIt, kmText, requestStyles } from './SingleRequestCard';
+import { martInk } from '../../utils/martInk';
 
 const PIN_W = 106;
 
@@ -215,13 +216,13 @@ const styles = themedStyles(() => {
     titleSub: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     choices: { gap: 8, paddingRight: 8 },
     choice: { minHeight: 44, maxWidth: 260, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: dark ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
-    choiceOn: { backgroundColor: '#1e3a8a', borderColor: '#facc15' },
+    choiceOn: { backgroundColor: martInk(), borderColor: '#facc15' },
     choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     choiceTextOn: { color: '#ffffff' },
     // The pin is centred on the shop's place.
     pinAnchor: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
     pinFront: { zIndex: 3 },
-    pin: { width: PIN_W - 4, minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, borderRadius: 16, borderWidth: 2, borderColor: '#ffffff', backgroundColor: '#1e3a8a' },
+    pin: { width: PIN_W - 4, minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, borderRadius: 16, borderWidth: 2, borderColor: '#ffffff', backgroundColor: martInk() },
     pinLowest: { backgroundColor: '#15803d' },
     pinOn: { borderColor: '#facc15', borderWidth: 3 },
     pinText: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },

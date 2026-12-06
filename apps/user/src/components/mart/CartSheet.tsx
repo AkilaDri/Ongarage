@@ -5,6 +5,7 @@ import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { elevation1, outline } from '../../utils/material';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
+import { martInk } from '../../utils/martInk';
 
 /**
  * The cart of a request: for each part the shop the owner picked (the cheapest or whichever they like), grouped by shop with what each shop's part is (type, brand, warranty) and
@@ -134,11 +135,11 @@ const styles = themedStyles(() =>
     remove: { fontSize: 15, color: Colors.textMuted },
     how: { flexDirection: 'row', gap: 8 },
     way: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: outline() },
-    wayOn: { backgroundColor: '#1e3a8a', borderColor: '#1e3a8a' },
+    wayOn: { backgroundColor: martInk(), borderColor: martInk() },
     wayText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
     waySub: { fontSize: 11.5, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     wayTextOn: { color: '#ffffff' },
-    confirm: { minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+    confirm: { minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
     confirmText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   })
 );

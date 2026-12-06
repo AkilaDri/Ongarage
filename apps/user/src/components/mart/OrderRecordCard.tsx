@@ -4,6 +4,7 @@ import { Colors, formatDate, FONTS, getThemeMode, LkPlate, money, SwipeCard, the
 import type { MartPurchase } from '../../context/MartContext';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
+import { martInk } from '../../utils/martInk';
 
 /** What happened to an order that ended without the part, in the owner's words, with what it means for their money. */
 const ENDED: Partial<Record<MartPurchase['stage'], { badge: string; text: (p: MartPurchase) => string }>> = {
@@ -121,7 +122,7 @@ export const OrderRecordCard: React.FC<{
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
-    card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     inner: { gap: 10, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     box: { gap: 6, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },

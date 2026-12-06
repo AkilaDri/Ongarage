@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionButton, Colors, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, martShop, money, PriceTagChip, priceTag, ReferralBadge, referralDisclosure, themedStyles, softEdge, softFill, type JobPartsRef, type PartBrief, type ShopOffer } from '@ongarage/shared';
 import { useMart } from '../../context/MartContext';
 import { Sheet } from '../Sheet';
+import { martSwap } from '../../utils/martInk';
 
 /** Reserve an offer: the shop holds the part; collect it from the counter, or have it delivered. Payment is at the counter or the door. */
 export const ReserveSheet: React.FC<{ offer: ShopOffer | null; brief: PartBrief | null; jobRef?: JobPartsRef; onClose: () => void; onReserved: () => void }> = ({ offer, brief, jobRef, onClose, onReserved }) => {
@@ -115,12 +116,12 @@ const styles = themedStyles(() =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 4 },
     option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    optionOn: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    optionOn: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     optionTitle: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
     radioOn: { borderColor: Colors.primary },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.primary },
     note: { gap: 4, padding: 12, borderRadius: 8, backgroundColor: Colors.subtleFill },
-    disclosure: { gap: 6, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    disclosure: { gap: 6, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
   })
 );

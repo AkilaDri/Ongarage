@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, getAppTone, getThemeMode, themedStyles } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import { TOP_BAR } from './topBar';
-import { NAVY, softFill } from './Glass';
+import { navy, softFill } from './Glass';
 
 /** The app's own header blue (the page band and the chips on it); the standard blue when the app sets none. */
 const brandBlue = () => getAppTone().header?.bg ?? '#2563eb';
@@ -39,13 +39,13 @@ export function FilterChips<T extends string>({ items, value, onChange, plain, o
         return (
           <Pressable
             key={c.id}
-            style={[styles.chip, { backgroundColor: dark ? Colors.bgCard : tone.bg, borderColor: dark ? Colors.borderColor : tone.edge }, plain && !dark && { backgroundColor: 'transparent', borderColor: 'transparent' }, !(plain && !dark) && on && styles.chipOn, !(plain && !dark) && on && { borderColor: tone.count }, plain && !dark && styles.plainChip, fit && styles.fitChip, fit && hug && styles.hugChip, blue && onBlue && styles.onBlueChip, blue && onBlue && radius !== undefined && { borderRadius: radius }, blue && onBlue && height !== undefined && { height }, blue && onBlue && on && styles.onBlueOn, onBlue && borderWidth !== undefined && { borderWidth }, onBlue && on && selectedBorderWidth !== undefined && { borderWidth: selectedBorderWidth }, pill && styles.pillChip, pill && { backgroundColor: on ? NAVY : softFill() }]}
+            style={[styles.chip, { backgroundColor: dark ? Colors.bgCard : tone.bg, borderColor: dark ? Colors.borderColor : tone.edge }, plain && !dark && { backgroundColor: 'transparent', borderColor: 'transparent' }, !(plain && !dark) && on && styles.chipOn, !(plain && !dark) && on && { borderColor: tone.count }, plain && !dark && styles.plainChip, fit && styles.fitChip, fit && hug && styles.hugChip, blue && onBlue && styles.onBlueChip, blue && onBlue && radius !== undefined && { borderRadius: radius }, blue && onBlue && height !== undefined && { height }, blue && onBlue && on && styles.onBlueOn, onBlue && borderWidth !== undefined && { borderWidth }, onBlue && on && selectedBorderWidth !== undefined && { borderWidth: selectedBorderWidth }, pill && styles.pillChip, pill && { backgroundColor: on ? navy() : softFill() }]}
             onPress={() => onChange(on ? null : c.id)}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             accessibilityLabel={c.label}
           >
-            {typeof c.icon === 'function' ? c.icon(on, pill ? (on ? '#ffffff' : NAVY) : undefined) : c.icon}
+            {typeof c.icon === 'function' ? c.icon(on, pill ? (on ? '#ffffff' : navy()) : undefined) : c.icon}
             <Text style={[styles.text, { color: dark ? Colors.textMain : tone.text }, blue && onBlue && { color: '#ffffff' }, pill && { color: on ? '#ffffff' : Colors.textMain }]} numberOfLines={scroll ? 1 : undefined}>{c.label}</Text>
             {plain && !dark && on && !onBlue && <View pointerEvents="none" style={[styles.plainLine, { backgroundColor: tone.count }]} />}
             {!!c.count && c.count > 0 && (

@@ -15,13 +15,16 @@ import {
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, CalendarGridIcon, pageHeaderBlue, Colors, FONTS, getThemeMode, Gradient, Pulse, themedStyles } from '@ongarage/shared';
-import { ThemeProvider, useTheme, setAppShape, setAppPalette, setAppTone, setCardCorner } from '@ongarage/shared';
+import { getAppTone, ThemeProvider, useTheme, setAppShape, setAppPalette, setAppTone, setCardCorner } from '@ongarage/shared';
 
 // This app has PickMe's shapes too (big rounded cards, pill buttons and chips, light edges, soft shadows), like the garage app. Set before the first screen is drawn.
 setAppShape('pickme');
 setCardCorner(22);
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
-setAppTone({ header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' });
+const HOME_TONE = { header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' };
+// OnMart is its own place: the same layout in a deep indigo-violet (same darkness as the navy), so the owner feels the change of area.
+const MART_TONE = { header: { bg: '#3b2d8f', title: '#ffffff', sub: '#e4defa' }, navInk: '#1e3a8a', navAccent: '#facc15', navy: '#2b2170', primary: '#3b2d8f' };
+setAppTone(HOME_TONE);
 // The owner app's page is white and its cards are the light grey (the other apps keep grey pages with white cards).
 setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1e3a8a', primaryLight: '#60a5fa' } });
 import { VehiclesProvider, useVehicles } from './context/VehiclesContext';
@@ -230,6 +233,8 @@ function AppShell() {
   });
 
   const [activeTab, setActiveTab] = useState<TabId>('home');
+  // Set before the tree draws, so every colour read below already sees this area's tone.
+  setAppTone(activeTab === 'mart' ? MART_TONE : HOME_TONE);
   // Changing tab brings the new page in: the sheet fades up and rises a little.
   // Swiping the page sideways changes the tab, in the order of the bottom bar (left = the next tab, right = the one before). OnMart keeps its own sideways
   // gestures (swipe a request to the wall, its own bar), and anything that scrolls sideways or can be swiped open (SwipeCard) takes its own drags first.
@@ -266,6 +271,8 @@ function AppShell() {
   const switching = useRef(false);
   const switchTab = (next: TabId) => {
     if (next === activeTab || switching.current) return;
+    // Only entering OnMart gets the brand veil; every other switch is instant.
+    if (next !== 'mart') { setActiveTab(next); return; }
     switching.current = true;
     const native = Platform.OS !== 'web';
     Animated.parallel([
@@ -284,6 +291,7 @@ function AppShell() {
   useEffect(() => {
     if (lastTab.current === activeTab) return;
     lastTab.current = activeTab;
+    if (activeTab !== 'mart') { pageAnim.setValue(1); dimAnim.setValue(1); return; }
     pageAnim.setValue(0);
     dimAnim.setValue(1);
     Animated.timing(pageAnim, { toValue: 1, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
@@ -763,7 +771,7 @@ function AppShell() {
         }}
       />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fadeColor, opacity: fade }]} />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.brandVeil, { opacity: veil }]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.brandVeil, { opacity: veil, backgroundColor: MART_TONE.header.bg }]}>
         <Animated.View style={{ alignItems: 'center', opacity: logoGrow.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ scale: logoGrow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }] }}>
           <OnGarageLogo width={190} height={62} optical />
           {/* The line under the logo stays on one line on every screen: its size follows the width (about 0.6 of its size per letter). */}
@@ -837,7 +845,7 @@ const styles = themedStyles(() => StyleSheet.create({
   // Sticky banners on Home (outside the sheet so they don't move when sheet expands)
   // Starts 4px above the container (over only the last strip of the header, so the buildings stay visible) and runs down over the sheet's top; a plain rectangle, no corners.
     // The page colour behind the banners, from exactly where the header ends (the container itself overlaps the header by 18).
-  cornerFill: { position: 'absolute', left: 0, right: 0, top: 0, height: 32, backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : '#1e3a8a' },
+  cornerFill: { position: 'absolute', left: 0, right: 0, top: 0, height: 32, backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : getAppTone().header?.bg ?? '#1e3a8a' },
   sheetBack: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: pageBg() },
   skyShade: { position: 'absolute', left: 0, right: 0, top: 16, height: 262, overflow: 'hidden' },
   stickyBannersContainer: { marginTop: -18, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 12, zIndex: 1, backgroundColor: 'transparent' },

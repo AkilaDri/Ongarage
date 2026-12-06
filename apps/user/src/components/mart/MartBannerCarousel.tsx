@@ -3,9 +3,10 @@ import { getThemeMode } from '@ongarage/shared';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, Gradient, themedStyles, type MartBanner } from '@ongarage/shared';
+import { martInk, martSwap } from '../../utils/martInk';
 
 const GAP = 10;
-const BLUE_STOPS = [{ offset: '0', color: '#1e3a8a' }, { offset: '1', color: '#1e3a8a' }];
+const blueStops = () => [{ offset: '0', color: martInk() }, { offset: '1', color: martInk() }];
 
 /** Paid banners from shops that page sideways (dots show the others); every one is labelled as an ad. */
 export const MartBannerCarousel: React.FC<{ banners: MartBanner[]; onOpen: (b: MartBanner) => void }> = ({ banners, onOpen }) => {
@@ -48,7 +49,7 @@ export const MartBannerCarousel: React.FC<{ banners: MartBanner[]; onOpen: (b: M
             <Pressable key={b.id} onPress={() => onOpen(b)} accessibilityLabel={`Promo ${b.title}`}>
               {/* The shape of Home's offer banner: one blue card, a yellow tag, the offer, and a white button beside it. */}
               <View style={[styles.banner, { width: cardW }]}>
-                <Gradient stops={BLUE_STOPS} />
+                <Gradient stops={blueStops()} />
                 <Text style={styles.emoji}>{b.emoji}</Text>
                 <View style={styles.line}>
                   <View style={styles.copy}>
@@ -84,16 +85,16 @@ export const MartBannerCarousel: React.FC<{ banners: MartBanner[]; onOpen: (b: M
 const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 8 },
-    banner: { minHeight: 150, borderRadius: 20, padding: 20, overflow: 'hidden', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+    banner: { minHeight: 150, borderRadius: 20, padding: 20, overflow: 'hidden', justifyContent: 'center', backgroundColor: martInk() },
     emoji: { position: 'absolute', right: -8, bottom: -18, fontSize: 104, opacity: 0.12 },
     line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     copy: { flex: 1 },
     adPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, backgroundColor: '#facc15' },
     adText: { fontSize: 12, fontWeight: '800', color: '#111827' },
     title: { marginTop: 8, fontSize: 20, lineHeight: 27, fontFamily: FONTS.bodyBold, color: '#ffffff' },
-    subtitle: { marginTop: 4, fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: '#dbeafe' },
+    subtitle: { marginTop: 4, fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: martSwap('#dbeafe') },
     cta: { flexShrink: 0, maxWidth: '40%', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, backgroundColor: '#ffffff' },
-    ctaText: { fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#1e3a8a', textAlign: 'center' },
+    ctaText: { fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: martInk(), textAlign: 'center' },
     dots: { flexDirection: 'row', justifyContent: 'center', gap: 5 },
     dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder },
     dotOn: { width: 16, backgroundColor: Colors.primary },

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { Colors, getThemeMode, themedStyles } from '../theme/colors';
+import { Colors, getAppTone, getThemeMode, themedStyles } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import { Gradient, GRADIENTS } from './Visuals';
 
@@ -29,6 +29,8 @@ export const softFill = () => (getThemeMode() === 'dark' ? Colors.subtleFill : C
 
 /** The navy used for active tab pills and the strongest accents (same as the owner app). */
 export const NAVY = '#162b63';
+/** The strong accent for the area the app is in (an app may tint it per area, see `setAppTone`); the navy otherwise. */
+export const navy = () => getAppTone().navy ?? NAVY;
 
 /** The sky-blue band at the top of every app; the screen below overlaps it with rounded corners. */
 export const headerBand = () => {

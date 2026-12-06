@@ -4,8 +4,9 @@ import Svg, { Path } from 'react-native-svg';
 import { Colors, FONTS, themedStyles, type PartCategoryOption } from '@ongarage/shared';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { Sheet } from '../Sheet';
+import { martInk } from '../../utils/martInk';
 
-const BLUE = '#1e3a8a';
+const BLUE = () => martInk();
 
 type TileProps = { c: PartCategoryOption; vehicleType: string; cell: number; onPress: () => void };
 
@@ -40,7 +41,7 @@ export const PartTiles: React.FC<{ /** The active vehicle's part categories. */ 
   const arrow = (dir: -1 | 1) => (
     <Pressable style={[st.arrow, dir === 1 ? st.arrowRight : st.arrowLeft, { top: cell - 12 }]} onPress={() => scroller.current?.scrollTo({ x: Math.max(0, x + dir * step), animated: true })} hitSlop={8} accessibilityLabel={dir === 1 ? 'More parts' : 'Earlier parts'}>
       <Svg width={26} height={26} viewBox="0 0 24 24">
-        <Path d={dir === 1 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} stroke={BLUE} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={dir === 1 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} stroke={BLUE()} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
     </Pressable>
   );
@@ -92,8 +93,8 @@ const st = themedStyles(() =>
   StyleSheet.create({
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
     title: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    seeAll: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: BLUE },
-    seeAllArrow: { color: BLUE, fontSize: 18 },
+    seeAll: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: BLUE() },
+    seeAllArrow: { color: BLUE(), fontSize: 18 },
     strip: { gap: 14, paddingRight: 8 },
     column: { gap: 14 },
     card: { alignItems: 'center', justifyContent: 'center', padding: 4, borderRadius: 16, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#f3f4f6', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 6, elevation: 2 },

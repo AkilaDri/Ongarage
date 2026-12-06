@@ -4,6 +4,7 @@ import { DotScroll } from './DotScroll';
 import { Colors, etaMinutes, FONTS, themedStyles, type Garage } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
+import { martInk } from '../../utils/martInk';
 
 export type GridChip = { id: string; label: string };
 
@@ -124,7 +125,7 @@ const styles = themedStyles(() =>
     seeAll: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },
     chips: { flexDirection: 'row', gap: 8 },
     chip: { height: 32, paddingHorizontal: 14, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    chipOn: { backgroundColor: '#1e3a8a' },
+    chipOn: { backgroundColor: martInk() },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipTextOn: { color: '#ffffff' },
     row: { gap: 12, paddingRight: 8 },
@@ -135,7 +136,7 @@ const styles = themedStyles(() =>
     adTag: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#f59e0b' },
     adTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#111827' },
     heart: { position: 'absolute', right: 8, top: 8, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
-    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: '#1e3a8a' },
+    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: martInk() },
     hintText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     heartText: { fontSize: 18, color: Colors.textMuted },
     heartOn: { color: '#e5283c' },

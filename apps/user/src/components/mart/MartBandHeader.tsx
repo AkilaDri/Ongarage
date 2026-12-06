@@ -2,7 +2,6 @@ import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SegmentTabs, pageHeaderBlue, themedStyles } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
-import { OnMartLogo } from './OnMartLogo';
 import { pageBg } from '../../utils/material';
 
 /** Space that opens above the page's tabs as the vehicle row folds, so the pinned tabs do not touch the sections' line. */
@@ -36,12 +35,6 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
   return (
     <>
     <View style={styles.band}>
-      {/* As on Home: the logo at the top right, over everything. It folds away with the vehicle row. */}
-      <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: fold.interpolate({ inputRange: [0, 1], outputRange: [MART_LOGO_ROW, 0] }) }}>
-        <View style={styles.logoRow}>
-          <OnMartLogo />
-        </View>
-      </Animated.View>
       {sections}
       {!noVehicle && (
         <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? fold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>

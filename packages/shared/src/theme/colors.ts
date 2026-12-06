@@ -91,7 +91,7 @@ export const setAppPalette = (o: Partial<Record<ThemeMode, Partial<Palette>>>) =
 };
 
 export const Colors: Palette = new Proxy({} as Palette, {
-  get: (_, key) => overrides[current]?.[key as keyof Palette] ?? PALETTES[current][key as keyof Palette],
+  get: (_, key) => (key === 'primary' && current === 'light' && appTone.primary) || (overrides[current]?.[key as keyof Palette] ?? PALETTES[current][key as keyof Palette]),
 });
 
 /**
@@ -207,10 +207,11 @@ const reshapePickMe = <T extends object>(sheet: T): T => {
 
 // Lazily builds a style sheet per theme and serves whichever matches the active one (its text sizes set the Facebook way).
 export function themedStyles<T extends object>(factory: () => T): T {
-  const cache: Partial<Record<ThemeMode, T>> = {};
+  // One sheet per theme and per header tone, so an app that changes its tone by area (OnMart's own colour) gets its colours redrawn.
+  const cache: Record<string, T> = {};
   return new Proxy({} as T, {
     get: (_, key) => {
-      const sheet = (cache[current] ??= shape === 'pickme' ? reshapePickMe(scaleFonts(factory())) : scaleFonts(factory()));
+      const sheet = (cache[`${current}|${appTone.header?.bg ?? ''}`] ??= shape === 'pickme' ? reshapePickMe(scaleFonts(factory())) : scaleFonts(factory()));
       return sheet[key as keyof T];
     },
   });
@@ -226,6 +227,10 @@ export type AppTone = {
   /** The bottom tabs: the active icon's body and its small details. */
   navInk?: string;
   navAccent?: string;
+  /** The strongest accent (the open pill chip); the shared navy when not set. */
+  navy?: string;
+  /** Replaces the palette's `primary` (the app's strong blue) in the light theme. */
+  primary?: string;
 };
 let appTone: AppTone = {};
 export const setAppTone = (t: AppTone) => {

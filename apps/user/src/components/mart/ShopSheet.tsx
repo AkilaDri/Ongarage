@@ -12,11 +12,12 @@ import { RatingSummary, ReviewCard, ReviewsSection, type ReviewView } from '../R
 import { styles } from '../GarageReviewsSheet';
 import { CATEGORIES, categoryOf } from './stockCategories';
 import { StockSearchSheet } from './StockSearchSheet';
+import { martInk } from '../../utils/martInk';
 
-const AVATAR_COLORS = ['#1e3a8a', '#0e9f6e', '#e5483d', '#8b5cf6', '#f59e0b', '#0891b2', '#db2777'];
+const avatarColors = () => [martInk(), '#0e9f6e', '#e5483d', '#8b5cf6', '#f59e0b', '#0891b2', '#db2777'];
 const DAY = 86400000;
 const hash = (id: string) => [...id].reduce((n, ch) => n + ch.charCodeAt(0), 0);
-const avatarColor = (id: string) => AVATAR_COLORS[hash(id) % AVATAR_COLORS.length];
+const avatarColor = (id: string) => avatarColors()[hash(id) % 7];
 const initialsOf = (name: string) => (name.match(/[A-Za-z0-9]+/g) ?? [name]).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '🔩';
 const offerEnds = (days: number) => (days <= 1 ? 'අද දක්වා' : `තව දින ${days}ක් ඉතිරියි`);
 
@@ -180,7 +181,7 @@ export const ShopSheet: React.FC<{
             <View style={[styles.placeActionCircle, a.primary && styles.placeActionPrimary, a.on && styles.placeActionOn]}>
               <Text style={[styles.placeActionIcon, a.primary && { color: '#ffffff' }, a.on && { color: '#e5483d' }]}>{a.icon}</Text>
             </View>
-            <Text style={[styles.placeActionLabel, a.primary && { color: '#1e3a8a' }]}>{a.label}</Text>
+            <Text style={[styles.placeActionLabel, a.primary && { color: martInk() }]}>{a.label}</Text>
           </Pressable>
         ))}
       </ScrollView>

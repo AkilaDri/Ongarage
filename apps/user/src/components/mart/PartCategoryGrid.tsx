@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles, type PartCategoryOption } from '@ongarage/shared';
+import { martInk } from '../../utils/martInk';
 
 /**
  * The part category pictures, by category id. These are stand-ins (the app's service category icons) until the real part pictures arrive: put the file in
@@ -113,6 +114,6 @@ const styles = themedStyles(() =>
     labelOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
     more: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
     fewer: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
-    fewerText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    fewerText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
   })
 );

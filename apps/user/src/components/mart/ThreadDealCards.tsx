@@ -6,6 +6,7 @@ import { useMart, type MartPurchase, type PurchaseStage } from '../../context/Ma
 import { CounterSheet } from './CounterSheet';
 import { Sheet } from '../Sheet';
 import { elevation1, outline } from '../../utils/material';
+import { martInk, martSwap } from '../../utils/martInk';
 
 const PICKUP_STEPS: { id: PurchaseStage; label: string }[] = [
   { id: 'reserved', label: 'වෙන් කළා' },
@@ -212,7 +213,7 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
   );
 };
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : martInk());
 
 const styles = themedStyles(() =>
   StyleSheet.create({
@@ -237,7 +238,7 @@ const styles = themedStyles(() =>
     // In a column: full width, its own height (flex: 1 would share a height it does not have).
     offerBtn: { flex: 0, minHeight: 44, borderRadius: 22 },
     btn: { flex: 1, minHeight: 40, paddingHorizontal: 8, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-    part: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    part: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff'), borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe') },
     partText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     yes: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.3)' : '#ceead6' },
     yesText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },

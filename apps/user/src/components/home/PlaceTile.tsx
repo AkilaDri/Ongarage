@@ -4,6 +4,7 @@ import { Colors, directionsUrl, effectiveState, effectiveStock, FONTS, freePlugs
 import { usePlaceCommunity } from '../../context/PlaceCommunityContext';
 import { cardGlow, outline } from '../../utils/material';
 import { AMENITY_ICON, AMENITY_LABEL, BRAND_BADGE } from '../../constants/places';
+import { martInk } from '../../utils/martInk';
 
 const STOCK_TEXT = { available: 'ඇත', low: 'අඩුයි', out: 'අවසන්' } as const;
 const QUEUE_TEXT = { none: 'නැහැ', short: 'කෙටියි', long: 'දිගයි' } as const;
@@ -123,7 +124,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     tile: { padding: 14, borderRadius: 14, gap: 10, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...cardGlow() },
-    tilePicked: { borderColor: '#1e3a8a', borderWidth: 2 },
+    tilePicked: { borderColor: martInk(), borderWidth: 2 },
     top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     badge: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
     badgeText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#ffffff', letterSpacing: 0.3 },
@@ -157,7 +158,7 @@ const styles = themedStyles(() =>
     amenity: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     actions: { flexDirection: 'row', gap: 8 },
     action: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.08)' : '#f0f0f0' },
-    actionMain: { backgroundColor: '#1e3a8a' },
+    actionMain: { backgroundColor: martInk() },
     actionText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     actionMainText: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   })

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /**
  * In every chat with a parts shop (opened from its profile, or from one of its answers): the decision chip to ask this shop for a part. It goes to OnMart's request form with
@@ -15,8 +16,8 @@ export const ChatAskShopChip: React.FC<{ onPress: () => void }> = ({ onPress }) 
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     icon: { fontSize: 15 },
-    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
   })
 );

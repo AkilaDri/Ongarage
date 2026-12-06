@@ -5,11 +5,12 @@ import { Colors, countdown, directionsUrl, FONTS, getThemeMode, LkPlate, martSho
 import type { MartPurchase, PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { requestStyles } from './SingleRequestCard';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /** The shop's chat, drawn as a speech bubble so it is not taken for a phone call. */
 export const ChatBubbleButton: React.FC<{ onPress: () => void; label: string }> = ({ onPress, label }) => (
   <Pressable style={styles.chat} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={getThemeMode() === 'dark' ? '#8db1ff' : martInk()} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M21 11.5a8.4 8.4 0 01-12.2 7.5L3 21l2-5.3A8.4 8.4 0 1121 11.5z" />
       <Path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" strokeWidth={2.6} />
     </Svg>
@@ -200,10 +201,10 @@ export const OrderPickupCard: React.FC<{
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
-    card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     inner: { gap: 12, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     attention: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     attentionBad: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     attentionText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#b45309' },

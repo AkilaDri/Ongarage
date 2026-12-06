@@ -1,13 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { homeTopStyles as hs } from '../home/HomeTop';
+import { martSwap } from '../../utils/martInk';
 
 /** OnMart's two actions, drawn as Home's action card (the same card, rows and discs): ask for a part first, then the rare-part wall. */
 export const MartActions: React.FC<{ onAsk: () => void; onWall: () => void }> = ({ onAsk, onWall }) => (
-  <View style={hs.card}>
-    <Pressable style={({ pressed }) => [hs.jobBtn, pressed && hs.pressed]} onPress={onAsk} accessibilityLabel="Ask for a part">
-      <View style={hs.jobCircle}>
-        <Text style={hs.jobCircleText}>+</Text>
+  <View style={[hs.card, { shadowColor: martSwap('#2563eb') }]}>
+    <Pressable style={({ pressed }) => [hs.jobBtn, { backgroundColor: martSwap('#eff6ff') }, pressed && hs.pressed]} onPress={onAsk} accessibilityLabel="Ask for a part">
+      <View style={[hs.jobCircle, { backgroundColor: martSwap('#dbeafe'), borderColor: martSwap('#bfdbfe') }]}>
+        <Text style={[hs.jobCircleText, { color: martSwap('#2563eb') }]}>+</Text>
       </View>
       <View style={hs.rowText}>
         <Text style={hs.btnTitle} numberOfLines={1}>Part <Text style={hs.sinhala}>එකක් ඕනෙද?</Text></Text>

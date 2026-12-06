@@ -5,6 +5,7 @@ import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
 import { Sheet } from '../Sheet';
 import { useWall } from '../../context/WallContext';
 import { onOpenFeedRecord } from '../../utils/feedRecord';
+import { martInk, martSwap } from '../../utils/martInk';
 
 type Kind = 'liked' | 'commented' | 'shared' | 'messaged' | 'saved';
 const KINDS: { id: Kind; label: string; icon: string; empty: string }[] = [
@@ -81,13 +82,13 @@ export const FeedRecordSheet: React.FC = () => {
   );
 };
 
-const blue = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a');
+const blue = () => (getThemeMode() === 'dark' ? '#8db1ff' : martInk());
 
 const styles = themedStyles(() =>
   StyleSheet.create({
     tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     tab: { paddingHorizontal: 12, height: 34, borderRadius: 17, justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#eff6ff' },
+    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : martSwap('#eff6ff') },
     tabText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     tabTextOn: { color: blue() },
     empty: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, paddingVertical: 20, textAlign: 'center' },

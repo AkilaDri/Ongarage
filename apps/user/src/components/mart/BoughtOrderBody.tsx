@@ -7,6 +7,7 @@ import { outline } from '../../utils/material';
 import { TxnTag } from '../TxnTag';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
+import { martInk } from '../../utils/martInk';
 
 /** A bought part as a finished record, with the completed job report's order and spacing: who and when, what and for how much, then the bill, the cover and the rating. */
 export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean; onChat: () => void }> = ({ order: p, canReturn, onChat }) => {
@@ -103,7 +104,7 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
-    card: { gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: dark ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: dark ? Colors.bgCard : '#ffffff', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     avatar: { width: 44, height: 44, borderRadius: 22 },
     flex1: { flex: 1 },

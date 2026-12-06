@@ -10,6 +10,7 @@ import { TxnTag } from '../TxnTag';
 import { BoughtOrderBody } from './BoughtOrderBody';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
+import { martInk } from '../../utils/martInk';
 
 const PICKUP: { id: PurchaseStage; label: string }[] = [
   { id: 'reserved', label: 'වෙළඳසැල සූදානම් කරයි' },
@@ -172,7 +173,7 @@ const styles = themedStyles(() => {
     barDone: { backgroundColor: '#059669' },
     barNow: { backgroundColor: '#d97706' },
     stepNow: { fontFamily: FONTS.bodyBold, color: '#b45309' },
-    card: { alignItems: 'stretch', gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { alignItems: 'stretch', gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     actions: { flexDirection: 'row', gap: 8 },
     ref: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     fail: { fontSize: 13.5, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },

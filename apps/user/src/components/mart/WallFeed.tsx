@@ -1,4 +1,4 @@
-import { NAVY, OnChatIcon } from '@ongarage/shared';
+import { navy, OnChatIcon } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
@@ -8,6 +8,7 @@ import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, 
 import { useWall, type WallPost } from '../../context/WallContext';
 import { useNotice } from '../../context/NoticeContext';
 import { useChat } from '../../context/ChatContext';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
 export type FeedPost = WallPost & {
@@ -255,7 +256,7 @@ export const WallFilters: React.FC<{ category: string; onChange: (id: string) =>
     {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
       const on = category === c.id;
       return (
-        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? NAVY : softFill() }]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
+        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
           <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>
             {c.icon} {c.name}
           </Text>
@@ -317,14 +318,14 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     compose: { flexDirection: 'row', alignItems: 'center' },
-    addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
-    addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff'), borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe') },
+    addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
+    addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     scope: { flexDirection: 'row', borderRadius: 8, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     scopeTab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-    scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     composePhoto: { fontSize: 20 },
     composeBox: { flex: 1, height: 46, borderRadius: 23, paddingLeft: 16, paddingRight: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     composeText: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

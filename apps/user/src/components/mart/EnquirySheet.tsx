@@ -16,6 +16,7 @@ import { PartBuddy } from './PartBuddy';
 import { flyTo } from '../../utils/fly';
 import { PartCategoryGrid } from './PartCategoryGrid';
 import { Toast } from '../Toast';
+import { martInk, martSwap } from '../../utils/martInk';
 
 export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string | string[]; /** The other parts of a several-parts request being edited, and its name. */ more?: PartBrief[]; batchTitle?: string };
 
@@ -400,7 +401,7 @@ const styles = themedStyles(() =>
     eyebrow: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? Colors.textMuted : '#475569' },
     strong: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     help: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
-    link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     input: { minHeight: 48, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular },
     onText: { color: '#ffffff' },
     remove: { minWidth: 36, minHeight: 36, justifyContent: 'center', alignItems: 'flex-start' },
@@ -408,18 +409,18 @@ const styles = themedStyles(() =>
     qtySign: { fontSize: 20, color: Colors.textMain },
     qty: { minWidth: 24, textAlign: 'center', fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     choice: { width: '48.5%', flexGrow: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
-    choiceOn: { borderColor: '#1d4ed8', backgroundColor: '#1d4ed8' },
+    choiceOn: { borderColor: martInk(), backgroundColor: martInk() },
     choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     map: { height: 140, borderRadius: 12, overflow: 'hidden' },
     pin: { position: 'absolute', width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },
     pinText: { fontSize: 12 },
     me: { position: 'absolute', width: 16, height: 16, borderRadius: 8, backgroundColor: '#1a73e8', borderWidth: 3, borderColor: '#ffffff' },
     quick: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
-    quickOn: { backgroundColor: '#1d4ed8', borderColor: '#1d4ed8' },
+    quickOn: { backgroundColor: martInk(), borderColor: martInk() },
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     big: { fontSize: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
     option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
-    optionOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    optionOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     error: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
   })
 );

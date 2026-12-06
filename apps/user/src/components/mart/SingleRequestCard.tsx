@@ -10,6 +10,7 @@ import { Sheet } from '../Sheet';
 import { ShopSheet } from './ShopSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /** A request's own two icons: all its prices as rows, and the shops that sent them on the map. */
 export const OfferViewButtons: React.FC<{ rows?: boolean; onToggleRows: () => void; onOpenMap: () => void }> = ({ rows, onToggleRows, onOpenMap }) => {
@@ -482,7 +483,7 @@ export const requestStyles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
     flex1: { flex: 1 },
-    card: { gap: 12, paddingVertical: 16, paddingHorizontal: 8, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { gap: 12, paddingVertical: 16, paddingHorizontal: 8, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     // The Bids job block (BidsScreen jobBox / jobSep); the margins cancel the list's own side padding and gap.
     post: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, marginHorizontal: -6, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
     postSep: { borderTopWidth: 6, borderTopColor: dark ? '#0b1220' : '#e5e7eb', marginTop: -12 },
@@ -504,10 +505,10 @@ export const requestStyles = themedStyles(() => {
     waitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 12 },
     waitDot: { marginTop: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.warning },
     muted: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    offer: { borderRadius: 22, borderWidth: 1, borderColor: dark ? '#2a3b5c' : '#dbeafe', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: dark ? 0.6 : 0.2, shadowRadius: 18, elevation: 8 },
+    offer: { borderRadius: 22, borderWidth: 1, borderColor: dark ? '#2a3b5c' : martSwap('#dbeafe'), backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 8 }, shadowOpacity: dark ? 0.6 : 0.2, shadowRadius: 18, elevation: 8 },
     offerLowest: { borderColor: dark ? 'rgba(16, 185, 129, 0.4)' : '#a7f3d0', backgroundColor: dark ? 'rgba(16, 185, 129, 0.08)' : '#f4fcf8' },
     who: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 6 },
-    avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+    avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
     avatarText: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#ffffff' },
     shopName: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     rating: { fontSize: 12, lineHeight: 16, fontFamily: FONTS.bodyMedium, color: Colors.textMain, marginTop: 1 },
@@ -527,20 +528,20 @@ export const requestStyles = themedStyles(() => {
     actions: { flexDirection: 'row', gap: 8, marginHorizontal: 8, marginTop: 10, marginBottom: 12 },
     action: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: dark ? '#18233a' : '#ffffff' },
     actionText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: dark ? Colors.textMain : '#475569' },
-    actionMain: { flex: 1.2, borderRadius: 22, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : '#dbeafe' },
+    actionMain: { flex: 1.2, borderRadius: 22, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : martSwap('#dbeafe') },
     actionLowest: { backgroundColor: dark ? 'rgba(16, 185, 129, 0.2)' : '#bbf7d0' },
     actionDone: { backgroundColor: dark ? 'rgba(253, 214, 99, 0.2)' : '#fde68a' },
-    actionMainText: { color: dark ? Colors.textMain : '#1e3a8a' },
+    actionMainText: { color: dark ? Colors.textMain : martInk() },
     // On an offer card only the accept action is a button; the others are blue links with the same 44px tap height.
     linkAction: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
-    linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: dark ? '#8db1ff' : '#1e3a8a' },
+    linkActionText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: dark ? '#8db1ff' : martInk() },
     cartNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: -10, marginBottom: 4, paddingHorizontal: 16 },
     cartNoteText: { flexShrink: 1, fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     cartNoteRemove: { height: 44, justifyContent: 'center' },
-    acceptOnly: { borderWidth: 0, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : '#bfdbfe' },
+    acceptOnly: { borderWidth: 0, backgroundColor: dark ? 'rgba(141, 177, 255, 0.2)' : martSwap('#bfdbfe') },
     none: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill },
     noneTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    cartBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: '#1e3a8a', borderWidth: 1.5, borderColor: '#facc15' },
+    cartBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: martInk(), borderWidth: 1.5, borderColor: '#facc15' },
     cartTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     cartTime: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#fde68a' },
     cartGo: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
@@ -567,11 +568,11 @@ export const requestStyles = themedStyles(() => {
     askRest: { minHeight: 44, justifyContent: 'center' },
     heldRow: { gap: 4, paddingTop: 4 },
     heldButtons: { flexDirection: 'row', gap: 8 },
-    mix: { gap: 4, padding: 14, borderRadius: 22, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: dark ? 'rgba(141, 177, 255, 0.12)' : '#eff6ff' },
+    mix: { gap: 4, padding: 14, borderRadius: 22, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: dark ? 'rgba(141, 177, 255, 0.12)' : martSwap('#eff6ff') },
     code: { alignItems: 'center', gap: 8 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: dark ? '#2a3b5c' : '#dbeafe', backgroundColor: Colors.bgCard },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: dark ? '#2a3b5c' : martSwap('#dbeafe'), backgroundColor: Colors.bgCard },
     rowTitle: { fontSize: 14.5, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    rowPrice: { minHeight: 48, minWidth: 108, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 24, backgroundColor: '#1e3a8a' },
+    rowPrice: { minHeight: 48, minWidth: 108, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 24, backgroundColor: martInk() },
     rowPriceLowest: { backgroundColor: '#15803d' },
     rowPriceAdded: { backgroundColor: dark ? 'rgba(253, 214, 99, 0.2)' : '#fde68a' },
     rowPriceText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },

@@ -13,6 +13,7 @@ import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
 import { hasIt, kmText, OfferRow, requestStyles, rowTerms } from './SingleRequestCard';
+import { martInk } from '../../utils/martInk';
 
 const MAP_H = 150;
 const rowsOf = (items: MartEnquiry[]) => [...items].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -475,7 +476,7 @@ const styles = themedStyles(() => {
     pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
     pricePinBest: { backgroundColor: Colors.success },
     pricePinText: { fontSize: 10.5, fontWeight: '800', color: '#fff' },
-    card: { gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     cardTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     wall: { gap: 8 },
     input: { minHeight: 72, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, textAlignVertical: 'top' },
@@ -489,7 +490,7 @@ const styles = themedStyles(() => {
     cancel: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
     cancelText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
     footerButtons: { gap: 8 },
-    cartBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: '#1e3a8a', borderWidth: 1.5, borderColor: '#facc15' },
+    cartBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: martInk(), borderWidth: 1.5, borderColor: '#facc15' },
     cartTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     cartTime: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#fde68a' },
     cartGo: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
