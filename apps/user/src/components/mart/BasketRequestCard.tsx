@@ -5,6 +5,7 @@ import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
+import { martInk, martSwap } from '../../utils/martInk';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
@@ -328,7 +329,7 @@ export const BasketRequestCard: React.FC<{
         </View>
         {isPending && (
           <View style={styles.waitingBadge} accessibilityLabel="Time left for offers">
-            <Text style={styles.waitingBadgeText}>⏱️ {countdown(left)}</Text>
+            <Text style={styles.waitingBadgeText}>⏱️ {left >= 86400000 ? timeLeft(left) : countdown(left)}</Text>
           </View>
         )}
         {isExpired && (
@@ -434,7 +435,7 @@ export const BasketRequestCard: React.FC<{
       {isOpen && unfound.length > 0 && (
         <View style={styles.none}>
           <Text style={styles.noneTitle}>නැති කොටස් {unfound.length} · {unfound.map((m) => m.enquiry.briefs[0].name).join(', ')}</Text>
-          {ranged.length > 0 && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
+          {ranged.some((m) => m.enquiry.ring !== 'nationwide') && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
           {wallable.length > 0 && <ActionButton label={`නැති කොටස් ${wallable.length} On Feed එකට`} icon="📣" variant="ghost" compact onPress={() => wallable.forEach((m) => postToWall(m.enquiry.id))} />}
         </View>
       )}
@@ -538,7 +539,7 @@ export const BasketRequestCard: React.FC<{
             {openItems.map((m) => {
               const on = drop.includes(m.enquiry.id);
               return (
-                <Pressable key={m.enquiry.id} style={styles.shopRow} onPress={() => setDrop((d) => (on ? d.filter((x) => x !== m.enquiry.id) : [...d, m.enquiry.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Cancel part ${m.enquiry.briefs[0].name}`}>
+                <Pressable key={m.enquiry.id} style={[styles.shopRow, on && { backgroundColor: martSwap('#e0edff'), borderRadius: 12 }]} onPress={() => setDrop((d) => (on ? d.filter((x) => x !== m.enquiry.id) : [...d, m.enquiry.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Cancel part ${m.enquiry.briefs[0].name}`}>
                   <Text style={styles.rowName}>{on ? '☑' : '☐'}</Text>
                   <Text style={[styles.rowName, styles.flex1]}>{m.enquiry.briefs[0].name}</Text>
                   <Text style={styles.muted}>×{m.enquiry.briefs[0].qty}</Text>
@@ -546,7 +547,7 @@ export const BasketRequestCard: React.FC<{
               );
             })}
             <Pressable onPress={() => setDrop(drop.length === openIds.length ? [] : openIds)} hitSlop={8} accessibilityLabel="Select all parts">
-              <Text style={styles.cancelText}>{drop.length === openIds.length ? 'තේරීම් ඉවත් කරන්න' : 'සියල්ල තෝරන්න'}</Text>
+              <Text style={[styles.cancelText, { color: martInk() }]}>{drop.length === openIds.length ? 'තේරීම් ඉවත් කරන්න' : 'සියල්ල තෝරන්න'}</Text>
             </Pressable>
           </>
         )}

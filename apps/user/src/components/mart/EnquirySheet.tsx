@@ -50,7 +50,7 @@ const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.label ?? 
 
 /** A vehicle that is not one of the owner's own (a friend's or family member's): only what a shop needs to find the part: type, brand, model and year. */
 type OtherCar = { type: string; make: string; model: string; year: string };
-const EMPTY_OTHER: OtherCar = { type: 'Sedan', make: '', model: '', year: '' };
+const EMPTY_OTHER: OtherCar = { type: '', make: '', model: '', year: '' };
 
 /**
  * Ask OnMart shops for a part, in the shape of the Ongarage quote request: which vehicle and kind of part, its details, the kind wanted and from where,
@@ -137,11 +137,11 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   // Going to the feed and nowhere else: the title and the last button say so.
   const toFeed = !direct && audience === 'wall';
   // A photo alone is enough: many owners do not know a part's name.
-  const filled = (b: PartBrief) => b.name.trim().length > 0 || !!b.photos?.length;
+  const filled = (b: PartBrief) => b.name.trim().length > 0 || !!b.photos?.length || !!b.voiceNotes?.length;
   const named = (b: PartBrief): PartBrief => ({ ...b, name: b.name.trim() || UNKNOWN_PART, vehicle });
   const total = cards.length;
   const firstEmpty = cards.findIndex((b) => !filled(b));
-  const vehicleOk = !other || (other.make.trim().length > 0 && other.model.trim().length > 0 && other.year.length === 4);
+  const vehicleOk = !other || (other.type !== '' && other.make.trim().length > 0 && other.model.trim().length > 0 && other.year.length === 4);
   const valid = firstEmpty < 0 && vehicleOk;
   const current = cards[Math.min(openIdx, cards.length - 1)];
   const setCard = (i: number, change: Partial<PartBrief>) => setCards((cs) => cs.map((b, j) => (j === i ? { ...b, ...change } : b)));
@@ -230,8 +230,8 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
 
   // Each step asks for only what it needs; the others are optional or have a default.
   const stepNeeds: Record<Step, { ok: boolean; missing: string }> = {
-    vehicle: { ok: vehicleOk, missing: 'වාහනයේ brand, model සහ වර්ෂය දෙන්න' },
-    part: { ok: filled(current), missing: 'නමක් හෝ ඡායාරූපයක් දෙන්න' },
+    vehicle: { ok: vehicleOk, missing: 'වාහන විස්තර දෙන්න' },
+    part: { ok: filled(current), missing: 'කොටසක් දෙන්න' },
     details: { ok: true, missing: '' },
     who: { ok: true, missing: '' },
     summary: { ok: valid, missing: '' },
@@ -247,7 +247,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   };
   const footer =
     step === 'summary' ? (
-      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
+      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
     ) : (
       <FlowButton label={need.ok ? 'ඊළඟ ›' : need.missing} onPress={next} />
     );
@@ -257,12 +257,12 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   const category = categories.find((c) => c.id === b.partCategoryId);
   const canonical = canonicalPartName(b.name);
   const kind = KINDS.find((k) => k.id === b.partType);
-  const partTitle = total > 1 ? `කොටස ${ci + 1}` : 'ඔබට අවශ්‍ය කොටස';
+  const partTitle = total > 1 ? `කොටස ${ci + 1}` : 'කොටස';
 
   // Step 2: only the part: its category, its name (or a photo when the name is not known).
   const partStep = (
-    <FlowStepCard step={ci + 1} title={partTitle} done={filled(b)} requiredNote="නමක් හෝ ඡායාරූපයක්">
-      <Text style={styles.eyebrow}>{`කොටස් කාණ්ඩය · ${categories.length}`}</Text>
+    <FlowStepCard step={ci + 1} title={partTitle} done={filled(b)}>
+      <Text style={styles.eyebrow}>කොටස් කාණ්ඩය</Text>
       <PartCategoryGrid
         categories={categories}
         vehicleType={vehicle.type}
@@ -304,9 +304,9 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
           <Text style={styles.link}>“{canonical}” ලෙස සොයන්න</Text>
         </Pressable>
       )}
-      <Text style={styles.eyebrow}>නම නොදන්නේ නම්, ඡායාරූපයක් හෝ හඬ සටහනක් එක් කරන්න</Text>
+      <Text style={styles.eyebrow}>නම නොදන්නේ නම්</Text>
       <MediaAttachments photos={b.photos ?? []} voiceNotes={b.voiceNotes ?? []} onPhotos={(photos) => setCard(ci, { photos })} onVoiceNotes={(voiceNotes) => setCard(ci, { voiceNotes })} />
-      {tried && !filled(b) && <Text style={styles.error}>නමක් හෝ ඡායාරූපයක් දෙන්න</Text>}
+      {tried && !filled(b) && <Text style={styles.error}>නමක්, ඡායාරූපයක් හෝ හඬ සටහනක් දෙන්න</Text>}
     </FlowStepCard>
   );
 
@@ -416,7 +416,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               </FlowStepCard>
             </>
           ) : (
-            <FlowStepCard step={1} title="වෙනත් වාහනයේ විස්තර" done={vehicleOk} requiredNote="brand, model, වර්ෂය">
+            <FlowStepCard step={1} title="වෙනත් වාහනයේ විස්තර" done={vehicleOk} requiredNote="වර්ගය, brand, model, වර්ෂය">
               <Text style={styles.eyebrow}>වාහන වර්ගය</Text>
               <View style={styles.wrap}>
                 {VEHICLE_TYPES.map((t) => {
@@ -431,7 +431,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               <TextInput style={styles.input} value={other.make} onChangeText={(t) => editOther({ make: t })} placeholder="Brand · උදා: Toyota" placeholderTextColor={Colors.textMuted} accessibilityLabel="Other vehicle brand" />
               <TextInput style={styles.input} value={other.model} onChangeText={(t) => editOther({ model: t })} placeholder="Model · උදා: Aqua" placeholderTextColor={Colors.textMuted} accessibilityLabel="Other vehicle model" />
               <TextInput style={styles.input} value={other.year} onChangeText={(t) => editOther({ year: t.replace(/[^0-9]/g, '').slice(0, 4) })} placeholder="වර්ෂය · උදා: 2016" placeholderTextColor={Colors.textMuted} keyboardType="number-pad" accessibilityLabel="Other vehicle year" />
-              {tried && !vehicleOk && <Text style={styles.error}>brand, model සහ වර්ෂය දෙන්න</Text>}
+              {tried && !vehicleOk && <Text style={styles.error}>වාහන වර්ගය, brand, model සහ වර්ෂය දෙන්න</Text>}
             </FlowStepCard>
           )}
         </>

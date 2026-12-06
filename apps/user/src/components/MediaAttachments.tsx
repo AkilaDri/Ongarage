@@ -69,7 +69,7 @@ export const MediaAttachments: React.FC<{
           />
         </View>
       </View>
-      {hint && <Text style={styles.hint}>{`ඡායාරූප විකල්පයි · හඬ සටහන තත්පර ${MAX_VOICE_SEC} දක්වා`}</Text>}
+      {hint && <Text style={styles.hint}>{`විකල්පයි · හඬ තත්පර ${MAX_VOICE_SEC} දක්වා`}</Text>}
 
       {/* Each photo carries its own ✕ (remove that one), and tapping the photo opens it larger. */}
       {photos.length > 0 && (

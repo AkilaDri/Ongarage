@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles, VehicleLine } from '@ongarage/shared';
 import { VehiclePicker } from './Header';
+import { martSwap } from '../utils/martInk';
 import { useVehicles } from '../context/VehiclesContext';
 
 /**
@@ -38,7 +39,7 @@ const styles = themedStyles(() =>
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     label: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.4 },
     title: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    btn: { height: 40, minWidth: 96, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: '#dbeafe' },
-    btnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    btn: { height: 40, minWidth: 96, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: martSwap('#dbeafe') },
+    btnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: martSwap('#1e3a8a') },
   })
 );

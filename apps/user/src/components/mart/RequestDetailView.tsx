@@ -12,7 +12,7 @@ import { CartPanel } from './CartSheet';
 import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
-import { hasIt, kmText, OfferRow, requestStyles, rowTerms } from './SingleRequestCard';
+import { hasIt, kmText, OfferRow, requestStyles, rowTerms, timeLeft } from './SingleRequestCard';
 import { martInk } from '../../utils/martInk';
 
 const MAP_H = 150;
@@ -299,7 +299,7 @@ export const RequestDetailView: React.FC<{
 
         {isOpen ? (
           <TimeRow right={listed.length > 1 ? <RowsToggle on={rowsView} onPress={() => setRowsView((v) => !v)} what="offers" /> : undefined}>
-            <TimeChip label="Time left for offers" urgent={left < 3600000} text={`⏱️ ${countdown(left)} ඉතිරියි`} />
+            <TimeChip label="Time left for offers" urgent={left < 3600000} text={`⏱️ ${left >= 86400000 ? timeLeft(left) : countdown(left)} ඉතිරියි`} />
           </TimeRow>
         ) : <TimeChip label="Request ended" urgent text={taken.length ? '🔒 කොටස් වෙන් කර ඇත' : `✕ ${status}`} />}
 
@@ -361,7 +361,7 @@ export const RequestDetailView: React.FC<{
         {isOpen && unfound.length > 0 && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>නැති කොටස්{many ? ` · ${unfound.map((m) => m.enquiry.briefs[0].name).join(', ')}` : ''}</Text>
-            {ranged.length > 0 && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
+            {ranged.some((m) => m.enquiry.ring !== 'nationwide') && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
             {wallable.map((m) => (
               <View key={m.enquiry.id} style={styles.wall}>
                 <Text style={requestStyles.facts}>📣 {m.enquiry.briefs[0].name} On Feed එකට දමන්න</Text>

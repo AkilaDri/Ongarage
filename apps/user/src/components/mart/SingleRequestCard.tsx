@@ -272,7 +272,7 @@ export const SingleRequestCard: React.FC<{
         </View>
         {isPending && (
           <View style={requestStyles.waitingBadge} accessibilityLabel="Time left for offers">
-            <Text style={requestStyles.waitingBadgeText}>⏱️ {countdown(left)}</Text>
+            <Text style={requestStyles.waitingBadgeText}>⏱️ {left >= 86400000 ? timeLeft(left) : countdown(left)}</Text>
           </View>
         )}
         {!!ended && (
@@ -329,8 +329,8 @@ export const SingleRequestCard: React.FC<{
 
       {nobody && (
         <View style={requestStyles.none}>
-          <Text style={requestStyles.noneTitle}>තවම කොටස හමු වී නැත</Text>
-          {hasRange && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
+          <Text style={requestStyles.noneTitle}>{e.ring === 'nationwide' ? 'තවම පිළිතුරු නැත · වෙළඳසැල් පිළිතුරු දෙන තෙක් රැඳී සිටී' : 'තවම කොටස හමු වී නැත'}</Text>
+          {hasRange && e.ring !== 'nationwide' && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
           {canPost && <ActionButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" compact onPress={onOpenDetails} />}
         </View>
       )}
