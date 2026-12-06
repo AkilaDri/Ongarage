@@ -1,4 +1,5 @@
 import { GarageHistoryTag, useUsedGarages } from '../components/GarageHistory';
+import { OfferViewButtons } from '../components/mart/SingleRequestCard';
 import { TOP_GAP } from '../utils/topGap';
 import { FlowButton } from '../components/FlowButton';
 import { EmptyPage } from '../components/EmptyPage';
@@ -80,9 +81,6 @@ interface BidsScreenProps {
   closeMapRef?: React.MutableRefObject<(() => void) | null>;
   onMapChange?: (open: boolean) => void;
   onTabChange: (tab: BidsTab) => void;
-  /** Every received bid as one row instead of a full card each; the switch is the hamburger in the app's title bar. */
-  rowsView: boolean;
-  onToggleRows: () => void;
   onRepublish: (draft: JobDraft) => void;
   /** The "＋ නව ලංසුවක්" chip at the top of the sheet: start a new job request. */
   onNewBid?: () => void;
@@ -113,7 +111,7 @@ const BidsEmpty = EmptyPage;
 /** The words for a first-time (or quiet) owner: the question first, then what they get. */
 const ASK_TEXT = 'වාහනයේ අලුත්වැඩියාවක් තිබේද? ළඟම ගරාජවලින් මිල ගණන් ලබාගන්න.';
 
-export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsView, onToggleRows, onRepublish, onNewBid, onPayFirst, onPickTime, onViewActivity, onHeaderVisibilityChange, onHeaderCollapse, minimizeRef, mapRef, closeMapRef, onMapChange }) => {
+export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepublish, onNewBid, onPayFirst, onPickTime, onViewActivity, onHeaderVisibilityChange, onHeaderCollapse, minimizeRef, mapRef, closeMapRef, onMapChange }) => {
   // "Garages I have used": narrows the received bids to the garages the owner has finished a job with before.
   const isUsed = useUsedGarages();
   const [usedOnly, setUsedOnly] = useState(false);
@@ -228,11 +226,14 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
     return () => clearInterval(timer);
   }, []);
 
+  // Each job has its own two icons: its bids as rows, and its bids on the map (as on an OnMart request). The map shows only the job it was opened from.
+  const [rowJobs, setRowJobs] = useState<string[]>([]);
+  const [mapJob, setMapJob] = useState<string | null>(null);
   // A booked job has moved to Activity: what is listed here still needs deciding or arranging.
   const received = jobs.filter((j) => j.bids.length > 0 && !isHandedOver(j));
   const pending = jobs.filter((j) => j.bids.length === 0 && !isExpired(j, now));
   const expired = jobs.filter((j) => isExpired(j, now));
-  const mapBids = received.filter((j) => !j.acceptedBidId).flatMap((j) => j.bids.map((b) => ({ job: j, bid: b, lowest: b.id === lowestBidId(j.bids) })));
+  const mapBids = received.filter((j) => !j.acceptedBidId && (!mapJob || j.id === mapJob)).flatMap((j) => j.bids.map((b) => ({ job: j, bid: b, lowest: b.id === lowestBidId(j.bids) })));
   // On the map the sort chips choose which pin is picked out: the first bid in that order (the cheapest, the best rated, the nearest…).
   const topPinId = sortBids(mapBids.map((m) => m.bid), bidSort)[0]?.id;
 
@@ -280,6 +281,9 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
   const localMin = useRef<() => void>(() => {});
   // The map opens full screen from the header's map icon; the same icon closes it again.
   const [mapOpen, setMapOpen] = useState(false);
+  useEffect(() => {
+    if (!mapOpen) setMapJob(null);
+  }, [mapOpen]);
   if (mapRef) mapRef.current = () => setMapOpen(true);
   if (closeMapRef) closeMapRef.current = () => setMapOpen(false);
   useEffect(() => {
@@ -315,14 +319,14 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
       </Pressable>
     </View>
   );
-  const jobHeader = (job: RepairJob, badge: React.ReactNode) => {
+  const jobHeader = (job: RepairJob, badge: React.ReactNode, icons?: React.ReactNode) => {
     const cat = SERVICE_CATEGORIES.find((c) => c.id === job.categoryId);
     const vehicle = findVehicle(job.vehicleId);
     const media = [job.photos?.length && `📷 ${job.photos.length}`, job.voiceNotes?.length && `🎙️ ${job.voiceNotes.length}`].filter(Boolean).join('  ');
     return (
-      <>
+      <View style={styles.jobHeadRow}>
       <Pressable
-        style={styles.jobHead}
+        style={[styles.jobHead, styles.flex1]}
         onPressIn={(e) => (pressStart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })}
         // A tap opens the job; a drag that merely ends inside the header (a swipe) does not.
         onPress={(e) => {
@@ -344,7 +348,8 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
         </View>
         {badge}
       </Pressable>
-      </>
+      {icons}
+      </View>
     );
   };
 
@@ -548,36 +553,8 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
     />
   );
 
-  // The cards / rows hamburger and the map icon (which lowers the sheet so the map shows in full): at the end of the sheet's top line while the map is in view, in the app's
-  // "Bids" heading row at the top of the bar once the sheet is open to the top.
   // Open to the top, the sheet's header (Free Quote row, tab bar, filter chips) sits on the same blue as the app header above it.
   const onBlueBand = tab === 'received' && atTop;
-  const iconButtons = (api: SheetApi) => (
-    <>
-      <Pressable
-        style={[styles.mapViewBtn, rowsView && styles.mapViewBtnOn]}
-        onPress={onToggleRows}
-        hitSlop={6}
-        accessibilityRole="button"
-        accessibilityState={{ selected: rowsView }}
-        accessibilityLabel={rowsView ? 'Show the bids as cards' : 'Show all the bids as rows'}
-      >
-        <Text style={[styles.sheetHamburger, onBlueBand && { color: '#ffffff' }]}>{rowsView ? '▤' : '☰'}</Text>
-      </Pressable>
-      {/* The map icon opens the map full screen; while it is open the same spot closes it. */}
-      <Pressable style={[styles.closeCircle, onBlueBand && { borderColor: '#ffffff' }]} onPress={() => setMapOpen((v) => !v)} hitSlop={6} accessibilityRole="button" accessibilityLabel={mapOpen ? 'Close the map' : 'Open the map'}>
-        {mapOpen ? (
-          <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={onBlueBand ? '#ffffff' : '#1e3a8a'} strokeWidth={2.6} strokeLinecap="round">
-            <Path d="M6 6l12 12M18 6 6 18" />
-          </Svg>
-        ) : (
-          <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={onBlueBand ? '#ffffff' : '#1e3a8a'} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round">
-            <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
-          </Svg>
-        )}
-      </Pressable>
-    </>
-  );
   const renderMapButton = (api: SheetApi) => {
     return (
       <View style={[styles.mapRow, styles.mapRowWide]}>
@@ -618,7 +595,17 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
                       {workshops[job.id]?.progress.cancelled ? 'අවලංගු කළා' : bookingStatusText(job.booking) ?? 'වෙන් කළා'}
                     </Text>
                   </View>
-                ) : null
+                ) : null,
+                !job.acceptedBidId && job.bids.length > 0 ? (
+                  <OfferViewButtons
+                    rows={rowJobs.includes(job.id)}
+                    onToggleRows={() => setRowJobs((ids) => (ids.includes(job.id) ? ids.filter((x) => x !== job.id) : [...ids, job.id]))}
+                    onOpenMap={() => {
+                      setMapJob(job.id);
+                      setMapOpen(true);
+                    }}
+                  />
+                ) : undefined
               )}
               {!job.acceptedBidId && now < biddingEndsAt(job) && (
                 <View style={[styles.countChip, biddingEndsAt(job) - now < 3600000 && styles.countChipUrgent]} accessibilityLabel="Time left for bids">
@@ -628,7 +615,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
               {!job.acceptedBidId && job.bids.length > 0 && (
                 <Text style={styles.bidsCountLabel} accessibilityRole="header">{`ලංසු ${job.bids.length} ක් ලැබී ඇත · තෝරන්න`}</Text>
               )}
-              {rowsView ? <View style={styles.bidRows}>{shown.map((bid) => renderBidRow(job, bid))}</View> : shown.map((bid) => renderBidCard(job, bid))}
+              {rowJobs.includes(job.id) ? <View style={styles.bidRows}>{shown.map((bid) => renderBidRow(job, bid))}</View> : shown.map((bid) => renderBidCard(job, bid))}
               {job.acceptedBidId && job.bids.length > 1 && (
                 <Text style={styles.hint}>අනෙකුත් ලංසු {job.bids.length - 1}ක් වසා දමන ලදී.</Text>
               )}
@@ -806,25 +793,6 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
           <View style={styles.bidsTitleRow} onLayout={(e) => setTitleH(Math.round(e.nativeEvent.layout.height))}>
             <Text style={styles.bidsTitle} numberOfLines={1} accessibilityRole="header">Your Bids</Text>
             <VehicleChip onBlue />
-            <View style={styles.bidsIcons}>
-              {/* The cards / rows switch does nothing while the map is open (the map shows every bid as a pin), so it is hidden then. */}
-              {!mapOpen && tab === 'received' && (
-                <Pressable onPress={onToggleRows} hitSlop={8} accessibilityRole="button" accessibilityLabel={rowsView ? 'Show the bids as cards' : 'Show all the bids as rows'} style={styles.bidsIconBtn}>
-                  <Text style={styles.bidsIconText}>{rowsView ? '▤' : '☰'}</Text>
-                </Pressable>
-              )}
-              {tab === 'received' && <Pressable onPress={() => setMapOpen((v) => !v)} hitSlop={8} accessibilityRole="button" accessibilityLabel={mapOpen ? 'Close the map' : 'Open the map'} style={styles.bidsIconBtn}>
-                {mapOpen ? (
-                  <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2.4} strokeLinecap="round">
-                    <Path d="M6 6l12 12M18 6 6 18" />
-                  </Svg>
-                ) : (
-                  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-                    <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
-                  </Svg>
-                )}
-              </Pressable>}
-            </View>
           </View>
           </Animated.View>
           <View style={styles.bidsNav}>
@@ -1377,6 +1345,7 @@ const styles = themedStyles(() => StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2, marginTop: 3 },
   metaItem: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
   desc: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, marginTop: 4 },
+  jobHeadRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   jobHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, borderWidth: 1 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
