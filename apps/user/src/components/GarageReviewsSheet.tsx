@@ -577,7 +577,8 @@ export const GarageReviewsSheet: React.FC<{
             onLayout={(e) => {
               if (!wantHours.current) return;
               wantHours.current = false;
-              setScrollTarget((t) => ({ y: 250 + 4 + e.nativeEvent.layout.y - 12, key: t.key + 1 }));
+              const top = e.nativeEvent.layout.y;
+              setScrollTarget((t) => ({ y: 250 + 4 + top - 12, key: t.key + 1 }));
             }}
           >
             🕗 සේවා කාලය

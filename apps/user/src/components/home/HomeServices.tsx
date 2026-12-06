@@ -108,9 +108,16 @@ export const HomeServices: React.FC<{ onSelect: (c: ServiceCategory) => void; on
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={st.strip}
         scrollEventThrottle={32}
-        onLayout={(e) => setDims((d) => ({ ...d, view: e.nativeEvent.layout.width }))}
+        // A phone clears the event before the state update runs: read the number first.
+        onLayout={(e) => {
+          const view = e.nativeEvent.layout.width;
+          setDims((d) => ({ ...d, view }));
+        }}
         onContentSizeChange={(w) => setDims((d) => ({ ...d, content: w }))}
-        onScroll={(e) => setDims((d) => ({ ...d, x: e.nativeEvent.contentOffset.x }))}
+        onScroll={(e) => {
+          const x = e.nativeEvent.contentOffset.x;
+          setDims((d) => ({ ...d, x }));
+        }}
       >
         {COLUMNS.map((col) => (
           <View key={col[0].id} style={st.column}>

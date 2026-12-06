@@ -135,9 +135,16 @@ export const CategoryStrip: React.FC<{
       style={brand && styles.brandStrip}
       contentContainerStyle={styles.strip}
       scrollEventThrottle={32}
-      onLayout={(e) => setDims((d) => ({ ...d, view: e.nativeEvent.layout.width }))}
+      // A phone clears the event before the state update runs: read the number first.
+      onLayout={(e) => {
+        const view = e.nativeEvent.layout.width;
+        setDims((d) => ({ ...d, view }));
+      }}
       onContentSizeChange={(w) => setDims((d) => ({ ...d, content: w }))}
-      onScroll={(e) => setDims((d) => ({ ...d, x: e.nativeEvent.contentOffset.x }))}
+      onScroll={(e) => {
+        const x = e.nativeEvent.contentOffset.x;
+        setDims((d) => ({ ...d, x }));
+      }}
     >
       {rows.map((col) => (
         <View key={col[0].id} style={styles.column}>
