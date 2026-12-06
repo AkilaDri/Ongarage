@@ -246,8 +246,9 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
   return (
     <View style={styles.wrap}>
       {/* The line under the bar says what is needed or awaited now, not just the step's name. */}
-      {p.stage !== 'closed' && (
-        <StepProgress steps={stepLabels.map((l, i) => (i === step ? need ?? waitingText(w) ?? l : l))} current={step} alert={!!need || disputed || p.stage === 'disputed'} readable />
+      {/* A job the owner stopped at the report: while the vehicle is still at the garage the line says to collect it; once collected there is no step line. */}
+      {p.stage !== 'closed' && !(p.stage === 'declined' && w.collectedAt) && (
+        <StepProgress steps={stepLabels.map((l, i) => (i === step ? (p.stage === 'declined' ? 'වාහනය රැගෙන යන්න' : need ?? waitingText(w) ?? l) : l))} current={step} alert={!!need || disputed || p.stage === 'disputed'} readable />
       )}
       {/* The owner's turn: under the progress bar, with no box of its own, holding exactly what is asked of them now. Nothing is shown while the job waits on others. */}
       {disputed && <ReceiptDisputeBox workshop={w} onUpdate={(t) => say(id, t)} />}

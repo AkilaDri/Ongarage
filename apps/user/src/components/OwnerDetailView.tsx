@@ -240,10 +240,15 @@ export const OwnerDetailView: React.FC<{
     const whenLabel = b.scheduledAt ? 'වෙන් කළ වේලාව' : b.proposal ? 'යෝජිත වේලාව' : 'ඉල්ලූ වේලාව';
     const estimate = b.estimate || b.proposal ? (b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0) : null;
     const cover = GARAGE_COVERS[b.garage.id];
+    // A job the owner stopped at the report is not confirmed any more: the card says so, with the date.
+    const w = workshops[b.id];
+    const stoppedAt = w?.progress.stage === 'declined' ? w.progress.closedAt : undefined;
     const left = b.respondBy - now;
     return (
       <>
-        {b.status === 'requested' ? (
+        {stoppedAt !== undefined ? (
+          <Text style={styles.stoppedNote}>ඔබ නැවැත්වූවා · {formatDate(stoppedAt)}</Text>
+        ) : b.status === 'requested' ? (
           <TimeRow>
             <TimeChip label="Garage answer time" urgent={left < 3600000} text={`⏱️ ${countdown(left)} ඉතිරියි`} />
           </TimeRow>
@@ -496,6 +501,7 @@ const styles = themedStyles(() =>
     moreLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
     moreLinkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     mapRound: { borderRadius: 22, overflow: 'hidden' },
+    stoppedNote: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     heading: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain, marginTop: 12, marginBottom: 2 },
     fact: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     factIcon: { fontSize: 14, width: 20, textAlign: 'center' },
