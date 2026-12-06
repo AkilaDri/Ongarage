@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles } from '@ongarage/shared';
+import { martInk, martSwap } from '../utils/martInk';
 
 /** The Bids card's button: yellow edge, soft fill, 14px semi-bold label. Used by the booking flows' footers. */
 export const FlowButton: React.FC<{ label: string; /** The price or the item the action is about: always on its own line under the action. */ detail?: string; icon?: string; variant?: 'primary' | 'success' | 'ghost' | 'record' | 'danger'; disabled?: boolean; onPress: () => void; /** A label for tests and screen readers when it differs from the text. */ a11y?: string }> = ({ label, detail, icon, variant = 'primary', disabled, onPress, a11y }) => {
@@ -40,7 +41,7 @@ export const FlowButton: React.FC<{ label: string; /** The price or the item the
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    flowBtn: { minHeight: 40, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: '#dbeafe' },
+    flowBtn: { minHeight: 40, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: martSwap('#dbeafe') },
     flowBtnStacked: { flexDirection: 'column', gap: 1, paddingVertical: 8, paddingHorizontal: 14 },
     titleRow: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
     detail: { alignSelf: 'stretch', fontSize: 15, lineHeight: 21, fontFamily: FONTS.titleBold },
@@ -51,7 +52,7 @@ const styles = themedStyles(() =>
     flowBtnOff: { backgroundColor: '#e5e7eb', borderColor: '#e5e7eb' },
     flowBtnDanger: { backgroundColor: '#fde8e8', borderColor: '#fca5a5' },
     flowBtnTextDanger: { color: '#b91c1c' },
-    flowBtnText: { flexShrink: 1, textAlign: 'center', lineHeight: 20, fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    flowBtnText: { flexShrink: 1, textAlign: 'center', lineHeight: 20, fontSize: 14, fontFamily: FONTS.bodySemiBold, color: martInk() },
     flowBtnTextSuccess: { color: '#15803d' },
     flowBtnTextGhost: { color: Colors.textMuted },
     flowBtnTextOff: { color: '#6b7280' },

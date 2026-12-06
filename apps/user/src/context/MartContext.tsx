@@ -445,7 +445,8 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!cur) return;
         patch(e.id, (m) => ({ ...m, searching: false }));
         const got = live.current.offers.some((o) => o.enquiryId === e.id && (o.available || o.reply === 'check'));
-        if (!got && cur.enquiry.status === 'open') {
+        // A post already on the wall is waiting for replies there: telling its owner to post it would be wrong.
+        if (!got && cur.enquiry.status === 'open' && !onWall(cur.enquiry.audience)) {
           notify({ icon: '🔎', title: `${brief.name} තවම හමු වී නැත`, body: nextRing(cur.enquiry.ring) ? 'සෙවුම් පරාසය විශාල කරන්න, නැත්නම් On Feed එකට දමන්න.' : 'On Feed එකට දමා සිටින්න — වෙළඳසැලක් සතුව ඇත්නම් දැනුම් දෙයි.', tone: 'danger' });
         }
       }, last + 1500);
@@ -505,7 +506,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (input.replaces) setCart((prev) => prev.filter((l) => !replaced.includes(l.enquiryId)));
       const asked = reachesShops(input.audience) ? runRound(me, 'shops', []) : [];
       if (onWall(input.audience)) runRound(me, 'wall', asked);
-      if (!input.silent) notify({ icon: '📨', title: 'ඉල්ලීම යැව්වා', body: onWall(input.audience) ? 'වෙළඳසැල් සහ On Feed එක වෙත.' : 'ළඟ වෙළඳසැල් වෙත — පිළිතුරු ලැබෙන විට දැනුම් දෙමු.', tone: 'primary' });
+      if (!input.silent) notify({ icon: '📨', title: 'ඉල්ලීම යැව්වා', body: onWall(input.audience) ? (reachesShops(input.audience) ? 'වෙළඳසැල් සහ On Feed එක වෙත.' : 'ඔබේ ඉල්ලීම On Feed එකට දැමුවා. පිළිතුරු ලැබුණු විට මෙහි පෙන්වයි.') : 'ළඟ වෙළඳසැල් වෙත — පිළිතුරු ලැබෙන විට දැනුම් දෙමු.', tone: 'primary' });
       return id;
     },
     [coords, fullName, notify, runRound]

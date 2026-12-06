@@ -594,7 +594,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     return {
       id: `mine-${m.enquiry.id}`,
       author: 'ඔබ',
-      place: 'ඔබගේ පෝස්ට්',
+      place: '',
       at: m.enquiry.createdAt,
       part: brief.name,
       description: brief.note ?? '',

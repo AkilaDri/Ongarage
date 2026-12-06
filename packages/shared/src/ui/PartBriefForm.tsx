@@ -1,7 +1,7 @@
 import { VehicleLine } from './LkPlate';
 import React, { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, getThemeMode, themedStyles } from '../theme/colors';
+import { Colors, getThemeMode, themedStyles, getAppTone } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import type { PartBrief, PartType } from '../types';
 import { canonicalPartName, partCategory } from '../marketplace/partsMart';
@@ -134,19 +134,19 @@ const styles = themedStyles(() =>
     catOn: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.4)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
     catIcon: { fontSize: 22 },
     catName: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? Colors.textMuted : '#5f6368', paddingHorizontal: 4 },
-    catNameOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    catNameOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : (getAppTone().primary ?? '#1a73e8') },
     suggest: { alignSelf: 'flex-start', paddingHorizontal: 12, minHeight: 32, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
-    suggestText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    suggestText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : (getAppTone().primary ?? '#1a73e8') },
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', alignItems: 'center', justifyContent: 'center' },
-    stepText: { fontSize: 18, fontWeight: '700', color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    stepText: { fontSize: 18, fontWeight: '700', color: getThemeMode() === 'dark' ? '#8db1ff' : (getAppTone().primary ?? '#1a73e8') },
     qty: { minWidth: 22, textAlign: 'center', fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     types: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { paddingHorizontal: 14, minHeight: 34, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     chipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.4)' : '#d2e3fc' },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? Colors.textMuted : '#3c4043' },
-    chipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    chipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : (getAppTone().primary ?? '#1a73e8') },
     vehicle: { padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f8f9fa', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed', gap: 2 },
     vehicleTitle: { fontSize: 12.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     vehicleSub: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

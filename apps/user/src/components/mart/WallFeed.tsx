@@ -100,7 +100,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             {post.mine ? 'ඔබ' : post.author}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {post.place} · {ago(now - post.at)} · 🌐
+            {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
         {post.mine && (post.onEdit || post.onDelete) && (
@@ -256,7 +256,7 @@ export const WallFilters: React.FC<{ category: string; onChange: (id: string) =>
     {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
       const on = category === c.id;
       return (
-        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
+        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => onChange(on ? '' : c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
           <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>
             {c.icon} {c.name}
           </Text>
