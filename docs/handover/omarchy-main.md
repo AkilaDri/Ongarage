@@ -12,6 +12,8 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 
 ## Done
 
+- 2026-12-06: two-machine task flow: `user-app-plan.md`, `tasks/`, standing permission to push handover files.
+
 - 2026-12-06: committed and pushed the persona-testing setup and today's OnMart fixes. Typecheck and unit tests pass (the check caught the missing price-row line in `RequestDetailView.tsx`, now added). Browser specs were not run. Older "uncommitted" / "not type-checked" notes below are superseded.
 
 - 2026-12-06 (uncommitted): the total with delivery shows from the cart to the buy button (cart top line, chat message, thread and Orders cards, order details, inspect sheet); the feed form title is "On Feed පෝස්ට් එක". Not type-checked; a one-part delivery order was clicked through (the order details screen and a several-parts delivery were not).

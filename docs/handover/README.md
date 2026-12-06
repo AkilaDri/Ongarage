@@ -24,6 +24,10 @@ Two Claude sessions can work on this repository at the same time, one on each of
 - Keep edits to shared files small and local: add lines, do not reorder or reformat what is there.
 - Changes in `packages/shared` are opt-in (a new optional prop or field), so the other machine's screens do not change under it.
 
+## Tasks
+
+`omarchy-main` coordinates: it writes the area plan ([user-app-plan.md](user-app-plan.md)) and the task files in [tasks/](tasks/). A task file names one machine and the files it may touch; only `omarchy-main` writes it. The machine doing the task reports in its own note, never in the task file. Pull before looking for tasks.
+
 ## Shared files (most likely to collide)
 
 - `packages/shared/**` (used by all four apps)
@@ -42,4 +46,5 @@ Two Claude sessions can work on this repository at the same time, one on each of
 
 - A rebase or merge you did not start belongs to the owner or the other session. Do not continue, skip or abort it.
 - `git rebase --abort` and `git reset --hard` throw away uncommitted work. Never run them to get past a conflict.
-- The owner decides when to commit and push.
+- The owner decides when to commit and push code.
+- **Standing permission (owner, 2026-12-06):** both machines may commit and push **handover and task files** (`docs/handover/**`) without asking each time. Nothing else is covered.
