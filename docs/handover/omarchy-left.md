@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-07: left-02 (booking card and stopped-job details): `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`.
+2026-12-07: left-02 (booking card and stopped-job details): `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`, and `apps/user/src/components/workshop/WorkshopTracker.tsx` (the step line under a stopped job; not in the plan list, added for left-02).
 
 ## Seen on the other machine
 
