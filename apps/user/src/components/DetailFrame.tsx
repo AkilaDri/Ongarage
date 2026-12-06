@@ -94,9 +94,9 @@ export const SubjectCard: React.FC<{
 );
 
 /** The time left on a job or request: amber, red once under an hour or over. */
-export const TimeChip: React.FC<{ text: string; urgent?: boolean; label: string }> = ({ text, urgent, label }) => (
-  <View style={[styles.chip, urgent && styles.chipRed]} accessibilityLabel={label}>
-    <Text style={[styles.chipText, urgent && styles.chipTextRed]}>{text}</Text>
+export const TimeChip: React.FC<{ text: string; urgent?: boolean; settled?: boolean; label: string }> = ({ text, urgent, settled, label }) => (
+  <View style={[styles.chip, urgent && styles.chipRed, settled && styles.chipGreen]} accessibilityLabel={label}>
+    <Text style={[styles.chipText, urgent && styles.chipTextRed, settled && styles.chipTextGreen]}>{text}</Text>
   </View>
 );
 
@@ -149,6 +149,9 @@ const styles = themedStyles(() =>
     chipRed: { backgroundColor: 'rgba(239, 68, 68, 0.14)' },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     chipTextRed: { color: '#b91c1c' },
+    // The settled state, as the completed tag on a posted job.
+    chipGreen: { backgroundColor: 'rgba(16, 185, 129, 0.16)' },
+    chipTextGreen: { color: Colors.success },
     countLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 6 },
   })
 );

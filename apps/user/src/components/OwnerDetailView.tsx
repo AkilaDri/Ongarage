@@ -5,7 +5,6 @@ import { garageForBid } from './GarageReviewsSheet';
 import { GARAGE_COVERS } from '../constants/home';
 import { useChat } from '../context/ChatContext';
 import { MOCK_GARAGES } from '../constants/mockData';
-import { VehicleLine } from '@ongarage/shared';
 import { getThemeMode } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';
 import { EmptyPage } from './EmptyPage';
@@ -234,49 +233,61 @@ export const OwnerDetailView: React.FC<{
   );
 
   // ---------- Direct booking ----------
+  // The same pieces as a posted job: the time first, the garage as a bid card, the proposed time, then the map.
   const bookingBody = (b: DirectBooking) => {
     const st = BOOKING_STATUS[b.status];
     const when = b.scheduledAt ?? b.proposal?.at ?? b.preferredAt;
+    const whenLabel = b.scheduledAt ? 'වෙන් කළ වේලාව' : b.proposal ? 'යෝජිත වේලාව' : 'ඉල්ලූ වේලාව';
+    const estimate = b.estimate || b.proposal ? (b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0) : null;
+    const cover = GARAGE_COVERS[b.garage.id];
+    const left = b.respondBy - now;
     return (
       <>
-        <View style={styles.timing}>
-          <Cell label={b.scheduledAt ? 'වෙන් කළ වේලාව' : b.proposal ? 'යෝජිත වේලාව' : 'ඉල්ලූ වේලාව'} value={`${formatDate(when)} · ${formatTime(when)}`} />
-          <View style={styles.divider} />
-          <Cell label="ඇස්තමේන්තුව" value={b.estimate || b.proposal ? money((b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0)) : '—'} color={Colors.primary} />
-          <View style={styles.divider} />
-          <Cell label="තත්ත්වය" value={b.status === 'requested' ? countdown(b.respondBy - now) : st.label} color={st.color()} />
-        </View>
-        {b.status === 'requested' && <Text style={styles.sub}>{st.label} — පැය 2ක් ඇතුළත පිළිතුරු නොදුන්නොත් වෙනත් ගරාජයක් තෝරා ගත හැක.</Text>}
+        {b.status === 'requested' ? (
+          <TimeRow>
+            <TimeChip label="Garage answer time" urgent={left < 3600000} text={`⏱️ ${countdown(left)} ඉතිරියි`} />
+          </TimeRow>
+        ) : (
+          <TimeRow>
+            <TimeChip label="Booking status" settled={b.status === 'confirmed'} text={st.label} />
+          </TimeRow>
+        )}
+
         {b.proposal && b.status === 'proposed' && (
-          <View style={[styles.card, styles.cardWarn]}>
-            <Text style={styles.title}>🕘 {b.garage.name} යෝජනා කරයි</Text>
-            <Text style={styles.sub}>
-              {formatDate(b.proposal.at)} · {formatTime(b.proposal.at)} (ඔබ ඉල්ලුවේ {formatDate(b.preferredAt)} · {formatTime(b.preferredAt)})
-              {b.proposal.note ? ` — ${b.proposal.note}` : ''}
-            </Text>
+          <View style={[styles.bidCard, styles.bidCardWarn]}>
+            <Text style={styles.bidName}>🕘 {b.garage.name} යෝජනා කරයි</Text>
+            <Text style={styles.facts}>{formatDate(b.proposal.at)} · {formatTime(b.proposal.at)}</Text>
+            <Text style={styles.meta}>ඔබ ඉල්ලුවේ {formatDate(b.preferredAt)} · {formatTime(b.preferredAt)}{b.proposal.note ? ` — ${b.proposal.note}` : ''}</Text>
           </View>
         )}
 
-        <Text style={styles.section}>ගරාජය</Text>
-        <View>
-        <View style={[styles.card, styles.cardJoined]}>
-          <View style={styles.row}>
-            <GlassIcon emoji="🛠️" small />
+        <View style={styles.bidCard}>
+          <View style={styles.bidHead}>
+            {cover ? (
+              <Image source={cover} style={styles.avatar} accessibilityLabel={`${b.garage.name} photo`} />
+            ) : (
+              <GlassIcon emoji="🛠️" small />
+            )}
             <View style={styles.flex1}>
-              <Text style={styles.title}>{b.garage.name}</Text>
-              <Text style={styles.sub}>
-                ★ {b.garage.rating} ({b.garage.reviews}) · {b.garage.specialization}
+              <Text style={styles.bidName}>{b.garage.name}</Text>
+              <Text style={styles.bidRating}>
+                <Text style={styles.stars}>{'★'.repeat(Math.round(b.garage.rating))}{'☆'.repeat(5 - Math.round(b.garage.rating))}</Text> {b.garage.rating.toFixed(1)} ({b.garage.reviews})
               </Text>
             </View>
           </View>
-          <Rows>
-            <Fact icon="📍" label="ලිපිනය" value={b.garage.address} />
-            <Fact icon="📞" label="දුරකථනය" value={b.status === 'confirmed' ? b.garage.phone : 'තහවුරු වූ පසු'} />
-            <Fact icon={b.doorstep ? '🚛' : '🏠'} label="සේවා ස්ථානය" value={b.doorstep ? 'ගරාජය ඔබ වෙත පැමිණේ' : 'ඔබ වාහනය ගරාජයට ගෙන යයි'} />
-          </Rows>
+          {estimate !== null && (
+            <View style={styles.priceLine}>
+              <MoneyText icon style={styles.bidPrice}>{money(estimate)}</MoneyText>
+            </View>
+          )}
+          <Text style={styles.facts}>🗓️ {whenLabel} · {formatDate(when)} · {formatTime(when)}</Text>
+          <Text style={styles.facts}>{b.doorstep ? '🚛 ගරාජය ඔබ වෙත පැමිණේ' : '🏠 ඔබ වාහනය ගරාජයට ගෙන යයි'}</Text>
+          <Text style={styles.meta}>📍 {b.garage.address}</Text>
+          <Text style={styles.meta}>📞 {b.status === 'confirmed' ? b.garage.phone : 'තහවුරු වූ පසු'}</Text>
+          {b.status === 'requested' && <Text style={styles.meta}>{st.label} — පැය 2ක් ඇතුළත පිළිතුරු නොදුන්නොත් වෙනත් ගරාජයක් තෝරා ගත හැක.</Text>}
         </View>
         <GoogleMap
-          style={[styles.map, styles.mapJoined, { height: MAP_H }]}
+          style={[styles.mapRound, { height: MAP_H }]}
           center={b.garage.coords}
           zoom={14}
           renderOverlay={(project) => {
@@ -290,7 +301,6 @@ export const OwnerDetailView: React.FC<{
             ) : null;
           }}
         />
-        </View>
       </>
     );
   };
@@ -385,24 +395,16 @@ export const OwnerDetailView: React.FC<{
               </>
             ) : (
               <>
-              <View style={styles.row}>
-                <GlassIcon emoji={cat.icon} />
-                <View style={styles.flex1}>
-                  <Text style={styles.bigTitle}>
-                    {cat.name}
-                    {booking?.service ? ` · ${booking.service}` : ''}
-                  </Text>
-                  <VehicleLine vehicle={vehicle} textStyle={styles.sub} extra={ago(now - booking!.requestedAt)} />
-                  <TxnTag kind="BKG" source={booking!.id} />
-                </View>
-                {/* The way to reach the garage (the call icon with the unread count) sits at the right end of the job's title row. */}
-                <View style={styles.rowChat}>
-                {(() => {
-                  if (booking) return <ChatButton size={36} target={{ id: booking.id, title: booking.garage.name, subtitle: cat.name, phone: booking.garage.phone, vehicle }} />;
-                  return null;
-                })()}
-                </View>
-              </View>
+              {/* The booking as a posted job is drawn: picture and service, then the soft box with the request and the vehicle. */}
+              <SubjectCard
+                photo={<CategoryPhoto categoryId={booking!.categoryId} size={44} />}
+                name={`${cat.name}${booking!.service ? ` · ${booking!.service}` : ''}`}
+                meta={`${ago(now - booking!.requestedAt)} ඉල්ලුවා`}
+                trailing={<ChatButton size={36} target={{ id: booking!.id, title: booking!.garage.name, subtitle: cat.name, phone: booking!.garage.phone, vehicle }} />}
+                text={description}
+                vehicle={{ plate: vehicle.registrationNo || vehicle.plate, name: vehicle.name }}
+                tag={<TxnTag kind="BKG" source={booking!.id} />}
+              />
 
               {bookingBody(booking!)}
 
@@ -418,16 +420,12 @@ export const OwnerDetailView: React.FC<{
 
               <CompletedRecord id={shown.kind === 'job' ? shown.job.id : shown.booking.id} />
 
-              <Text style={styles.section}>ඔබ එවූ විස්තරය</Text>
-              <View style={styles.card}>
-                <Text style={styles.desc}>{description}</Text>
+              <Text style={styles.heading}>ඔබ එවූ අනෙකුත් විස්තර</Text>
+              <View style={styles.bidCard}>
+                {photos.length > 0 && <PhotoStrip photos={photos} height={96} />}
+                {voices.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} />)}
+                {photos.length === 0 && voices.length === 0 && <Text style={styles.meta}>ඡායාරූප හෝ හඬ සටහන් එවා නැත</Text>}
               </View>
-
-              <Text style={styles.section}>ඡායාරූප {photos.length ? `(${photos.length})` : ''}</Text>
-              <PhotoStrip photos={photos} height={110} emptyText="ඡායාරූප එවා නැත" />
-
-              <Text style={styles.section}>හඬ සටහන් {voices.length ? `(${voices.length})` : ''}</Text>
-              {voices.length ? voices.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} />) : <Text style={styles.empty}>හඬ සටහන් එවා නැත</Text>}
               </>
             )}
     </DetailFrame>
@@ -447,13 +445,6 @@ const Rows: React.FC<{ children: React.ReactNode }> = ({ children }) => (
         </React.Fragment>
       ))}
   </>
-);
-
-const Cell: React.FC<{ label: string; value: string; color?: string }> = ({ label, value, color }) => (
-  <View style={styles.cell}>
-    <Text style={styles.cellLabel}>{label}</Text>
-    <Text style={[styles.cellValue, color ? { color } : null]}>{value}</Text>
-  </View>
 );
 
 const Fact: React.FC<{ icon: string; label: string; value: string }> = ({ icon, label, value }) => (
@@ -476,23 +467,14 @@ const styles = themedStyles(() =>
     title: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1, lineHeight: 17 },
     section: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, letterSpacing: 0.2, marginTop: 8 },
-    empty: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    desc: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 21 },
     card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 12, padding: 16, gap: 10, ...elevation1() },
-    cardOk: { borderColor: 'rgba(16, 185, 129, 0.55)' },
-    cardBest: { borderColor: 'rgba(16, 185, 129, 0.45)' },
-    cardWarn: { borderColor: 'rgba(245, 158, 11, 0.55)' },
     dim: { opacity: 0.55 },
     price: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.success },
-    timing: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
-    cell: { flex: 1, alignItems: 'center', gap: 3 },
-    cellLabel: { fontSize: 10, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    cellValue: { fontSize: 12.5, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
-    divider: { width: 1, alignSelf: 'stretch', backgroundColor: Colors.borderColor },
     rowLine: { height: 1, backgroundColor: outline() },
     // The Bids tab's pieces, for a posted job.
     bidCard: { gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     bidCardBest: { borderColor: 'rgba(16, 185, 129, 0.55)' },
+    bidCardWarn: { borderColor: 'rgba(245, 158, 11, 0.55)' },
     bidHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.subtleFill },
     bidName: { fontSize: 15, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -519,9 +501,6 @@ const styles = themedStyles(() =>
     factIcon: { fontSize: 14, width: 20, textAlign: 'center' },
     factLabel: { fontSize: 11.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted, width: 92 },
     factValue: { flex: 1, fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    cardJoined: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0 },
-    mapJoined: { borderTopLeftRadius: 0, borderTopRightRadius: 0 },
-    map: { borderRadius: 12, borderWidth: 1, borderColor: outline(), overflow: 'hidden' },
     pinAnchor: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
     pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
     pricePinBest: { backgroundColor: Colors.success },
