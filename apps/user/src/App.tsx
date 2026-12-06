@@ -23,7 +23,7 @@ setCardCorner(22);
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
 const HOME_TONE = { header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' };
 // OnMart is its own place: the same layout in a deep indigo-violet (same darkness as the navy), so the owner feels the change of area.
-const MART_TONE = { header: { bg: '#3b2d8f', title: '#ffffff', sub: '#e4defa' }, navInk: '#1e3a8a', navAccent: '#facc15', navy: '#2b2170', primary: '#3b2d8f' };
+const MART_TONE = { header: { bg: '#3b2d8f', title: '#ffffff', sub: '#e4defa' }, navInk: '#1e3a8a', navAccent: '#facc15', navy: '#3b2d8f', primary: '#3b2d8f' };
 setAppTone(HOME_TONE);
 // The owner app's page is white and its cards are the light grey (the other apps keep grey pages with white cards).
 setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1e3a8a', primaryLight: '#60a5fa' } });
