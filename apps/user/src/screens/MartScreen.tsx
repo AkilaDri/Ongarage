@@ -384,7 +384,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     waiting.push({
       id: 'answers',
       icon: '📥',
-      title: `වෙළඳසැල්\u00a0${answeredShops}ක් පිළිතුරු\u00a0දී ඇත`,
+      title: `වෙළඳසැල්\u00a0${answeredShops}කින් පිළිතුරු\u00a0ඇත.`,
       detail: answered.length > 1 ? `ඉල්ලීම්\u00a0${answered.length}ක්\u00a0· මිල සසඳන්න` : `${first.batchTitle ?? first.briefs[0].name}\u00a0· මිල සසඳන්න`,
       label: 'Shop answers waiting',
       onPress: () => {
