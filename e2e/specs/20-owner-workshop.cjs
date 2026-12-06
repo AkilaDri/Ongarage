@@ -9,6 +9,8 @@ module.exports = spec('Owner · workshop job, extra work, problem, rating, Recon
   t.check('diagnosis waiting for approval', await t.has('පරීක්ෂා වාර්තාව අනුමත කරන්න'));
   await t.clickText('වාර්තාව බලා අනුමත කරන්න');
   const lines = (await t.labels('Approve line ')).map((l) => l.slice(13));
+  t.check('no line arrives ticked', (await t.labels('අනුමත කරන්න · LKR 10,650')).length === 0);
+  await t.clickLabel('Select every line');
   await t.clickLabel(`Approve line ${lines[lines.length - 1]}`);
   t.check('unticking a line lowers the total', (await t.labels('අනුමත කරන්න · LKR 10,650')).length > 0);
   await t.clickText('අනුමත කරන්නLKR');
@@ -69,6 +71,7 @@ module.exports = spec('Owner · workshop job, extra work, problem, rating, Recon
   await t.wait(1200);
   await bookToReport(t);
   await t.clickText('වාර්තාව බලා අනුමත කරන්න');
+  await t.clickLabel('Select every line');
   await t.clickText('අනුමත කරන්නLKR');
   await t.wait(3200);
   await t.clickText('Recon අවසරය ඉල්ලයි');

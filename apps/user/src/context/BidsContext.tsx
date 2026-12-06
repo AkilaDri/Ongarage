@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { DEFAULT_COORDS, MOCK_GARAGES } from '../constants/mockData';
 import { useWorkshops } from './WorkshopContext';
 import { useNotice } from './NoticeContext';
+import { useVehicles } from './VehiclesContext';
 import { categoryInfo, garageAnswerFor, GARAGE_RESPOND_WITHIN_MS, offsetCoordinate, marketPrice, pickTimeDeadline, travelFeeFor } from '@ongarage/shared';
 import type { Bid, JobBooking, RepairJob } from '@ongarage/shared';
 
@@ -152,11 +153,14 @@ export const BidsProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  // Something just sent must not be hidden by the vehicle filter on Bids and Activity.
+  const { setShowAllVehicles } = useVehicles();
   const postJob = useCallback((input: NewJob) => {
     const { replacesJobId, ...rest } = input;
     const now = Date.now();
     const job: RepairJob = { ...rest, id: `job-${now}`, submittedAt: now, bids: [] };
     setJobs((prev) => [job, ...prev.filter((j) => j.id !== replacesJobId)]);
+    setShowAllVehicles(true);
     flyTo('posted');
 
     // Demo: garages respond to a freshly posted job over the next ~25 seconds.

@@ -39,7 +39,7 @@ export const VehiclesProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [edits, setEdits] = useState<Record<string, Partial<Vehicle>>>({});
   const [activeId, setActiveId] = useState(FIRST_VEHICLE_ID);
   const [archivedIds, setArchivedIds] = useState<string[]>([]);
-  const [showAllVehicles, setShowAllVehicles] = useState(false);
+  const [showAllVehicles, setShowAllVehicles] = useState(true);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)

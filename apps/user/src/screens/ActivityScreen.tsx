@@ -1,3 +1,4 @@
+import { StoppedPickup } from '../components/workshop/StoppedPickup';
 import { formatDateYear, INSPECTION_FEE, LkPlate } from '@ongarage/shared';
 import { VehicleChip } from '../components/VehicleChip';
 import { DoneTag, PostBody, PostHead, PriceText, StoppedTag } from '../components/PostCard';
@@ -82,12 +83,21 @@ const SubChipIcon: React.FC<{ id: string; on: boolean }> = ({ id, on }) => {
 
 export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onHeaderProgress?: (progress: number) => void;
 /** Takes the owner to Home, where a garage is found. */ onOpenHome?: () => void; /** Opens the booking sheet (pick a time with the garage) for an accepted quote. */ onPickTime?: (jobId: string) => void }> = ({ onOpenBids, onBookAgain, onOpenMart, onOpenHome, onHeaderProgress, onPickTime }) => {
-  const { jobs } = useBids();
-  const { bookings } = useBookings();
+  const { jobs: allJobs } = useBids();
+  const { bookings: allBookings } = useBookings();
   const { workshops } = useWorkshops();
+  // The vehicle chip in the title bar narrows every list, count and total here (every vehicle unless one is picked).
+  const { findVehicle, vehicles, activeVehicle, showAllVehicles, setShowAllVehicles, isInScope } = useVehicles();
+  const jobs = allJobs.filter((j) => isInScope(j.vehicleId));
+  const bookings = allBookings.filter((b) => isInScope(b.vehicleId));
+  const vehicleOf = (w: OwnerWorkshop) => w.vehicleId ?? allJobs.find((j) => j.id === w.id)?.vehicleId ?? allBookings.find((b) => b.id === w.id)?.vehicleId;
+  const scopedWorkshops = Object.values(workshops).filter((w) => isInScope(vehicleOf(w)));
+  const plateInScope = (plate?: string) => showAllVehicles || plate === activeVehicle.plate;
   const needOf = useOwnerNeed();
-  const { records: sosRecords } = useSOSRecords();
-  const { purchases } = useMart();
+  const { records: allSosRecords } = useSOSRecords();
+  const sosRecords = allSosRecords.filter((r) => plateInScope(r.vehiclePlate));
+  const { purchases: allPurchases } = useMart();
+  const purchases = allPurchases.filter((m) => plateInScope(m.brief.vehicle?.plate));
   // A workshop job that is over: stopped by the owner at the report, or closed and seen.
   const finished = (id: string) => {
     const w = workshops[id];
@@ -118,9 +128,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const bookingCard = (b: (typeof bookings)[number]) => (
     <SwipeCard key={b.id} style={styles.swipeWrap} onOpen={() => setDetail({ kind: 'booking', id: b.id })}>
       <DirectBookingCard booking={b} onBookAgain={onBookAgain} onOpen={() => setDetail({ kind: 'booking', id: b.id })} />
+      <StoppedPickup id={b.id} />
     </SwipeCard>
   );
-  const { findVehicle, vehicles, activeVehicle } = useVehicles();
   // 0 to 1 as the summary tiles pin at the top; fades the edge shadow in.
   const edge = useRef(new Animated.Value(0)).current;
   // The chat icon in the pinned filter card is always the short one; the floating icon hides while the page is scrolled.
@@ -163,6 +173,8 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   // After a booking is sent, Activity opens on Ongoing → Booking (whether this screen was already open or is only just opening).
   useEffect(() => {
     const apply = (f: ActivityFocus) => {
+      // What the owner was sent here to see must not be hidden by the vehicle filter.
+      setShowAllVehicles(true);
       setKind(f.kind);
       if (f.current) {
         askedKind.current = true;
@@ -255,6 +267,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             <GridRow left={stopped ? <Text style={styles.sub}>පරීක්ෂා ගාස්තුව පමණයි</Text> : <RatingLine rating={workshops[job.id]?.review?.rating} onRate={workshops[job.id] ? () => setRating(workshops[job.id]) : undefined} />} right={stopped ? <StoppedTag /> : <DoneTag />} />
           )}
         </PostBody>
+        {stopped && <StoppedPickup id={job.id} />}
         <View style={styles.divider} />
         {finished(job.id) ? (
           <GridRow
@@ -292,21 +305,22 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   };
 
   // Past jobs with no booking / post in this session: closed workshop records (receipts, warranty).
-  const history = Object.values(workshops)
-    .filter((w) => w.progress.stage === 'closed' && w.acknowledged && !bookings.some((b) => b.id === w.id) && !jobs.some((j) => j.id === w.id))
+  const history = scopedWorkshops
+    .filter((w) => w.progress.stage === 'closed' && w.acknowledged && !allBookings.some((b) => b.id === w.id) && !allJobs.some((j) => j.id === w.id))
     .sort((a, b) => (b.progress.closedAt ?? 0) - (a.progress.closedAt ?? 0));
   // Where the money went: finished garage jobs (their bills), SOS services, and parts bought in OnMart (with any delivery fee).
-  const closedJobs = Object.values(workshops).filter((w) => w.progress.stage === 'closed');
+  const closedJobs = scopedWorkshops.filter((w) => w.progress.stage === 'closed');
   const jobsSpent = closedJobs.reduce((sum, w) => sum + (w.progress.handover?.bill.total ?? 0), 0);
   const sosSpent = sosRecords.reduce((sum, r) => sum + r.total, 0);
   const boughtParts = purchases.filter((m) => m.stage === 'bought');
   const partsSpent = boughtParts.reduce((sum, m) => sum + m.offer.total + (m.delivery?.fee ?? 0), 0);
   const totalSpent = jobsSpent + sosSpent + partsSpent;
+  const owed = closedJobs.reduce((sum, w) => sum + (w.progress.payment?.balance ?? 0), 0);
   // The calendar (opened from the title bar): every repair and service that was finished, on the day it was done.
   const [calOpen, setCalOpen] = useState(false);
   useEffect(() => onOpenActivityCalendar(() => setCalOpen(true)), []);
   const calendarItems: CalendarItem[] = [
-    ...Object.values(workshops)
+    ...scopedWorkshops
       .filter((w) => w.progress.stage === 'closed' && !!w.progress.closedAt)
       .map((w): CalendarItem => {
         const isJob = jobs.some((j) => j.id === w.id);
@@ -428,7 +442,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       >
 
 
-        {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} />}
+        {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} owed={owed} />}
 
         {kind === 'done' && <PayablesCard />}
 

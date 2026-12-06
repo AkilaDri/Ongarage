@@ -117,9 +117,11 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, rowsVi
   const isUsed = useUsedGarages();
   const [usedOnly, setUsedOnly] = useState(false);
   const [bidSort, setBidSort] = useState<BidSort>('price');
-  const { jobs, acceptBid, removeBid, removeJob, postJob } = useBids();
+  const { jobs: allJobs, acceptBid, removeBid, removeJob, postJob } = useBids();
   const { workshops } = useWorkshops();
-  const { findVehicle, activeVehicle } = useVehicles();
+  const { findVehicle, activeVehicle, isInScope } = useVehicles();
+  // The vehicle chip narrows what is listed (every vehicle unless one is picked).
+  const jobs = allJobs.filter((j) => isInScope(j.vehicleId));
   const user = useUserLocation();
   const [now, setNow] = useState(Date.now());
   // A waiting or expired job the owner is about to delete (asked first).

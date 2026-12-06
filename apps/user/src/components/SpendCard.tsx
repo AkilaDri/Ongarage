@@ -11,7 +11,7 @@ const SPEND_GRADIENT = [
 export type SpendRow = { label: string; count: number; amount: number; color: string };
 
 /** The total spent, with its parts as one bar and a column each: at the head of Activity's completed list and of OnMart's bought orders. */
-export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the right of the caption (OnMart: which vehicle). */ control?: React.ReactNode }> = ({ total, rows, control }) => (
+export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the right of the caption (OnMart: which vehicle). */ control?: React.ReactNode; /** Of the total, what is not paid yet. */ owed?: number }> = ({ total, rows, control, owed }) => (
   <View style={styles.spendCard} accessibilityLabel="Total spending detail">
     <Gradient stops={SPEND_GRADIENT} />
     <View style={styles.spendGlow} pointerEvents="none" />
@@ -26,6 +26,11 @@ export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the r
         <MoneyIcon size={30} />
       </View>
     </View>
+    {!!owed && (
+      <Text style={styles.spendCaption}>
+        ගෙවා ඇත {money(total - owed)} · තවම ගෙවිය යුතු {money(owed)}
+      </Text>
+    )}
     <View style={styles.spendBar}>
       {total > 0 ? (
         rows.filter((r) => r.amount > 0).map((r) => <View key={r.label} style={{ flex: r.amount, backgroundColor: r.color, borderRadius: 4 }} />)

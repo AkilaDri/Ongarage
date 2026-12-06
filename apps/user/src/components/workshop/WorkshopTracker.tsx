@@ -387,7 +387,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
                 <Text style={styles.value}>{money(bill.parts)}</Text>
               </View>
               <View style={styles.rowBetween}>
-                <Text style={styles.boxTitle}>{p.stage === 'closed' ? 'ගෙවූ මුළු මුදල' : 'මුළු මුදල'}</Text>
+                <Text style={styles.boxTitle}>{p.stage === 'closed' ? (p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල') : 'මුළු මුදල'}</Text>
                 <Text style={styles.total}>{money(bill.total)}</Text>
               </View>
             </View>

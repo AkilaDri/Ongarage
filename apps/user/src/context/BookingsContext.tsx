@@ -2,6 +2,7 @@ import { flyTo } from '../utils/fly';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { categoryInfo, DEFAULT_WARRANTY_MONTHS, marketPrice } from '@ongarage/shared';
 import { useNotice } from './NoticeContext';
+import { useVehicles } from './VehiclesContext';
 import { SEED_WORKSHOP_ID, useWorkshops } from './WorkshopContext';
 import { SPEED_WORKS } from '../constants/mockData';
 import type { DirectBooking, DirectBookingInput } from '../types';
@@ -80,11 +81,14 @@ export const BookingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const patch = useCallback((id: string, change: Partial<DirectBooking>) => setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...change } : b))), []);
 
+  // Something just sent must not be hidden by the vehicle filter on Bids and Activity.
+  const { setShowAllVehicles } = useVehicles();
   const requestBooking = useCallback(
     (input: DirectBookingInput) => {
       const now = Date.now();
       const booking: DirectBooking = { ...input, id: `db-${now}`, requestedAt: now, respondBy: now + RESPOND_WITHIN_MS, status: 'requested' };
       setBookings((prev) => [booking, ...prev]);
+      setShowAllVehicles(true);
       flyTo('booked');
       // (The booking form shows its own "sent" message box, so no banner here.)
 

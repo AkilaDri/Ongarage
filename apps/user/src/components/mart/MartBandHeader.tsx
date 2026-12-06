@@ -45,7 +45,7 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
         <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? fold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
           <View style={styles.titleRow} onLayout={(e) => onTitleHeight(Math.round(e.nativeEvent.layout.height))}>
             <View style={styles.spacer} />
-            <VehicleChip onBlue />
+            <VehicleChip onBlue single />
             <View style={styles.icons}>{icons}</View>
           </View>
         </Animated.View>

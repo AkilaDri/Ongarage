@@ -41,7 +41,7 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
   const rows = useMemo(() => vehicles.map(() => new Animated.Value(0)), [vehicles.length]);
   const closing = useRef(false);
   // A caller's own "every vehicle" row (a filter) leaves the app-wide all-vehicles view alone.
-  const allOn = allRow ? allRow.checked : showAllVehicles;
+  const allOn = allRow ? allRow.checked : !!withAll && showAllVehicles;
 
   useEffect(() => {
     if (!visible) {

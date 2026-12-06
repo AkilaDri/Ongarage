@@ -29,7 +29,8 @@ export const ApprovalSheet: React.FC<{
     setShown(workshop);
     const x = extraId ? workshop.progress.extras?.find((e) => e.id === extraId) : undefined;
     const given = x ? x.decision?.approvedLineIds : workshop.progress.decision?.approvedLineIds;
-    setPicked(change && given ? given : (x ? x.lines : (workshop.progress.diagnosis?.lines ?? [])).map((l) => l.id));
+    // Nothing arrives ticked: a default reads as a recommendation, and one tap must not raise the agreed price.
+    setPicked(change && given ? given : []);
     setConfirmStop(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workshop?.id]);
@@ -132,10 +133,15 @@ export const ApprovalSheet: React.FC<{
         <Text style={styles.sub}>තෝරා නොගත් දේ කිසිවක් කෙරෙන්නේ හෝ අය කෙරෙන්නේ නැත.</Text>
       </View>
       <View style={styles.lines}>
+        {d.lines.length > 1 && (
+          <Pressable style={styles.stopLink} onPress={() => setPicked(picked.length === d.lines.length ? [] : d.lines.map((l) => l.id))} accessibilityRole="button" accessibilityLabel="Select every line">
+            <Text style={styles.allText}>{picked.length === d.lines.length ? 'තේරීම ඉවත් කරන්න' : 'සියල්ල තෝරන්න'}</Text>
+          </Pressable>
+        )}
         {d.lines.map((l) => {
           const on = picked.includes(l.id);
           return (
-            <Pressable key={l.id} style={[styles.line, on && styles.lineOn]} onPress={() => toggle(l.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Approve line ${l.name}`}>
+            <Pressable key={l.id} style={[styles.line, on && styles.lineOn]} onPress={() => toggle(l.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`Approve line ${l.name}`}>
               <View style={[styles.check, on && styles.checkOn]}>{on && <Text style={styles.checkMark}>✓</Text>}</View>
               <View style={styles.flex1}>
                 <View style={styles.lineTop}>
@@ -182,6 +188,7 @@ const styles = themedStyles(() =>
     footer: { gap: 8 },
     warn: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.warning, lineHeight: 21 },
     stopLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    allText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     stopText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
     found: { gap: 8, padding: 14, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f1f2' },
     label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },

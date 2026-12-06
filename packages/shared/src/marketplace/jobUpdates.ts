@@ -193,7 +193,7 @@ export const workshopUpdateTexts = (prev: WorkshopProgress | undefined, next: Wo
         garage('✅ රැකියාව අවසන් කළා — වගකීම ක්‍රියාත්මකයි.');
         break;
       case 'declined':
-        garage('✖ රැකියාව නතර කළා — එකඟ වූ දේ පමණක් අය කෙරේ.');
+        garage('✖ ඔබ රැකියාව නැවැත්වූවා — පරීක්ෂා ගාස්තුව පමණක් අය කෙරේ.');
         break;
       case 'disputed':
         owner(`⚠️ ගැටලුවක් වාර්තා විය${next.dispute?.text ? `: ${next.dispute.text}` : ''}.`);

@@ -143,6 +143,8 @@ export type OwnerWorkshop = {
   progress: WorkshopProgress;
   /** Shown in history when it isn't the category name (e.g. a past job). */
   title?: string;
+  /** A job stopped at the report: when the owner took the vehicle back. */
+  collectedAt?: number;
   icon?: string;
   vehicleId?: string;
   /** The sub-service the owner booked (for the Service category: Full Service, Oil Change, a fluid…). */
@@ -204,6 +206,8 @@ type WorkshopState = {
   rateJob: (id: string, input: RatingInput) => void;
   /** Decline the diagnosis: the job ends and only the inspection fee is due. */
   declineDiagnosis: (id: string) => void;
+  /** The vehicle of a stopped job is back with the owner. */
+  collectStopped: (id: string) => void;
   /** Change an answer already given while the repair is still running (the lines ticked, or Recon yes / no); the chat line is rewritten. */
   changeDiagnosisDecision: (id: string, approvedLineIds: string[]) => void;
   changeExtraDecision: (id: string, extraId: string, approvedLineIds: string[]) => void;
@@ -434,6 +438,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (id: string, change: Partial<OwnerWorkshop>) => setWorkshops((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], ...change } } : prev)),
     []
   );
+  const collectStopped = useCallback((id: string) => patchJob(id, { collectedAt: Date.now() }), [patchJob]);
   const stageOf = (id: string) => live.current[id]?.progress.stage;
 
   const changeDiagnosisDecision = useCallback(
@@ -1282,7 +1287,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   return (
-    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought, handInPart }}>
+    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, collectStopped, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought, handInPart }}>
       {children}
     </WorkshopContext.Provider>
   );

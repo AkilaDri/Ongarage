@@ -219,7 +219,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
         <View style={styles.card} accessibilityLabel="Job finished">
           <Text style={styles.head}>✅ රැකියාව අවසන් — {w.garageName}</Text>
           <Text style={styles.text}>
-            ගරාජය රැකියාව ඔබගේ කේතයෙන් වසා ඇත.{p.handover ? ` ගෙවූ මුළු මුදල ${money(p.handover.bill.total)}.` : ''}{p.warrantyUntil ? ' වගකීම ක්‍රියාත්මකයි.' : ''}
+            ගරාජය රැකියාව ඔබගේ කේතයෙන් වසා ඇත.{p.handover ? ` ${p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල'} ${money(p.handover.bill.total)}.` : ''}{p.warrantyUntil ? ' වගකීම ක්‍රියාත්මකයි.' : ''}
           </Text>
           <View style={styles.buttons}>
             <Pressable style={[styles.btn, styles.part]} onPress={() => setSheet('receipt')} accessibilityLabel="Open receipt">

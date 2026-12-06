@@ -69,12 +69,12 @@ module.exports = spec('Owner · cards, history, receipts, ratings, Guarantee', '
   await t.clickText('වාර්තාව බලා අනුමත කරන්න');
   await t.clickText('නවත්වන්න');
   await t.clickText('ඔව්, නවත්වන්න');
-  // A job stopped at the report counts as finished (the cancelled list is for jobs cancelled during the work).
+  // A job stopped at the report is listed under cancelled, with the way to collect the vehicle.
   await t.wait(9000);
-  await t.clickLabel('සම්පූර්ණ');
+  await t.clickLabel('අවලංගු');
   await t.wait(1200);
   await t.clickLabel('ලංසු');
   await t.wait(1200);
-  t.check('stopped: listed as stopped with only the inspection fee, not as completed work', (await t.has('නවතා ඇත')) && (await t.has('පරීක්ෂා ගාස්තුව පමණයි')) && (await t.has('LKR 1,500')));
+  t.check('stopped: listed as stopped with only the inspection fee, not as completed work', (await t.has('ඔබ නැවැත්වූවා')) && (await t.has('රැගෙන යන්න')) && (await t.has('පරීක්ෂා ගාස්තුව පමණයි')) && (await t.has('LKR 1,500')));
   await t.shot('owner-history');
 });
