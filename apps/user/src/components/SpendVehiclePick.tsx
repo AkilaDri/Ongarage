@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONTS } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { VehiclePicker } from './Header';
+import { martSwap } from '../utils/martInk';
 
 /**
  * Which vehicle a spending card adds up: quiet words on the card that open the app's own vehicle list over it. The choice is the card's only
@@ -17,10 +18,10 @@ export const SpendVehiclePick: React.FC<{ value: string; onChange: (vehicleId: s
   return (
     <>
       <Pressable ref={anchor} style={styles.pick} onPress={() => setOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Spending for ${label}. Choose a vehicle`}>
-        <Text style={styles.text} numberOfLines={1}>
+        <Text style={[styles.text, { color: martSwap('#1e3a8a') }]} numberOfLines={1}>
           {label}
         </Text>
-        <Text style={styles.arrow}>▾</Text>
+        <Text style={[styles.arrow, { color: martSwap('#1e3a8a') }]}>▾</Text>
       </Pressable>
       <VehiclePicker
         visible={open}

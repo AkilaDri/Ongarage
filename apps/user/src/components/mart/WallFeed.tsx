@@ -103,6 +103,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
+      </View>
         {post.mine && (post.onEdit || post.onDelete) && (
           <View style={styles.postBtns}>
             {post.onEdit && (
@@ -117,7 +118,6 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             )}
           </View>
         )}
-      </View>
 
       {confirmDelete && (
         <View style={styles.confirm}>
@@ -341,7 +341,7 @@ const styles = themedStyles(() =>
     author: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     meta: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
     deleteBtn: { paddingHorizontal: 12, height: 30, borderRadius: 8, justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    postBtns: { flexDirection: 'row', gap: 6 },
+    postBtns: { flexDirection: 'row', gap: 6, justifyContent: 'flex-end' },
     editText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     deleteText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
     confirm: { gap: 8, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0', marginHorizontal: 16 },

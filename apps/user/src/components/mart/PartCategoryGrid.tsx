@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { Colors, FONTS, getThemeMode, themedStyles, type PartCategoryOption } from '@ongarage/shared';
-import { martInk } from '../../utils/martInk';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /**
  * The part category pictures, by category id. These are stand-ins (the app's service category icons) until the real part pictures arrive: put the file in
@@ -106,12 +106,12 @@ const styles = themedStyles(() =>
     grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
     item: { width: '25%', alignItems: 'center', gap: 6 },
     box: { width: '86%', height: 68, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(143, 155, 176, 0.14)' },
-    boxOn: { borderColor: '#1a73e8' },
+    boxOn: { borderColor: martSwap('#1a73e8') },
     art: { width: 52, height: 52 },
-    tick: { position: 'absolute', top: -8, right: -8, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
+    tick: { position: 'absolute', top: -8, right: -8, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#1a73e8') },
     tickText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     label: { alignSelf: 'stretch', paddingHorizontal: 2, fontSize: 11.5, lineHeight: 18, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    labelOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    labelOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#1a73e8') },
     more: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
     fewer: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
     fewerText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },

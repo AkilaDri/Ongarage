@@ -13,3 +13,4 @@ Still defects, so report them:
 - internal code words on screen (for example "GarageChoice");
 - one thing called by two different names;
 - a technical term the persona must understand to make a money decision: ask for a one-line explanation and keep the English term.
+5. **A page reload loses On Feed posts, and OnMart reopens on Shops** (2026-12-07). Posts are simulated and live in memory until the backend exists; every OnMart tab opens on its Shops section. Do not report either.
