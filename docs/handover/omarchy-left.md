@@ -4,13 +4,15 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-07: left-02 (booking card and stopped-job details): `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`, and `apps/user/src/components/workshop/WorkshopTracker.tsx` (the step line under a stopped job; not in the plan list, added for left-02).
+2026-12-07: left-02, code held for the owner's look: `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx`, `apps/user/src/components/workshop/WorkshopTracker.tsx`. The claim stays until it is committed.
 
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
 
 ## Done
+
+- 2026-12-07, left-02 (booking card and stopped-job details), code NOT committed, awaiting the owner's look: (1) `DirectBookingCard.tsx` shows the approved total (`workshopBill` once a decision or handover exists) on the card's price and under the confirmed line, instead of the estimate. (2) `OwnerDetailView.tsx` booking branch: a stopped job says "ඔබ නැවැත්වූවා · date" in place of තහවුරුයි. (3) `workshop/WorkshopTracker.tsx` (added to the claim): under a stopped job the step line reads "වාහනය රැගෙන යන්න" while not collected, and no step line once collected. Typecheck passes. `20-owner-workshop` 14 of 14, `21-owner-history` 13 of 13. Seen at 412 × 915, light: a stopped posted job's details show "පියවර 7/7 · වාහනය රැගෙන යන්න". NOT seen: the booking branch's stopped line and the approved total on the card (the stop on the seeded direct booking could not be reached by script). Activity's posted-job card (omarchy-main's `ActivityScreen.tsx`) was not changed.
 
 - 2026-12-06, left-01 check (owner's decisions): the confirmed booking's chip is green now (`TimeChip settled`, the posted job's completed-tag colours); amber stays for waiting, red under an hour. Typecheck passes. `20-owner-workshop` passes 13 of 13. Posted job details (Bids → Mechanical details) look as before at 412 × 915, light. NOT checked: a requested booking, a proposed time, a declined or cancelled booking. The direct-booking form could not be finished by script: the description text went into the page's "Search text" box, not the description field (`DirectBookingSheet.tsx`, not changed). The code is not committed until the owner says.
 
