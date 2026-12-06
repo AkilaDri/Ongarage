@@ -1,4 +1,5 @@
 import { GarageHistoryTag, useUsedGarages } from '../components/GarageHistory';
+import { PinnedEdge } from '../components/PinnedEdge';
 import { OfferViewButtons } from '../components/mart/SingleRequestCard';
 import { TOP_GAP } from '../utils/topGap';
 import { FlowButton } from '../components/FlowButton';
@@ -759,11 +760,9 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           {mapBids.length > 0 && (
             <View style={styles.mapChips}>
               <FilterChips
-                items={SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))}
-                plain
-                onBlue
+                items={SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean, color?: string) => <SortChipIcon id={x.id} on={on} color={color} /> }))}
+                pill
                 scroll
-                radius={10}
                 value={bidSort}
                 onChange={(id) => {
                   if (!id) return;
@@ -782,13 +781,14 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
       {/* The Bids header, the same as Activity's: the title row (with the list and map icons), the tabs and the sort chips, on one blue band. */}
       {!(tab === 'received' && mapOpen) && (
         <Animated.View
-          style={[styles.bidsHeader, { paddingTop: listFold.interpolate({ inputRange: [0, 1], outputRange: [TOP_GAP, 12] }) }]}
+          style={styles.bidsHeader}
           onLayout={(e) => {
             // Folding changes the band's height every frame: only an unfolded band is a new size for the sheet.
             if (foldVal.current > 0.001) return;
             setHeadH(Math.round(e.nativeEvent.layout.height));
           }}
         >
+          <Animated.View style={[styles.bidsBlue, { paddingTop: listFold.interpolate({ inputRange: [0, 1], outputRange: [TOP_GAP, 12] }) }]}>
           <Animated.View style={{ overflow: 'hidden', opacity: listFold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: titleH ? listFold.interpolate({ inputRange: [0, 1], outputRange: [titleH, 0] }) : undefined }}>
           <View style={styles.bidsTitleRow} onLayout={(e) => setTitleH(Math.round(e.nativeEvent.layout.height))}>
             <Text style={styles.bidsTitle} numberOfLines={1} accessibilityRole="header">Your Bids</Text>
@@ -797,25 +797,28 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           </Animated.View>
           <View style={styles.bidsNav}>
             {renderTabs()}
-          {tab === 'received' && received.some((j) => j.bids.length > 0) && (
-            <FilterChips
-              items={SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))}
-              plain
-              onBlue
-              scroll
-              radius={10}
-              value={bidSort}
-              onChange={(id) => id && setBidSort(id as typeof bidSort)}
-            />
-          )}
           </View>
+          </Animated.View>
+          {/* The sort chips sit on the page under the blue band, as pills, pinned with it (as on Activity). */}
+          {tab === 'received' && received.some((j) => j.bids.length > 0) && (
+            <View style={styles.sortStrip}>
+              <FilterChips
+                items={SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean, color?: string) => <SortChipIcon id={x.id} on={on} color={color} /> }))}
+                pill
+                scroll
+                value={bidSort}
+                onChange={(id) => id && setBidSort(id as typeof bidSort)}
+              />
+              {renderTools()}
+            </View>
+          )}
+          <PinnedEdge progress={listFold} />
         </Animated.View>
       )}
 
       {/* The header's blue carries on behind the tabs and ends in round corners (as on Activity), so the tab bar overlaps it. */}
       {tab !== 'received' && <Animated.View pointerEvents="none" style={[styles.floatBand, { opacity: mapP }]} />}
 
-      {tab === 'received' && !mapOpen && <View pointerEvents="none" style={[styles.headBlock, { height: 100 - (46 - TOP_GAP) }]} />}
 
 
       {/* My location: a round button on the map that rides the sheet's top edge (right side), so it always sits just above the sheet; it reads the GPS again and shows the owner's dot. */}
@@ -975,7 +978,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                 ref={api.scrollRef}
                 style={styles.flex1}
                 // With nothing to list, the content fills the sheet so the message can stand in its middle.
-                contentContainerStyle={[styles.body, { paddingTop: 12 }, (tab === 'received' ? received : tab === 'pending' ? pending : expired).length === 0 && styles.bodyEmpty]}
+                contentContainerStyle={[styles.body, { paddingTop: tab === 'received' ? 2 : 12 }, (tab === 'received' ? received : tab === 'pending' ? pending : expired).length === 0 && styles.bodyEmpty]}
                 showsVerticalScrollIndicator={false}
                 scrollEventThrottle={16}
                 // Like Home: scrolling the sheet leaves the "＋ නව ලංසුවක්" chip and the tabs pinned at the top, and the chat icon docked right under them.
@@ -1094,10 +1097,6 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         </ModalCard>
       )}
 
-      {/* The filter bar is pinned under the nav bar in the top header's blue: it does not travel with the sheet. */}
-      {tab === 'received' && !mapOpen && (
-        <View pointerEvents="box-none" style={styles.pinnedTools}>{renderTools()}</View>
-      )}
     </View>
   );
 };
@@ -1248,7 +1247,8 @@ const styles = themedStyles(() => StyleSheet.create({
   mapViewBtnOn: {},
   mapViewBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   closeCircle: { marginLeft: 12, marginRight: 10, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#1e3a8a' },
-  receivedTools: { gap: 8, marginTop: 10 },
+  sortStrip: { backgroundColor: pageBg(), paddingBottom: 8 },
+  receivedTools: { gap: 8, marginTop: 8, paddingHorizontal: 12 },
   // Pinned under the nav pill (the sheet's tab bar, open to the top); the blue carries behind it.
   // Starts right under the nav pill (the page's own top is 68px down), so the blue runs from the nav bar into the filter bar as one header.
   // The same place as Activity's filter row: a gap under the nav pill, not on it.
@@ -1274,7 +1274,8 @@ const styles = themedStyles(() => StyleSheet.create({
   bidRowAccept: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 16, backgroundColor: '#1e3a8a' },
   bidRowAcceptLowest: { backgroundColor: '#188038' },
   bidRowAcceptText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-  bidsHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, paddingTop: TOP_GAP, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
+  bidsHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
+  bidsBlue: { paddingTop: TOP_GAP, paddingHorizontal: 10, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
   bidsTitleRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14, minHeight: 44 },
   bidsTitle: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
   bidsIcons: { flexDirection: 'row', alignItems: 'center', gap: 10 },

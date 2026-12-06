@@ -52,13 +52,13 @@ const MONTHS = ['ජන.', 'පෙබ.', 'මාර්තු', 'අප්‍ර�
 /** The rating the owner gave a finished job, as stars under its heading; a small "Rate" chip when none was given yet. */
 /** The three kinds of record as filter chips (bids amber, bookings blue, SOS red), with the number of each. */
 const kindItems = (counts: number[]) => [
-  { id: 'bids' as const, label: 'ලංසු', tone: 'amber' as const, icon: (on: boolean) => <SubChipIcon id="bids" on={on} />, count: counts[0] },
-  { id: 'direct' as const, label: 'Booking', tone: 'blue' as const, icon: (on: boolean) => <SubChipIcon id="direct" on={on} />, count: counts[1] },
-  { id: 'sos' as const, label: 'SOS', tone: 'red' as const, icon: (on: boolean) => <SubChipIcon id="sos" on={on} />, count: counts[2] },
+  { id: 'bids' as const, label: 'ලංසු', tone: 'amber' as const, icon: (on: boolean, color?: string) => <SubChipIcon id="bids" on={on} color={color} />, count: counts[0] },
+  { id: 'direct' as const, label: 'Booking', tone: 'blue' as const, icon: (on: boolean, color?: string) => <SubChipIcon id="direct" on={on} color={color} />, count: counts[1] },
+  { id: 'sos' as const, label: 'SOS', tone: 'red' as const, icon: (on: boolean, color?: string) => <SubChipIcon id="sos" on={on} color={color} />, count: counts[2] },
 ];
 
 /** The OnMart chip that ends each row of kinds. */
-const withMart = (items: ReturnType<typeof kindItems>) => [...items, { id: 'mart' as const, label: 'OnMart', tone: 'green' as const, icon: (on: boolean) => <OnMartIcon size={16} color={on ? '#facc15' : '#ffffff'} /> }];
+const withMart = (items: ReturnType<typeof kindItems>) => [...items, { id: 'mart' as const, label: 'OnMart', tone: 'green' as const, icon: (on: boolean, color?: string) => <OnMartIcon size={16} color={color ?? (on ? '#facc15' : '#ffffff')} /> }];
 
 const RatingLine: React.FC<{ rating?: number; onRate?: () => void }> = ({ rating, onRate }) =>
   rating ? (
@@ -76,10 +76,10 @@ const RatingLine: React.FC<{ rating?: number; onRate?: () => void }> = ({ rating
 const formatDate = (d: Date) => `${d.getFullYear()} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 
 /** The sub chips' icons: the same line icons as the bottom navigation bar. */
-const SubChipIcon: React.FC<{ id: string; on: boolean }> = ({ id, on }) => {
+const SubChipIcon: React.FC<{ id: string; on: boolean; color?: string }> = ({ id, on, color }) => {
   const Ico = id === 'bids' ? ReceiptLineIcon : id === 'direct' ? ScheduleLineIcon : SosLineIcon;
   // White on the blue band; the open chip is a white pill, so its icon takes the chip's own colour.
-  return <Ico active size={16} color={on ? '#facc15' : '#ffffff'} />;
+  return <Ico active size={16} color={color ?? (on ? '#facc15' : '#ffffff')} />;
 };
 
 export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onHeaderProgress?: (progress: number) => void;
@@ -364,7 +364,6 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       }}>
       {/* The header's blue carries on behind the tab bar and the filter chips, ending straight under the chips. */}
       {/* The blue goes with the band: it fades away as the band folds, so no strip stays behind. */}
-      <View pointerEvents="none" style={styles.pinnedBand} />
       {/* The band folds up as the page scrolls (the same as the Bids band), so the list gets the room. */}
       <Animated.View style={{ overflow: 'hidden' }}>
       <View onLayout={(e) => setBandH(Math.round(e.nativeEvent.layout.height))}>
@@ -404,10 +403,14 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
               if (first) (k === 'current' ? setCurrentKind : k === 'done' ? setDoneKind : setEndedKind)(first);
             }}
           />
+        </View>
+      </Animated.View>
+      </View>
+      </Animated.View>
+        {/* The kinds of record sit on the page itself, under the blue band, as pills. */}
+        <View style={styles.chipStrip}>
           <FilterChips
-            plain
-            onBlue
-            radius={10}
+            pill
             items={
               tab === 'current' ? withMart(kindItems([ongoing.length, liveBookings.length, 0]))
                 : tab === 'done' ? withMart(kindItems([doneJobs.length + history.length, doneBookings.length, sosRecords.length]))
@@ -417,9 +420,6 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             onChange={(id) => pickKind(id as 'bids' | 'direct' | 'sos' | 'mart' | null, tab === 'current' ? setCurrentKind : tab === 'done' ? setDoneKind : setEndedKind)}
           />
         </View>
-      </Animated.View>
-      </View>
-      </Animated.View>
         <PinnedEdge progress={edge} />
       </View>
       <ScrollView
@@ -583,6 +583,7 @@ const styles = themedStyles(() => StyleSheet.create({
   bandIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   bandTitle: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
   bandNav: { marginBottom: 10 },
+  chipStrip: { backgroundColor: pageBg(), paddingBottom: 8 },
   statsPinned: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
   pinnedBand: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: pageHeaderBlue().from },
   // The short OnChat icon inside the filter card, on its right side.

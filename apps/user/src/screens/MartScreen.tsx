@@ -645,14 +645,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             {/* The completed list has no chips: the total card already splits it, and every bought part is listed. */}
             {orderTab !== 'done' && (
               <FilterChips
-                plain
-                onBlue
-                radius={10}
+                pill
                 items={ORDER_CHIPS.map((c) => ({
                   id: c.id,
                   label: c.label,
                   tone: 'blue' as const,
-                  icon: (on: boolean) => <c.Icon active size={16} color={on ? '#facc15' : '#ffffff'} />,
+                  icon: (on: boolean, color?: string) => <c.Icon active size={16} color={color ?? (on ? '#facc15' : '#ffffff')} />,
                   // As on Activity, the numbers are for what is still going.
                   count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
                 }))}
@@ -686,7 +684,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           >
             {/* As on Bids: the sort chips show where there are offers to put in order. */}
             {reqTab === 'received' && requests.some((r) => r.tab === 'received') && (
-              <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean) => <SortChipIcon id={x.id} on={on} /> }))} plain onBlue scroll radius={10} value={offerSort} onChange={(id) => id && setOfferSort(id)} />
+              <FilterChips items={OFFER_SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean, color?: string) => <SortChipIcon id={x.id} on={on} color={color} /> }))} pill scroll value={offerSort} onChange={(id) => id && setOfferSort(id)} />
             )}
           </RequestsHeader>
         </View>

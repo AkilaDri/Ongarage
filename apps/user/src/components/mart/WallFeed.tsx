@@ -1,4 +1,4 @@
-import { OnChatIcon, TOP_BAR } from '@ongarage/shared';
+import { NAVY, OnChatIcon } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
@@ -243,11 +243,11 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
 /** The service-category buttons; MartScreen pins them under the header so they stay put while the posts scroll. */
 // The categories sit on the header band, as the Bids page's chips do (the shared top-bar sizes): a white edge, the chosen one a thicker amber edge.
+// Pills on the page under the blue band: a soft fill, the open one NAVY (the colours are read when drawn, so a theme switch applies).
 const bandChip = StyleSheet.create({
-  row: { flexDirection: 'row', gap: TOP_BAR.filter.rowGap, paddingTop: TOP_BAR.filter.rowPaddingTop, paddingHorizontal: TOP_BAR.filter.rowMarginHorizontal },
-  chip: { height: TOP_BAR.filter.chipHeight, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, borderWidth: TOP_BAR.filter.chipBorderWidth, borderColor: TOP_BAR.filter.chipBorderColor },
-  chipOn: { borderWidth: TOP_BAR.filter.selectedBorderWidth, borderColor: TOP_BAR.filter.selectedBorderColor },
-  text: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+  row: { flexDirection: 'row', gap: 8, paddingTop: 10, paddingBottom: 8, paddingHorizontal: 10 },
+  chip: { height: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 18 },
+  text: { fontSize: 12, fontFamily: FONTS.bodySemiBold },
 });
 
 export const WallFilters: React.FC<{ category: string; onChange: (id: string) => void }> = ({ category, onChange }) => (
@@ -255,8 +255,8 @@ export const WallFilters: React.FC<{ category: string; onChange: (id: string) =>
     {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
       const on = category === c.id;
       return (
-        <Pressable key={c.id || 'all'} style={[bandChip.chip, on && bandChip.chipOn]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
-          <Text style={bandChip.text}>
+        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? NAVY : softFill() }]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
+          <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>
             {c.icon} {c.name}
           </Text>
         </Pressable>

@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { SegmentTabs, pageHeaderBlue, themedStyles } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
 import { OnMartLogo } from './OnMartLogo';
+import { pageBg } from '../../utils/material';
 
 /** Space that opens above the page's tabs as the vehicle row folds, so the pinned tabs do not touch the sections' line. */
 export const MART_FOLD_GAP = 8;
@@ -33,6 +34,7 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
   children?: React.ReactNode;
 }) {
   return (
+    <>
     <View style={styles.band}>
       {/* As on Home: the logo at the top right, over everything. It folds away with the vehicle row. */}
       <Animated.View style={{ overflow: 'hidden', opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), height: fold.interpolate({ inputRange: [0, 1], outputRange: [MART_LOGO_ROW, 0] }) }}>
@@ -53,9 +55,11 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
       <Animated.View style={[styles.nav, { marginTop: noVehicle ? MART_FOLD_GAP : fold.interpolate({ inputRange: [0, 1], outputRange: [0, MART_FOLD_GAP] }) }]}>
         {/* A tab is always chosen: one list is always shown. */}
         {!!tabs && tab !== undefined && <SegmentTabs pills equal radius={12} items={tabs} value={tab} onChange={(id) => onTabChange?.(id)} />}
-        {children}
       </Animated.View>
     </View>
+    {/* The page's chips sit on the page itself, under the blue band, as pills. */}
+    {!!children && <View style={styles.chipStrip}>{children}</View>}
+    </>
   );
 }
 
@@ -68,5 +72,6 @@ const styles = themedStyles(() =>
     logoRow: { height: MART_LOGO_ROW, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 14 },
     icons: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     nav: { marginBottom: 10 },
+    chipStrip: { backgroundColor: pageBg(), paddingBottom: 8 },
   })
 );
