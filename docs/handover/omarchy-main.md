@@ -4,7 +4,29 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-07: the owner is working only on this machine, including the OpenBot tester. All areas are handled here, including task area 2 (vehicle sheets) that omarchy-left had claimed with nothing changed. omarchy-left: pull before any further work, and ask the owner first.
+Nothing. 2026-12-07: this machine is off (low battery). **Work continues on omarchy-left**, which may take any area. This replaces the earlier "all work on omarchy-main" line.
+
+## Next on omarchy-left
+
+1. `git pull`. All app code is committed and pushed (973a392).
+2. Decide the OpenBot findings below. **Nothing is changed yet; the owner chooses first.** The persona files are git-ignored and stay on omarchy-main, so the findings are copied here.
+
+### OpenBot: OnMart part request, round 2 (all six tasks passed)
+
+Checked against the code, not re-run in the app. `EnquirySheet.tsx` and the other files are in `apps/user/src/components/mart/`.
+
+| | Finding | Check | Suggestion |
+|---|---|---|---|
+| F1 | Adding a part from the summary loses "සාරාංශයට ආපසු"; next goes to step 4 | Likely: the add-part path in `EnquirySheet.tsx` (about line 199) clears `fromSummary` | do |
+| F2 | A finished part's row on step 3 cuts off the type | Confirmed: `numberOfLines={1}` (about line 397) | do |
+| F3 | A friend's car request shows an empty "—" number plate | Confirmed: `plate: '—'` (about line 93); hide the plate box | do |
+| F4 | With 3-4 parts the open-time slider is below the screen | Seen earlier in this work too | owner decides: move open time up, or fold the parts list |
+| F5 | The voice note does not show on the owner's On Feed post | Confirmed: `WallFeed.tsx` has no voice handling | owner decides: play it on the post (recommended) |
+| F6 | Different wording after sending: time left formats; "පවතින කාලය" vs "ඉල්ලීම් කාලය"; "වෙළඳසැල් 1ක" vs "1ක්"; "Any" vs "ඕනෑම වර්ගයක්" | Labels and "ක / ක්" confirmed; the "Any" case not traced | do |
+
+### Done today, for reference
+
+Activity tab: a five-persona pass by Claude Code, all seven fixes applied (973a392). A stopped job stays under පවතින until collected; its fee then counts as spent. Payment message dates changed in shared code, so the garage app shows them the same way. Typecheck (owner app) and unit tests pass; browser specs not run.
 
 ## Seen on the other machine
 
