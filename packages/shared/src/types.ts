@@ -97,6 +97,8 @@ export type JobBookingStatus = 'choosing' | 'requested' | 'proposed' | 'confirme
 /** The time slot of an accepted quote. `choosing`: the owner has to pick a time; `requested`: waiting for the garage; `proposed`: the garage asks for another time; `confirmed`: the workshop starts then. */
 export type JobBooking = {
   status: JobBookingStatus;
+  /** The garage's offer the quote was accepted with: `amount` comes off the bid's price. */
+  offer?: { title: string; icon: string; amount: number; warrantyMonths: number };
   /** The owner must have picked a time by then, or the acceptance lapses and the other quotes reopen. */
   chooseBy: number;
   /** The time the owner asked for. */

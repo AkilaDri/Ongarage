@@ -1,3 +1,4 @@
+import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
 import { flyTo } from '../utils/fly';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { DEFAULT_COORDS, MOCK_GARAGES } from '../constants/mockData';
@@ -126,7 +127,7 @@ type BidsState = {
   jobs: RepairJob[];
   postJob: (job: NewJob) => RepairJob;
   /** The owner accepts a quote: the price is agreed, and the owner then has to pick a time (the workshop starts when the garage confirms it). */
-  acceptBid: (jobId: string, bidId: string) => void;
+  acceptBid: (jobId: string, bidId: string, offer?: JobBooking['offer']) => void;
   /** The owner asks the winning garage for a time; the garage confirms it or proposes another. */
   requestBidSlot: (jobId: string, input: { preferredAt: number; doorstep?: boolean; stays?: boolean; note?: string }) => void;
   /** The owner takes the other time the garage proposed. */
@@ -183,7 +184,7 @@ export const BidsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   /** The garage takes the vehicle in at the agreed time and follows the workshop steps. */
   const beginWorkshop = useCallback(
     (job: RepairJob, bid: Bid, scheduledAt: number, doorstep: boolean, stays?: boolean) => {
-      startWorkshop({ id: job.id, garageId: bid.garageId, garageName: bid.garageName, categoryId: job.categoryId, agreedPrice: bid.price, scheduledAt, doorstep, warrantyMonths: bid.warrantyMonths, vehicleId: job.vehicleId, partType: job.sparePart, protectedJob: bid.level === 'premier', stays });
+      startWorkshop({ id: job.id, garageId: bid.garageId, garageName: bid.garageName, categoryId: job.categoryId, agreedPrice: agreedBidPrice(job, bid), offer: job.booking?.offer, scheduledAt, doorstep, warrantyMonths: agreedBidWarranty(job, bid), vehicleId: job.vehicleId, partType: job.sparePart, protectedJob: bid.level === 'premier', stays });
     },
     [startWorkshop]
   );
@@ -192,9 +193,9 @@ export const BidsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   // The owner accepted a quote: the price is agreed, but there is no time yet. The owner picks one and the garage confirms it before the workshop starts.
-  const acceptBid = useCallback((jobId: string, bidId: string) => {
+  const acceptBid = useCallback((jobId: string, bidId: string, offer?: JobBooking['offer']) => {
     const now = Date.now();
-    setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, acceptedBidId: bidId, booking: { status: 'choosing', chooseBy: pickTimeDeadline(now), attempts: 0 } } : j)));
+    setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, acceptedBidId: bidId, booking: { status: 'choosing', chooseBy: pickTimeDeadline(now), attempts: 0, offer } } : j)));
   }, []);
 
   const requestBidSlot = useCallback(
@@ -289,4 +290,4 @@ export const useBids = () => {
   return ctx;
 };
 
-export const lowestBidId = (bids: Bid[]) => (bids.length > 1 ? [...bids].sort((a, b) => a.price - b.price)[0].id : undefined);
+export const lowestBidId = (bids: Bid[], priceOf: (b: Bid) => number) => (bids.length > 1 ? [...bids].sort((a, b) => priceOf(a) - priceOf(b))[0].id : undefined);

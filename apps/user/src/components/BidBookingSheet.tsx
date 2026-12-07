@@ -1,3 +1,4 @@
+import { agreedBidPrice } from '../utils/bidDeal';
 import React, { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -204,7 +205,7 @@ export const BidBookingSheet: React.FC<{ jobId: string | null; onClose: () => vo
                     </View>
                     <View style={styles.priceRow}>
                       <Text style={styles.priceLabel}>එකඟ වූ මිල</Text>
-                      <MoneyText icon style={styles.priceValue}>{money(bid.price)}</MoneyText>
+                      <MoneyText icon style={styles.priceValue}>{money(agreedBidPrice(job!, bid))}</MoneyText>
                     </View>
                   </View>
                 )}
@@ -244,7 +245,7 @@ export const BidBookingSheet: React.FC<{ jobId: string | null; onClose: () => vo
                           title={categoryInfo(job.categoryId).name}
                           description={[job.fitting?.partName ? `🔩 ${job.fitting.partName}` : '', job.description?.trim() ?? ''].filter(Boolean).join(' · ')}
                           vehicle={findVehicle(job.vehicleId)}
-                          price={money(bid.price)}
+                          price={money(agreedBidPrice(job!, bid))}
                           lines={[
                             { label: 'date and time', icon: '🗓', text: `${dayLabel(day)} · ${formatTime(preferredAt)}`, onChange: () => editStep('when') },
                             // The part type and the place were chosen when the job was posted: shown, not changed here.

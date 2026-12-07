@@ -1,4 +1,5 @@
 import { useNotice } from '../context/NoticeContext';
+import { bidDeal } from '../utils/bidDeal';
 import { useSavedGarages } from '../context/SavedGaragesContext';
 import { elevation1, outline } from '../utils/material';
 import { EmptyPage } from './EmptyPage';
@@ -86,6 +87,9 @@ export const GarageReviewsSheet: React.FC<{
   const [allStaff, setAllStaff] = useState(false);
   const [offerOpen, setOfferOpen] = useState<GarageOffer | null>(null);
   const usedGarage = useUsedGarages();
+  // The same figure as the bid's card: with the offer this owner gets.
+  const deal = bid && garage ? bidDeal(bid, garageProfileContent(garage).offers, usedGarage(garage)) : undefined;
+  const bidTotal = bid ? bid.price - (deal?.amount ?? 0) : 0;
   // The cover is a row of the garage's photos and videos that scrolls sideways, one at a time.
   const [coverW, setCoverW] = useState(0);
   const [slide, setSlide] = useState(0);
@@ -316,7 +320,7 @@ export const GarageReviewsSheet: React.FC<{
           <View>
             {/* The same accept button as on the Bids cards: a soft fill with the thin yellow edge. */}
             <Pressable style={[styles.acceptBtn, lowestBid && styles.acceptBtnLowest]} onPress={onAccept} accessibilityRole="button" accessibilityLabel="Accept this bid">
-              <Text style={[styles.acceptBtnText, lowestBid && styles.acceptBtnTextLowest]}>✓ පිළිගන්න · {money(bid.price)}</Text>
+              <Text style={[styles.acceptBtnText, lowestBid && styles.acceptBtnTextLowest]}>✓ පිළිගන්න · {money(bidTotal)}</Text>
             </Pressable>
             {!!onDecline && (
               <Pressable style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 }} onPress={onDecline} hitSlop={6} accessibilityRole="button" accessibilityLabel="Remove this bid">
@@ -342,7 +346,8 @@ export const GarageReviewsSheet: React.FC<{
           <View style={styles.bidHeroTop}>
             <View style={styles.flex1}>
               <Text style={styles.bidHeroLabel}>💰 ඔබගේ රැකියාවට ලංසුව</Text>
-              <Text style={styles.bidHeroPrice}>{money(bid.price)}</Text>
+              <Text style={styles.bidHeroPrice}>{money(bidTotal)}</Text>
+              {!!deal?.amount && <Text style={styles.bidHeroLabel}>🎁 {deal.title} · {money(bid!.price)} වෙනුවට</Text>}
             </View>
             <View style={styles.bidHeroTag}>
               <Text style={styles.bidHeroTagText}>ලංසුව</Text>

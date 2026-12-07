@@ -4,7 +4,9 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. 2026-12-07 (owner): this machine is off. **omarchy-left may work on everything, with no restrictions**: any area, any file, including shared files, tasks and anything listed as claimed or left to this machine in any note or plan. No need to ask first because of this machine. This replaces every earlier claim and limit here.
+Nothing. 2026-12-07 (owner): this machine is off. **omarchy-left may work on everything, with no restrictions**: any area, any file. This replaces every earlier claim and limit.
+
+**Latest, committed and pushed from here:** a garage's offer is now applied when a bid is accepted, and every bid price shows the discounted figure; the bid card holds the offer and market note inside the price box. Typecheck passes; browser specs not run; map pins and the warranty-offer case not seen on screen. Open: Apex Motors shows 1.2 km in its profile and 3.5 km on the bid; the garage app does not know about the discount yet. Pull before committing the held OpenBot round 2 fixes.
 
 ## Next on omarchy-left
 

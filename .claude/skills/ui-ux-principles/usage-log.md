@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-07 · owner Bids card · offer and market note moved into the price box
+- Principles used: C2, C10, C13, UPD 152 (proximity), UPD 148.
+- Core missing: none.
+- Outcome: one price (after the offer), offer and comparison inside the box, distance joins the time line, category dropped.
+
 ## 2026-12-05 · Owner OnMart header trial 2: sections as underlined text tabs
 - Principles used: C5 (white tab bar and blue-band chips exactly as Bids), C13 / UPD 035 (two tab levels look different; one weight, so no word moves), UPD 030 (the open section has a line as well as brighter text).
 - Open: notices cover the section tabs while shown; awaits the owner's keep / revert.

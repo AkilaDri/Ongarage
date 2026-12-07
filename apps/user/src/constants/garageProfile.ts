@@ -152,3 +152,9 @@ export const garageProfileContent = (g: Garage): GarageProfileContent => {
 
   return { offers, services, gigs, gallery, reels, wall, contact, hours, holiday, emergency24, vehicleTypes, brands, staff, facilities, rates, certifications };
 };
+
+/** The one offer to name on a bid: the discount while this is still the owner's first service there, otherwise the extra warranty. Null when none applies. */
+export const offerForOwner = (offers: GarageOffer[], usedBefore: boolean): GarageOffer | null => {
+  const open = offers.filter((o) => (o.daysLeft === null || o.daysLeft > 0) && !(o.firstVisitOnly && usedBefore));
+  return open.find((o) => o.percent) ?? open.find((o) => o.warrantyMonths) ?? null;
+};

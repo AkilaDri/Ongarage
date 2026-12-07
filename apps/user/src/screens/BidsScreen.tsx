@@ -5,6 +5,8 @@ import { TOP_GAP } from '../utils/topGap';
 import { FlowButton } from '../components/FlowButton';
 import { EmptyPage } from '../components/EmptyPage';
 import { garageProfileContent } from '../constants/garageProfile';
+import { bidDeal } from '../utils/bidDeal';
+import { useBidPrice } from '../components/useBidPrice';
 import { Gradient, LkPlate, PhotoStrip, VoiceNotePlayer, bidWork, marketPrice, MoneyText, MoneyIcon } from '@ongarage/shared';
 import { cardGlow, elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useRef, useState } from 'react';
@@ -129,6 +131,10 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
   // A bid the owner asked to remove: confirmed before it goes.
   const [deletingBid, setDeletingBid] = useState<{ job: RepairJob; bid: Bid } | null>(null);
   const [confirming, setConfirming] = useState<{ job: RepairJob; bid: Bid } | null>(null);
+  const usedGarage = useUsedGarages();
+  const priceOf = useBidPrice();
+  // The garage's offer this owner gets on a bid, applied when they accept it.
+  const dealOf = (bid: Bid) => bidDeal(bid, garageProfileContent(garageForBid(bid)).offers, usedGarage(garageForBid(bid)));
   const standing = usePayStanding();
   const askAccept = (v: { job: RepairJob; bid: Bid }) => (standing.limited ? onPayFirst() : setConfirming(v));
   // One garage's bid, opened by tapping or swiping it inside the job card.
@@ -234,9 +240,9 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
   const received = jobs.filter((j) => j.bids.length > 0 && !isHandedOver(j));
   const pending = jobs.filter((j) => j.bids.length === 0 && !isExpired(j, now));
   const expired = jobs.filter((j) => isExpired(j, now));
-  const mapBids = received.filter((j) => !j.acceptedBidId && (!mapJob || j.id === mapJob)).flatMap((j) => j.bids.map((b) => ({ job: j, bid: b, lowest: b.id === lowestBidId(j.bids) })));
+  const mapBids = received.filter((j) => !j.acceptedBidId && (!mapJob || j.id === mapJob)).flatMap((j) => j.bids.map((b) => ({ job: j, bid: b, lowest: b.id === lowestBidId(j.bids, priceOf) })));
   // On the map the sort chips choose which pin is picked out: the first bid in that order (the cheapest, the best rated, the nearest…).
-  const topPinId = sortBids(mapBids.map((m) => m.bid), bidSort)[0]?.id;
+  const topPinId = sortBids(mapBids.map((m) => m.bid), bidSort, priceOf)[0]?.id;
 
   // The other tabs (waiting, expired) keep the header as it is before the Received sheet is raised: whole, with its heading and ONCHAT.
   useEffect(() => {
@@ -436,9 +442,13 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
 
   const renderBidCard = (job: RepairJob, bid: Bid) => {
     const market = marketNote(job, bid);
-    const isLowest = bid.id === lowestBidId(job.bids);
+    const isLowest = bid.id === lowestBidId(job.bids, priceOf);
     const isAccepted = job.acceptedBidId === bid.id;
     const garage = garageForBid(bid);
+    // The one price shown is what this owner pays: after accepting, the offer it was accepted with; before, the offer they would get.
+    const offer = isAccepted ? job.booking?.offer : dealOf(bid);
+    const off = offer?.amount ?? 0;
+    const extraMonths = offer?.warrantyMonths ?? 0;
     return (
       <SwipeCard key={bid.id} style={[styles.bidCard, isLowest && !job.acceptedBidId && styles.bidCardLowest, isAccepted && styles.bidCardAccepted]} onOpen={() => setBidView({ job, bid })}>
         {/* Laid out like a Facebook post: who (photo, name, when) with a "more" menu, the content, a counts line, a rule, then the equal action buttons. */}
@@ -460,30 +470,33 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           </View>
         </View>
         <Text style={styles.fbSubLine} numberOfLines={1}>
-          {ago(now - bid.submittedAt)} · {SERVICE_CATEGORIES.find((c) => c.id === job.categoryId)?.name ?? 'Service'}{isLowest && !job.acceptedBidId ? ' · 💰 අඩුම ලංසුව' : ''}{garageProfileContent(garage).offers.length ? ' · 🎁 දීමනා' : ''}
+          📍 {bid.distanceKm} km · {ago(now - bid.submittedAt)}{isLowest && !job.acceptedBidId ? ' · 💰 අඩුම ලංසුව' : ''}
         </Text>
         <Pressable style={styles.fbContent} onPress={() => setBidView({ job, bid })} accessibilityLabel={`${bid.garageName} bid details`}>
+          {/* Everything about the money in one box: the price, why it is lower, and how it compares. */}
           <View style={styles.sumBox} accessibilityLabel="Price with the travel fee">
             {bid.travelFee ? (
-              <>
-                <BidSum work={bidWork(bid)} travel={bid.travelFee} total={bid.price} />
-              </>
+              <BidSum work={bidWork(bid)} travel={bid.travelFee} off={off} offName={offer?.title} total={bid.price - off} />
             ) : (
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>මුළු ගාස්තුව</Text>
-                <MoneyText icon style={styles.fbPrice}>{lkr(bid.price)}</MoneyText>
+                <View style={styles.fbPriceRow}>
+                  {!!off && <Text style={styles.priceWas}>{lkr(bid.price)}</Text>}
+                  <MoneyText icon style={styles.fbPrice}>{lkr(bid.price - off)}</MoneyText>
+                </View>
               </View>
             )}
+            {/* The two reasons about the price sit close together; a receipt already names the offer on its discount line. */}
+            <View style={styles.priceNotes}>
+              {!!off && !bid.travelFee && <Text style={styles.priceNote}>🎁 {offer!.title}</Text>}
+              {!!market && <Text style={[styles.marketNote, market.cheaper ? styles.marketCheaper : styles.marketDearer]}>{market.text}</Text>}
+            </View>
           </View>
           <Text style={styles.fbText}>
-            🛡️ මාස {bid.warrantyMonths} වගකීම · ⏱️ පැය {bid.estHours}
+            🛡️ මාස {bid.warrantyMonths + extraMonths} වගකීම{extraMonths ? ` (🎁 +${extraMonths})` : ''} · ⏱️ පැය {bid.estHours}
           </Text>
           <GarageHistoryTag garage={garage} part="line" />
-          {!!market && <Text style={[styles.marketNote, market.cheaper ? styles.marketCheaper : styles.marketDearer]}>{market.text}</Text>}
         </Pressable>
-        <View style={styles.fbCounts}>
-          <Text style={styles.fbCountText}>📍 {bid.distanceKm} km</Text>
-        </View>
         <View style={styles.fbActions}>
           <Pressable style={styles.fbLink} onPress={() => setBidView({ job, bid })} accessibilityLabel="Open bid details">
             <Text style={styles.fbLinkText}>විස්තර ›</Text>
@@ -513,7 +526,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
 
   /** A bid in one row: the garage, how it rates and how far it is, the price, and the button to accept it. */
   const renderBidRow = (job: RepairJob, bid: Bid) => {
-    const isLowest = bid.id === lowestBidId(job.bids);
+    const isLowest = bid.id === lowestBidId(job.bids, priceOf);
     const isAccepted = job.acceptedBidId === bid.id;
     return (
       <Pressable key={bid.id} style={[styles.bidRow, isLowest && !job.acceptedBidId && styles.bidRowLowest, isAccepted && styles.bidRowAccepted]} onPress={() => setBidView({ job, bid })} accessibilityLabel={`${bid.garageName} bid`}>
@@ -528,12 +541,12 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         </View>
         {isAccepted ? (
           <View style={styles.bidRowEnd}>
-            <Text style={styles.bidRowPrice}>{money(bid.price)}</Text>
+            <Text style={styles.bidRowPrice}>{money(priceOf(bid, job))}</Text>
             <Text style={styles.bidRowDone}>✓</Text>
           </View>
         ) : (
           <Pressable style={[styles.bidRowPriceBtn, isLowest && styles.bidRowAcceptLowest]} onPress={() => askAccept({ job, bid })} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Accept the bid of ${bid.garageName} for ${money(bid.price)}`}>
-            <Text style={styles.bidRowPriceBtnText}>{money(bid.price)}</Text>
+            <Text style={styles.bidRowPriceBtnText}>{money(priceOf(bid, job))}</Text>
           </Pressable>
         )}
       </Pressable>
@@ -585,7 +598,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         )
       ) : (
         received.map((job, jIdx) => {
-          const shown = (job.acceptedBidId ? job.bids.filter((b) => b.id === job.acceptedBidId) : sortBids(job.bids, bidSort)).filter((b) => !usedOnly || isUsed(garageForBid(b)));
+          const shown = (job.acceptedBidId ? job.bids.filter((b) => b.id === job.acceptedBidId) : sortBids(job.bids, bidSort, priceOf)).filter((b) => !usedOnly || isUsed(garageForBid(b)));
           return (
             <View key={job.id} style={[styles.card, styles.jobBox, jIdx > 0 && styles.jobSep]}>
               {jobHeader(
@@ -673,7 +686,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
     );
 
   // Every received bid (not yet booked) as a small photo: what the minimised sheet shows.
-  const allBids = received.filter((j) => !j.acceptedBidId).flatMap((j) => [...j.bids].sort((x, y) => x.price - y.price).map((bid) => ({ job: j, bid })));
+  const allBids = received.filter((j) => !j.acceptedBidId).flatMap((j) => [...j.bids].sort((x, y) => priceOf(x) - priceOf(y)).map((bid) => ({ job: j, bid })));
   const farthest = mapBids.length ? Math.max(...mapBids.map(({ bid }) => bid.distanceKm)) : 3;
   const mapZoom = zoomToFit(farthest * 2.6, user.coords.latitude, Math.max(120, mapArea * 0.4));
   // Centre the map so the owner's dot sits in the part the sheet leaves free.
@@ -728,7 +741,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                     accessibilityLabel={`Bid pin ${bid.garageName}`}
                     hitSlop={8}
                   >
-                    <Text style={styles.pricePinText}>{money(bid.price)}</Text>
+                    <Text style={styles.pricePinText}>{money(priceOf(bid))}</Text>
                   </Pressable>
                 </View>
               ) : null;
@@ -858,7 +871,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
             </Pressable>
           </View>
           <View style={styles.pinCardRow}>
-            <MoneyText style={styles.pinCardPrice}>{money(pinBid.bid.price)}</MoneyText>
+            <MoneyText style={styles.pinCardPrice}>{money(priceOf(pinBid.bid, pinBid.job))}</MoneyText>
             <Text style={styles.pinCardMeta}>
               ★ {pinBid.bid.rating.toFixed(1)} ({pinBid.bid.reviews}) · {pinBid.bid.distanceKm} km
             </Text>
@@ -937,11 +950,11 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.peekRow}>
                 {allBids.map(({ job, bid }) => (
                   <Pressable key={bid.id} style={styles.peekItem} onPress={() => setBidView({ job, bid })} accessibilityLabel={`Peek ${bid.garageName}`}>
-                    <View style={[styles.peekRing, bid.id === lowestBidId(job.bids) && styles.peekRingLowest]}>
+                    <View style={[styles.peekRing, bid.id === lowestBidId(job.bids, priceOf) && styles.peekRingLowest]}>
                       <Image source={GARAGE_COVERS[garageForBid(bid).id]} style={styles.peekPhoto} />
                     </View>
                     <View style={styles.peekBadge}>
-                      <Text style={styles.peekBadgeText}>{shortMoney(bid.price)}</Text>
+                      <Text style={styles.peekBadgeText}>{shortMoney(priceOf(bid))}</Text>
                     </View>
                   </Pressable>
                 ))}
@@ -1028,7 +1041,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
       <GarageReviewsSheet
         garage={bidView ? garageForBid(bidView.bid) : null}
         bid={bidView?.bid}
-        lowestBid={!!bidView && bidView.bid.id === lowestBidId(bidView.job.bids)}
+        lowestBid={!!bidView && bidView.bid.id === lowestBidId(bidView.job.bids, priceOf)}
         // The pop-up rises over the tab bar but stops under the "Your Bids" title (the tabs start where the title row ends).
         topInset={insets.top + TOP_GAP + (titleH || 56) - 2}
         onClose={() => setBidView(null)}
@@ -1081,7 +1094,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           icon="🤝"
           tone="primary"
           title="ලංසුව පිළිගන්නද?"
-          body={`${confirming.bid.garageName} — ${money(confirming.bid.price)}. මාස ${confirming.bid.warrantyMonths} වගකීමක් සහිතව ඔබගේ වෙන් කිරීම තහවුරු කෙරේ.`}
+          body={`${confirming.bid.garageName} — ${money(confirming.bid.price - (dealOf(confirming.bid)?.amount ?? 0))}${dealOf(confirming.bid)?.amount ? ` (${money(confirming.bid.price)} න් ${money(dealOf(confirming.bid)!.amount)} වට්ටම් කර)` : ''}. මාස ${confirming.bid.warrantyMonths + (dealOf(confirming.bid)?.warrantyMonths ?? 0)} වගකීමක් සහිතව ඔබගේ වෙන් කිරීම තහවුරු කෙරේ.`}
         >
           <ActionButton label="අවලංගු" variant="ghost" compact onPress={() => setConfirming(null)} />
           <ActionButton
@@ -1089,7 +1102,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
             variant="success"
             compact
             onPress={() => {
-              acceptBid(confirming.job.id, confirming.bid.id);
+              acceptBid(confirming.job.id, confirming.bid.id, dealOf(confirming.bid));
               onPickTime(confirming.job.id);
               setConfirming(null);
             }}
@@ -1104,7 +1117,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
 type BidSort = 'price' | 'rating' | 'near' | 'fast';
 /** The line icon on a sort chip: white, and yellow while the chip is chosen (as the chips on Activity). */
 /** A written sum, like a receipt: the label on the left, the figure on the right edge; the repair fee, "+" the travel fee, a rule across, then the total. */
-const BidSum: React.FC<{ work: number; travel: number; total: number }> = ({ work, travel, total }) => {
+const BidSum: React.FC<{ work: number; travel: number; /** An offer's discount, taken off the work. */ off?: number; offName?: string; total: number }> = ({ work, travel, off, offName, total }) => {
   const n = (v: number) => Math.round(v).toLocaleString();
   return (
     <>
@@ -1119,6 +1132,15 @@ const BidSum: React.FC<{ work: number; travel: number; total: number }> = ({ wor
           {n(travel)}
         </Text>
       </View>
+      {!!off && (
+        <View style={styles.sumLine}>
+          <Text style={styles.sumLabel}>🎁 {offName ?? 'වට්ටම'}</Text>
+          <Text style={styles.sumFigure}>
+            <Text style={styles.sumPlusMark}>− </Text>
+            {n(off)}
+          </Text>
+        </View>
+      )}
       <View style={styles.sumRule} />
       <View style={styles.sumLine}>
         <Text style={styles.sumLabel}>මුළු ගාස්තුව</Text>
@@ -1162,10 +1184,10 @@ const SORTS: { id: BidSort; label: string; icon: string }[] = [
   { id: 'fast', label: 'Fastest', icon: '⏱️' },
 ];
 /** The bids of a job in the order the owner chose; the price breaks every tie. */
-const sortBids = (bids: Bid[], by: BidSort) =>
+const sortBids = (bids: Bid[], by: BidSort, priceOf: (b: Bid) => number) =>
   [...bids].sort((a, b) => {
     const k = by === 'rating' ? b.rating - a.rating : by === 'near' ? a.distanceKm - b.distanceKm : by === 'fast' ? a.estHours - b.estHours : 0;
-    return k || a.price - b.price;
+    return k || priceOf(a) - priceOf(b);
   });
 /** How a bid stands against the usual price of the job's service (a far garage's travel fee is left out). */
 const marketNote = (job: RepairJob, bid: Bid) => {
@@ -1391,6 +1413,9 @@ const styles = themedStyles(() => StyleSheet.create({
   sumRule: { alignSelf: 'stretch', height: 1.5, backgroundColor: Colors.textMuted, opacity: 0.6 },
   sumTotal: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
   fbPriceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 },
+  priceWas: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textDecorationLine: 'line-through' },
+  priceNotes: { gap: 0, marginTop: -2 },
+  priceNote: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
   fbPriceTravel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   travelTag: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   travelTotal: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: 'rgba(245, 158, 11, 0.18)' },

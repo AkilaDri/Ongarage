@@ -1,3 +1,4 @@
+import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
 import { StoppedPickup } from '../components/workshop/StoppedPickup';
 import { awaitingCollection } from '../utils/ownerNeed';
 import { TOP_GAP } from '../utils/topGap';
@@ -248,7 +249,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           attention={!!needOf(workshops[job.id])}
         />
         <PostBody
-          price={money(stopped ? INSPECTION_FEE : bid.price)}
+          price={money(stopped ? INSPECTION_FEE : agreedBidPrice(job, bid))}
           swap={!finished(job.id)}
           vehicle={findVehicle(job.vehicleId)}
           kind="bid"
@@ -275,7 +276,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           <GridRow
             left={
               <Text style={styles.sub} numberOfLines={1}>
-                {stopped ? 'අලුත්වැඩියාවක් නොකළා · පරීක්ෂා ගාස්තුව පමණයි' : warrantyText(job.id, bid.warrantyMonths)}
+                {stopped ? 'අලුත්වැඩියාවක් නොකළා · පරීක්ෂා ගාස්තුව පමණයි' : warrantyText(job.id, agreedBidWarranty(job, bid))}
               </Text>
             }
             right={
@@ -292,7 +293,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             {!stopped && <GridRow
               left={
                 <Text style={styles.sub}>
-                🛡️ මාස {bid.warrantyMonths} වගකීම · ⏱️ පැය {bid.estHours}{bid.travelFee ? ` · 🚗 ගමන් ගාස්තුව LKR ${bid.travelFee.toLocaleString('en-US')} ඇතුළුව` : ''}
+                🛡️ මාස {agreedBidWarranty(job, bid)} වගකීම · ⏱️ පැය {bid.estHours}{bid.travelFee ? ` · 🚗 ගමන් ගාස්තුව LKR ${bid.travelFee.toLocaleString('en-US')} ඇතුළුව` : ''}
               </Text>
               }
               right={

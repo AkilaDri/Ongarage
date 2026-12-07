@@ -28,13 +28,14 @@ How to use it:
 ## 3. Bid card (inside the job card)
 
 Order, top to bottom:
-1. **Who:** garage photo, name (15px bold, can take the full width, no trash icon beside it), level badge, history tag ("New"), stars + rating (count), then "ago · category" line.
+1. **Who:** garage photo, name (15px bold, can take the full width, no trash icon beside it), level badge, history tag ("New"), stars + rating (count), then "📍 distance · ago · lowest" line (changed 2026-12-07: the category is on the job card above).
 2. **Price:** the green price, 22px bold (`Colors.success`) with the money icon after it, 6px above and below. One price per card.
    - **With a travel fee: a receipt** instead of one number. Label left, figure right, two lines at 14px semi-bold (the repair fee, then "+ travel fee"), a full-width 1.5px rule, then the total: label "මුළු ගාස්තුව" at the left, the **green 22px "LKR 4,650"** at the right, no money icon. Labels are plain 13px muted text, no brackets. Rows are tight (6px gap); the whole block has 12px padding above and below. No separate travel banner or "included" tag.
+   - **Offer (2026-12-07):** the one price is what this owner pays; the garage's price stands struck through beside it (a travel receipt adds a "වට්ටම" line).
+   - **Inside the price box, under the price:** the offer's name, then the market note (12px semi-bold, green when cheaper).
 3. **Facts:** one line, "🛡️ මාස 3 වගකීම · 🕒 පැය 1" (15px).
-4. **Market note:** one line under the facts ("≈ සාමාන්‍ය වෙළඳපොළ මිල" / "වෙළඳපොළ මිලට වඩා 18% අඩුයි"), 12px semi-bold, green when cheaper.
-5. **Distance** on its own muted row ("📍 1.2 km").
-6. **Actions** (changed 2026-12-04 at the user's request; OnMart Requests uses the same): one row, 44px high. "විස්තර ›" (a trailing chevron, no icon) and "🗺️ දිශාවන්" are blue links (13.5px semi-bold `Colors.primary`, no fill or edge); only "✓ පිළිගන්න" is a button, a slightly wider (flex 1.2) soft blue pill `#bfdbfe` with no edge (soft green `#bbf7d0` with green text for the lowest bid). Deleting a bid is **not** on the card; it is a quiet "ලංසුව ඉවත් කරන්න" link in the bid's detail sheet.
+4. Distance has no row of its own.
+5. **Actions** (changed 2026-12-04 at the user's request; OnMart Requests uses the same): one row, 44px high. "විස්තර ›" (a trailing chevron, no icon) and "🗺️ දිශාවන්" are blue links (13.5px semi-bold `Colors.primary`, no fill or edge); only "✓ පිළිගන්න" is a button, a slightly wider (flex 1.2) soft blue pill `#bfdbfe` with no edge (soft green `#bbf7d0` with green text for the lowest bid). Deleting a bid is **not** on the card; it is a quiet "ලංසුව ඉවත් කරන්න" link in the bid's detail sheet.
 - The lowest bid's card edge is green `rgba(16,185,129,.55)`.
 
 ## 4. Rows view (the ☰ switch)

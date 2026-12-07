@@ -1,3 +1,5 @@
+import { agreedBidWarranty } from '../utils/bidDeal';
+import { useBidPrice } from './useBidPrice';
 import { INSPECTION_FEE, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
@@ -70,6 +72,7 @@ export const OwnerDetailView: React.FC<{
   const { findVehicle } = useVehicles();
   const { workshops } = useWorkshops();
   const user = useUserLocation();
+  const priceOf = useBidPrice();
   const { acceptProposal, declineProposal, cancelBooking } = useBookings();
   const chat = useChat();
   const [shown, setShown] = useState<OwnerDetailTarget | null>(target);
@@ -116,8 +119,8 @@ export const OwnerDetailView: React.FC<{
   // ---------- Posted job ----------
   // What is to be decided comes first: how long is left, then the bids drawn as on the Bids tab. The map and what the owner sent are reference, so they follow.
   const jobBody = (j: RepairJob) => {
-    const sorted = [...j.bids].sort((a, b) => a.price - b.price);
-    const lowest = lowestBidId(j.bids);
+    const sorted = [...j.bids].sort((a, b) => priceOf(a) - priceOf(b));
+    const lowest = lowestBidId(j.bids, priceOf);
     const accepted = j.bids.find((b) => b.id === j.acceptedBidId);
     const open = !j.acceptedBidId && now < biddingEndsAt(j);
     const others = accepted ? sorted.filter((b) => b.id !== accepted.id) : [];
@@ -148,8 +151,8 @@ export const OwnerDetailView: React.FC<{
                       <Text style={styles.bidRowSub} numberOfLines={1}>★ {b.rating.toFixed(1)} ({b.reviews}) · {b.distanceKm} km{isLowest && j.bids.length > 1 ? ' · 💰 අඩුම' : ''}</Text>
                     </View>
                     {onAcceptBid && (
-                      <Pressable style={[styles.bidRowPrice, isLowest && styles.bidRowPriceLowest]} onPress={close(() => onAcceptBid(j, b))} accessibilityRole="button" accessibilityLabel={`Accept the bid of ${b.garageName} for ${money(b.price)}`}>
-                        <Text style={styles.bidRowPriceText}>{money(b.price)}</Text>
+                      <Pressable style={[styles.bidRowPrice, isLowest && styles.bidRowPriceLowest]} onPress={close(() => onAcceptBid(j, b))} accessibilityRole="button" accessibilityLabel={`Accept the bid of ${b.garageName} for ${money(priceOf(b, j))}`}>
+                        <Text style={styles.bidRowPriceText}>{money(priceOf(b, j))}</Text>
                       </Pressable>
                     )}
                   </View>
@@ -168,13 +171,13 @@ export const OwnerDetailView: React.FC<{
                     {!!b.level && <LevelBadge level={b.level} compact />}
                   </View>
                   <View style={styles.priceLine}>
-                    <MoneyText icon style={styles.bidPrice}>{money(b.price)}</MoneyText>
+                    <MoneyText icon style={styles.bidPrice}>{money(priceOf(b, j))}</MoneyText>
                     {!j.acceptedBidId && isLowest && j.bids.length > 1 && (
                       <View style={styles.lowTag}><Text style={styles.lowTagText}>අඩුම මිල</Text></View>
                     )}
                   </View>
-                  {!!b.travelFee && <Text style={styles.meta}>ගමන් ගාස්තුව {money(b.travelFee)} ඇතුළුව (රැකියාව {money(b.price - b.travelFee)})</Text>}
-                  <Text style={styles.facts}>🛡️ මාස {b.warrantyMonths} වගකීම · ⏱️ පැය {b.estHours}</Text>
+                  {!!b.travelFee && <Text style={styles.meta}>ගමන් ගාස්තුව {money(b.travelFee)} ඇතුළුව (රැකියාව {money(priceOf(b, j) - b.travelFee)})</Text>}
+                  <Text style={styles.facts}>🛡️ මාස {agreedBidWarranty(j, b)} වගකීම · ⏱️ පැය {b.estHours}</Text>
                   <Text style={styles.meta}>📍 {b.distanceKm} km · {ago(now - b.submittedAt)}</Text>
                   {!j.acceptedBidId && onAcceptBid && (
                     <FlowButton label="මෙම ලංසුව පිළිගන්න" icon="✓" variant={isLowest ? 'success' : 'primary'} onPress={close(() => onAcceptBid(j, b))} />
@@ -199,7 +202,7 @@ export const OwnerDetailView: React.FC<{
                       return p ? (
                         <View key={b.id} style={[styles.pinAnchor, { left: p.x, top: p.y }]} pointerEvents="none">
                           <View style={[styles.pricePin, b.id === lowest && styles.pricePinBest]}>
-                            <Text style={styles.pricePinText}>{money(b.price)}</Text>
+                            <Text style={styles.pricePinText}>{money(priceOf(b))}</Text>
                           </View>
                         </View>
                       ) : null;
