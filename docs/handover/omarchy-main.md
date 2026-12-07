@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing.
+2026-12-07: the owner is working only on this machine, including the OpenBot tester. All areas are handled here, including task area 2 (vehicle sheets) that omarchy-left had claimed with nothing changed. omarchy-left: pull before any further work, and ask the owner first.
 
 ## Seen on the other machine
 
