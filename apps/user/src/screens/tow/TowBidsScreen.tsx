@@ -303,7 +303,7 @@ export const TowBidsScreen: React.FC<{
                 {slotLabel
                   ? !searching && quotes.length === 0
                     ? 'වෙනත් වේලාවක් තෝරන්න.'
-                    : `${slotLabel} · km ${radius}`
+                    : `${slotLabel} · ${radius} km`
                   : `${radius} km${farther ? ' · දුරින් එන ට්‍රක් ද ඇත' : ''}${route.sites?.length ? ` · ${route.sites.map((s) => TOW_SITE_TEXT[s]).join(', ')}` : ''}`}
               </Text>
             </View>

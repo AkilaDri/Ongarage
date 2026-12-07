@@ -59,7 +59,7 @@ export const ReachPanel: React.FC<{ coords: LatLng; status: Record<string, 'good
   const wider = km === 'all' ? current !== 'all' : current === 'all' ? false : km > current;
   const less = () => setKm((k) => (k === 'all' ? REACH_MAX : k > 50 ? Math.max(50, k - 25) : Math.max(REACH_STEP, k - REACH_STEP)));
   const more = () => setKm((k) => (k === 'all' ? 'all' : k >= REACH_MAX ? 'all' : k >= 50 ? k + 25 : k + REACH_STEP));
-  const label = km === 'all' ? 'මුළු ලංකාව' : `km ${km}`;
+  const label = km === 'all' ? 'මුළු ලංකාව' : `${km} km`;
   const can = searchCount > 0 && wider;
   return (
     <View style={styles.reach} accessibilityLabel="Search range map">
@@ -71,7 +71,7 @@ export const ReachPanel: React.FC<{ coords: LatLng; status: Record<string, 'good
         <Pressable style={styles.reachStep} onPress={more} accessibilityLabel="Bigger range"><Text style={styles.reachStepText}>+</Text></Pressable>
       </View>
       <Text style={styles.small}>
-        මෙම පරාසයේ වෙළඳසැල් {inRange.length}ක් · ඉල්ලීම නොලැබුණු අලුත් {fresh.length}ක්{km === 'all' ? ' · km 200ට වඩා වැඩි නිසා මුළු ලංකාවේම වෙළඳසැල් වලට පණිවිඩය යයි' : ''}
+        මෙම පරාසයේ වෙළඳසැල් {inRange.length}ක් · ඉල්ලීම නොලැබුණු අලුත් {fresh.length}ක්{km === 'all' ? ' · 200 km ට වඩා වැඩි නිසා මුළු ලංකාවේම වෙළඳසැල් වලට පණිවිඩය යයි' : ''}
       </Text>
       <Text style={styles.small}>● කොළ: ඇත · ● රතු: නැත · ● කහ: සොයමින් · ● අළු: පිළිතුරු බලා සිටී · ● නිල්: අලුතින් අසන</Text>
       <Pressable style={[styles.reachChip, !can && { opacity: 0.45 }]} disabled={!can} onPress={() => onApply(km)} accessibilityLabel="Search this range">

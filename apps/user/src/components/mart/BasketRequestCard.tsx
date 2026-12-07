@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { ActionButton, ago, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -109,7 +109,7 @@ export const BasketRequestCard: React.FC<{
   const ranged = openItems.filter((m) => m.enquiry.audience !== 'wall' && !m.onlyShopIds?.length);
   const live = ranged[0]?.enquiry;
   const currentKm: number | 'all' = !live ? 10 : live.radiusKm ?? (ringKm(live.ring) === Infinity ? 'all' : ringKm(live.ring));
-  const kmLabel = currentKm === 'all' ? 'මුළු ලංකාව' : `km ${currentKm}`;
+  const kmLabel = currentKm === 'all' ? 'මුළු ලංකාව' : `${currentKm} km`;
   const wide = currentKm === 'all' || currentKm >= 100;
   const wallable = wide ? unfound.filter((m) => m.enquiry.audience === 'shops') : [];
   const range: Record<string, 'good' | 'bad' | 'look' | 'wait'> = {};
@@ -129,7 +129,8 @@ export const BasketRequestCard: React.FC<{
   const left = Math.min(...(openItems.length ? openItems : items).map((m) => m.enquiry.quoteUntil)) - now;
   const urgent = left < 3600000;
   const created = Math.min(...items.map((m) => m.enquiry.createdAt));
-  const validDays = Math.max(1, Math.round((first.quoteUntil - first.createdAt) / 86400000));
+  const validHours = requestHours(first.createdAt, first.quoteUntil);
+  const validDays = validHours / 24;
 
   const mark = (m: MartEnquiry) => {
     const s = m.enquiry.status;
@@ -513,7 +514,7 @@ export const BasketRequestCard: React.FC<{
           </View>
         ))}
         <Text style={styles.facts}>🚗 {vehicle.name} · {vehicle.plate}</Text>
-        <Text style={styles.facts}>⏱️ ඉල්ලීම් කාලය දින {validDays}</Text>
+        <Text style={styles.facts}>⏱️ ඉල්ලීම් කාලය {hoursText(validHours)}</Text>
       </Sheet>
 
       <Sheet

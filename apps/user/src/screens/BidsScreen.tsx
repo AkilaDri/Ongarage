@@ -860,7 +860,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           <View style={styles.pinCardRow}>
             <MoneyText style={styles.pinCardPrice}>{money(pinBid.bid.price)}</MoneyText>
             <Text style={styles.pinCardMeta}>
-              ★ {pinBid.bid.rating.toFixed(1)} ({pinBid.bid.reviews}) · km {pinBid.bid.distanceKm}
+              ★ {pinBid.bid.rating.toFixed(1)} ({pinBid.bid.reviews}) · {pinBid.bid.distanceKm} km
             </Text>
           </View>
           <Text style={styles.pinCardMeta}>

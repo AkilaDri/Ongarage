@@ -159,7 +159,7 @@ export const ShopSheet: React.FC<{
           </View>
         </View>
         <Text style={styles.placeType} numberOfLines={2}>
-          {[serviceNames.slice(0, 2).join(' · ') || 'OnMart වෙළඳසැල', `km ${s.distanceKm}`].filter(Boolean).join(' · ')}
+          {[serviceNames.slice(0, 2).join(' · ') || 'OnMart වෙළඳසැල', `${s.distanceKm} km`].filter(Boolean).join(' · ')}
         </Text>
         {!!freeOver && <Text style={styles.placeMuted}>{`🚚 ${money(freeOver)}ට\u00a0වැඩි ඇණවුම්\u00a0නොමිලේ\u00a0ගෙනැත්\u00a0දෙයි`}</Text>}
       </View>
@@ -267,7 +267,7 @@ export const ShopSheet: React.FC<{
                   <Text style={styles.bidHeroChipText}>⏱️ මිනි. {offer.readyInMin}</Text>
                 </View>
                 <View style={styles.bidHeroChip}>
-                  <Text style={styles.bidHeroChipText}>📍 km {s.distanceKm}</Text>
+                  <Text style={styles.bidHeroChipText}>📍 {s.distanceKm} km</Text>
                 </View>
                 {offer.qty > 1 && (
                   <View style={styles.bidHeroChip}>
@@ -409,7 +409,7 @@ export const ShopSheet: React.FC<{
                     <Text style={styles.serviceName} numberOfLines={1}>
                       {s.address || s.name}
                     </Text>
-                    <Text style={styles.sub}>ඔබගෙන් km {s.distanceKm}</Text>
+                    <Text style={styles.sub}>ඔබගෙන් {s.distanceKm} km</Text>
                   </View>
                   <Pressable style={styles.dirBtn} onPress={() => Linking.openURL(directionsUrl(s.coords, user.coords))} accessibilityLabel="Directions to the shop">
                     <Text style={styles.dirBtnText}>🗺️ දිශාවන්</Text>

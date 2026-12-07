@@ -240,7 +240,7 @@ export const GarageReviewsSheet: React.FC<{
           </View>
         </View>
         <Text style={styles.placeType} numberOfLines={2}>
-          {[g.specialization || 'වාහන අලුත්වැඩියා ගරාජය', `km ${g.distance}`].filter(Boolean).join(' · ')}
+          {[g.specialization || 'වාහන අලුත්වැඩියා ගරාජය', `${g.distance} km`].filter(Boolean).join(' · ')}
         </Text>
         {level?.id === 'premier' && (
           <View style={styles.guaranteeBadge} accessibilityLabel="OnGarage Guarantee">
@@ -356,7 +356,7 @@ export const GarageReviewsSheet: React.FC<{
               <Text style={styles.bidHeroChipText}>⏱️ පැය {bid.estHours}</Text>
             </View>
             <View style={styles.bidHeroChip}>
-              <Text style={styles.bidHeroChipText}>📍 km {bid.distanceKm}</Text>
+              <Text style={styles.bidHeroChipText}>📍 {bid.distanceKm} km</Text>
             </View>
             {!!bid.travelFee && (
               <View style={[styles.bidHeroChip, { backgroundColor: 'rgba(245, 158, 11, 0.25)' }]} accessibilityLabel="Bid includes travel fee">
@@ -525,7 +525,7 @@ export const GarageReviewsSheet: React.FC<{
             <Text style={styles.serviceName} numberOfLines={1}>
               {g.address || g.name}
             </Text>
-            <Text style={styles.sub}>ඔබගෙන් km {g.distance}</Text>
+            <Text style={styles.sub}>ඔබගෙන් {g.distance} km</Text>
           </View>
           <Pressable style={styles.dirBtn} onPress={() => Linking.openURL(directionsUrl(g.coords, user.coords))} accessibilityLabel="Directions to the garage">
             <Text style={styles.dirBtnText}>🗺️ දිශාවන්</Text>

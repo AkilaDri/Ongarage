@@ -145,7 +145,7 @@ export const HomeSearch: React.FC<{
                   {g.name}
                 </Text>
                 <Text style={styles.rowSub} numberOfLines={2}>
-                  ★ {g.rating} · km {g.distance} · {g.specialization}
+                  ★ {g.rating} · {g.distance} km · {g.specialization}
                 </Text>
               </View>
               <Text style={styles.chev} accessibilityElementsHidden importantForAccessibility="no">›</Text>

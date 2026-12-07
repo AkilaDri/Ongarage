@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ActionButton, ago, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -121,7 +121,7 @@ export const SingleRequestCard: React.FC<{
   const category = partCategoryOfBrief(brief);
   const onWall = e.audience !== 'shops';
   const currentKm: number | 'all' = e.radiusKm ?? (ringKm(e.ring) === Infinity ? 'all' : ringKm(e.ring));
-  const kmLabel = currentKm === 'all' ? 'මුළු ලංකාව' : `km ${currentKm}`;
+  const kmLabel = currentKm === 'all' ? 'මුළු ලංකාව' : `${currentKm} km`;
   const hasRange = e.audience !== 'wall' && !me.onlyShopIds?.length;
   // A part nobody has can go to the open wall once the search has reached 100 km.
   const nobody = open && !me.searching && have.length === 0 && checking.length === 0;
@@ -140,7 +140,8 @@ export const SingleRequestCard: React.FC<{
   // Still open with nothing to choose yet: the Pending card.
   const isPending = open && have.length === 0;
   const isExpired = !open && (e.status === 'open' || e.status === 'cancelled' || e.status === 'expired');
-  const validDays = Math.max(1, Math.round((e.quoteUntil - e.createdAt) / 86400000));
+  const validHours = requestHours(e.createdAt, e.quoteUntil);
+  const validDays = validHours / 24;
   const kindLabel = brief.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : brief.partType;
   const ringLabel = SEARCH_RINGS.find((r) => r.ring === e.ring)?.label ?? kmLabel;
   const summaryRows: [string, string][] = [
@@ -148,7 +149,7 @@ export const SingleRequestCard: React.FC<{
     ['🚗 වාහනය', `${brief.vehicle.name} · ${brief.vehicle.plate}`],
     ['🏷️ වර්ගය', kindLabel],
     ['🏪 ලැබෙන්නේ', me.onlyShopIds?.length ? 'තෝරාගත් වෙළඳසැල' : e.audience === 'wall' ? 'On Feed එක' : e.audience === 'both' ? `${ringLabel} සහ On Feed එක` : ringLabel],
-    ['⏱️ ඉල්ලීම් කාලය', `දින ${validDays}`],
+    ['⏱️ ඉල්ලීම් කාලය', hoursText(validHours)],
   ];
 
   const edit = () => {

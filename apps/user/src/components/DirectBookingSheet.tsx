@@ -254,7 +254,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
                 <GarageHistoryTag garage={shown} part="tag" />
               </View>
               <Text style={styles.rating} numberOfLines={1}>
-                <Text style={styles.stars}>{'★'.repeat(Math.round(shown.rating))}{'☆'.repeat(5 - Math.round(shown.rating))}</Text> {shown.rating.toFixed(1)} ({shown.reviews}) · km {shown.distance}
+                <Text style={styles.stars}>{'★'.repeat(Math.round(shown.rating))}{'☆'.repeat(5 - Math.round(shown.rating))}</Text> {shown.rating.toFixed(1)} ({shown.reviews}) · {shown.distance} km
               </Text>
             </View>
           </View>

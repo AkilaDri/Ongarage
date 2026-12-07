@@ -42,7 +42,7 @@ export const PlaceTile: React.FC<{ place: Place; distance: number; from?: { lati
             {p.name}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {p.address} · km {distance}
+            {p.address} · {distance} km
           </Text>
         </View>
         <View style={[styles.state, p.open ? styles.stateOpen : styles.stateClosed]}>

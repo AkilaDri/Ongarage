@@ -452,7 +452,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       notify({
         icon: '🔭',
-        title: nation ? 'මුළු ලංකාවේම වෙළඳසැල් වලට පණිවිඩය යැව්වා' : `km ${km} ඇතුළත වෙළඳසැල් වලට පණිවිඩය යැව්වා`,
+        title: nation ? 'මුළු ලංකාවේම වෙළඳසැල් වලට පණිවිඩය යැව්වා' : `${km} km ඇතුළත වෙළඳසැල් වලට පණිවිඩය යැව්වා`,
         body: `කොටස් ${enquiryIds.length} ක් සඳහා — අලුතින් ලැබෙන වෙළඳසැල් වල පිළිතුරු මෙහි පෙනේ.`,
         tone: 'primary',
       });

@@ -489,7 +489,7 @@ const STAGE_TEXT: Record<TowStage, string> = {
 const QuoteLines: React.FC<{ q: TowQuote }> = ({ q }) => (
   <View style={styles.lines}>
     <Line label="මූලික ගාස්තුව" value={q.baseFee} />
-    <Line label={`ගමන (km ${q.tripKm})`} value={q.tripFee} />
+    <Line label={`ගමන (${q.tripKm} km)`} value={q.tripFee} />
     {q.pickupFee > 0 && <Line label="Truck එක ඔබ වෙත එන දුර" value={q.pickupFee} />}
     {q.recoveryFee > 0 && <Line label="ගොඩ ගැනීමේ (recovery) ගාස්තුව" value={q.recoveryFee} />}
     {q.nightFee > 0 && <Line label="රාත්‍රී අමතර ගාස්තුව" value={q.nightFee} />}

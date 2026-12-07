@@ -10,10 +10,17 @@ import { BROADCAST_LIMIT, ANSWER_WINDOW_MIN, broadcastTargets, matchScore, query
 // ---------- Search reach ----------
 
 export const SEARCH_RINGS: { ring: SearchRing; km: number; label: string }[] = [
-  { ring: 'nearby', km: 10, label: 'ළඟම වෙළඳසැල් (km 10)' },
-  { ring: 'wider', km: 50, label: 'km 50 ඇතුළත' },
+  { ring: 'nearby', km: 10, label: 'ළඟම වෙළඳසැල් (10 km)' },
+  { ring: 'wider', km: 50, label: '50 km ඇතුළත' },
   { ring: 'nationwide', km: Infinity, label: 'මුළු ලංකාවම' },
 ];
+
+/** How long a part request stays open, in hours: a garage holds a repair for the part, so most requests are for hours; a rare part may take days. */
+export const REQUEST_HOURS = [2, 6, 12, 24, 72, 168];
+/** A request's open time in words: hours up to a day, then days. */
+export const hoursText = (h: number) => (h <= 24 || h % 24 !== 0 ? `පැය ${h}` : `දින ${h / 24}`);
+/** The hours between a request's creation and its end (at least one), for showing it and for sending it again. */
+export const requestHours = (createdAt: number, quoteUntil: number) => Math.max(1, Math.round((quoteUntil - createdAt) / 3600000));
 
 export const ringKm = (ring: SearchRing) => SEARCH_RINGS.find((r) => r.ring === ring)!.km;
 

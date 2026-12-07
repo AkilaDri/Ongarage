@@ -3,7 +3,7 @@ import { GestureResponderEvent, PanResponder, StyleSheet, Text, View } from 'rea
 import { Colors, FONTS, themedStyles } from '@ongarage/shared';
 import { martSwap } from '../../utils/martInk';
 
-export type RangeStop = { key: string; label: string; /** What the stop reaches, shown under its label: the fact the owner decides by. */ count: string };
+export type RangeStop = { key: string; label: string; /** What the stop reaches, shown under its label: the fact the owner decides by. */ count?: string };
 
 /**
  * A slider with a few fixed stops (OnMart's search range): the thumb snaps to the nearest stop while it is dragged, and a touch on a stop or its label jumps
@@ -46,7 +46,7 @@ export const RangeSlider: React.FC<{ stops: RangeStop[]; index: number; onChange
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel="Search range"
-      accessibilityValue={{ text: `${stops[index].label} · ${stops[index].count}` }}
+      accessibilityValue={{ text: [stops[index].label, stops[index].count].filter(Boolean).join(' · ') }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onChange(Math.min(n - 1, Math.max(0, index + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
       {...responder.panHandlers}
@@ -65,9 +65,11 @@ export const RangeSlider: React.FC<{ stops: RangeStop[]; index: number; onChange
             <Text style={[styles.label, i === index && styles.labelOn]} numberOfLines={1}>
               {s.label}
             </Text>
-            <Text style={styles.count} numberOfLines={1}>
-              {s.count}
-            </Text>
+            {!!s.count && (
+              <Text style={styles.count} numberOfLines={1}>
+                {s.count}
+              </Text>
+            )}
           </View>
         ))}
       </View>

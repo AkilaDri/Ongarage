@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { canonicalPartName, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, VEHICLE_TYPES, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
+import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, VEHICLE_TYPES, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import { useMart } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
@@ -26,9 +26,9 @@ const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
   { id: 'wall', title: 'On Feed එකට පමණි', text: 'දුර්ලභ කොටස් · මුළු ලංකාවටම පෙනේ' },
   { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද' },
 ];
-const DAYS = [1, 3, 7];
+
 /** The range slider's stop names, short enough for three across. */
-const RING_SHORT: Record<SearchRing, string> = { nearby: 'km 10', wider: 'km 50', nationwide: 'මුළු ලංකාව' };
+const RING_SHORT: Record<SearchRing, string> = { nearby: '10 km', wider: '50 km', nationwide: 'මුළු ලංකාව' };
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
 const KINDS: { id: PartType; label: string; help: string }[] = SPARE_PARTS.map((k) => (k.id === 'GarageChoice' ? { id: 'GarageChoice' as const, label: 'ඕනෑම වර්ගයක්', help: 'වෙළඳසැල් ළඟ ඇති වර්ග සියල්ලේම මිල එවයි.' } : { ...k, id: k.id as PartType }));
 /** The name a request carries when the owner only sent a photo. */
@@ -73,11 +73,14 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   const [tried, setTried] = useState(false);
   const [audience, setAudience] = useState<MartAudience>('shops');
   const [ring, setRing] = useState<SearchRing>('nearby');
-  const [days, setDays] = useState(3);
+  // How long the request stays open, in hours (a garage holds the repair for the part): a day by default, a week for On Feed.
+  const [hours, setHours] = useState(24);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [allCategories, setAllCategories] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Set when a section is opened from the summary to be changed: finishing it returns to the summary, not on through the steps in between.
+  const [fromSummary, setFromSummary] = useState(false);
   // The owner's own vehicles carry no manufacture year, and shops need it: it is asked here, once, and goes with the request.
   const [ownYear, setOwnYear] = useState('');
 
@@ -119,6 +122,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       : { id: 'draft', name, qty: prefill?.qty ?? 1, partNo: prefill?.partNo, partType: prefill?.partType ?? 'GarageChoice', ...(name ? fieldsIn(cats, name) : {}), vehicle: ownVehicle(id) };
     const more = (prefill?.more ?? []).map((p) => ({ ...p, vehicle: ownVehicle(id) }));
     setStep('vehicle');
+    setFromSummary(false);
     setOwnYear(prefill?.brief?.vehicle.year ? String(prefill.brief.vehicle.year) : '');
     setMoreOpen(!!(main.partNo || main.note));
     setCarId(id);
@@ -128,7 +132,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     setTried(false);
     setAudience(prefill?.audience ?? 'shops');
     setRing(prefill?.ring ?? 'nearby');
-    setDays(prefill?.days ?? (prefill?.audience === 'wall' ? 7 : 3));
+    setHours(prefill?.days ? Math.max(1, Math.round(prefill.days * 24)) : prefill?.audience === 'wall' ? 168 : 24);
     setError(null);
     setBusy(false);
     setAllCategories(false);
@@ -192,6 +196,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     setTried(false);
     setMoreOpen(false);
     setAllCategories(false);
+    setFromSummary(false);
     setStep('part');
   };
   const removePart = (i: number) => {
@@ -221,7 +226,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     const aud = direct ? 'shops' : audience;
     const one = (b: PartBrief, i: number) => {
       const { id: _id, ...rest } = b;
-      return { brief: rest, audience: aud, ring, onlyShopIds: prefill?.onlyShopIds, validDays: days, jobRef: all.length === 1 ? prefill?.jobRef : undefined, replaces: i === 0 ? prefill?.replaces : undefined };
+      return { brief: rest, audience: aud, ring, onlyShopIds: prefill?.onlyShopIds, validDays: hours / 24, jobRef: all.length === 1 ? prefill?.jobRef : undefined, replaces: i === 0 ? prefill?.replaces : undefined };
     };
     // Several parts go out together as one request group: each shop answers every part, with its own availability, type and price.
     const id = all.length > 1 ? createBatch(all.map(one), prefill?.batchTitle ?? `කොටස් ${all.length}`) : createEnquiry(one(all[0], 0));
@@ -246,13 +251,31 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       return;
     }
     setTried(false);
+    if (fromSummary) {
+      setFromSummary(false);
+      setStep('summary');
+      return;
+    }
     setStep(STEPS[index + 1]);
   };
+  const editFromSummary = (to: Step) => {
+    setFromSummary(true);
+    setStep(to);
+  };
+  // Who the request reaches, in words: the shops in range and how many they are, and On Feed.
+  const shopsReached = shopsInRing(shopsNear(user.coords), ring).length;
+  const recipients: { text: string; sub?: string }[] = direct
+    ? [{ text: prefill?.shopName ?? 'තෝරාගත් වෙළඳසැල' }]
+    : [
+        ...(audience !== 'wall' ? [{ text: 'ළඟ වෙළඳසැල්', sub: `${ring === 'nationwide' ? 'මුළු ලංකාව' : `${RING_SHORT[ring]} ඇතුළත`} · වෙළඳසැල් ${shopsReached}ක්` }] : []),
+        ...(audience !== 'shops' ? [{ text: 'On Feed', sub: 'මුළු ලංකාවටම පෙනේ' }] : []),
+      ];
+  const sendDetail = [total > 1 ? `කොටස් ${total}` : '', direct || audience === 'wall' ? '' : audience === 'both' ? `වෙළඳසැල් ${shopsReached}ක් + On Feed` : `වෙළඳසැල් ${shopsReached}ක්`].filter(Boolean).join(' · ') || undefined;
   const footer =
     step === 'summary' ? (
-      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={total > 1 ? `කොටස් ${total}` : undefined} disabled={!valid || busy} onPress={send} />
+      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={sendDetail} disabled={!valid || busy} onPress={send} />
     ) : (
-      <FlowButton label={need.ok ? 'ඊළඟ ›' : need.missing} detail={step === 'details' && total > 1 ? `කොටස් ${total}` : undefined} onPress={next} />
+      <FlowButton label={need.ok ? (fromSummary ? 'සාරාංශයට ආපසු' : 'ඊළඟ ›') : need.missing} detail={step === 'details' && total > 1 ? `කොටස් ${total}` : undefined} onPress={next} />
     );
 
   const ci = Math.min(openIdx, cards.length - 1);
@@ -393,7 +416,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       onStep={(i) => {
         if (i <= index || valid) setStep(STEPS[i]);
       }}
-      onBack={index > 0 ? () => setStep(STEPS[index - 1]) : undefined}
+      onBack={fromSummary ? () => { setFromSummary(false); setStep('summary'); } : index > 0 ? () => setStep(STEPS[index - 1]) : undefined}
       onClose={onClose}
       footer={footer}
       overlay={<Toast />}
@@ -470,8 +493,8 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
                     onPress={() => {
                       setAudience(a.id);
                       // The On Feed post stays open longer by default; the owner can still change it on the summary.
-                      if (a.id === 'wall' && days === 3) setDays(7);
-                      if (a.id !== 'wall' && days === 7) setDays(3);
+                      if (a.id === 'wall' && hours === 24) setHours(168);
+                      if (a.id !== 'wall' && hours === 168) setHours(24);
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
@@ -503,31 +526,37 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
 
       {step === 'summary' && (
         <>
-          {/* The whole request at a glance before it is sent. The progress bar leads back to change anything. */}
+          {/* The whole request at a glance, in the order of the steps. A change opens that section and comes straight back here. */}
           <FlowSummary
+            roomy
             title="ඔබේ කොටස් ඉල්ලීම"
             rows={[
-              ...cards.map((p, i) => ({ label: total > 1 ? `කොටස ${i + 1}` : 'කොටස', value: `${p.name.trim() || UNKNOWN_PART}${p.qty > 1 ? ` ×${p.qty}` : ''} · ${typeLabel(p.partType)}` })),
-              { label: 'වාහනය', value: `${vehicle.name}${vehicle.year ? ` ${vehicle.year}` : ''}${vehicle.plate !== '—' ? ` · ${vehicle.plate}` : ''}` },
+              { label: 'වාහනය', value: `${shared.make !== '—' ? `${shared.make} ` : ''}${shared.model}${vehicle.year ? ` · ${vehicle.year}` : ''}`, onEdit: () => editFromSummary('vehicle') },
+              {
+                label: total > 1 ? `කොටස් (${total})` : 'කොටස',
+                items: cards.map((p) => ({
+                  text: p.name.trim() || UNKNOWN_PART,
+                  sub: [typeLabel(p.partType), `×${p.qty}`, p.partNo ? `අංකය ${p.partNo}` : '', p.photos?.length ? `🖼 ඡායාරූප ${p.photos.length}` : '', p.voiceNotes?.length ? '🎙️ හඬ සටහන' : '', p.note ? '📝 සටහනක්' : ''].filter(Boolean).join(' · '),
+                })),
+                onEdit: () => {
+                  setOpenIdx(0);
+                  editFromSummary('details');
+                },
+              },
               {
                 label: 'ලැබෙන්නේ',
-                value: direct
-                  ? prefill?.shopName ?? 'තෝරාගත් වෙළඳසැල'
-                  : `${AUDIENCES.find((a) => a.id === audience)!.title}${audience !== 'wall' ? ` · ${SEARCH_RINGS.find((r) => r.ring === ring)!.label}` : ''}`,
+                items: recipients,
+                onEdit: direct ? undefined : () => editFromSummary('who'),
               },
             ]}
-          />
-          {/* The days have a default, so they are asked here, once, where the owner sees the whole request. */}
-          <FlowStepCard step={5} title="⏱️ ඉල්ලීම පවතින කාලය" done optional>
-            <View style={styles.wrap}>
-              {DAYS.map((d) => (
-                <Pressable key={d} style={[styles.quick, days === d && styles.quickOn]} onPress={() => setDays(d)} accessibilityLabel={`${d} days`} accessibilityState={{ selected: days === d }}>
-                  <Text style={[styles.quickText, days === d && styles.onText]}>දින {d}</Text>
-                </Pressable>
-              ))}
+          >
+            {/* The days have a default, so they are asked here, once, where the owner sees the whole request. */}
+            <View style={styles.row}>
+              <Text style={[styles.eyebrow, styles.flex1]}>පවතින කාලය</Text>
+              <Text style={styles.big}>{hoursText(hours)}</Text>
             </View>
-            <Text style={styles.help}>වෙළඳසැල් මෙම කාලය තුළ මිල එවයි.</Text>
-          </FlowStepCard>
+            <RangeSlider stops={REQUEST_HOURS.map((h) => ({ key: String(h), label: hoursText(h) }))} index={Math.max(0, REQUEST_HOURS.indexOf(hours))} onChange={(i) => setHours(REQUEST_HOURS[i])} />
+          </FlowSummary>
           {!!error && <Text style={styles.error}>{error}</Text>}
         </>
       )}
@@ -542,6 +571,7 @@ const styles = themedStyles(() =>
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     eyebrow: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? Colors.textMuted : '#475569' },
+    big: { fontSize: 20, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     strong: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     help: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },

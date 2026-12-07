@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ActionButton, ago, cartLeftMin, Colors, directionsUrl, FONTS, getAi, getThemeMode, GoogleMap, martShop, money, partCategoryOfBrief, PhotoStrip, ringKm, SEARCH_RINGS, shopCoverage, SUGGEST_MIN_CONFIDENCE, themedStyles, VoiceNotePlayer, zoomToFit, type ShopCoverage } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, cartLeftMin, Colors, directionsUrl, FONTS, getAi, getThemeMode, GoogleMap, martShop, money, partCategoryOfBrief, PhotoStrip, ringKm, SEARCH_RINGS, shopCoverage, SUGGEST_MIN_CONFIDENCE, themedStyles, VoiceNotePlayer, zoomToFit, type ShopCoverage } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -92,7 +92,8 @@ export const RequestDetailView: React.FC<{
   const left = Math.min(...(isOpen ? openItems : items).map((m) => m.enquiry.quoteUntil)) - t;
   const ended = !isOpen && taken.length === 0;
   const status = items.every((m) => m.enquiry.status === 'cancelled') ? 'අවලංගු කළා' : 'කල් ඉකුත් විය';
-  const valid = Math.max(1, Math.round((first.quoteUntil - first.createdAt) / 86400000));
+  const validHours = requestHours(first.createdAt, first.quoteUntil);
+  const valid = validHours / 24;
   const ring = SEARCH_RINGS.find((r) => r.ring === first.ring);
   const category = partCategoryOfBrief(brief);
   const kindLabel = (b: typeof brief) => (b.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : b.partType);
@@ -370,7 +371,7 @@ export const RequestDetailView: React.FC<{
                 <ActionButton label="පෝස්ට් එකක් ලෙස දමන්න" icon="📣" variant="primary" compact onPress={() => void post(m)} />
               </View>
             ))}
-            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>km 100 දක්වා සෙවූ පසු On Feed එකට දැමිය හැක.</Text>}
+            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>100 km දක්වා සෙවූ පසු On Feed එකට දැමිය හැක.</Text>}
           </View>
         )}
 
@@ -384,7 +385,7 @@ export const RequestDetailView: React.FC<{
           <View style={styles.line} />
           {!many && <Fact icon="🔩" label="කොටස් වර්ගය" value={kindLabel(brief)} />}
           <Fact icon="🏪" label="ලැබෙන්නේ" value={audience} />
-          <Fact icon="⏱️" label={'ඉල්ලීම්\u00a0කාලය'} value={`දින ${valid}`} />
+          <Fact icon="⏱️" label={'ඉල්ලීම්\u00a0කාලය'} value={hoursText(validHours)} />
           {isOpen && ranged.length > 0 && (
             <Pressable style={styles.changeRange} onPress={() => setRangeOpen(true)} accessibilityRole="button" accessibilityLabel="Change the search range">
               <Text style={requestStyles.link}>📍 සෙවුම් පරාසය වෙනස් කරන්න ›</Text>
