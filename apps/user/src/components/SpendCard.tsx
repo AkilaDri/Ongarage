@@ -27,10 +27,8 @@ export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the r
         <MoneyIcon size={30} />
       </View>
     </View>
-    {!!owed && (
-      <Text style={styles.spendCaption}>
-        ගෙවා ඇත {money(total - owed)} · තවම ගෙවිය යුතු {money(owed)}
-      </Text>
+    {owed !== undefined && total > 0 && (
+      <Text style={styles.spendCaption}>{owed > 0 ? `ගෙවා ඇත ${money(total - owed)} · තවම ගෙවිය යුතු ${money(owed)}` : '✓ සියල්ල ගෙවා ඇත'}</Text>
     )}
     <View style={styles.spendBar}>
       {total > 0 ? (

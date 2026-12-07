@@ -275,7 +275,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     step === 'summary' ? (
       <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={sendDetail} disabled={!valid || busy} onPress={send} />
     ) : (
-      <FlowButton label={need.ok ? (fromSummary ? 'සාරාංශයට ආපසු' : 'ඊළඟ ›') : need.missing} detail={step === 'details' && total > 1 ? `කොටස් ${total}` : undefined} onPress={next} />
+      <FlowButton label={need.ok ? (fromSummary ? 'සාරාංශයට ආපසු' : step === 'details' && total > 1 ? `ඊළඟ · කොටස් ${total} ›` : 'ඊළඟ ›') : need.missing} onPress={next} />
     );
 
   const ci = Math.min(openIdx, cards.length - 1);
@@ -453,7 +453,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               </FlowStepCard>
             </>
           ) : (
-            <FlowStepCard step={1} title="වෙනත් වාහනයේ විස්තර" done={vehicleOk} requiredNote="වර්ගය, brand, model, වර්ෂය">
+            <FlowStepCard step={1} title="වෙනත් වාහනයේ විස්තර" done={vehicleOk}>
               <Text style={styles.eyebrow}>වාහන වර්ගය</Text>
               <View style={styles.wrap}>
                 {VEHICLE_TYPES.map((t) => {

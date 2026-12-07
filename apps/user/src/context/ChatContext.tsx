@@ -123,8 +123,11 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const names = useRef<Record<string, string>>({});
   // Chats started from a garage's or a shop's profile: not tied to a booking, so the inbox lists them once they have messages.
   const [extras, setExtras] = useState<Record<string, ChatTarget & { listed?: boolean }>>({});
+  // A job whose chat is not listed yet still names its garage in the notice.
+  const garageNames = useRef<Record<string, string>>({});
+  for (const w of Object.values(workshops)) garageNames.current[w.id] = w.garageName;
   const initial = useMemo(seed, []);
-  const store = useChatStore('owner', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? 'ගරාජය', body: m.text ?? '📷', tone: 'primary' }));
+  const store = useChatStore('owner', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? garageNames.current[id] ?? 'ගරාජය', body: m.text ?? '📷', tone: 'primary' }));
 
   // Every conversation the owner can have: a confirmed direct booking, a won bid, a finished SOS, and the OnMart shops.
   const threads = useMemo<ChatThreadInfo[]>(() => {

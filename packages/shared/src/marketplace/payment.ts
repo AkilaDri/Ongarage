@@ -1,4 +1,5 @@
 import type { JobPayment } from '../types';
+import { formatDateYear } from '../utils/format';
 
 // A job closed with the owner's code is handed over, not necessarily paid. The garage records what it received; a shortfall is a promise to pay by a date.
 
@@ -37,10 +38,7 @@ export const paymentOwed = (p?: JobPayment) => (p ? p.balance : 0);
 
 const rs = (n: number) => `LKR ${Math.round(n).toLocaleString('en-US')}`;
 /** A day as 2026-10-15. */
-export const dayText = (t: number) => {
-  const d = new Date(t);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+export const dayText = (t: number) => formatDateYear(t);
 
 /** The chat lines a payment record is written as (the same words in both apps). */
 export const paymentRecordedText = (p: JobPayment) =>
@@ -99,7 +97,7 @@ export const answerClaim = (p: JobPayment, ok: boolean, now = Date.now()): JobPa
 /** The chat lines of the follow-up: the same words in both apps. */
 export const paymentCollectedText = (p: JobPayment, amount: number) =>
   p.balance <= 0 ? `💰 ඉතිරි ගෙවීම ලැබුණා: ${rs(amount)} — සම්පූර්ණයි ✓.` : `💰 ගෙවීමක් ලැබුණා: ${rs(amount)} — ඉතිරි ${rs(p.balance)} ${dayText(p.promisedAt ?? p.recordedAt)} දිනට.`;
-export const paymentMissedText = (p: JobPayment) => `⏰ ${dayText(p.promisedAt ?? p.recordedAt)} දිනට ඉතිරි ${rs(p.balance)} ලැබුණේ නැහැ — කරුණාකර ගෙවන්න සහ ගෙවිය හැකි නව දිනයක් දන්වන්න.`;
+export const paymentMissedText = (p: JobPayment) => `⏰ ${dayText(p.promisedAt ?? p.recordedAt)} දිනට ${rs(p.balance)} ලැබුණේ නැහැ. ගෙවන්න හෝ නව දිනයක් දන්වන්න.`;
 export const paymentRescheduledText = (p: JobPayment) => `📅 අයිතිකරු ඉතිරි ${rs(p.balance)} ${dayText(p.promisedAt ?? p.recordedAt)} දිනට ගෙවන බව දැනුම් දුන්නා.`;
 export const paymentClaimText = (p: JobPayment) => `🧾 අයිතිකරු ඉතිරි ${rs(p.claim?.amount ?? p.balance)} ගෙවූ බව දැනුම් දුන්නා — ගරාජය තහවුරු කරන්න.`;
 export const paymentClaimDeniedText = (p: JobPayment) => `✖ ගෙවූ බව කියන ${rs(p.claim?.amount ?? 0)} ලැබී නැත — ඉතිරි ${rs(p.balance)} තවමත් ගෙවිය යුතුයි.`;

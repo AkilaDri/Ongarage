@@ -1,4 +1,5 @@
 import { StoppedPickup } from '../components/workshop/StoppedPickup';
+import { awaitingCollection } from '../utils/ownerNeed';
 import { TOP_GAP } from '../utils/topGap';
 import { formatDateYear, INSPECTION_FEE, LkPlate } from '@ongarage/shared';
 import { VehicleChip } from '../components/VehicleChip';
@@ -102,10 +103,10 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   // A workshop job that is over: stopped by the owner at the report, or closed and seen.
   const finished = (id: string) => {
     const w = workshops[id];
-    return w?.progress.stage === 'declined' || (w?.progress.stage === 'closed' && !!w.acknowledged);
+    return (w?.progress.stage === 'declined' && !awaitingCollection(w)) || (w?.progress.stage === 'closed' && !!w.acknowledged);
   };
   // A job the owner cancelled with the garage, or stopped at the report, moves to the "ended" list.
-  const cancelled = (id: string) => !!workshops[id]?.progress.cancelled || workshops[id]?.progress.stage === 'declined';
+  const cancelled = (id: string) => !!workshops[id]?.progress.cancelled || (workshops[id]?.progress.stage === 'declined' && !awaitingCollection(workshops[id]));
   const liveBookings = bookings.filter((b) => (b.status === 'requested' || b.status === 'proposed' || b.status === 'confirmed') && !finished(b.id) && !cancelled(b.id));
   const pendingBookings = liveBookings.filter((b) => b.status === 'requested' || b.status === 'proposed');
   const activeBookings = liveBookings.filter((b) => b.status === 'confirmed');
@@ -129,7 +130,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const bookingCard = (b: (typeof bookings)[number]) => (
     <SwipeCard key={b.id} style={styles.swipeWrap} onOpen={() => setDetail({ kind: 'booking', id: b.id })}>
       <DirectBookingCard booking={b} onBookAgain={onBookAgain} onOpen={() => setDetail({ kind: 'booking', id: b.id })} />
-      <StoppedPickup id={b.id} />
+      <StoppedPickup id={b.id} phone={b.garage.phone} coords={b.garage.coords} />
     </SwipeCard>
   );
   // 0 to 1 as the summary tiles pin at the top; fades the edge shadow in.
@@ -259,7 +260,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
               <WorkTimer startedAt={workshops[job.id]!.progress.workStartedAt!} endedAt={workshops[job.id]!.progress.handover?.readyAt} />
             ) : finished(job.id) && !cancelled(job.id) ? undefined : (
             <View style={[styles.status, finished(job.id) ? styles.statusDone : styles.statusOngoing]}>
-              <Text style={[styles.statusText, { color: cancelled(job.id) ? Colors.errorText : finished(job.id) ? Colors.success : Colors.warning }]}>{cancelled(job.id) ? (stopped ? '✕ ඔබ නැවැත්වූවා' : '✕ අවලංගු කළා') : finished(job.id) ? '✓ සම්පූර්ණයි' : `● ${bookingStatusText(job.booking) ?? 'වෙන් කළා'}`}</Text>
+              <Text style={[styles.statusText, { color: stopped || cancelled(job.id) ? Colors.errorText : finished(job.id) ? Colors.success : Colors.warning }]}>{stopped ? '✕ ඔබ නැවැත්වූවා' : cancelled(job.id) ? '✕ අවලංගු කළා' : finished(job.id) ? '✓ සම්පූර්ණයි' : `● ${bookingStatusText(job.booking) ?? 'වෙන් කළා'}`}</Text>
             </View>
             )
           }
@@ -268,7 +269,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             <GridRow left={stopped ? <Text style={styles.sub}>පරීක්ෂා ගාස්තුව පමණයි</Text> : <RatingLine rating={workshops[job.id]?.review?.rating} onRate={workshops[job.id] ? () => setRating(workshops[job.id]) : undefined} />} right={stopped ? <StoppedTag /> : <DoneTag />} />
           )}
         </PostBody>
-        {stopped && <StoppedPickup id={job.id} />}
+        {stopped && <StoppedPickup id={job.id} phone={MOCK_GARAGES.find((g) => (bid.garageId ? g.id === bid.garageId : g.name === bid.garageName))?.phone} coords={bid.coords} />}
         <View style={styles.divider} />
         {finished(job.id) ? (
           <GridRow
@@ -285,9 +286,10 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           />
         ) : (
           <>
+            {/* Stopped and waiting for collection: the pickup box above carries the directions, and there is no warranty. */}
             {job.booking && job.booking.status !== 'confirmed' ? <BidBookingStatus job={job} onPickTime={(id) => onPickTime?.(id)} /> : <WorkshopTracker id={job.id} />}
-            <View style={styles.divider} />
-            <GridRow
+            {!stopped && <View style={styles.divider} />}
+            {!stopped && <GridRow
               left={
                 <Text style={styles.sub}>
                 🛡️ මාස {bid.warrantyMonths} වගකීම · ⏱️ පැය {bid.estHours}{bid.travelFee ? ` · 🚗 ගමන් ගාස්තුව LKR ${bid.travelFee.toLocaleString('en-US')} ඇතුළුව` : ''}
@@ -298,7 +300,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
                 <Text style={styles.link}>🗺️ දිශාවන්</Text>
               </Pressable>
               }
-            />
+            />}
           </>
         )}
       </SwipeCard>
@@ -312,11 +314,17 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   // Where the money went: finished garage jobs (their bills), SOS services, and parts bought in OnMart (with any delivery fee).
   const closedJobs = scopedWorkshops.filter((w) => w.progress.stage === 'closed');
   const jobsSpent = closedJobs.reduce((sum, w) => sum + (w.progress.handover?.bill.total ?? 0), 0);
+  // A stopped job costs its inspection fee, counted once the vehicle has been collected (and the fee paid).
+  const collected = scopedWorkshops.filter((w) => w.progress.stage === 'declined' && !!w.collectedAt);
+  const feesSpent = collected.length * INSPECTION_FEE;
   const sosSpent = sosRecords.reduce((sum, r) => sum + r.total, 0);
   const boughtParts = purchases.filter((m) => m.stage === 'bought');
   const partsSpent = boughtParts.reduce((sum, m) => sum + m.offer.total + (m.delivery?.fee ?? 0), 0);
-  const totalSpent = jobsSpent + sosSpent + partsSpent;
+  const totalSpent = jobsSpent + feesSpent + sosSpent + partsSpent;
   const owed = closedJobs.reduce((sum, w) => sum + (w.progress.payment?.balance ?? 0), 0);
+  // With one vehicle chosen, an empty "ongoing" list says so and offers the others' work, which the bottom bar's badge still counts.
+  const elsewhere = showAllVehicles ? 0 : allBookings.filter((b) => !isInScope(b.vehicleId) && (b.status === 'requested' || b.status === 'proposed' || b.status === 'confirmed') && !finished(b.id) && !cancelled(b.id)).length + allJobs.filter((j) => !isInScope(j.vehicleId) && isHandedOver(j) && !finished(j.id) && !cancelled(j.id)).length;
+  const otherVehicles = elsewhere > 0 ? { text: `දැන් පෙන්වන්නේ ${activeVehicle.plate} පමණයි. වෙනත් වාහනවල පවතින රැකියා ${elsewhere}ක් ඇත.`, link: { label: 'සියලු වාහන බලන්න ›', onPress: () => setShowAllVehicles(true) } } : null;
   // The calendar (opened from the title bar): every repair and service that was finished, on the day it was done.
   const [calOpen, setCalOpen] = useState(false);
   useEffect(() => onOpenActivityCalendar(() => setCalOpen(true)), []);
@@ -349,7 +357,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
     (kind === 'mart' && martEmpty);
 
   const spendRows = [
-    { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length, amount: jobsSpent, color: '#1e3a8a' },
+    { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length + collected.length, amount: jobsSpent + feesSpent, color: '#1e3a8a' },
     { icon: '🚨', label: 'SOS සේවා', count: sosRecords.length, amount: sosSpent, color: '#f43f5e' },
     { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: '#facc15' },
   ];
@@ -460,8 +468,8 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
         {/* Every booking that is on, together: the ones waiting for the garage first, then the confirmed ones. */}
         {/* Each kind of ongoing work has its own empty message: a card saying what shows here and when. */}
-        {showCurrent('direct') && (liveBookings.length > 0 ? [...pendingBookings, ...activeBookings].map(bookingCard) : <EmptyPage icon="📅" title="සක්‍රීය වෙන් කිරීම් නැත" text="ඔබ ගරාජයකට වෙන්කිරීමක් යැවූ විට එය මෙහි පෙන්වනු ඇත." link={onOpenHome ? { label: 'ගරාජයක් සොයන්න ›', onPress: onOpenHome } : undefined} />)}
-        {showCurrent('bids') && (ongoing.length > 0 ? ongoing.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="සක්‍රීය ලංසු නැත" text="ඔබ ලංසුවක් පිළිගත් විට එම රැකියාව මෙහි පෙන්වනු ඇත." link={{ label: 'Bids බලන්න ›', onPress: onOpenBids }} />)}
+        {showCurrent('direct') && (liveBookings.length > 0 ? [...pendingBookings, ...activeBookings].map(bookingCard) : <EmptyPage icon="📅" title="සක්‍රීය වෙන් කිරීම් නැත" text="ඔබ ගරාජයකට වෙන්කිරීමක් යැවූ විට එය මෙහි පෙන්වනු ඇත." link={onOpenHome ? { label: 'ගරාජයක් සොයන්න ›', onPress: onOpenHome } : undefined} {...otherVehicles} />)}
+        {showCurrent('bids') && (ongoing.length > 0 ? ongoing.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="සක්‍රීය ලංසු නැත" text="ඔබ ලංසුවක් පිළිගත් විට එම රැකියාව මෙහි පෙන්වනු ඇත." link={{ label: 'Bids බලන්න ›', onPress: onOpenBids }} {...otherVehicles} />)}
         {showCurrent('sos') && (
           <EmptyPage icon="🚨" title="සක්‍රීය SOS නැත" text="SOS ඉල්ලීමක් පිළිගත් විට එය මෙහි පෙන්වනු ඇත; අවසන් වූ විට ‘සම්පූර්ණ’ යටතට යයි." />
         )}

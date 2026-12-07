@@ -4,6 +4,7 @@ import { CloseCode, Colors, directionsUrl, FONTS, INSPECTION_FEE, money, themedS
 import { useWorkshops } from '../../context/WorkshopContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { Sheet } from '../Sheet';
+import { awaitingCollection } from '../../utils/ownerNeed';
 import { FlowButton } from '../FlowButton';
 
 /** Under a job the owner stopped at the report, while the vehicle is still at the garage: where it is, what to pay, and the way to take it back. */
@@ -12,7 +13,7 @@ export const StoppedPickup: React.FC<{ id: string; phone?: string; coords?: { la
   const user = useUserLocation();
   const [open, setOpen] = useState(false);
   const w = workshops[id];
-  if (!w || w.progress.stage !== 'declined' || !w.progress.receivedAt || w.collectedAt) return null;
+  if (!w || !awaitingCollection(w)) return null;
   return (
     <View style={styles.box} accessibilityLabel="Collect the vehicle">
       <Text style={styles.text}>

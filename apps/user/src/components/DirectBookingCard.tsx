@@ -11,6 +11,7 @@ import { useVehicles } from '../context/VehiclesContext';
 import { useWorkshops } from '../context/WorkshopContext';
 import { WorkshopTracker } from './workshop/WorkshopTracker';
 import { useOwnerNeed } from '../utils/jobParts';
+import { awaitingCollection } from '../utils/ownerNeed';
 import { RatingSheet } from './workshop/RatingSheet';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { VehicleBlock } from './VehicleBlock';
@@ -49,7 +50,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
   // Once the owner has approved the report (or the bill is final), the card shows the approved total, not the estimate.
   const approvedTotal = w && (w.progress.decision || w.progress.handover) ? (w.progress.handover?.bill.total ?? workshopBill(w.agreedPrice, w.progress).total) : null;
   const priceText = stopped ? money(INSPECTION_FEE) : approvedTotal !== null ? money(approvedTotal) : b.estimate ? money(b.estimate - (b.discount ?? 0)) : b.proposal ? money(b.proposal.estimate) : '—';
-  const finishedJob = w?.progress.stage === 'declined' || (w?.progress.stage === 'closed' && !!w.acknowledged);
+  const finishedJob = (w?.progress.stage === 'declined' && !awaitingCollection(w)) || (w?.progress.stage === 'closed' && !!w.acknowledged);
   // A running job (step bar) or a finished one shows its price on a line of its own; the other states keep it on the vehicle line.
   const doneOk = finishedJob && !cancelledJob;
   const runningJob = b.status === 'confirmed' && !!b.scheduledAt && started && !finishedJob;

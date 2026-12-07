@@ -1,4 +1,5 @@
 import React from 'react';
+import { awaitingCollection } from '../utils/ownerNeed';
 import { BottomNav, pendingExtra, pendingRecon } from '@ongarage/shared';
 import { isHandedOver, useBids } from '../context/BidsContext';
 import { useBookings } from '../context/BookingsContext';
@@ -23,7 +24,7 @@ export const useOwnerCounts = () => {
       const p = w.progress;
       // A part to ask for, or prices to compare, is the owner's turn too (stays or leaves).
       if (!p.cancelled && partNeedOf(partStatuses(w))) return true;
-      return !p.cancelled && (p.stage === 'readyForHandover' || (!p.stays && (p.stage === 'awaitingApproval' || (p.stage === 'repairing' && (!!pendingExtra(p) || !!pendingRecon(p))))));
+      return !p.cancelled && (awaitingCollection(w) || p.stage === 'readyForHandover' || (!p.stays && (p.stage === 'awaitingApproval' || (p.stage === 'repairing' && (!!pendingExtra(p) || !!pendingRecon(p))))));
     }).length;
   // OnMart: what is news and not seen yet (a shop has the part, a reply to a wall post, a shop writing back, an order ready / sent / arrived).
   return { bids, activity, mart: attention };

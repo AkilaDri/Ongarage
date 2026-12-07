@@ -142,7 +142,7 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
             </View>
           </View>
 
-          <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+          <ScrollView style={[styles.list, !!everyRow && styles.listWithAll]} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false} nestedScrollEnabled>
           {/* Every vehicle at once comes first, where it is easiest to reach. */}
           {everyRow}
           {vehicles.map((vehicle, i) => {
@@ -389,7 +389,9 @@ const styles = themedStyles(() => StyleSheet.create({
     borderColor: 'transparent',
     marginBottom: 1,
   },
-  list: { maxHeight: 220 },
+  // Heights that end part-way down a row, so it is plain that the list goes on.
+  list: { maxHeight: 214 },
+  listWithAll: { maxHeight: 242 },
   listContent: { paddingBottom: 2 },
   rowActive: { backgroundColor: 'rgba(56, 189, 248, 0.1)', borderColor: 'rgba(56, 189, 248, 0.35)' },
   rowPressed: { backgroundColor: Colors.bgCardHover },

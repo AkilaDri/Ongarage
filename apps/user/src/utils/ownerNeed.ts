@@ -1,6 +1,9 @@
 import { pendingExtra, pendingRecon } from '@ongarage/shared';
 import type { OwnerWorkshop } from '../context/WorkshopContext';
 
+/** Stopped at the report while the garage still has the vehicle: the job stays under "ongoing" until the owner has collected it. */
+export const awaitingCollection = (w?: OwnerWorkshop): boolean => !!w && w.progress.stage === 'declined' && !!w.progress.receivedAt && !w.collectedAt && !w.progress.cancelled;
+
 /**
  * What a running repair needs from the owner right now, or null when it is waiting on someone else. One answer for the card's "your reply" pill, its action box
  * and the progress line, so they can never disagree. The order is the order things can be answered: a cancellation first, then confirming the handover (nothing

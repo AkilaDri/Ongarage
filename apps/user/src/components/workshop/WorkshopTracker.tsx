@@ -214,7 +214,8 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
         );
       }
       case 'declined':
-        return <Text style={styles.note}>පරීක්ෂා ගාස්තුව {money(INSPECTION_FEE)} පමණක් ගෙවිය යුතුයි.</Text>;
+        // On a card the pickup box under it already says the fee.
+        return detailed ? <Text style={styles.note}>පරීක්ෂා ගාස්තුව {money(INSPECTION_FEE)} පමණක් ගෙවිය යුතුයි.</Text> : null;
       default:
         return null;
     }
