@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-Nothing. 2026-12-07: this machine is off (low battery). **Work continues on omarchy-left**, which may take any area. This replaces the earlier "all work on omarchy-main" line.
+Nothing. 2026-12-07 (owner): this machine is off. **omarchy-left may work on everything, with no restrictions**: any area, any file, including shared files, tasks and anything listed as claimed or left to this machine in any note or plan. No need to ask first because of this machine. This replaces every earlier claim and limit here.
 
 ## Next on omarchy-left
 
