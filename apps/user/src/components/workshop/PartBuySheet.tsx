@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer } from '@ongarage/shared';
+import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { useChat } from '../../context/ChatContext';
 import { useJobPartStatuses } from '../../utils/jobParts';
 import { openMartSegment } from '../../utils/martBridge';
+import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from '../mart/CounterSheet';
+import { RequestsMap } from '../mart/RequestsMap';
+import { kmText, OfferRow, OfferViewButtons, requestStyles, rowTerms } from '../mart/SingleRequestCard';
 import { FlowButton } from '../FlowButton';
 import { Sheet } from '../Sheet';
 import { partStatusText } from './partStatusText';
-
-const km = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
 
 /**
  * One job part from offers to the garage's yes, over the job card, so the owner never has to find their way round OnMart. It reads the same request,
@@ -26,6 +27,9 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const [offerId, setOfferId] = useState<string | null>(null);
   const [how, setHow] = useState<'pickup' | 'delivery' | null>(null);
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
+  const [rows, setRows] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const user = useUserLocation();
   // Cancelling a reservation is asked first: the shop may give the part to someone else.
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -36,6 +40,8 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
     setOfferId(null);
     setHow(null);
     setInspect(null);
+    setRows(false);
+    setMapOpen(false);
   }, [lineId]);
 
   const w = workshop ?? shown?.w;
@@ -55,6 +61,94 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const way = picked && how === 'delivery' && !picked.delivery ? null : how;
   const total = picked ? picked.total + (way === 'delivery' ? picked.delivery!.fee : 0) : 0;
   const sameKind = (o: ShopOffer) => !s.line.partType || s.line.partType === 'GarageChoice' || o.partType === s.line.partType;
+
+  const cheapest = offers.length > 1 && offers[0].total ? offers[0].id : undefined;
+  const recommends = (o: ShopOffer) => !!request?.jobRef?.recommendedShopIds.includes(o.shop.id);
+
+  // Asked inside the chosen shop's card, next to the choice it belongs to.
+  const howToGet = !!picked && (
+    <View style={[styles.ways, !rows && styles.waysInCard]}>
+      <Text style={styles.head}>ලබා ගන්නේ කෙසේද?</Text>
+      {[
+        { id: 'pickup' as const, title: '🏪 මම ගොස් එකතු කරමි', text: 'කොටස බලා කවුන්ටරයේදී ගෙවන්න' },
+        ...(picked.delivery ? [{ id: 'delivery' as const, title: deliveryName, text: `${picked.delivery.fee ? money(picked.delivery.fee) : 'නොමිලේ'} · ලැබුණු විට ඔබ පරීක්ෂා කර ගෙවන්න` }] : []),
+      ].map((o) => (
+        <Pressable key={o.id} style={[styles.offer, way === o.id && styles.offerOn]} onPress={() => setHow(o.id)} accessibilityRole="radio" accessibilityState={{ selected: way === o.id }} accessibilityLabel={o.id === 'delivery' ? 'Deliver the part' : 'Collect the part'}>
+          <Text style={styles.way}>{o.title}</Text>
+          <Text style={styles.sub}>{o.text}</Text>
+        </Pressable>
+      ))}
+      {!picked.delivery && <Text style={styles.sub}>මෙම වෙළඳසැල ගෙන්වා නොදෙයි.</Text>}
+    </View>
+  );
+
+  // The offer card of OnMart's Received, with "choose" where OnMart adds to the cart: a job's part is reserved at once.
+  const offerCard = (o: ShopOffer) => {
+    const on = o.id === offerId;
+    const lowest = cheapest === o.id;
+    return (
+      <View key={o.id} style={[requestStyles.offer, lowest && requestStyles.offerLowest]}>
+        <View style={requestStyles.who}>
+          <View style={requestStyles.avatar}>
+            <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
+          </View>
+          <View style={requestStyles.flex1}>
+            <Text style={requestStyles.shopName} numberOfLines={2}>{o.shop.name}</Text>
+            <Text style={requestStyles.rating} numberOfLines={1}>
+              <Text style={requestStyles.stars}>{'★'.repeat(Math.round(o.shop.rating))}{'☆'.repeat(5 - Math.round(o.shop.rating))}</Text> {o.shop.rating.toFixed(1)}
+            </Text>
+          </View>
+        </View>
+        <Text style={[requestStyles.subLine, !sameKind(o) && styles.warn]}>
+          {sameKind(o) ? `${o.partType}${o.brand ? ` · ${o.brand}` : ''}` : `⚠️ ගරාජය ඉල්ලුවේ ${s.line.partType} · මෙය ${o.partType}`}
+          {lowest ? ' · 💰 අඩුම මිල' : ''}
+        </Text>
+        <View style={requestStyles.pad}>
+          <View style={requestStyles.priceBox}>
+            <View style={requestStyles.priceRow}>
+              <Text style={requestStyles.priceLabel}>{o.qty > 1 ? `මිල ×${o.qty}` : 'මිල'}</Text>
+              {o.total ? <Text style={requestStyles.price}>{money(o.total)}</Text> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
+            </View>
+          </View>
+          <Text style={requestStyles.facts}>
+            🛡️ {o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : 'වගකීමක් නැත'} · ⏱️ මිනි. {o.readyInMin}
+          </Text>
+          {!!o.delivery && <Text style={requestStyles.muted}>🛵 බෙදාහැරීම {o.delivery.fee ? money(o.delivery.fee) : 'නොමිලේ'} · මිනි. {o.delivery.etaMin}</Text>}
+          {!!brief && <FitmentBadge level={fitmentLevel(brief, o.fitmentConfirmed)} />}
+          {recommends(o) && !!request?.jobRef && (
+            <>
+              <ReferralBadge garageName={request.jobRef.garage.name} />
+              <Text style={requestStyles.muted}>{referralDisclosure(request.jobRef.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+            </>
+          )}
+          <Text style={requestStyles.muted}>📍 {kmText(o.shop.distanceKm)} km</Text>
+        </View>
+        <View style={requestStyles.actions}>
+          <Pressable
+            style={requestStyles.linkAction}
+            onPress={() => {
+              const shop = martShop(o.shop.id);
+              if (shop) void Linking.openURL(directionsUrl(shop.coords, user.coords));
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Directions to ${o.shop.name}`}
+          >
+            <Text style={requestStyles.linkActionText}>🗺️ දිශාවන්</Text>
+          </Pressable>
+          <Pressable
+            style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, lowest && requestStyles.actionLowest, on && requestStyles.actionDone]}
+            onPress={() => setOfferId(o.id)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={`Offer from ${o.shop.name}`}
+          >
+            <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>{on ? '✓ තෝරා ඇත' : 'තෝරන්න'}</Text>
+          </Pressable>
+        </View>
+        {on && howToGet}
+      </View>
+    );
+  };
 
   let footer: React.ReactNode;
   if (s.state === 'toAsk')
@@ -93,50 +187,32 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           </>
         )}
 
-        {offers.map((o) => {
-          const on = o.id === offerId;
-          const shop = martShop(o.shop.id);
-          const recommended = !!request?.jobRef?.recommendedShopIds.includes(o.shop.id);
-          return (
-            <Pressable key={o.id} style={[styles.offer, on && styles.offerOn]} onPress={() => setOfferId(o.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Offer from ${o.shop.name}`}>
-              <Text style={styles.price}>{o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}</Text>
-              {!!o.delivery && <Text style={styles.sub}>ගෙන්වා ගැනීම {o.delivery.fee ? `+ ${money(o.delivery.fee)}` : 'නොමිලේ'}</Text>}
-              {!!brief && <FitmentBadge level={fitmentLevel(brief, o.fitmentConfirmed)} />}
-              <Text style={[styles.text, !sameKind(o) && styles.warn]}>
-                {sameKind(o) ? `✓ ${o.partType}${o.brand ? ` · ${o.brand}` : ''}` : `⚠️ ගරාජය ඉල්ලුවේ ${s.line.partType} · මෙය ${o.partType}`}
-              </Text>
-              <Text style={styles.sub}>
-                🕒 මිනි. {o.readyInMin}කින් සූදානම්{o.delivery ? ` · ගෙන්වීම මිනි. ${o.delivery.etaMin}ක් පමණ` : ''}
-              </Text>
-              <Text style={styles.sub}>🛡️ {o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : 'වගකීමක් නැත'} · මිලදී ගත් පසු දින 7ක් ඇතුළත ආපසු දිය හැක</Text>
-              <Text style={styles.shop}>
-                {o.shop.name} · ★ {o.shop.rating.toFixed(1)} · {km(o.shop.distanceKm)} km
-              </Text>
-              {recommended && !!request?.jobRef && (
-                <>
-                  <ReferralBadge garageName={request.jobRef.garage.name} />
-                  <Text style={styles.sub}>{referralDisclosure(request.jobRef.garage.name, shop?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
-                </>
-              )}
-            </Pressable>
-          );
-        })}
-
-        {!!picked && (
+        {offers.length > 0 && !!request && (
           <>
-            <Text style={styles.head}>ලබා ගන්නේ කෙසේද?</Text>
-            {(
-              [
-                { id: 'pickup' as const, title: '🏪 මම ගොස් එකතු කරමි', text: 'කොටස බලා කවුන්ටරයේදී ගෙවන්න' },
-                ...(picked.delivery ? [{ id: 'delivery' as const, title: deliveryName, text: `${picked.delivery.fee ? money(picked.delivery.fee) : 'නොමිලේ'} · ලැබුණු විට ඔබ පරීක්ෂා කර ගෙවන්න` }] : []),
-              ]
-            ).map((o) => (
-              <Pressable key={o.id} style={[styles.offer, way === o.id && styles.offerOn]} onPress={() => setHow(o.id)} accessibilityRole="radio" accessibilityState={{ selected: way === o.id }} accessibilityLabel={o.id === 'delivery' ? 'Deliver the part' : 'Collect the part'}>
-                <Text style={styles.way}>{o.title}</Text>
-                <Text style={styles.sub}>{o.text}</Text>
-              </Pressable>
-            ))}
-            {!picked.delivery && <Text style={styles.sub}>මෙම වෙළඳසැල ගෙන්වා නොදෙයි.</Text>}
+            <View style={styles.listHead}>
+              <Text style={[requestStyles.count, requestStyles.flex1]} accessibilityRole="header">{`වෙළඳසැල් ${offers.length}ක් ළඟ ඇත\u00a0·\u00a0තෝරන්න`}</Text>
+              <OfferViewButtons rows={rows} onToggleRows={() => setRows((r) => !r)} onOpenMap={() => setMapOpen(true)} />
+            </View>
+            {rows
+              ? offers.map((o) => (
+                  <OfferRow
+                    key={o.id}
+                    name={o.shop.name}
+                    sub={`★ ${o.shop.rating.toFixed(1)} · ${kmText(o.shop.distanceKm)} km · ${o.partType}`}
+                    terms={rowTerms([o])}
+                    warn={[o.fitmentConfirmed ? '' : 'ගැළපීම තහවුරු නැත', sameKind(o) ? '' : `ගරාජය ඉල්ලුවේ ${s.line.partType}`, recommends(o) ? '🤝 ගරාජ් නිර්දේශයකි' : ''].filter(Boolean).join(' · ')}
+                    price={o.total ? money(o.total) : 'කවුන්ටරයේදී'}
+                    action="තෝරන්න"
+                    added={o.id === offerId}
+                    lowest={cheapest === o.id}
+                    onDetails={() => setRows(false)}
+                    onToggle={() => setOfferId(o.id)}
+                    a11y={`Offer from ${o.shop.name}`}
+                  />
+                ))
+              : offers.map(offerCard)}
+            {rows && !!picked && howToGet}
+            <Text style={styles.sub}>{'මිලදී ගත් පසු දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
           </>
         )}
 
@@ -213,6 +289,21 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           </Pressable>
         )}
       </Sheet>
+      {mapOpen && offers.length > 0 && (
+        <Modal visible animationType="fade" onRequestClose={() => setMapOpen(false)}>
+          <View style={styles.mapWrap}>
+            <RequestsMap
+              requests={enquiries.filter((m) => m.enquiry.id === s.enquiryId).map((m) => ({ key: m.enquiry.id, items: [m] }))}
+              onClose={() => setMapOpen(false)}
+              onPick={(picks) => {
+                setOfferId(picks);
+                setRows(false);
+                setMapOpen(false);
+              }}
+            />
+          </View>
+        </Modal>
+      )}
       <CounterSheet item={inspect} onClose={() => setInspect(null)} />
     </>
   );
@@ -221,14 +312,16 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
 const styles = themedStyles(() =>
   StyleSheet.create({
     confirm: { gap: 8 },
+    listHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    ways: { gap: 8 },
+    waysInCard: { paddingHorizontal: 10, paddingBottom: 10 },
+    mapWrap: { flex: 1 },
     head: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     warn: { color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309' },
     offer: { gap: 4, padding: 14, borderRadius: 22, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8', backgroundColor: Colors.bgCard },
     offerOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
-    price: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
-    shop: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain, marginTop: 4 },
     way: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     linkRow: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
     link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },

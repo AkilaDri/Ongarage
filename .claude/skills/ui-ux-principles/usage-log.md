@@ -558,3 +558,5 @@ Entry format:
 - 2026-11-09: core set created (C1–C13) from the refinements above. Nothing demoted yet. Next review due after 10 entries.
 - 2026-12-07 · OnMart cart (CartSheet) · C2, C6, C7, C9, C10, C15; UPD 074, 135, 194; no missing core principle
 - 2026-12-07 · OnMart cancel / delete pop-ups · C2, C5, C6, C9; UPD 033, 074; no missing core principle
+- 2026-12-07 · Job parts request from Activity (BasketSheet, short OnMart flow) · C2, C3, C5, C10, C11; no missing core principle
+- 2026-12-07 · Job part quotes (PartBuySheet: OnMart cards, rows, map) · C3, C5, C6, C10; UPD 152 proximity; no missing core principle

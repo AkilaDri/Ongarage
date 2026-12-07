@@ -22,8 +22,10 @@ const zoomFor = (km: number, latitude: number, spanPx: number) => Math.min(15, M
 export const RequestsMap: React.FC<{
   requests: MapRequest[];
   onClose: () => void;
-  onOpenShop: (shopId: string) => void;
-}> = ({ requests, onClose, onOpenShop }) => {
+  onOpenShop?: (shopId: string) => void;
+  /** A job's part is chosen, not put in the cart: the button hands the shop's offer back instead. */
+  onPick?: (offerId: string) => void;
+}> = ({ requests, onClose, onOpenShop, onPick }) => {
   const { offers, cart, addToCart, removeFromCart } = useMart();
   const user = useUserLocation();
   const [key, setKey] = useState(requests[0]?.key);
@@ -146,7 +148,7 @@ export const RequestsMap: React.FC<{
       </View>
 
       {!!picked && (
-        <View style={styles.bottom}>
+        <View style={[styles.bottom, !!onPick && styles.bottomClear]}>
           <View style={styles.cardHead}>
             <View style={requestStyles.flex1}>
               <Text style={requestStyles.shopName} numberOfLines={2}>
@@ -170,9 +172,11 @@ export const RequestsMap: React.FC<{
             </>
           )}
           <View style={styles.actions}>
-            <Pressable style={requestStyles.linkAction} onPress={() => onOpenShop(picked.shopId)} accessibilityRole="button" accessibilityLabel={`Open ${picked.shopName}`}>
-              <Text style={requestStyles.linkActionText}>🏪 වෙළඳසැල</Text>
-            </Pressable>
+            {!!onOpenShop && (
+              <Pressable style={requestStyles.linkAction} onPress={() => onOpenShop(picked.shopId)} accessibilityRole="button" accessibilityLabel={`Open ${picked.shopName}`}>
+                <Text style={requestStyles.linkActionText}>🏪 වෙළඳසැල</Text>
+              </Pressable>
+            )}
             <Pressable
               style={requestStyles.linkAction}
               onPress={() => {
@@ -186,13 +190,13 @@ export const RequestsMap: React.FC<{
             </Pressable>
             <Pressable
               style={[requestStyles.action, requestStyles.actionMain, requestStyles.acceptOnly, all && requestStyles.actionDone]}
-              onPress={() => (all ? picked.have.forEach(removeFromCart) : addToCart(offersOf(picked).map((o) => o.id), { silent: true }))}
+              onPress={() => (onPick ? onPick(offersOf(picked)[0].id) : all ? picked.have.forEach(removeFromCart) : addToCart(offersOf(picked).map((o) => o.id), { silent: true }))}
               accessibilityRole="button"
               accessibilityState={{ selected: all }}
               accessibilityLabel={`Map cart ${picked.shopName}`}
             >
               <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
-                {all ? '✓ Cart එකේ' : 'Add to cart'}
+                {onPick ? 'තෝරන්න' : all ? '✓ Cart එකේ' : 'Add to cart'}
               </Text>
             </Pressable>
           </View>
@@ -230,6 +234,7 @@ const styles = themedStyles(() => {
     me: { position: 'absolute', width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: '#ffffff', backgroundColor: '#1a73e8' },
     // Clear of the floating bottom bar.
     bottom: { position: 'absolute', left: 8, right: 8, bottom: 84, gap: 6, padding: 14, borderRadius: 22, backgroundColor: Colors.bgCard, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.22, shadowRadius: 18, elevation: 10 },
+    bottomClear: { bottom: 12 },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   });

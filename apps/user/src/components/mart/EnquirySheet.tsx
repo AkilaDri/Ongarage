@@ -21,14 +21,14 @@ import { martInk, martSwap } from '../../utils/martInk';
 
 export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string | string[]; /** The other parts of a several-parts request being edited, and its name. */ more?: PartBrief[]; batchTitle?: string };
 
-const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
+export const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
   { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'ඉක්මන් මිල · තෝරන පරාසය තුළ' },
   { id: 'wall', title: 'On Feed එකට පමණි', text: 'දුර්ලභ කොටස් · මුළු ලංකාවටම පෙනේ' },
   { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද' },
 ];
 
 /** The range slider's stop names, short enough for three across. */
-const RING_SHORT: Record<SearchRing, string> = { nearby: '10 km', wider: '50 km', nationwide: 'මුළු ලංකාව' };
+export const RING_SHORT: Record<SearchRing, string> = { nearby: '10 km', wider: '50 km', nationwide: 'මුළු ලංකාව' };
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
 const KINDS: { id: PartType; label: string; help: string }[] = SPARE_PARTS.map((k) => (k.id === 'GarageChoice' ? { id: 'GarageChoice' as const, label: 'ඕනෑම වර්ගයක්', help: 'වෙළඳසැල් ළඟ ඇති වර්ග සියල්ලේම මිල එවයි.' } : { ...k, id: k.id as PartType }));
 /** The name a request carries when the owner only sent a photo. */
@@ -43,13 +43,13 @@ type Step = (typeof STEPS)[number];
 const STEP_NAMES: Record<Step, string> = { vehicle: 'වාහනය', part: 'කොටස', details: 'විස්තර', who: 'කාට යවන්නද', summary: 'සාරාංශය' };
 
 /** The four types a part card offers, in the words the shops use. A new part starts on "Any". */
-const TYPE_CHIPS: { id: PartType; label: string }[] = [
+export const TYPE_CHIPS: { id: PartType; label: string }[] = [
   { id: 'Genuine', label: 'Original' },
   { id: 'OEM', label: 'OEM / Aftermarket' },
   { id: 'Recon', label: 'Reconditioned' },
   { id: 'GarageChoice', label: 'ඕනෑම වර්ගයක්' },
 ];
-const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.label ?? t;
+export const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.label ?? t;
 
 /** A vehicle that is not one of the owner's own (a friend's or family member's): only what a shop needs to find the part: type, brand, model and year. */
 type OtherCar = { type: string; make: string; model: string; year: string };
