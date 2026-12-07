@@ -8,6 +8,8 @@ Nothing. 2026-12-07 (owner): this machine is off. **omarchy-left may work on eve
 
 **Latest, committed and pushed from here:** a garage's offer is now applied when a bid is accepted, and every bid price shows the discounted figure; the bid card holds the offer and market note inside the price box. Typecheck passes; browser specs not run; map pins and the warranty-offer case not seen on screen. Open: Apex Motors shows 1.2 km in its profile and 3.5 km on the bid; the garage app does not know about the discount yet. Pull before committing the held OpenBot round 2 fixes.
 
+**Full list of remaining work: [next-work.md](next-work.md).**
+
 ## Next on omarchy-left
 
 1. `git pull`. All app code is committed and pushed (973a392).
