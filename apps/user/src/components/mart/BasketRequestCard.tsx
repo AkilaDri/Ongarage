@@ -519,6 +519,7 @@ export const BasketRequestCard: React.FC<{
 
       <Sheet
         visible={deleting}
+        noClose
         title={several ? 'ඉවත් කරන කොටස් තෝරන්න' : taken.length ? 'ඉතිරි කොටස් අවලංගු කරන්නද?' : 'ඉල්ලීම මකන්නද?'}
         subtitle={title}
         onClose={() => setDeleting(false)}
@@ -557,7 +558,7 @@ export const BasketRequestCard: React.FC<{
             ? 'තෝරා නැති කොටස් ඉල්ලීමේ ඒවා ලෙසම පවතී; ඒවාට පිළිතුරු දිගටම ලැබේ. වෙන් කළ කොටස් වෙනස් නොවේ.'
             : taken.length
               ? `තවම වෙන් නොකළ කොටස් ${openIds.length} අවලංගු වේ. වෙන් කළ කොටස් වෙනස් නොවේ.`
-              : 'වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.'}
+              : 'වෙළඳසැල්වලින් තවත් පිළිතුරු නොලැබේ.\nඉල්ලීම Expired හි තිබේ — නැවත යැවිය\u00a0හැක.'}
         </Text>
       </Sheet>
     </View>

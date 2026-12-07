@@ -72,7 +72,7 @@ export const VehicleLine: React.FC<{
       {v.name}
       {extra ? ' · ' + extra : ''}
     </VehicleLabel>
-    <LkPlate plate={v.registrationNo || v.plate} small />
+    {!!(v.registrationNo || v.plate) && <LkPlate plate={v.registrationNo || v.plate} small />}
   </View>
 );
 

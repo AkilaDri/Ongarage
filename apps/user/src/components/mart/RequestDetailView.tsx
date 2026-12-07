@@ -417,6 +417,7 @@ export const RequestDetailView: React.FC<{
       </Sheet>
       <Sheet
         visible={cancelling}
+        noClose
         title={taken.length ? 'ඉතිරි කොටස් අවලංගු කරන්නද?' : 'ඉල්ලීම අවලංගු කරන්නද?'}
         subtitle={many ? first.batchTitle : brief.name}
         onClose={() => setCancelling(false)}
@@ -435,7 +436,7 @@ export const RequestDetailView: React.FC<{
           </View>
         }
       >
-        <Text style={requestStyles.facts}>{taken.length ? 'තවම වෙන් නොකළ කොටස් අවලංගු වේ. වෙන් කළ කොටස් වෙනස් නොවේ.' : 'වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.'}</Text>
+        <Text style={requestStyles.facts}>{taken.length ? 'තවම වෙන් නොකළ කොටස් අවලංගු වේ. වෙන් කළ කොටස් වෙනස් නොවේ.' : 'වෙළඳසැල්වලින් තවත් පිළිතුරු නොලැබේ.\nඉල්ලීම Expired හි තිබේ — නැවත යැවිය\u00a0හැක.'}</Text>
       </Sheet>
     </>
   );

@@ -169,6 +169,8 @@ type MartState = {
   cart: CartLine[];
   addToCart: (offerIds: string[], opts?: { cheapest?: boolean; silent?: boolean }) => void;
   removeFromCart: (enquiryId: string) => void;
+  /** Undo of a removal: the line comes back with its own hour, not a new one. */
+  restoreToCart: (line: CartLine) => void;
   /** Confirm the parts in the cart for one shop: they are reserved there and the buyer's order goes into the shop's chat (where the part details and availability are checked). Returns the request whose chat holds it. */
   confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery') => string | undefined;
   /** The part checked at the counter (or the door) and paid for. */
@@ -710,6 +712,8 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const removeFromCart = useCallback((enquiryId: string) => setCart((prev) => prev.filter((l) => l.enquiryId !== enquiryId)), []);
+  // A shop picked for the part since the removal stays.
+  const restoreToCart = useCallback((line: CartLine) => setCart((prev) => (prev.some((l) => l.enquiryId === line.enquiryId) ? prev : [...prev, line])), []);
 
   const confirmCart = useCallback(
     (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup'): string | undefined => {
@@ -872,7 +876,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <MartContext.Provider
-      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, editEnquiry, reserve, reserveMany, cart, addToCart, removeFromCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
+      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, editEnquiry, reserve, reserveMany, cart, addToCart, removeFromCart, restoreToCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
     >
       {children}
     </MartContext.Provider>

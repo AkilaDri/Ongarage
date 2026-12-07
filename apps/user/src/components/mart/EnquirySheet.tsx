@@ -47,7 +47,7 @@ const TYPE_CHIPS: { id: PartType; label: string }[] = [
   { id: 'Genuine', label: 'Original' },
   { id: 'OEM', label: 'OEM / Aftermarket' },
   { id: 'Recon', label: 'Reconditioned' },
-  { id: 'GarageChoice', label: 'Any' },
+  { id: 'GarageChoice', label: 'ඕනෑම වර්ගයක්' },
 ];
 const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.label ?? t;
 
@@ -90,7 +90,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   };
   const otherVehicle = (o: OtherCar): PartVehicle => ({
     name: `${o.make} ${o.model}`.trim() || 'වෙනත් වාහනයක්',
-    plate: '—',
+    plate: '',
     type: o.type,
     make: o.make.trim() || undefined,
     model: o.model.trim() || undefined,
@@ -196,7 +196,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     setTried(false);
     setMoreOpen(false);
     setAllCategories(false);
-    setFromSummary(false);
+    // Adding from the summary keeps the way back to it: the new part's next step returns there.
     setStep('part');
   };
   const removePart = (i: number) => {
@@ -251,6 +251,11 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       return;
     }
     setTried(false);
+    // Back from the summary: the part's name leads to the rest of that part (its type and details), and only then to the summary.
+    if (fromSummary && step === 'part') {
+      setStep('details');
+      return;
+    }
     if (fromSummary) {
       setFromSummary(false);
       setStep('summary');
@@ -267,15 +272,15 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   const recipients: { text: string; sub?: string }[] = direct
     ? [{ text: prefill?.shopName ?? 'තෝරාගත් වෙළඳසැල' }]
     : [
-        ...(audience !== 'wall' ? [{ text: 'ළඟ වෙළඳසැල්', sub: `${ring === 'nationwide' ? 'මුළු ලංකාව' : `${RING_SHORT[ring]} ඇතුළත`} · වෙළඳසැල් ${shopsReached}ක්` }] : []),
+        ...(audience !== 'wall' ? [{ text: 'ළඟ වෙළඳසැල්', sub: `${ring === 'nationwide' ? 'මුළු ලංකාව' : `${RING_SHORT[ring]} ඇතුළත`} · වෙළඳසැල් ${shopsReached}ක` }] : []),
         ...(audience !== 'shops' ? [{ text: 'On Feed', sub: 'මුළු ලංකාවටම පෙනේ' }] : []),
       ];
-  const sendDetail = [total > 1 ? `කොටස් ${total}` : '', direct || audience === 'wall' ? '' : audience === 'both' ? `වෙළඳසැල් ${shopsReached}ක් + On Feed` : `වෙළඳසැල් ${shopsReached}ක්`].filter(Boolean).join(' · ') || undefined;
+  const sendDetail = [total > 1 ? `කොටස් ${total}` : '', direct || audience === 'wall' ? '' : audience === 'both' ? `වෙළඳසැල් ${shopsReached}ක + On Feed` : `වෙළඳසැල් ${shopsReached}ක`].filter(Boolean).join(' · ') || undefined;
   const footer =
     step === 'summary' ? (
       <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={sendDetail} disabled={!valid || busy} onPress={send} />
     ) : (
-      <FlowButton label={need.ok ? (fromSummary ? 'සාරාංශයට ආපසු' : step === 'details' && total > 1 ? `ඊළඟ · කොටස් ${total} ›` : 'ඊළඟ ›') : need.missing} onPress={next} />
+      <FlowButton label={need.ok ? (fromSummary && step !== 'part' ? 'සාරාංශයට ආපසු' : step === 'details' && total > 1 ? `ඊළඟ · කොටස් ${total} ›` : 'ඊළඟ ›') : need.missing} onPress={next} />
     );
 
   const ci = Math.min(openIdx, cards.length - 1);
@@ -394,9 +399,10 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
             {i === firstFolded && <Text style={styles.eyebrow}>{`එකතු කළ කොටස් (${total - 1})`}</Text>}
             <Pressable style={styles.fold} onPress={() => { setOpenIdx(i); setMoreOpen(!!(c.partNo || c.note)); }} accessibilityLabel={`Open part ${i + 1}`}>
               <Text style={styles.foldTick}>✓</Text>
-              <Text style={[styles.strong, styles.flex1]} numberOfLines={1}>
-                {`${c.name.trim() || UNKNOWN_PART} · ${typeLabel(c.partType)}${c.qty > 1 ? ` · ×${c.qty}` : ''}`}
-              </Text>
+              <View style={styles.flex1}>
+                <Text style={styles.strong} numberOfLines={1}>{c.name.trim() || UNKNOWN_PART}</Text>
+                <Text style={styles.help}>{`${typeLabel(c.partType)}${c.qty > 1 ? ` · ×${c.qty}` : ''}`}</Text>
+              </View>
               <Text style={styles.link}>වෙනස් කරන්න</Text>
             </Pressable>
           </React.Fragment>
@@ -507,7 +513,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
                     <View style={styles.rangeBox}>
                       <Text style={styles.eyebrow}>{SEARCH_RINGS.find((r) => r.ring === ring)!.label}</Text>
                       <Text style={styles.help} numberOfLines={2}>
-                        📍 {user.address} · වෙළඳසැල් {shopsInRing(shopsNear(user.coords), ring).length}ක් ඔබේ ඉල්ලීම දකියි
+                        📍 {user.address} · වෙළඳසැල් {shopsInRing(shopsNear(user.coords), ring).length}ක ඔබේ ඉල්ලීම දකියි
                       </Text>
                       <RangeSlider
                         stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(shopsNear(user.coords), r.ring).length}ක්` }))}
@@ -552,7 +558,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
           >
             {/* The days have a default, so they are asked here, once, where the owner sees the whole request. */}
             <View style={styles.row}>
-              <Text style={[styles.eyebrow, styles.flex1]}>පවතින කාලය</Text>
+              <Text style={[styles.eyebrow, styles.flex1]}>ඉල්ලීම් කාලය</Text>
               <Text style={styles.big}>{hoursText(hours)}</Text>
             </View>
             <RangeSlider stops={REQUEST_HOURS.map((h) => ({ key: String(h), label: hoursText(h) }))} index={Math.max(0, REQUEST_HOURS.indexOf(hours))} onChange={(i) => setHours(REQUEST_HOURS[i])} />

@@ -2,10 +2,10 @@ import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop, money, themedStyles } from '@ongarage/shared';
-import { useMart, type MartEnquiry } from '../../context/MartContext';
+import { useMart, type CartLine, type MartEnquiry } from '../../context/MartContext';
 import { elevation1, outline } from '../../utils/material';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
-import { martInk } from '../../utils/martInk';
+import { martInk, martSwap } from '../../utils/martInk';
 
 /**
  * The cart of a request: for each part the shop the owner picked (the cheapest or whichever they like), grouped by shop with what each shop's part is (type, brand, warranty) and
@@ -13,10 +13,13 @@ import { martInk } from '../../utils/martInk';
  * within the hour; confirming reserves them there and opens the chat with that shop, where the part details and that it is really there are checked.
  */
 export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
-  const { cart, offers, removeFromCart, confirmCart } = useMart();
+  const { cart, offers, removeFromCart, restoreToCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
   // Which of the cart's boxes are to be delivered; the rest are collected at the shop.
   const [send, setSend] = useState<Record<string, boolean>>({});
+  // The last part taken out, so it can be put back.
+  const [removed, setRemoved] = useState<{ line: CartLine; name: string } | null>(null);
+  const [terms, setTerms] = useState(false);
   const ids = items.map((m) => m.enquiry.id);
   const mine = cart.filter((l) => ids.includes(l.enquiryId));
   const groups = groupCartByShop(mine.filter((l) => !l.cheapest));
@@ -41,7 +44,8 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
     return (
       <View key={key} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
         <Text style={styles.shop} numberOfLines={1}>{shop?.name ?? g.shopId}</Text>
-        <Text style={styles.warn}>⏳ මිනිත්තු {left} ක් ඇතුළත තහවුරු කරන්න</Text>
+        {/* What happens at the end of the hour: the part drops out of the cart. */}
+        <Text style={[styles.timer, left <= 10 && styles.timerLate]}>{`⏳\u00a0මිනි.\u00a0${left}\u00a0කින්\u00a0ඉවත්\u00a0වේ`}</Text>
         {g.lines.map((l) => {
           const o = offers.find((x) => x.id === l.offerId);
           return (
@@ -56,25 +60,34 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
                 )}
               </View>
               <Text style={styles.price}>{o?.total ? money(o.total) : 'කවුන්ටරයේදී'}</Text>
-              <Pressable onPress={() => removeFromCart(l.enquiryId)} hitSlop={8} accessibilityLabel={`Remove ${nameOf(l.enquiryId)} from the cart`}>
+              <Pressable
+                style={styles.removeHit}
+                onPress={() => {
+                  setRemoved({ line: l, name: nameOf(l.enquiryId) });
+                  removeFromCart(l.enquiryId);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${nameOf(l.enquiryId)} from the cart`}>
                 <Text style={styles.remove}>✕</Text>
               </Pressable>
             </View>
           );
         })}
+        {!!delivery && <Text style={styles.ask}>ලබා ගන්නේ කොහොමද?</Text>}
         <View style={styles.how}>
           {([false, true] as const).map((ride) => {
             if (ride && !delivery) return null;
             const on = delivered === ride;
             return (
               <Pressable key={String(ride)} style={[styles.way, on && styles.wayOn]} onPress={() => setSend((s) => ({ ...s, [key]: ride }))} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${ride ? 'Deliver from' : 'Pick up from'} ${shop?.name ?? g.shopId}`}>
-                <Text style={[styles.wayText, on && styles.wayTextOn]}>{ride ? '🛵 ගෙදරටම' : '🏪 වෙළඳසැලෙන් ගන්නවා'}</Text>
-                <Text style={[styles.waySub, on && styles.wayTextOn]}>{ride ? (delivery!.fee ? `+${money(delivery!.fee)}` : 'නොමිලේ') : 'ගාස්තුවක් නැත'}</Text>
+                <Text style={styles.wayText}>{`${on ? '✓ ' : ''}${ride ? '🛵 ගෙදරටම' : '🏪 මම ගන්නවා'}`}</Text>
+                <Text style={styles.waySub}>{ride && delivery!.fee ? `+${money(delivery!.fee)}` : 'නොමිලේ'}</Text>
               </Pressable>
             );
           })}
         </View>
-        {delivered && <Text style={styles.sub}>මිනිත්තු {delivery.etaMin}ක් පමණ · දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>}
+        {delivered && <Text style={styles.sub}>මිනිත්තු {delivery.etaMin}ක් පමණ · දොරකඩට</Text>}
+        <Text style={styles.pay}>{'දැන් ගෙවීමක් නැත · කොටස\u00a0බලා\u00a0ගෙවන්න'}</Text>
         <Pressable
           style={styles.confirm}
           onPress={() => {
@@ -85,7 +98,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
         >
           <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(due)}` : ''}</Text>
         </Pressable>
-        <Text style={styles.sub}>තහවුරු කළාම ඒ shop එකේ chat එක ඇරෙනවා — එහිදී කොටස් වල විස්තරත්, තොගය තියෙනවාද කියලත් තහවුරු කරගන්න.</Text>
+        <Text style={[styles.sub, styles.center]}>{'ඊළඟට: වෙළඳසැල සමඟ chat\u00a0එක\u00a0ඇරෙයි'}</Text>
       </View>
     );
   };
@@ -93,7 +106,24 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   return (
     <>
       <View style={styles.panel}>
-        {mine.length > 0 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {(total + rides).toLocaleString()}{rides ? ' (බෙදාහැරීම සමඟ)' : ''}</Text>}
+        {/* With one box its button already says the total. */}
+        {groups.length + cheapGroups.length > 1 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {(total + rides).toLocaleString()}{rides ? ' (බෙදාහැරීම සමඟ)' : ''}</Text>}
+        {!!removed && !mine.some((l) => l.enquiryId === removed.line.enquiryId) && (
+          <View style={styles.undo}>
+            <Text style={[styles.rule, styles.flex1]} numberOfLines={2}>{removed.name} ඉවත් කළා</Text>
+            <Pressable
+              style={styles.link}
+              onPress={() => {
+                restoreToCart(removed.line);
+                setRemoved(null);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Undo remove from the cart"
+            >
+              <Text style={styles.linkText}>ආපසු ගන්න</Text>
+            </Pressable>
+          </View>
+        )}
         {mine.length === 0 && <EmptyPage inline icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
         {cheapGroups.length > 0 && (
           <View style={styles.mixWrap} accessibilityLabel="Cheapest for every part">
@@ -102,10 +132,16 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
           </View>
         )}
         {groups.map((g) => renderGroup(g, false))}
-        {/* The rules, before anything is confirmed: nothing is paid in the app, the part is looked at first, and it can be brought back. */}
+        {/* The full rules, folded; "nothing is paid now" stays above each confirm button. */}
         {mine.length > 0 && (
-          <View style={styles.rules} accessibilityLabel="How buying works">
+          <Pressable style={[styles.link, styles.termsLink]} onPress={() => setTerms((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: terms }} accessibilityLabel="How buying works">
+            <Text style={styles.linkText}>මිලදී ගැනීමේ කොන්දේසි {terms ? '⌃' : '›'}</Text>
+          </Pressable>
+        )}
+        {mine.length > 0 && terms && (
+          <View style={styles.rules}>
             <Text style={styles.rule}>💳 ගෙවන්නේ කොටස පරීක්ෂා කළ පසු, වෙළඳසැලේදී හෝ දොරකඩදී — app එකෙන් ගෙවීමක් නැත.</Text>
+            <Text style={styles.rule}>💬 කොටස් වල විස්තරත්, තොගය තියෙනවාද කියලත් chat එකේදී තහවුරු කරගන්න.</Text>
             <Text style={styles.rule}>🔍 ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න — ඔබ ගෙවන්නේ නැත.</Text>
             <Text style={styles.rule}>{'↩️ මිලදී ගත් කොටස දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
           </View>
@@ -127,19 +163,27 @@ const styles = themedStyles(() =>
     mixHead: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     cardMix: { borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.4)' : '#81c995' },
     shop: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    warn: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b06000' },
+    timer: { alignSelf: 'flex-start', fontSize: 11.5, lineHeight: 17, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    timerLate: { color: getThemeMode() === 'dark' ? '#f28b82' : '#b91c1c', backgroundColor: 'rgba(239, 68, 68, 0.14)' },
+    ask: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    pay: { fontSize: 13, lineHeight: 20, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    center: { textAlign: 'center' },
+    undo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, paddingRight: 4, borderRadius: 12, backgroundColor: Colors.subtleFill },
+    link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+    termsLink: { alignSelf: 'center' },
+    linkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    removeHit: { width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
     sub: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 17 },
     line: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     part: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     price: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     remove: { fontSize: 15, color: Colors.textMuted },
     how: { flexDirection: 'row', gap: 8 },
-    way: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: outline() },
-    wayOn: { backgroundColor: martInk(), borderColor: martInk() },
+    way: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, borderWidth: 2, borderColor: outline() },
+    wayOn: { borderColor: martInk(), backgroundColor: getThemeMode() === 'dark' ? 'rgba(138, 180, 248, 0.16)' : martSwap('#eff6ff') },
     wayText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
     waySub: { fontSize: 11.5, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    wayTextOn: { color: '#ffffff' },
-    confirm: { minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
+    confirm: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
     confirmText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   })
 );

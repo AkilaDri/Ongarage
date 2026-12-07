@@ -55,7 +55,7 @@ export const EnquiryCard: React.FC<{
             {brief.name} ×{brief.qty}
           </Text>
           <Text style={styles.sub} numberOfLines={1}>
-            {brief.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : brief.partType} · {brief.vehicle.name} · {brief.vehicle.plate} · {ago(now - e.createdAt)}
+            {brief.partType === 'GarageChoice' ? 'ඕනෑම වර්ගයක්' : brief.partType} · {[brief.vehicle.name, brief.vehicle.plate].filter(Boolean).join(' · ')} · {ago(now - e.createdAt)}
           </Text>
           <TxnTag kind="REQ" source={e.id} />
         </View>

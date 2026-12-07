@@ -146,7 +146,7 @@ export const SingleRequestCard: React.FC<{
   const ringLabel = SEARCH_RINGS.find((r) => r.ring === e.ring)?.label ?? kmLabel;
   const summaryRows: [string, string][] = [
     ['🔩 කොටස', `${brief.name}${brief.qty > 1 ? ` ×${brief.qty}` : ''}`],
-    ['🚗 වාහනය', `${brief.vehicle.name} · ${brief.vehicle.plate}`],
+    ['🚗 වාහනය', [brief.vehicle.name, brief.vehicle.plate].filter(Boolean).join(' · ')],
     ['🏷️ වර්ගය', kindLabel],
     ['🏪 ලැබෙන්නේ', me.onlyShopIds?.length ? 'තෝරාගත් වෙළඳසැල' : e.audience === 'wall' ? 'On Feed එක' : e.audience === 'both' ? `${ringLabel} සහ On Feed එක` : ringLabel],
     ['⏱️ ඉල්ලීම් කාලය', hoursText(validHours)],
@@ -396,6 +396,7 @@ export const SingleRequestCard: React.FC<{
 
       <Sheet
         visible={deleting}
+        noClose
         title="ඉල්ලීම මකන්නද?"
         subtitle={brief.name}
         onClose={() => setDeleting(false)}
@@ -414,7 +415,7 @@ export const SingleRequestCard: React.FC<{
           </View>
         }
       >
-        <Text style={requestStyles.facts}>වෙළඳසැල්වලින් මෙයට තවත් පිළිතුරු නොලැබේ. ඉල්ලීම Expired හි තබයි; එතැනින් නැවත යැවිය හැක.</Text>
+        <Text style={requestStyles.facts}>{'වෙළඳසැල්වලින් තවත් පිළිතුරු නොලැබේ.\nඉල්ලීම Expired හි තිබේ — නැවත යැවිය\u00a0හැක.'}</Text>
       </Sheet>
 
       {/* A quotation opens the shop's full profile in the bid's layout (its price on top, Add to cart in the bid's accept place). */}

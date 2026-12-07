@@ -136,6 +136,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
       })()}
       <Sheet
         visible={!!cancelling}
+        noClose
         title="වෙන් කිරීම අවලංගු කරන්නද?"
         subtitle={cancelling ? `${cancelling.offer.shop.name} · ${cancelling.brief.name}` : undefined}
         onClose={() => setCancelling(null)}
