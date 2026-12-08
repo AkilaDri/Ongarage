@@ -12,8 +12,8 @@ export const partStatusText = (s: JobPartStatus): string => {
       return `මිල ගණන් ${s.offers}${s.fromPrice ? ` · ${money(s.fromPrice)} සිට` : ''}`;
     case 'reserved':
       return s.toCheck ? 'පරීක්ෂා කර මිලදී ගැනීමට සූදානම්' : 'වෙළඳසැලක වෙන් කර ඇත';
-    case 'toGive':
-      return `${s.bought!.shopName} වෙතින් මිලදී ගත්තා · ${money(s.bought!.amount)}`;
+    case 'toReceive':
+      return `${s.bought!.shopName} වෙතින් මිලදී ගත්තා · ${money(s.bought!.amount)} · ගරාජය ලැබුණු බව තහවුරු කරයි`;
     case 'checking':
       return 'ගරාජය කොටස පරීක්ෂා කරමින්';
     case 'wrong':

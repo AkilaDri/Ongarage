@@ -347,7 +347,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { notify } = useNotice();
   const { fullName } = useProfile();
   const { coords } = useUserLocation();
-  const { markPartBought, unmarkPartBought, handInPart } = useWorkshops();
+  const { markPartBought, unmarkPartBought } = useWorkshops();
   const [seed] = useState(() => seedRequests(Date.now()));
   const [enquiries, setEnquiries] = useState<MartEnquiry[]>(seed.enquiries);
   const enquirySeq = useRef(0);
@@ -873,8 +873,6 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const { bookingId, lineId } = cur.purchase.jobRef;
         const atGarage = !!cur.delivery?.toGarage;
         markPartBought(bookingId, lineId, { shopName: cur.offer.shop.name, amount: cur.offer.total, partType: cur.offer.partType, atGarage });
-        // Delivered to the garage: it is already there, so it goes straight to their check.
-        if (atGarage) later(() => handInPart(bookingId, lineId), 500);
       }
       notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · LKR ${(cur.offer.total + (cur.delivery?.fee ?? 0)).toLocaleString()}`, tone: 'success' });
     },

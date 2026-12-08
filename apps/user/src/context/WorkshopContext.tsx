@@ -68,6 +68,8 @@ const PART_DISPUTE_REPLY_MS = 15000;
 const ADDED_PART_CONFIRM_MS = 20000;
 // How long the simulated garage takes to check a part the owner hands in.
 const PART_CHECK_MS = 10000;
+/** Demo: how long a part the owner carries takes to reach the garage. */
+const PART_BRING_MS = 8000;
 
 /** The one reminder that the owner has a part to get (their own task, so it is said even to an owner at the garage). */
 const partTask = (lines: DiagnosisLine[]) => {
@@ -168,7 +170,7 @@ export type OwnerWorkshop = {
   /** Parts the owner added because the technician asked in person and had not recorded them yet: not agreed work and not charged until the garage confirms. */
   addedParts?: { id: string; name: string; qty: number; photos?: string[]; at: number }[];
   /** Parts the garage asked the owner to buy (OnMart), by line id, once a shop verified the purchase. */
-  partsBought?: Record<string, { shopName: string; amount: number; at: number; partType?: PartType }>;
+  partsBought?: Record<string, { shopName: string; amount: number; at: number; partType?: PartType; atGarage?: boolean }>;
   /** After buying: the owner hands the part to the garage, which says it is the right one or why not. Only a right part counts as done. */
   partChecks?: Record<string, { state: 'checking' | 'right' | 'wrong'; reason?: string; at: number }>;
   /** The offer the job was booked with and what it took off the garage's estimate (agreedPrice is already the lower price). */
@@ -253,7 +255,6 @@ type WorkshopState = {
   /** The part went back to the shop: the job needs it again. */
   unmarkPartBought: (id: string, lineId: string) => void;
   /** The owner gave a bought part to the garage, to be checked. */
-  handInPart: (id: string, lineId: string) => void;
 };
 
 const WorkshopContext = createContext<WorkshopState | null>(null);
@@ -1049,33 +1050,10 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [later, notify, patchJob]
   );
 
-  const markPartBought = useCallback(
-    (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType; atGarage?: boolean }) => {
-      const w = live.current[id];
-      if (!w) return;
-      patchJob(id, { partsBought: { ...(w.partsBought ?? {}), [lineId]: { ...info, at: Date.now() } } });
-      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: info.atGarage ? `කොටස ${w.garageName} වෙත ලැබුණා — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.` : `දැන් එය ${w.garageName} වෙත භාර දෙන්න — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.`, tone: 'success' });
-      repairThenHandover(id);
-    },
-    [notify, patchJob, repairThenHandover]
-  );
-
-  const unmarkPartBought = useCallback(
-    (id: string, lineId: string) => {
-      const w = live.current[id];
-      if (!w) return;
-      const bought = { ...(w.partsBought ?? {}) };
-      const checks = { ...(w.partChecks ?? {}) };
-      delete bought[lineId];
-      delete checks[lineId];
-      patchJob(id, { partsBought: bought, partChecks: checks });
-    },
-    [patchJob]
-  );
-
   const demoRejected = useRef(false);
 
-  const handInPart = useCallback(
+  /** Simulated garage: it receives a bought part and checks it. The owner has nothing to confirm; a real garage app records this itself. */
+  const garageReceivesPart = useCallback(
     (id: string, lineId: string) => {
       const w = live.current[id];
       if (!w?.partsBought?.[lineId] || w.partChecks?.[lineId]) return;
@@ -1103,6 +1081,32 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }, PART_CHECK_MS);
     },
     [later, notify, patchJob, repairThenHandover]
+  );
+
+  const markPartBought = useCallback(
+    (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType; atGarage?: boolean }) => {
+      const w = live.current[id];
+      if (!w) return;
+      patchJob(id, { partsBought: { ...(w.partsBought ?? {}), [lineId]: { ...info, at: Date.now() } } });
+      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: info.atGarage ? `කොටස ${w.garageName} වෙත ලැබුණා — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.` : `එය ${w.garageName} වෙත ගෙන යන්න — ලැබුණු බව ඔවුන් තහවුරු කර නිවැරදිදැයි පරීක්ෂා කරයි.`, tone: 'success' });
+      // Delivered to the garage: it has it already. Otherwise the owner brings it, which the demo lets take a little while.
+      later(() => garageReceivesPart(id, lineId), info.atGarage ? 500 : PART_BRING_MS);
+      repairThenHandover(id);
+    },
+    [later, notify, patchJob, repairThenHandover, garageReceivesPart]
+  );
+
+  const unmarkPartBought = useCallback(
+    (id: string, lineId: string) => {
+      const w = live.current[id];
+      if (!w) return;
+      const bought = { ...(w.partsBought ?? {}) };
+      const checks = { ...(w.partChecks ?? {}) };
+      delete bought[lineId];
+      delete checks[lineId];
+      patchJob(id, { partsBought: bought, partChecks: checks });
+    },
+    [patchJob]
   );
 
   const decideExtra = useCallback(
@@ -1312,7 +1316,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   return (
-    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, collectStopped, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought, handInPart }}>
+    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, collectStopped, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought }}>
       {children}
     </WorkshopContext.Provider>
   );

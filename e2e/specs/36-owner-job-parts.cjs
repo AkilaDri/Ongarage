@@ -53,10 +53,10 @@ module.exports = spec('Owner · job part, from the task to the garage check', 'u
   await t.shot('owner-job-part-counter');
   await t.clickLabel('The part is right');
   await t.wait(1000);
-  t.check('bought, but still to be given to the garage', await t.has('ගරාජයට භාර දුන්නා'));
-  await t.clickText('ගරාජයට භාර දුන්නා');
-  await t.wait(11500);
-  // The demo garage turns down the first Brake disc handed in (a demonstration only), so the way back can be tried.
+  // Nothing to tap: the garage receives the part and checks it on its own (the demo: 8 s to bring it, 10 s to check).
+  t.check('bought: the garage confirms, the owner has no button', !(await t.has('ගරාජයට භාර දුන්නා')));
+  await t.wait(20000);
+  // The demo garage turns down the first Brake disc it receives (a demonstration only), so the way back can be tried.
   t.check('a wrong part is not done: the return steps show', await t.has('වැරදි කොටසක්'));
   await t.clickLabel('Open the part Brake disc');
   await t.clickText('වෙළඳසැලට ආපසු දෙන්න');

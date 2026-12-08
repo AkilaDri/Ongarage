@@ -23,7 +23,6 @@ import { partStatusText } from './partStatusText';
  */
 export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: string | null; onClose: () => void }> = ({ workshop, lineId, onClose }) => {
   const { enquiries, offersFor, purchases, reserve, cancelReservation, returnPart } = useMart();
-  const { handInPart } = useWorkshops();
   const { openBasket } = useChat();
   const statusesOf = useJobPartStatuses();
   const [shown, setShown] = useState<{ w: OwnerWorkshop; lineId: string } | null>(null);
@@ -152,7 +151,6 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
       />
     );
   else if (s.state === 'reserved' && purchase && s.toCheck) footer = <FlowButton label="කොටස පරීක්ෂා කර මිලදී ගන්න" icon="🔍" variant="success" onPress={() => setInspect(purchase)} />;
-  else if (s.state === 'toGive') footer = <FlowButton label="ගරාජයට භාර දුන්නා" icon="🤝" variant="success" onPress={() => handInPart(w.id, s.line.id)} />;
   else if (s.state === 'wrong' && purchase?.stage === 'bought')
     footer = <FlowButton label="වෙළඳසැලට ආපසු දෙන්න" icon="↩️" variant="danger" onPress={() => returnPart(purchase.purchase.id, `ගරාජය: වැරදි කොටසක් (${s.wrongReason ?? ''})`)} />;
 
@@ -243,10 +241,11 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           </>
         )}
 
-        {s.state === 'toGive' && (
+        {s.state === 'toReceive' && (
           <>
             <Text style={styles.head}>{partStatusText(s)}</Text>
-            <Text style={styles.text}>දැන් කොටස {w.garageName} වෙත භාර දෙන්න. ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.</Text>
+            {/* Nothing to tap: the garage says when it has the part. */}
+            <Text style={styles.text}>{s.bought?.atGarage ? `${w.garageName} වෙත කොටස ලැබුණු විට ඔවුන් එය පරීක්ෂා කර දැනුම් දෙයි.` : `කොටස ${w.garageName} වෙත ගෙන යන්න. ඔවුන් එය ලැබුණු බව තහවුරු කර, නිවැරදිදැයි පරීක්ෂා කර දැනුම් දෙයි.`}</Text>
           </>
         )}
         {s.state === 'checking' && <Text style={styles.head}>⏳ {partStatusText(s)}</Text>}

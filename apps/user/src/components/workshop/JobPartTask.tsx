@@ -21,7 +21,7 @@ import { Sheet } from '../Sheet';
  */
 export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w }) => {
   const statusesOf = useJobPartStatuses();
-  const { disputePart, handInPart } = useWorkshops();
+  const { disputePart } = useWorkshops();
   const { purchases } = useMart();
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
   const orderOf = (s: JobPartStatus) => purchases.find((p) => p.purchase.jobRef?.bookingId === w.id && p.purchase.jobRef.lineId === s.line.id && ACTIVE_STAGES.includes(p.stage));
@@ -69,8 +69,8 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
           )}
           {s.state === 'waiting' && !!s.enquiryId && <NoReplyOptions enquiryId={s.enquiryId} />}
           {s.state === 'toAsk' && toAsk.length === 1 && <FlowButton label="මිල ඉල්ලන්න" icon="🛍️" onPress={() => openBasket(w.id)} a11y={`Ask prices for ${s.line.name}`} />}
-          {!['toAsk', 'held', 'done', 'reserved', 'checking'].includes(s.state) && (
-            <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' ? 'ghost' : s.state === 'toGive' ? 'success' : 'primary'} onPress={() => (s.state === 'toGive' ? handInPart(w.id, s.line.id) : setOpenId(s.line.id))} a11y={`Open the part ${s.line.name}`} />
+          {!['toAsk', 'held', 'done', 'reserved', 'checking', 'toReceive'].includes(s.state) && (
+            <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' ? 'ghost' : 'primary'} onPress={() => setOpenId(s.line.id)} a11y={`Open the part ${s.line.name}`} />
           )}
           {/* A safeguard against a wrong record: only for what was agreed face to face, and only until it is bought. */}
           {agreedHere.has(s.line.id) && ['toAsk', 'waiting', 'offers', 'reserved', 'held'].includes(s.state) && (
@@ -92,7 +92,6 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
 const PART_ACTION: Partial<Record<JobPartStatus['state'], string>> = {
   waiting: 'ඉල්ලීම බලන්න',
   offers: 'මිල සසඳන්න',
-  toGive: 'ගරාජයට භාර දුන්නා',
   wrong: 'ආපසු දෙන පියවර',
 };
 

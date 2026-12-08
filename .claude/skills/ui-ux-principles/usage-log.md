@@ -593,3 +593,4 @@ Entry format:
 - 2026-12-08 | owner service reminder header | C2, C5, UPD 152: name and plate under the vehicle (as on Account), title row removed, position dots inside the frame
 - 2026-12-08 | owner service reminder size | UPD 035, C5: same rows and line counts for every vehicle so the pop-up never resizes on swipe
 - 2026-12-08 | owner Account, switch strip | C2, UPD 148: photos removed, name and plate only; the drive-in shows the chosen one
+- 2026-12-08 | owner job parts, bought part | UX 89, 135, C2: owner's "handed it in" tap removed; the garage confirms receipt and checks (demo simulates it)

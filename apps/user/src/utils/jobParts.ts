@@ -29,7 +29,7 @@ export const quoteHours = (lines: DiagnosisLine[]) => {
 };
 
 /** One answer, per part, to "where has it got to?", shown the same on the job card, in OnMart and in the owner's "your turn". */
-export type JobPartState = 'held' | 'toAsk' | 'waiting' | 'offers' | 'reserved' | 'toGive' | 'checking' | 'wrong' | 'done';
+export type JobPartState = 'held' | 'toAsk' | 'waiting' | 'offers' | 'reserved' | 'toReceive' | 'checking' | 'wrong' | 'done';
 export type JobPartStatus = {
   line: DiagnosisLine;
   state: JobPartState;
@@ -41,16 +41,15 @@ export type JobPartStatus = {
   fromPrice?: number;
   /** Reserved: the part waits at the counter, or the rider has arrived, so the owner can check and buy it. */
   toCheck?: boolean;
-  bought?: { shopName: string; amount: number };
+  bought?: { shopName: string; amount: number; atGarage?: boolean };
   /** Why the garage said the part is wrong. */
   wrongReason?: string;
 };
 
-/** What the parts ask of the owner now, if anything. Waiting for shops or for the garage is not the owner's turn. */
+/** What the parts ask of the owner now, if anything. Waiting for shops or for the garage (to receive a bought part, say) is not the owner's turn. */
 export const partNeedOf = (statuses: JobPartStatus[]): string | null => {
   const mine = statuses.filter((s) => !s.unconfirmed);
   if (mine.some((s) => s.state === 'wrong')) return 'වැරදි කොටස ආපසු දෙන්න';
-  if (mine.some((s) => s.state === 'toGive')) return 'කොටස ගරාජයට දෙන්න';
   if (mine.some((s) => s.state === 'reserved' && s.toCheck)) return 'කොටස පරීක්ෂා කර මිලදී ගන්න';
   if (mine.some((s) => s.state === 'toAsk')) return 'කොටසක් ගෙන ආ යුතුයි';
   if (mine.some((s) => s.state === 'offers')) return 'කොටසේ මිල සසඳන්න';
@@ -68,7 +67,7 @@ export const useJobPartStatuses = () => {
         const bought = w.partsBought?.[line.id];
         if (bought) {
           const check = w.partChecks?.[line.id];
-          const state = !check ? ('toGive' as const) : check.state === 'right' ? ('done' as const) : check.state;
+          const state = !check ? ('toReceive' as const) : check.state === 'right' ? ('done' as const) : check.state;
           const enquiryId = enquiries.find((x) => x.enquiry.jobRef?.bookingId === w.id && x.enquiry.jobRef.lineId === line.id && x.enquiry.status === 'bought')?.enquiry.id;
           return { ...base, state, bought, enquiryId, wrongReason: check?.reason };
         }
