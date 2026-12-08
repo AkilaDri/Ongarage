@@ -165,8 +165,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <Text style={styles.addVehicleText}>වාහනයක්</Text>
             </Pressable>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vehicleChips}>
-            {vehicles.map((v) => {
+          <ScrollView key={vehicle.id} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vehicleChips}>
+            {[vehicle, ...vehicles.filter((v) => v.id !== vehicle.id)].map((v) => {
               const active = v.id === vehicle.id;
               return (
                 <Pressable key={v.id} style={[styles.vehicleChip, active && styles.vehicleChipOn]} onPress={() => onVehicleChange(v.id)} accessibilityLabel={`Vehicle ${v.name}`}>
