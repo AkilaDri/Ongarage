@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Colors, getThemeMode, themedStyles } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import { Icon } from './Icons';
+import { useSwipeDownClose } from './SwipeDown';
 
 /** The blocks of a sheet's body, with fragments opened up and empty ones dropped, so each block can be told from the next by a thin line. */
 const blocks = (children: React.ReactNode): React.ReactNode[] =>
@@ -62,28 +63,12 @@ export const Sheet: React.FC<{
   const slide = useRef(new Animated.Value(0)).current;
   // A hero sheet grows to the full screen once the body scrolls up, so the cover and header scroll away and the content fills the top.
   const [full, setFull] = useState(false);
-  // Swipe down to dismiss: a downward drag that starts while the body is scrolled to its top pulls the sheet down; letting go far or fast enough closes it.
-  const dragY = useRef(new Animated.Value(0)).current;
-  const scrollY = useRef(0);
+  // Swipe down to dismiss, from anywhere on the sheet while the body is scrolled to its top.
+  const { ref: swipeRef, panHandlers, dragY, scrollY } = useSwipeDownClose(onClose);
   useEffect(() => {
     if (scrollTarget?.key) bodyRef.current?.scrollTo({ y: Math.max(0, scrollTarget.y), animated: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollTarget?.key]);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const pan = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.5 && scrollY.current <= 0,
-      onPanResponderMove: (_, g) => dragY.setValue(Math.max(0, g.dy)),
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 120 || g.vy > 0.8) onCloseRef.current();
-        Animated.spring(dragY, { toValue: 0, stiffness: 220, damping: 26, useNativeDriver: true }).start();
-      },
-      onPanResponderTerminate: () => Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start(),
-    })
-  ).current;
-
   useEffect(() => {
     if (visible) {
       setMounted(true);
@@ -114,7 +99,7 @@ export const Sheet: React.FC<{
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.anchor} pointerEvents="box-none">
-        <Animated.View style={[styles.sheet, topInset && !fullScreen ? { maxHeight: Math.max(240, windowH - topInset) } : null, hero ? styles.sheetHero : null, hero && (full || heroFull) ? [styles.sheetFull, { maxHeight: windowH - (topInset ?? 76), height: windowH - (topInset ?? 76) }] : null, fullScreen ? styles.sheetScreen : null, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [700, 0] }) }, { translateY: dragY }] }]} {...(fullScreen ? {} : pan.panHandlers)}>
+        <Animated.View ref={fullScreen ? undefined : swipeRef} style={[styles.sheet, topInset && !fullScreen ? { maxHeight: Math.max(240, windowH - topInset) } : null, hero ? styles.sheetHero : null, hero && (full || heroFull) ? [styles.sheetFull, { maxHeight: windowH - (topInset ?? 76), height: windowH - (topInset ?? 76) }] : null, fullScreen ? styles.sheetScreen : null, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [700, 0] }) }, { translateY: dragY }] }]} {...(fullScreen ? {} : panHandlers)}>
           {hero || fullScreen ? null : <View style={[styles.handle, webNoPan]} />}
           {fullScreen && !noBar && (
             <View style={styles.appBar}>

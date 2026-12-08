@@ -88,6 +88,7 @@ export * from './ui/PhotoStrip';
 export * from './ui/CountdownPill';
 export * from './ui/TimeClock';
 export * from './ui/Sheet';
+export * from './ui/SwipeDown';
 export * from './ui/Slider';
 export * from './ui/StepProgress';
 export * from './ui/SwipeCard';

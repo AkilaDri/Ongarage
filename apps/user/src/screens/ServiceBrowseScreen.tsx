@@ -3,7 +3,7 @@ import { shortCategoryName } from '../components/home/CategoryStrip';
 import { SearchBand } from '../components/home/SearchBand';
 import { View, Text, Pressable, StyleSheet, ScrollView, TextInput, Animated, Easing, Linking, Modal, PanResponder, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, FONTS, getThemeMode, searchServices, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, searchServices, themedStyles, SwipeDownView } from '@ongarage/shared';
 import { DidYouMean } from '../components/home/DidYouMean';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GarageTile } from '../components/home/GarageTile';
@@ -501,7 +501,7 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
         {/* All the sub-services, in one place, with Done: opened from "සියල්ල බලන්න", so the map under it stays clear. */}
         <Modal visible={subsOpen} transparent animationType="fade" onRequestClose={() => setSubsOpen(false)}>
           <Pressable style={styles.filterBackdrop} onPress={() => setSubsOpen(false)} accessibilityLabel="Close the filter" />
-          <View style={styles.filterSheet}>
+          <SwipeDownView onClose={() => setSubsOpen(false)} style={styles.filterSheet}>
             <Text style={styles.filterTitle}>{`${service.name} · උප සේවා`}</Text>
             <View style={styles.subGrid}>
               {service.subcategories.map((sub) => {
@@ -527,7 +527,7 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
             <Pressable style={styles.filterDone} onPress={() => setSubsOpen(false)} accessibilityLabel="Done">
               <Text style={styles.filterDoneText}>සම්පූර්ණයි</Text>
             </Pressable>
-          </View>
+          </SwipeDownView>
         </Modal>
 
         <Animated.View

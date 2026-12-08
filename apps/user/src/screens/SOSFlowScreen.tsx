@@ -1,4 +1,4 @@
-import { VehicleLine, MoneyText } from '@ongarage/shared';
+import { VehicleLine, MoneyText, SwipeDownView } from '@ongarage/shared';
 import { useProfile } from '../context/ProfileContext';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1715,7 +1715,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
       <Modal visible={showTerms} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setShowTerms(false)}>
         <Pressable style={styles.profileBackdrop} onPress={() => setShowTerms(false)} accessibilityLabel="Close conditions">
-          <Pressable style={[styles.profileSheet, styles.termsSheet]} onPress={() => {}}>
+          <SwipeDownView onClose={() => setShowTerms(false)} style={styles.termsSheet}>
+          <Pressable style={[styles.profileSheet, styles.termsInner]} onPress={() => {}}>
             <Text style={styles.cardTitle}>📄 SOS කොන්දේසි</Text>
             <ScrollView style={styles.termsScroll} showsVerticalScrollIndicator={false}>
               {SOS_TERM_GROUPS.map((g) => (
@@ -1732,11 +1733,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             </ScrollView>
             <ActionButton label="වසන්න" variant="primary" onPress={() => setShowTerms(false)} />
           </Pressable>
+          </SwipeDownView>
         </Pressable>
       </Modal>
 
       <Modal visible={showProfile && !!selected} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setShowProfile(false)}>
         <Pressable style={styles.profileBackdrop} onPress={() => setShowProfile(false)} accessibilityLabel="Close profile">
+          <SwipeDownView onClose={() => setShowProfile(false)}>
           <Pressable style={styles.profileSheet} onPress={() => {}}>
             {selected && (
               <>
@@ -1774,6 +1777,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               </>
             )}
           </Pressable>
+          </SwipeDownView>
         </Pressable>
       </Modal>
 
@@ -2108,6 +2112,7 @@ const styles = themedStyles(() => StyleSheet.create({
   emergencyNumber: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: 'rgba(100, 116, 139, 0.14)' },
   emergencyNumberText: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain, letterSpacing: 0.5 },
   termsSheet: { maxHeight: '80%' },
+  termsInner: { flexShrink: 1 },
   termsScroll: { flexGrow: 0 },
   emergencyChip: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(100, 116, 139, 0.14)' },
   emergencyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(100, 116, 139, 0.10)' },

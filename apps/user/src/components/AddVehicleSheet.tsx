@@ -1,4 +1,4 @@
-import { LkPlate } from '@ongarage/shared';
+import { LkPlate, useSwipeDownClose } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -74,6 +74,8 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
+  const swipe = useSwipeDownClose(onClose);
+
   const pickType = (id: string) => {
     setType(id);
     iconPop.setValue(0.6);
@@ -116,7 +118,9 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.anchor} pointerEvents="box-none">
         <Animated.View
-          style={[styles.sheet, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [520, 0] }) }] }]}
+          ref={swipe.ref}
+          {...swipe.panHandlers}
+          style={[styles.sheet, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [520, 0] }) }, { translateY: swipe.dragY }] }]}
         >
           <View style={styles.handle} />
           <View style={styles.headerRow}>
@@ -126,7 +130,7 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
             </Pressable>
           </View>
 
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
+          <ScrollView onScroll={swipe.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
             <View style={styles.preview}>
               <Animated.View style={[styles.previewIcon, { transform: [{ scale: iconPop }] }]}>
                 <VehicleIcon3D type={typeInfo.id} size={120} />

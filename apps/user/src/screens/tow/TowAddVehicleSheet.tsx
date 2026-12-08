@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, normalisePlate, VEHICLE_TYPES, VehicleIcon3D, themedStyles, type Vehicle } from '@ongarage/shared';
+import { Colors, FONTS, normalisePlate, VEHICLE_TYPES, VehicleIcon3D, themedStyles, type Vehicle, SwipeDownView } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { TowButton } from './TowButton';
 
@@ -61,7 +61,7 @@ export const TowAddVehicleSheet: React.FC<{
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} />
-        <View style={styles.sheet}>
+        <SwipeDownView onClose={close} style={styles.sheet}>
           <View style={styles.handle} />
 
           <View style={styles.head}>
@@ -122,7 +122,7 @@ export const TowAddVehicleSheet: React.FC<{
               <TowButton label={last ? 'Towing ඉල්ලීමට පමණයි' : 'ඊළඟ'} disabled={!stepOk[step]} onPress={next} accessibilityLabel={last ? 'Use this vehicle for this tow' : 'Next'} />
             </View>
           )}
-        </View>
+        </SwipeDownView>
       </View>
     </Modal>
   );

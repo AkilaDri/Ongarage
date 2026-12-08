@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, themedStyles, SwipeDownView } from '@ongarage/shared';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -139,6 +139,7 @@ export const BookingCalendar: React.FC<Pick & { visible: boolean; onClose: () =>
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close calendar">
+        <SwipeDownView onClose={onClose}>
         <Pressable style={styles.sheet} onPress={() => undefined}>
           <View style={styles.grabber} />
           <Text style={styles.kicker}>දිනය තෝරන්න</Text>
@@ -156,6 +157,7 @@ export const BookingCalendar: React.FC<Pick & { visible: boolean; onClose: () =>
             ))}
           </View>
         </Pressable>
+        </SwipeDownView>
       </Pressable>
     </Modal>
   );
