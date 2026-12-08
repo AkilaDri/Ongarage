@@ -1,3 +1,4 @@
+import { TransferStep, awaitsTransfer } from './TransferStep';
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, countdown, directionsUrl, FONTS, getThemeMode, martShop, money, PurchaseCode, themedStyles } from '@ongarage/shared';
@@ -88,7 +89,7 @@ export const OrderDetailView: React.FC<{
 
       {/* Where it stands: the real hold time first, as the deadline of what the owner must do. */}
       {showCode && <TimeChip label="Hold time" urgent={holdLeft <= 0} text={holdLeft > 0 ? `🔒 ${countdown(holdLeft)} ඉතිරියි — කවුන්ටරයේ තබා ගනී` : '⌛ තබා ගන්නා කාලය ඉකුත් විය — වෙළඳසැල හා සම්බන්ධ වන්න'} />}
-      {p.stage === 'arrived' && <TimeChip label="Rider arrived" text="🚪 රියදුරු දොරකඩ — පරීක්ෂා කර ගෙවන්න" />}
+      {p.stage === 'arrived' && <TimeChip label="Rider arrived" text={p.delivery?.paidAt ? '🚪 රියදුරු දොරකඩ — පරීක්ෂා කර භාර ගන්න' : '🚪 රියදුරු දොරකඩ — පරීක්ෂා කර ගෙවන්න'} />}
       {failed && (
         <View style={[styles.badge, styles.badgeEnded]}>
           <Text style={[styles.badgeText, { color: Colors.errorText }]}>{p.stage === 'rejected' ? '✕ ප්‍රතික්ෂේප' : p.stage === 'released' ? '✕ අවලංගු' : '↩ ආපසු දුන්නා'}</Text>
@@ -107,6 +108,8 @@ export const OrderDetailView: React.FC<{
           </Text>
         </View>
       )}
+
+      {awaitsTransfer(p) && <TransferStep purchase={p} />}
 
       {showCode && (
         <View style={styles.card}>

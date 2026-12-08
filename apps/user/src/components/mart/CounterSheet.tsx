@@ -33,6 +33,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
   const all = checked.every(Boolean);
   const v = p.brief.vehicle;
   const fee = p.delivery?.fee ?? 0;
+  const paid = !!p.delivery?.paidAt;
 
   const accept = () => {
     buy(p.purchase.id);
@@ -58,7 +59,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
               <ActionButton label="ප්‍රතික්ෂේප කරන්න" icon="✕" variant="ghost" compact onPress={() => setRejecting(true)} />
             </View>
             <View style={styles.flex2}>
-              <ActionButton label={p.offer.total ? `මිලදී ගන්න · ${money(p.offer.total + fee)}` : 'මිලදී ගන්න'} icon="✓" variant="success" compact disabled={!all} onPress={accept} />
+              <ActionButton label={paid ? 'හරි, භාර ගත්තා' : p.offer.total ? `මිලදී ගන්න · ${money(p.offer.total + fee)}` : 'මිලදී ගන්න'} icon="✓" variant="success" compact disabled={!all} onPress={accept} />
             </View>
           </View>
         )
@@ -85,7 +86,7 @@ export const CounterSheet: React.FC<{ item: MartPurchase | null; onClose: () => 
               <Text style={styles.reasonText}>{r}</Text>
             </Pressable>
           ))}
-          <Text style={styles.sub}>ඔබ ගෙවන්නේ නැත. ඉල්ලීම නැවත විවෘත වී, වෙනත් වෙළඳසැලක පිළිතුරක් තෝරා ගත හැක.</Text>
+          <Text style={styles.sub}>{paid ? 'වෙළඳසැල ඔබේ මුදල ආපසු දිය යුතුයි.' : 'ඔබ ගෙවන්නේ නැත.'} ඉල්ලීම නැවත විවෘත වී, වෙනත් වෙළඳසැලක පිළිතුරක් තෝරා ගත හැක.</Text>
         </>
       ) : (
         <>

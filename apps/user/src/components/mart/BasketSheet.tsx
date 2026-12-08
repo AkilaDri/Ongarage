@@ -1,3 +1,4 @@
+import { jobPartLines, neededByText, quoteHours } from '../../utils/jobParts';
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,7 +14,6 @@ import { FlowStepCard } from '../FlowStepCard';
 import { FlowSummary } from '../FlowSummary';
 import { MediaAttachments } from '../MediaAttachments';
 import { Toast } from '../Toast';
-import { jobPartLines } from '../../utils/jobParts';
 import { flyTo } from '../../utils/fly';
 import { martInk, martSwap } from '../../utils/martInk';
 import { RangeSlider } from './RangeSlider';
@@ -54,7 +54,7 @@ export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => v
   const [extras, setExtras] = useState<Record<string, Extra>>({});
   const [audience, setAudience] = useState<MartAudience>('shops');
   const [ring, setRing] = useState<SearchRing>('nearby');
-  const [hours, setHours] = useState(72);
+  const [hours, setHours] = useState(24);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const parts = useBasketParts(shownId ?? undefined);
@@ -69,7 +69,7 @@ export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => v
     setExtras({});
     setAudience('shops');
     setRing('nearby');
-    setHours(72);
+    setHours(workshopId && workshops[workshopId] ? quoteHours(jobPartLines(workshops[workshopId])) : 24);
     setError(null);
     setBusy(false);
   }, [workshopId]);
@@ -191,6 +191,7 @@ export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => v
                   <Pressable style={styles.flex1} onPress={() => (on ? setOpenId(open ? null : l.id) : toggle(l.id))} accessibilityLabel={`Open basket part ${l.name}`}>
                     <Text style={styles.strong}>{l.name}{l.qty > 1 ? ` ×${l.qty}` : ''}</Text>
                     <Text style={styles.help}>{[typeLabel(kind), l.partNo ? `අංකය ${l.partNo}` : ''].filter(Boolean).join(' · ')}</Text>
+                    {!!l.neededBy && <Text style={styles.help}>⏰ ගරාජයට අවශ්‍යයි: {neededByText(l.neededBy)}</Text>}
                   </Pressable>
                   {on && (
                     <Pressable style={styles.linkHit} onPress={() => setOpenId(open ? null : l.id)} accessibilityLabel={`Change basket part ${l.name}`}>
@@ -233,8 +234,8 @@ export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => v
                   onPress={() => {
                     setAudience(a.id);
                     // An On Feed post stays open a week by default, as in the OnMart request.
-                    if (a.id === 'wall' && hours === 72) setHours(168);
-                    if (a.id !== 'wall' && hours === 168) setHours(72);
+                    if (a.id === 'wall' && hours === 24) setHours(168);
+                    if (a.id !== 'wall' && hours === 168) setHours(quoteHours(chosen));
                   }}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}

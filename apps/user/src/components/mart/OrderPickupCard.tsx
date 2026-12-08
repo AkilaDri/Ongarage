@@ -1,3 +1,4 @@
+import { TransferStep, awaitsTransfer } from './TransferStep';
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -80,7 +81,7 @@ export const OrderPickupCard: React.FC<{
               {shopInfo.name}
             </Text>
             <Text style={requestStyles.rating} numberOfLines={1}>
-              <Text style={requestStyles.stars}>★</Text> {shopInfo.rating.toFixed(1)} · {delivery ? (first.delivery?.toGarage ? `${first.delivery.toGarage} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}
+              <Text style={requestStyles.stars}>★</Text> {shopInfo.rating.toFixed(1)} · {delivery ? (first.delivery?.toGarage || first.delivery?.toPlace ? `${first.delivery.toGarage ?? first.delivery.toPlace} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}
             </Text>
           </View>
           <ChatBubbleButton onPress={() => onChat(first)} label={`Chat with ${shopInfo.name}`} />
@@ -107,6 +108,8 @@ export const OrderPickupCard: React.FC<{
             )}
           </View>
         )}
+
+        {parts.some(awaitsTransfer) && <TransferStep purchase={parts.find(awaitsTransfer)!} />}
 
         <View style={styles.box}>
           {parts.map((p) => (

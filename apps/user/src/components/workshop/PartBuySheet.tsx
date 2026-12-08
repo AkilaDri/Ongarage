@@ -1,3 +1,5 @@
+import { PartDestination, resolveGet, type GetChoice } from '../mart/PartDestination';
+import { TransferStep, awaitsTransfer } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer } from '@ongarage/shared';
@@ -25,7 +27,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const statusesOf = useJobPartStatuses();
   const [shown, setShown] = useState<{ w: OwnerWorkshop; lineId: string } | null>(null);
   const [offerId, setOfferId] = useState<string | null>(null);
-  const [how, setHow] = useState<'pickup' | 'delivery' | null>(null);
+  const [get, setGet] = useState<GetChoice>({});
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
   const [rows, setRows] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -38,7 +40,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   }, [workshop, lineId]);
   useEffect(() => {
     setOfferId(null);
-    setHow(null);
+    setGet({});
     setInspect(null);
     setRows(false);
     setMapOpen(false);
@@ -55,11 +57,10 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const purchase = purchases.find((p) => p.purchase.jobRef?.bookingId === w.id && p.purchase.jobRef.lineId === s.line.id && !['rejected', 'released', 'returned'].includes(p.stage));
   const offers = s.enquiryId && s.state === 'offers' ? offersFor(s.enquiryId).filter((o) => o.available).sort((a, b) => (a.total || Infinity) - (b.total || Infinity)) : [];
   const picked = offers.find((o) => o.id === offerId);
-  // At the garage the part can come to the garage; away from it, to the owner's own place (who pays for them is not decided yet).
   const stays = !!w.progress.stays;
-  const deliveryName = stays ? `🚚 ${w.garageName} වෙත ගෙන්වා ගන්න` : '🚚 මා වෙත ගෙන්වා ගන්න';
-  const way = picked && how === 'delivery' && !picked.delivery ? null : how;
-  const total = picked ? picked.total + (way === 'delivery' ? picked.delivery!.fee : 0) : 0;
+  const ctx = { garage: w.garageName, delivery: picked?.delivery, atGarage: stays, priced: !!picked?.total, here: user.address };
+  const choice = resolveGet(get, ctx);
+  const total = picked ? picked.total + choice.fee : 0;
   const sameKind = (o: ShopOffer) => !s.line.partType || s.line.partType === 'GarageChoice' || o.partType === s.line.partType;
 
   const cheapest = offers.length > 1 && offers[0].total ? offers[0].id : undefined;
@@ -68,17 +69,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   // Asked inside the chosen shop's card, next to the choice it belongs to.
   const howToGet = !!picked && (
     <View style={[styles.ways, !rows && styles.waysInCard]}>
-      <Text style={styles.head}>ලබා ගන්නේ කෙසේද?</Text>
-      {[
-        { id: 'pickup' as const, title: '🏪 මම ගොස් එකතු කරමි', text: 'කොටස බලා කවුන්ටරයේදී ගෙවන්න' },
-        ...(picked.delivery ? [{ id: 'delivery' as const, title: deliveryName, text: `${picked.delivery.fee ? money(picked.delivery.fee) : 'නොමිලේ'} · ලැබුණු විට ඔබ පරීක්ෂා කර ගෙවන්න` }] : []),
-      ].map((o) => (
-        <Pressable key={o.id} style={[styles.offer, way === o.id && styles.offerOn]} onPress={() => setHow(o.id)} accessibilityRole="radio" accessibilityState={{ selected: way === o.id }} accessibilityLabel={o.id === 'delivery' ? 'Deliver the part' : 'Collect the part'}>
-          <Text style={styles.way}>{o.title}</Text>
-          <Text style={styles.sub}>{o.text}</Text>
-        </Pressable>
-      ))}
-      {!picked.delivery && <Text style={styles.sub}>මෙම වෙළඳසැල ගෙන්වා නොදෙයි.</Text>}
+      <PartDestination {...ctx} value={get} onChange={setGet} />
     </View>
   );
 
@@ -165,10 +156,10 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   else if (s.state === 'offers')
     footer = (
       <FlowButton
-        label={!picked ? 'වෙළඳසැලක් තෝරන්න' : !way ? 'ලබා ගන්නා ක්‍රමය තෝරන්න' : 'වෙන් කරන්න'}
-        detail={picked && way && picked.total ? money(total) : undefined}
-        disabled={!picked || !way}
-        onPress={() => picked && way && reserve(picked.id, way, undefined, way === 'delivery' && stays ? w.garageName : undefined)}
+        label={!picked ? 'වෙළඳසැලක් තෝරන්න' : 'වෙන් කරන්න'}
+        detail={picked?.total ? money(total) : undefined}
+        disabled={!picked}
+        onPress={() => picked && reserve(picked.id, choice.fulfilment, undefined, choice.plan)}
       />
     );
   else if (s.state === 'reserved' && purchase && s.toCheck) footer = <FlowButton label="කොටස පරීක්ෂා කර මිලදී ගන්න" icon="🔍" variant="success" onPress={() => setInspect(purchase)} />;
@@ -224,7 +215,10 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
             {purchase.delivery ? (
               <>
                 <Text style={styles.text}>
-                  {purchase.stage === 'arrived' ? '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර ගෙවන්න.' : purchase.stage === 'dispatched' ? `🛵 ${purchase.delivery.toGarage ? `${purchase.delivery.toGarage} වෙත` : 'ඔබ වෙත'} එමින්` : '⏳ වෙළඳසැල ඇසුරුම් කරමින්'}
+                  {purchase.stage === 'arrived' ? (purchase.delivery.paidAt ? '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර භාර ගන්න.' : '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර ගෙවන්න.') : purchase.stage === 'dispatched' ? `🛵 ${purchase.delivery.toGarage ?? purchase.delivery.toPlace ?? 'ඔබ'} වෙත එමින්` : awaitsTransfer(purchase) ? `⏳ ${purchase.delivery.toGarage ?? purchase.delivery.toPlace ?? 'ඔබ'} වෙත එවීමට මුදල් බලාපොරොත්තුවෙන්` : '⏳ වෙළඳසැල ඇසුරුම් කරමින්'}
+                </Text>
+                {awaitsTransfer(purchase) && <TransferStep purchase={purchase} />}
+                <Text style={styles.sub}>{purchase.delivery.toGarage ? '' : `ලැබුණු පසු ${w.garageName} වෙත භාර දෙන්න.`}
                 </Text>
                 {purchase.stage !== 'reserved' && (
                   <Pressable style={styles.linkRow} onPress={() => Linking.openURL(`tel:${purchase.delivery!.rider.phone}`)} accessibilityRole="button" accessibilityLabel="Call the rider">

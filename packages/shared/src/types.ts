@@ -408,6 +408,8 @@ export type DiagnosisLine = {
   /** Owner-bought parts: the part number to match, and the shops the garage recommends (PartsShop ids). */
   partNo?: string;
   recommendedShopIds?: string[];
+  /** Owner-bought parts: when the garage needs it in hand to finish on time. */
+  neededBy?: number;
   /** Estimated price for the whole line (LKR). */
   price: number;
   /** Parts: photos of this part (the worn one, the damage), so the owner sees what is meant. */

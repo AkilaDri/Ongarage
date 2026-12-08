@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, inPersonLines, themedStyles } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { useChat } from '../../context/ChatContext';
-import { useJobPartStatuses, type JobPartStatus } from '../../utils/jobParts';
+import { neededByText, useJobPartStatuses, type JobPartStatus } from '../../utils/jobParts';
 import { PartBuySheet } from './PartBuySheet';
 import { partStatusText } from './partStatusText';
 import { FlowButton } from '../FlowButton';
@@ -41,6 +41,7 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
             {s.line.partType && s.line.partType !== 'GarageChoice' ? ` · ${s.line.partType}` : ''}
           </Text>
           {!!s.line.partNo && <Text style={styles.sub}>කොටස් අංකය {s.line.partNo}</Text>}
+          {!!s.line.neededBy && s.state !== 'done' && <Text style={styles.warn}>⏰ ගරාජයට අවශ්‍යයි: {neededByText(s.line.neededBy)}</Text>}
           {s.unconfirmed ? (
             <Text style={styles.warn}>✍️ ඔබ එක් කළා · ගරාජය තහවුරු කරන තුරු. තහවුරු වීමට පෙර මිලදී නොගන්න.</Text>
           ) : (

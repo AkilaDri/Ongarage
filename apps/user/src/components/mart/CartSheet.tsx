@@ -4,8 +4,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop, money, themedStyles } from '@ongarage/shared';
 import { useMart, type CartLine, type MartEnquiry } from '../../context/MartContext';
 import { elevation1, outline } from '../../utils/material';
+import { PartDestination, resolveGet, type GetChoice } from './PartDestination';
+import { useWorkshops } from '../../context/WorkshopContext';
+import { useUserLocation } from '../../context/LocationContext';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
-import { martInk, martSwap } from '../../utils/martInk';
+import { martInk } from '../../utils/martInk';
 
 /**
  * The cart of a request: for each part the shop the owner picked (the cheapest or whichever they like), grouped by shop with what each shop's part is (type, brand, warranty) and
@@ -15,8 +18,10 @@ import { martInk, martSwap } from '../../utils/martInk';
 export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   const { cart, offers, removeFromCart, restoreToCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
-  // Which of the cart's boxes are to be delivered; the rest are collected at the shop.
-  const [send, setSend] = useState<Record<string, boolean>>({});
+  // Where each of the cart's boxes goes and how it is paid.
+  const [gets, setGets] = useState<Record<string, GetChoice>>({});
+  const { workshops } = useWorkshops();
+  const user = useUserLocation();
   // The last part taken out, so it can be put back.
   const [removed, setRemoved] = useState<{ line: CartLine; name: string } | null>(null);
   const [terms, setTerms] = useState(false);
@@ -25,22 +30,31 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   const groups = groupCartByShop(mine.filter((l) => !l.cheapest));
   const cheapGroups = groupCartByShop(mine.filter((l) => l.cheapest));
   const now = Date.now();
-  // The top line counts the delivery of every box set to be delivered, as that box's button does.
-  const rides = [...groups.map((g) => ({ g, key: `false-${g.shopId}` })), ...cheapGroups.map((g) => ({ g, key: `true-${g.shopId}` }))].reduce(
-    (t, { g, key }) => t + (send[key] ? g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean)?.fee ?? 0 : 0),
-    0,
-  );
   const nameOf = (enquiryId: string) => items.find((m) => m.enquiry.id === enquiryId)?.enquiry.briefs[0]?.name ?? '';
   const total = mine.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
+  // What a box can do: a garage is offered when every part in it is for jobs at that one garage.
+  const contextOf = (lines: CartLine[]) => {
+    const refs = lines.map((l) => items.find((m) => m.enquiry.id === l.enquiryId)?.enquiry.jobRef);
+    const one = refs[0] && refs.every((r) => r?.garage.id === refs[0]!.garage.id) ? refs[0] : undefined;
+    return {
+      garage: one?.garage.name,
+      atGarage: !!one && !!workshops[one.bookingId]?.progress.stays,
+      delivery: lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean),
+      priced: lines.every((l) => !!offers.find((o) => o.id === l.offerId)?.total),
+      here: user.address,
+    };
+  };
+  // The top line counts the delivery of every box set to be delivered, as that box's button does.
+  const rides = [...groups.map((g) => ({ g, key: `false-${g.shopId}` })), ...cheapGroups.map((g) => ({ g, key: `true-${g.shopId}` }))].reduce((t, { g, key }) => t + resolveGet(gets[key] ?? {}, contextOf(g.lines)).fee, 0);
 
   const renderGroup = (g: (typeof groups)[number], cheapest: boolean) => {
     const shop = offers.find((o) => o.shop.id === g.shopId)?.shop;
     const sum = g.lines.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
     const left = Math.min(...g.lines.map((l) => cartLeftMin(l.addedAt, now)));
     const key = `${cheapest}-${g.shopId}`;
-    const delivery = g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean);
-    const delivered = !!delivery && !!send[key];
-    const due = sum + (delivered ? delivery.fee : 0);
+    const ctx = contextOf(g.lines);
+    const choice = resolveGet(gets[key] ?? {}, ctx);
+    const due = sum + choice.fee;
     return (
       <View key={key} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
         <Text style={styles.shop} numberOfLines={1}>{shop?.name ?? g.shopId}</Text>
@@ -73,25 +87,12 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
             </View>
           );
         })}
-        {!!delivery && <Text style={styles.ask}>ලබා ගන්නේ කොහොමද?</Text>}
-        <View style={styles.how}>
-          {([false, true] as const).map((ride) => {
-            if (ride && !delivery) return null;
-            const on = delivered === ride;
-            return (
-              <Pressable key={String(ride)} style={[styles.way, on && styles.wayOn]} onPress={() => setSend((s) => ({ ...s, [key]: ride }))} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${ride ? 'Deliver from' : 'Pick up from'} ${shop?.name ?? g.shopId}`}>
-                <Text style={styles.wayText}>{`${on ? '✓ ' : ''}${ride ? '🛵 ගෙදරටම' : '🏪 මම ගන්නවා'}`}</Text>
-                <Text style={styles.waySub}>{ride && delivery!.fee ? `+${money(delivery!.fee)}` : 'නොමිලේ'}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {delivered && <Text style={styles.sub}>මිනිත්තු {delivery.etaMin}ක් පමණ · දොරකඩට</Text>}
-        <Text style={styles.pay}>{'දැන් ගෙවීමක් නැත · කොටස\u00a0බලා\u00a0ගෙවන්න'}</Text>
+        <PartDestination {...ctx} value={gets[key] ?? {}} onChange={(c) => setGets((all) => ({ ...all, [key]: c }))} a11y={` at ${shop?.name ?? g.shopId}`} />
+        <Text style={styles.pay}>{choice.plan?.payWay === 'transfer' ? 'තහවුරු කළ පසු transfer විස්තර ලැබේ' : 'දැන් ගෙවීමක් නැත · කොටස\u00a0බලා\u00a0ගෙවන්න'}</Text>
         <Pressable
           style={styles.confirm}
           onPress={() => {
-            const eid = confirmCart(g.shopId, cheapest, delivered ? 'delivery' : 'pickup');
+            const eid = confirmCart(g.shopId, cheapest, choice.fulfilment, choice.plan);
             if (eid && shop) setThread({ enquiryId: eid, shop });
           }}
           accessibilityLabel={`Confirm the order at ${shop?.name ?? g.shopId}`}
@@ -140,7 +141,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
         )}
         {mine.length > 0 && terms && (
           <View style={styles.rules}>
-            <Text style={styles.rule}>💳 ගෙවන්නේ කොටස පරීක්ෂා කළ පසු, වෙළඳසැලේදී හෝ දොරකඩදී — app එකෙන් ගෙවීමක් නැත.</Text>
+            <Text style={styles.rule}>💳 ගෙවන්නේ වෙළඳසැලට: කවුන්ටරයේදී, ලැබුණු විට හෝ එවන්න කලින් bank transfer — app එකෙන් ගෙවීමක් නැත.</Text>
             <Text style={styles.rule}>💬 කොටස් වල විස්තරත්, තොගය තියෙනවාද කියලත් chat එකේදී තහවුරු කරගන්න.</Text>
             <Text style={styles.rule}>🔍 ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න — ඔබ ගෙවන්නේ නැත.</Text>
             <Text style={styles.rule}>{'↩️ මිලදී ගත් කොටස දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
@@ -165,7 +166,6 @@ const styles = themedStyles(() =>
     shop: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     timer: { alignSelf: 'flex-start', fontSize: 11.5, lineHeight: 17, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     timerLate: { color: getThemeMode() === 'dark' ? '#f28b82' : '#b91c1c', backgroundColor: 'rgba(239, 68, 68, 0.14)' },
-    ask: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     pay: { fontSize: 13, lineHeight: 20, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     center: { textAlign: 'center' },
     undo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 12, paddingRight: 4, borderRadius: 12, backgroundColor: Colors.subtleFill },
@@ -178,11 +178,6 @@ const styles = themedStyles(() =>
     part: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     price: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     remove: { fontSize: 15, color: Colors.textMuted },
-    how: { flexDirection: 'row', gap: 8 },
-    way: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, borderWidth: 2, borderColor: outline() },
-    wayOn: { borderColor: martInk(), backgroundColor: getThemeMode() === 'dark' ? 'rgba(138, 180, 248, 0.16)' : martSwap('#eff6ff') },
-    wayText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
-    waySub: { fontSize: 11.5, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     confirm: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
     confirmText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   })

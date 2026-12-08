@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { linesOwnerBuys, type DiagnosisLine } from '@ongarage/shared';
+import { linesOwnerBuys, REQUEST_HOURS, type DiagnosisLine } from '@ongarage/shared';
 import { useMart } from '../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../context/WorkshopContext';
 import { ownerNeed } from './ownerNeed';
@@ -12,6 +12,21 @@ export const jobPartLines = (w: OwnerWorkshop): DiagnosisLine[] => [
   ...linesOwnerBuys(w.progress),
   ...(w.addedParts ?? []).map((a): DiagnosisLine => ({ id: a.id, kind: 'part', name: a.name, qty: a.qty, source: 'owner', partType: 'GarageChoice', photos: a.photos, price: 0 })),
 ];
+
+/** "today 2.00 p.m." for when the garage needs a part. */
+export const neededByText = (at: number) => {
+  const d = new Date(at);
+  const day = d.toDateString() === new Date().toDateString() ? 'අද' : 'හෙට';
+  return `${day} ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+};
+
+/** How long to wait for prices: within half the time left before the garage needs the parts (the rest is for getting them there), else a day. */
+export const quoteHours = (lines: DiagnosisLine[]) => {
+  const due = Math.min(...lines.map((l) => l.neededBy ?? Infinity));
+  if (!Number.isFinite(due)) return 24;
+  const half = (due - Date.now()) / 7_200_000;
+  return [...REQUEST_HOURS].reverse().find((h) => h <= half) ?? REQUEST_HOURS[0];
+};
 
 /** One answer, per part, to "where has it got to?", shown the same on the job card, in OnMart and in the owner's "your turn". */
 export type JobPartState = 'held' | 'toAsk' | 'waiting' | 'offers' | 'reserved' | 'toGive' | 'checking' | 'wrong' | 'done';

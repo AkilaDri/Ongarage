@@ -249,7 +249,7 @@ type WorkshopState = {
   escalate: (id: string) => void;
   claimWarranty: (id: string, text: string, photos?: string[]) => void;
   /** A part the garage asked the owner to buy was bought at a shop (the shop verified the purchase code). */
-  markPartBought: (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType }) => void;
+  markPartBought: (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType; atGarage?: boolean }) => void;
   /** The part went back to the shop: the job needs it again. */
   unmarkPartBought: (id: string, lineId: string) => void;
   /** The owner gave a bought part to the garage, to be checked. */
@@ -680,7 +680,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             photos: [SAMPLE_UPLOAD_PHOTOS[0]],
             lines: [
               // The garage can't fetch the discs itself: the owner buys them in OnMart, from shops it recommends.
-              { id: `x-${id}-l1`, kind: 'part', name: 'Brake disc', qty: 2, partType: 'OEM', source: 'owner', partNo: '43512-20180', recommendedShopIds: ['ps1', 'ps3'], price: partMarketPrice('Brake disc', 'OEM') * 2 },
+              { id: `x-${id}-l1`, kind: 'part', name: 'Brake disc', qty: 2, partType: 'OEM', source: 'owner', neededBy: Date.now() + 6 * 3_600_000, partNo: '43512-20180', recommendedShopIds: ['ps1', 'ps3'], price: partMarketPrice('Brake disc', 'OEM') * 2 },
               { id: `x-${id}-l2`, kind: 'labour', name: 'Disc fitting', qty: 1, price: 1500 },
             ],
             sentAt: Date.now(),
@@ -1025,11 +1025,11 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const markPartBought = useCallback(
-    (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType }) => {
+    (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType; atGarage?: boolean }) => {
       const w = live.current[id];
       if (!w) return;
       patchJob(id, { partsBought: { ...(w.partsBought ?? {}), [lineId]: { ...info, at: Date.now() } } });
-      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `දැන් එය ${w.garageName} වෙත භාර දෙන්න — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.`, tone: 'success' });
+      notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: info.atGarage ? `කොටස ${w.garageName} වෙත ලැබුණා — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.` : `දැන් එය ${w.garageName} වෙත භාර දෙන්න — ඔවුන් එය නිවැරදිදැයි පරීක්ෂා කරයි.`, tone: 'success' });
       repairThenHandover(id);
     },
     [notify, patchJob, repairThenHandover]

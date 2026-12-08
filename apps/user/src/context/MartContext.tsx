@@ -124,12 +124,15 @@ export type MartPurchase = {
   brief: PartBrief;
   stage: PurchaseStage;
   createdAt: number;
-  delivery?: { courier?: string; fee: number; rider: { name: string; phone: string }; etaAt: number; /** Delivered to this garage, where the owner is waiting, instead of to the owner's own place. */ toGarage?: string };
+  delivery?: { courier?: string; fee: number; rider: { name: string; phone: string }; etaAt: number; /** Delivered to this garage instead of to the owner's own place. */ toGarage?: string; /** The place the owner chose, when not the garage. */ toPlace?: string; payWay: 'transfer' | 'arrival'; /** The owner's transfer: the shop sends only after it. */ paidAt?: number };
   /** Set when bought: the shop's warranty on the part. */
   warrantyUntil?: number;
   rating?: { stars: number; text?: string; at: number };
   returnReason?: string;
 };
+
+/** Where a delivered part goes and how the shop is paid. */
+export type DeliveryPlan = { toGarage?: string; toPlace?: string; payWay: 'transfer' | 'arrival' };
 
 /** Parts reserved together at one shop: they share one purchase code. */
 export type ReserveGroup = { id: string; code: string; seq: number };
@@ -162,9 +165,11 @@ type MartState = {
   /** Add to or change the description, photos and voice notes of one's own request while it is open (the shops see the change). */
   editEnquiry: (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
   /** Reserve an offer: the shop holds the part for the owner, who gets a purchase code. */
-  reserve: (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, toGarage?: string) => void;
+  reserve: (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan) => void;
+  /** The owner transferred the money for a delivery (and the rest of its order): the shop sends it. */
+  payTransfer: (purchaseId: string) => void;
   /** Reserve several parts of a basket at one shop in one go: one purchase code for all of them, each part still inspected and paid on its own. */
-  reserveMany: (offerIds: string[], fulfilment: 'pickup' | 'delivery') => void;
+  reserveMany: (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan) => void;
   /** The cart: the shop picked for each part (one shop per part), to be confirmed within the hour. */
   cart: CartLine[];
   addToCart: (offerIds: string[], opts?: { cheapest?: boolean; silent?: boolean }) => void;
@@ -172,7 +177,7 @@ type MartState = {
   /** Undo of a removal: the line comes back with its own hour, not a new one. */
   restoreToCart: (line: CartLine) => void;
   /** Confirm the parts in the cart for one shop: they are reserved there and the buyer's order goes into the shop's chat (where the part details and availability are checked). Returns the request whose chat holds it. */
-  confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery') => string | undefined;
+  confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery', plan?: DeliveryPlan) => string | undefined;
   /** The part checked at the counter (or the door) and paid for. */
   buy: (purchaseId: string) => void;
   /** The part is not as agreed: the reservation ends and the enquiry reopens. */
@@ -322,7 +327,7 @@ const seedPurchases = (now: number): MartPurchase[] => {
         brief,
         stage: 'bought',
         createdAt: boughtAt,
-        delivery: extra.fee ? { fee: extra.fee, rider: { name: 'Nuwan', phone: '077 000 0000' }, etaAt: boughtAt } : undefined,
+        delivery: extra.fee ? { payWay: 'arrival', fee: extra.fee, rider: { name: 'Nuwan', phone: '077 000 0000' }, etaAt: boughtAt } : undefined,
         warrantyUntil: warrantyEnd(boughtAt, 6),
         rating: extra.stars ? { stars: extra.stars, at: boughtAt } : undefined,
       },
@@ -339,7 +344,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { notify } = useNotice();
   const { fullName } = useProfile();
   const { coords } = useUserLocation();
-  const { markPartBought, unmarkPartBought } = useWorkshops();
+  const { markPartBought, unmarkPartBought, handInPart } = useWorkshops();
   const [seed] = useState(() => seedRequests(Date.now()));
   const [enquiries, setEnquiries] = useState<MartEnquiry[]>(seed.enquiries);
   const enquirySeq = useRef(0);
@@ -614,8 +619,44 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [patchPurchase]
   );
 
+  const buyRef = useRef<(purchaseId: string) => void>(() => {});
+  // The ride of a delivery. A part paid for in advance and taken to the garage is received there, with nothing left for the owner to check or pay.
+  const sendOut = useCallback(
+    (id: string, offer: ShopOffer, plan?: DeliveryPlan) => {
+      const del = offer.delivery;
+      if (!del) return;
+      const received = plan?.payWay === 'transfer' && !!plan.toGarage;
+      later(() => {
+        if (!moveStage(id, ['reserved'], 'dispatched', (p) => ({ delivery: p.delivery && { ...p.delivery, etaAt: Date.now() + del.etaMin * MIN } }))) return;
+        shopSays(offer.enquiryId, offer.shop.id, '🛵 කොටස පිටත් කළා.');
+        notify({ icon: '🛵', title: 'කොටස පිටත් කළා', body: `${del.courier ?? 'වෙළඳසැලේ රියදුරා'} · මිනිත්තු ${del.etaMin}කින්`, tone: 'primary' });
+      }, DISPATCH_MS);
+      later(() => {
+        if (!moveStage(id, ['dispatched'], 'arrived')) return;
+        if (received) later(() => buyRef.current(id), 300);
+        else notify({ icon: '🚪', title: 'රියදුරු ළඟයි', body: plan?.payWay === 'transfer' ? 'කොටස පරීක්ෂා කර භාර ගන්න.' : 'කොටස පරීක්ෂා කර ගෙවන්න — ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න.', tone: 'primary' });
+      }, DISPATCH_MS + ARRIVE_MS);
+    },
+    [later, moveStage, notify, shopSays]
+  );
+
+  const payTransfer = useCallback(
+    (purchaseId: string) => {
+      const cur = live.current.purchases.find((p) => p.purchase.id === purchaseId);
+      if (!cur) return;
+      const group = live.current.purchases.filter((p) => (cur.purchase.groupId ? p.purchase.groupId === cur.purchase.groupId : p.purchase.id === purchaseId) && p.stage === 'reserved' && p.delivery?.payWay === 'transfer' && !p.delivery.paidAt);
+      if (!group.length) return;
+      const paidAt = Date.now();
+      const ids = group.map((p) => p.purchase.id);
+      setPurchases((prev) => prev.map((p) => (ids.includes(p.purchase.id) && p.delivery ? { ...p, delivery: { ...p.delivery, paidAt } } : p)));
+      shopSays(cur.offer.enquiryId, cur.offer.shop.id, '🏦 මුදල ලැබුණා — කොටස පිටත් කරමි.');
+      group.forEach((p) => sendOut(p.purchase.id, p.offer, p.delivery));
+    },
+    [sendOut, shopSays]
+  );
+
   const reserve = useCallback(
-    (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, toGarage?: string) => {
+    (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan) => {
       const { offers: os, enquiries: es, purchases: ps } = live.current;
       const offer = os.find((o) => o.id === offerId);
       const me = offer && es.find((m) => m.enquiry.id === offer.enquiryId);
@@ -624,6 +665,9 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const brief = me.enquiry.briefs.find((b) => b.id === offer.briefId) ?? me.enquiry.briefs[0];
       const now = Date.now();
       const del = fulfilment === 'delivery' ? offer.delivery : undefined;
+      const payWay = plan?.payWay ?? 'arrival';
+      const toGarage = plan?.toGarage;
+      const where = toGarage ? `${toGarage} වෙත` : plan?.toPlace ? `${plan.toPlace} වෙත` : 'ගෙදරටම';
       const mp: MartPurchase = {
         purchase: {
           id: group ? `pp-${now}-${group.seq}` : `pp-${now}`,
@@ -643,25 +687,18 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         stage: 'reserved',
         createdAt: now,
         delivery: del
-          ? { toGarage, courier: del.courier, fee: group && group.seq > 0 ? 0 : del.fee, rider: del.courier ? { name: 'සමන් කුමාර', phone: '0771230099' } : { name: `${offer.shop.name} රියදුරා`, phone: offer.shop.phone }, etaAt: 0 }
+          ? { toGarage, toPlace: plan?.toPlace, payWay, courier: del.courier, fee: group && group.seq > 0 ? 0 : del.fee, rider: del.courier ? { name: 'සමන් කුමාර', phone: '0771230099' } : { name: `${offer.shop.name} රියදුරා`, phone: offer.shop.phone }, etaAt: 0 }
           : undefined,
       };
       const id = mp.purchase.id;
       setPurchases((prev) => [mp, ...prev]);
       setStatus(offer.enquiryId, 'reserved');
-      shopSays(offer.enquiryId, offer.shop.id, del ? `🔒 කොටස වෙන් කළා — ${toGarage ? `${toGarage} වෙත` : 'ගෙදරටම'} එවමි.` : `🔒 කොටස වෙන් කළා — පැය ${offer.holdHours} ක් කවුන්ටරයේ තබා ගන්නමි. සූදානම් වූ විට දන්වමි; ඔබගේ කේතය පෙන්වන්න.`);
-      if (!group) notify({ icon: '🔒', title: `${offer.shop.name} ඔබට කොටස වෙන් කළා`, body: del ? `කොටස ${toGarage ? `${toGarage} වෙත` : 'ගෙදරටම'} එවයි.` : `පැය ${offer.holdHours} ක් කවුන්ටරයේ තබා ගනී — කේතය පෙන්වන්න.`, tone: 'success' });
+      const advance = del && payWay === 'transfer';
+      shopSays(offer.enquiryId, offer.shop.id, del ? `🔒 කොටස වෙන් කළා — ${advance ? 'මුදල ලැබුණු පසු ' : ''}${where} එවමි.` : `🔒 කොටස වෙන් කළා — පැය ${offer.holdHours} ක් කවුන්ටරයේ තබා ගන්නමි. සූදානම් වූ විට දන්වමි; ඔබගේ කේතය පෙන්වන්න.`);
+      if (!group) notify({ icon: '🔒', title: `${offer.shop.name} ඔබට කොටස වෙන් කළා`, body: del ? (advance ? 'Bank transfer කළ පසු කොටස එවයි.' : `කොටස ${where} එවයි.`) : `පැය ${offer.holdHours} ක් කවුන්ටරයේ තබා ගනී — කේතය පෙන්වන්න.`, tone: 'success' });
 
       if (del) {
-        later(() => {
-          if (!moveStage(id, ['reserved'], 'dispatched', (p) => ({ delivery: p.delivery && { ...p.delivery, etaAt: Date.now() + del.etaMin * MIN } }))) return;
-          shopSays(offer.enquiryId, offer.shop.id, '🛵 කොටස පිටත් කළා.');
-          notify({ icon: '🛵', title: 'කොටස පිටත් කළා', body: `${del.courier ?? 'වෙළඳසැලේ රියදුරා'} · මිනිත්තු ${del.etaMin}කින්`, tone: 'primary' });
-        }, DISPATCH_MS);
-        later(() => {
-          if (!moveStage(id, ['dispatched'], 'arrived')) return;
-          notify({ icon: '🚪', title: 'රියදුරු ළඟයි', body: 'කොටස පරීක්ෂා කර ගෙවන්න — ගැළපෙන්නේ නැත්නම් ප්‍රතික්ෂේප කරන්න.', tone: 'primary' });
-        }, DISPATCH_MS + ARRIVE_MS);
+        if (!advance) sendOut(id, offer, { payWay, toGarage });
       } else {
         later(() => {
           if (!moveStage(id, ['reserved'], 'ready')) return;
@@ -670,11 +707,11 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }, READY_MS);
       }
     },
-    [later, moveStage, notify, setStatus, shopSays]
+    [later, moveStage, notify, sendOut, setStatus, shopSays]
   );
 
   const reserveMany = useCallback(
-    (offerIds: string[], fulfilment: 'pickup' | 'delivery') => {
+    (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan) => {
       const { offers: os, enquiries: es, purchases: ps } = live.current;
       // Only parts still open and not already reserved, and all from one shop.
       const ok = offerIds
@@ -682,12 +719,12 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .filter((o): o is (typeof os)[number] => !!o && o.available && es.some((m) => m.enquiry.id === o.enquiryId && m.enquiry.status === 'open') && !ps.some((p) => p.purchase.enquiryId === o.enquiryId && ACTIVE_STAGES.includes(p.stage)));
       if (!ok.length || new Set(ok.map((o) => o.shop.id)).size > 1) return;
       if (ok.length === 1) {
-        reserve(ok[0].id, fulfilment);
+        reserve(ok[0].id, fulfilment, undefined, plan);
         return;
       }
       const now = Date.now();
       const group = { id: `pg-${now}`, code: makeCloseCode() };
-      ok.forEach((o, i) => reserve(o.id, fulfilment, { ...group, seq: i }));
+      ok.forEach((o, i) => reserve(o.id, fulfilment, { ...group, seq: i }, plan));
       notify({ icon: '🔒', title: `${ok[0].shop.name} කොටස් ${ok.length} ක් වෙන් කළා`, body: 'කොටස් ඔක්කොටම එකම කේතයක් — කවුන්ටරයේදී එකින් එක පරීක්ෂා කර ගෙවන්න.', tone: 'success' });
     },
     [notify, reserve]
@@ -716,13 +753,13 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const restoreToCart = useCallback((line: CartLine) => setCart((prev) => (prev.some((l) => l.enquiryId === line.enquiryId) ? prev : [...prev, line])), []);
 
   const confirmCart = useCallback(
-    (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup'): string | undefined => {
+    (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup', plan?: DeliveryPlan): string | undefined => {
       const { cart: lines, offers: os, enquiries: es } = live.current;
       const mine = lines.filter((l) => l.shopId === shopId && (cheapest === undefined || !!l.cheapest === cheapest) && !cartExpired(l.addedAt, Date.now()) && es.find((m) => m.enquiry.id === l.enquiryId)?.enquiry.status === 'open');
       if (!mine.length) return undefined;
       const offersOf = mine.map((l) => os.find((o) => o.id === l.offerId)).filter((o): o is (typeof os)[number] => !!o);
       if (!offersOf.length) return undefined;
-      reserveMany(offersOf.map((o) => o.id), fulfilment);
+      reserveMany(offersOf.map((o) => o.id), fulfilment, plan);
       setCart((prev) => prev.filter((l) => !mine.some((m) => m.enquiryId === l.enquiryId)));
       // The order goes into the shop's chat, where the shop and the buyer check the part details and that it is there.
       const first = offersOf[0];
@@ -735,7 +772,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const line: PartsMessage = {
         id: `m-${Date.now()}-cart`,
         from: 'buyer',
-        text: `🛒 ඇණවුම තහවුරු කළා:\n${rows.join('\n')}${sum ? `\nඑකතුව LKR ${sum.toLocaleString()}` : ''}${ride ? `\n🛵 ගෙදරටම එවන්න · බෙදාහැරීම ${ride.fee ? `LKR ${ride.fee.toLocaleString()}` : 'නොමිලේ'}` : ''}${ride?.fee && sum ? `\nමුළු LKR ${(sum + ride.fee).toLocaleString()}` : ''}\nකරුණාකර කොටස් වල විස්තර (වර්ගය, අංකය) සහ තොගය තහවුරු කරන්න.`,
+        text: `🛒 ඇණවුම තහවුරු කළා:\n${rows.join('\n')}${sum ? `\nඑකතුව LKR ${sum.toLocaleString()}` : ''}${ride ? `\n🛵 ${plan?.toGarage ?? plan?.toPlace ?? 'ගෙදරටම'} වෙත එවන්න · ${plan?.payWay === 'transfer' ? 'bank transfer' : 'ලැබුණු විට ගෙවීම'} · බෙදාහැරීම ${ride.fee ? `LKR ${ride.fee.toLocaleString()}` : 'නොමිලේ'}` : ''}${ride?.fee && sum ? `\nමුළු LKR ${(sum + ride.fee).toLocaleString()}` : ''}\nකරුණාකර කොටස් වල විස්තර (වර්ගය, අංකය) සහ තොගය තහවුරු කරන්න.`,
         at: Date.now(),
       };
       const key = `${first.enquiryId}:${shopId}`;
@@ -772,7 +809,13 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!ok) return;
       setStatus(cur.purchase.enquiryId, 'bought');
       // A part a garage asked the owner to buy: the garage is told the shop verified the purchase.
-      if (cur.purchase.jobRef) markPartBought(cur.purchase.jobRef.bookingId, cur.purchase.jobRef.lineId, { shopName: cur.offer.shop.name, amount: cur.offer.total, partType: cur.offer.partType });
+      if (cur.purchase.jobRef) {
+        const { bookingId, lineId } = cur.purchase.jobRef;
+        const atGarage = !!cur.delivery?.toGarage;
+        markPartBought(bookingId, lineId, { shopName: cur.offer.shop.name, amount: cur.offer.total, partType: cur.offer.partType, atGarage });
+        // Delivered to the garage: it is already there, so it goes straight to their check.
+        if (atGarage) later(() => handInPart(bookingId, lineId), 500);
+      }
       notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · LKR ${(cur.offer.total + (cur.delivery?.fee ?? 0)).toLocaleString()}`, tone: 'success' });
     },
     [markPartBought, moveStage, notify, setStatus]
@@ -801,6 +844,8 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [moveStage, notify, setStatus]
   );
+
+  buyRef.current = buy;
 
   const returnPart = useCallback(
     (purchaseId: string, reason: string) => {
@@ -876,7 +921,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <MartContext.Provider
-      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, editEnquiry, reserve, reserveMany, cart, addToCart, removeFromCart, restoreToCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
+      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, editEnquiry, reserve, payTransfer, reserveMany, cart, addToCart, removeFromCart, restoreToCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
     >
       {children}
     </MartContext.Provider>

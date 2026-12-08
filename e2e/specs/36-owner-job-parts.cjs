@@ -42,7 +42,7 @@ module.exports = spec('Owner · job part, from the task to the garage check', 'u
   await t.clickLabel(offers[0]);
   await t.wait(500);
   await t.shot('owner-job-part-chosen');
-  await t.clickLabel('Collect the part');
+  await t.clickLabel('Collect from the shop');
   await t.clickText('වෙන් කරන්න');
   await t.wait(1000);
   t.check('collection code in the pop-up', (await t.labels('Close code')).length > 0);

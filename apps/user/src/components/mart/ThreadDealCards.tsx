@@ -1,3 +1,4 @@
+import { TransferStep, awaitsTransfer } from './TransferStep';
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedStyles, formatDateYear } from '@ongarage/shared';
@@ -87,11 +88,12 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
             </View>
           </>
         )}
-        {p.stage === 'reserved' && del && <Text style={styles.text}>⏳ වෙළඳසැල කොටස ඇසුරුම් කර පිටත් කරමින් — පිටත් වූ විට මෙහි දැනුම් දෙයි.</Text>}
+        {awaitsTransfer(p) && <TransferStep purchase={p} />}
+        {p.stage === 'reserved' && del && !awaitsTransfer(p) && <Text style={styles.text}>⏳ වෙළඳසැල කොටස ඇසුරුම් කර පිටත් කරමින් — පිටත් වූ විට මෙහි දැනුම් දෙයි.</Text>}
 
         {p.stage === 'dispatched' && p.delivery && (
           <>
-            <Text style={styles.text}>🛵 {p.delivery.rider.name} · {p.delivery.courier ?? 'වෙළඳසැලේ රියදුරු'} · මිනි. {Math.max(0, Math.round((p.delivery.etaAt - Date.now()) / 60000))}කින් — දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>
+            <Text style={styles.text}>🛵 {p.delivery.rider.name} · {p.delivery.courier ?? 'වෙළඳසැලේ රියදුරු'} · මිනි. {Math.max(0, Math.round((p.delivery.etaAt - Date.now()) / 60000))}කින් — දොරකඩදී කොටස පරීක්ෂා කරන්න.</Text>
             <Pressable style={[styles.btn, styles.part]} onPress={() => Linking.openURL(`tel:${p.delivery!.rider.phone}`)} accessibilityLabel="Call the rider">
               <Text style={styles.partText}>📞 රියදුරු අමතන්න</Text>
             </Pressable>

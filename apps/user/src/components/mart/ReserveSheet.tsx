@@ -4,6 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionButton, Colors, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, martShop, money, PriceTagChip, priceTag, ReferralBadge, referralDisclosure, themedStyles, softEdge, softFill, type JobPartsRef, type PartBrief, type ShopOffer } from '@ongarage/shared';
 import { useMart } from '../../context/MartContext';
+import { PartDestination, resolveGet, type GetChoice } from './PartDestination';
+import { useWorkshops } from '../../context/WorkshopContext';
+import { useUserLocation } from '../../context/LocationContext';
 import { Sheet } from '../Sheet';
 import { martSwap } from '../../utils/martInk';
 
@@ -11,21 +14,24 @@ import { martSwap } from '../../utils/martInk';
 export const ReserveSheet: React.FC<{ offer: ShopOffer | null; brief: PartBrief | null; jobRef?: JobPartsRef; onClose: () => void; onReserved: () => void }> = ({ offer, brief, jobRef, onClose, onReserved }) => {
   const { reserve } = useMart();
   const [shown, setShown] = useState<ShopOffer | null>(offer);
-  const [how, setHow] = useState<'pickup' | 'delivery'>('pickup');
+  const [get, setGet] = useState<GetChoice>({});
+  const { workshops } = useWorkshops();
+  const user = useUserLocation();
 
   useEffect(() => {
     if (!offer) return;
     setShown(offer);
-    setHow('pickup');
+    setGet({});
   }, [offer]);
 
   if (!shown || !brief) return null;
   const o = shown;
-  const del = how === 'delivery' ? o.delivery : undefined;
-  const total = o.total + (del?.fee ?? 0);
+  const ctx = { garage: jobRef?.garage.name, atGarage: !!jobRef && !!workshops[jobRef.bookingId]?.progress.stays, delivery: o.delivery, priced: !!o.unitPrice, here: user.address };
+  const choice = resolveGet(get, ctx);
+  const total = o.total + choice.fee;
 
   const confirm = () => {
-    reserve(o.id, del ? 'delivery' : 'pickup');
+    reserve(o.id, choice.fulfilment, undefined, choice.plan);
     onReserved();
     onClose();
   };
@@ -63,32 +69,12 @@ export const ReserveSheet: React.FC<{ offer: ShopOffer | null; brief: PartBrief 
         </View>
       )}
 
-      <Text style={styles.label}>කොටස ලබා ගන්නේ කෙසේද?</Text>
-      <Pressable style={[styles.option, how === 'pickup' && styles.optionOn]} onPress={() => setHow('pickup')} accessibilityLabel="Collect from the counter">
-        <View style={[styles.radio, how === 'pickup' && styles.radioOn]}>{how === 'pickup' && <View style={styles.dot} />}</View>
-        <View style={styles.flex1}>
-          <Text style={styles.optionTitle}>🏪 කවුන්ටරයෙන් එකතු කරමි</Text>
-          <Text style={styles.sub}>
-            මිනිත්තු {o.readyInMin}කින් සූදානම් · පැය {o.holdHours} ක් තබා ගනී · පරීක්ෂා කර බලා කවුන්ටරයේදීම ගෙවන්න
-          </Text>
-        </View>
-      </Pressable>
-      {o.delivery && (
-        <Pressable style={[styles.option, how === 'delivery' && styles.optionOn]} onPress={() => setHow('delivery')} accessibilityLabel="Deliver to me">
-          <View style={[styles.radio, how === 'delivery' && styles.radioOn]}>{how === 'delivery' && <View style={styles.dot} />}</View>
-          <View style={styles.flex1}>
-            <Text style={styles.optionTitle}>{o.delivery.courier ? `🛵 ${o.delivery.courier} මගින් ගෙදරටම` : '🚚 වෙළඳසැලේ රියදුරා මගින්'}</Text>
-            <Text style={styles.sub}>
-              බෙදාහැරීම {o.delivery.fee ? money(o.delivery.fee) : 'නොමිලේ'} · මිනිත්තු {o.delivery.etaMin}ක් පමණ · දොරකඩදී පරීක්ෂා කර ගෙවන්න
-            </Text>
-          </View>
-        </Pressable>
-      )}
+      <PartDestination {...ctx} value={get} onChange={setGet} />
 
       <View style={styles.note}>
         <View style={styles.noteRow}>
           <Text style={styles.noteIcon}>💳</Text>
-          <Text style={styles.sub}>ගෙවීම යෙදුමෙන් නොව කවුන්ටරයේදී හෝ භාරදෙන විට.</Text>
+          <Text style={styles.sub}>ගෙවීම යෙදුමෙන් නොව කෙලින්ම වෙළඳසැලට.</Text>
         </View>
         <View style={styles.noteRow}>
           <Text style={styles.noteIcon}>🔍</Text>
