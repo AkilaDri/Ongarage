@@ -1,3 +1,4 @@
+import { NoReplyOptions } from '../mart/NoReplyOptions';
 import { PartDestination, resolveGet, type GetChoice } from '../mart/PartDestination';
 import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
@@ -175,6 +176,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           <>
             <Text style={styles.head}>⏳ {partStatusText(s)}</Text>
             <Text style={styles.sub}>මෙය වසා දැමිය හැක. පිළිතුරු ලැබුණු විට රැකියා කාඩ්පතේ පෙනේ.</Text>
+            {!!s.enquiryId && <NoReplyOptions enquiryId={s.enquiryId} />}
           </>
         )}
 

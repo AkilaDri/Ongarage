@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { linesOwnerBuys, REQUEST_HOURS, type DiagnosisLine } from '@ongarage/shared';
+import { formatTime, linesOwnerBuys, REQUEST_HOURS, type DiagnosisLine } from '@ongarage/shared';
 import { useMart } from '../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../context/WorkshopContext';
 import { ownerNeed } from './ownerNeed';
@@ -17,7 +17,7 @@ export const jobPartLines = (w: OwnerWorkshop): DiagnosisLine[] => [
 export const neededByText = (at: number) => {
   const d = new Date(at);
   const day = d.toDateString() === new Date().toDateString() ? 'අද' : 'හෙට';
-  return `${day} ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  return `${day} ${formatTime(at)}`;
 };
 
 /** How long to wait for prices: within half the time left before the garage needs the parts (the rest is for getting them there), else a day. */

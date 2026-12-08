@@ -1,3 +1,4 @@
+import { NoReplyOptions } from '../mart/NoReplyOptions';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, inPersonLines, themedStyles } from '@ongarage/shared';
@@ -48,6 +49,7 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
             agreedHere.has(s.line.id) && <Text style={styles.sub}>🤝 ගරාජයේදී එකඟ වූ</Text>
           )}
           {!!partStatusText(s) && <Text style={[styles.status, s.state === 'done' && styles.done, (s.state === 'held' || s.state === 'wrong') && styles.warn]}>{partStatusText(s)}</Text>}
+          {s.state === 'waiting' && !!s.enquiryId && <NoReplyOptions enquiryId={s.enquiryId} />}
           {s.state === 'toAsk' && toAsk.length === 1 && <FlowButton label="මිල ඉල්ලන්න" icon="🛍️" onPress={() => openBasket(w.id)} a11y={`Ask prices for ${s.line.name}`} />}
           {s.state !== 'toAsk' && s.state !== 'held' && s.state !== 'done' && (
             <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' || s.state === 'checking' ? 'ghost' : s.state === 'toGive' ? 'success' : 'primary'} onPress={() => setOpenId(s.line.id)} a11y={`Open the part ${s.line.name}`} />

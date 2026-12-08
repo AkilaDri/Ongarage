@@ -1,3 +1,4 @@
+import { AudienceRange } from './AudienceRange';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, VEHICLE_TYPES, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
@@ -490,8 +491,6 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
           ) : (
             AUDIENCES.map((a) => {
               const on = audience === a.id;
-              // The range belongs to the shops: it opens inside the option that sends to shops, and stays out of the way for On Feed only.
-              const showRange = on && a.id !== 'wall';
               return (
                 <View key={a.id} style={[styles.option, on && styles.optionOn]}>
                   <Pressable
@@ -509,24 +508,11 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
                     <Text style={styles.strong}>{a.title}</Text>
                     <Text style={styles.help}>{a.text}</Text>
                   </Pressable>
-                  {showRange && (
-                    <View style={styles.rangeBox}>
-                      <Text style={styles.eyebrow}>{SEARCH_RINGS.find((r) => r.ring === ring)!.label}</Text>
-                      <Text style={styles.help} numberOfLines={2}>
-                        📍 {user.address} · වෙළඳසැල් {shopsInRing(shopsNear(user.coords), ring).length}ක ඔබේ ඉල්ලීම දකියි
-                      </Text>
-                      <RangeSlider
-                        stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(shopsNear(user.coords), r.ring).length}ක්` }))}
-                        index={SEARCH_RINGS.findIndex((r) => r.ring === ring)}
-                        onChange={(i) => setRing(SEARCH_RINGS[i].ring)}
-                      />
-                      {a.id === 'both' && <Text style={styles.help}>පරාසය ළඟ වෙළඳසැල් සඳහා පමණි.</Text>}
-                    </View>
-                  )}
                 </View>
               );
             })
           )}
+          {!direct && <AudienceRange audience={audience} ring={ring} onRing={setRing} />}
         </FlowStepCard>
       )}
 
@@ -594,7 +580,6 @@ const styles = themedStyles(() =>
     quickOn: { backgroundColor: martInk(), borderColor: martInk() },
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     optionHead: { gap: 2 },
-    rangeBox: { gap: 8, paddingTop: 10, marginTop: 10, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e6e1fa' },
     option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     optionOn: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     // A settled part: flat and tinted, no shadow or edge, so it reads as finished next to the lifted card being filled in.
