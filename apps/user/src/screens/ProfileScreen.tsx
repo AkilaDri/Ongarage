@@ -155,12 +155,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         {/* Home's header pieces: the city and logo, then who you are on the navy; the first card overlaps the band's rounded edge */}
         <View style={styles.band}>
           <View style={styles.bandTop}>
-            <View style={styles.cityPill}>
-              <Text style={styles.cityText}>📍 {MOCK_USER.city}</Text>
+            <View style={cityStyles.pill}>
+              <Text style={cityStyles.pin}>📍</Text>
+              <Text style={cityStyles.text}>{MOCK_USER.city}</Text>
             </View>
             <OnGarageLogo width={104} height={34} />
           </View>
           <Pressable style={({ pressed }) => [styles.who, pressed && styles.pressed]} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Edit profile">
+            {/* The photo stays at the left, as a rounded rectangle. */}
             {profile.photo ? (
               <Image source={{ uri: profile.photo }} style={styles.avatar} />
             ) : (
@@ -171,9 +173,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             <View style={styles.flex1}>
               <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
               {!!(profile.email || profile.phone) && <Text style={styles.contactLine} numberOfLines={1}>{profile.email || profile.phone}</Text>}
-              <Text style={styles.memberText}>OnGarage සාමාජික</Text>
+              {/* The edit chevron follows the member line, so the text uses the whole width up to the edge. */}
+              <View style={styles.memberRow}>
+                <Text style={styles.memberText}>OnGarage සාමාජික</Text>
+                <Text style={styles.whoChevron}>›</Text>
+              </View>
             </View>
-            <Text style={styles.whoChevron}>›</Text>
           </Pressable>
         </View>
         <View style={styles.body} onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }}>
@@ -403,6 +408,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   );
 };
 
+// The same city pill as Home's, in plain styles like Home's top (themed styles would round it into a capsule).
+const cityStyles = StyleSheet.create({
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
+  pin: { fontSize: 13.5, color: '#facc15' },
+  text: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, letterSpacing: 0.3, color: '#ffffff' },
+});
+
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
@@ -452,19 +464,18 @@ const styles = themedStyles(() =>
     scroll: { flexGrow: 1 },
     band: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, backgroundColor: pageHeaderBlue().from },
     bandTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
-    cityPill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)' },
-    cityText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    whoChevron: { fontSize: 26, color: '#facc15' },
+    whoChevron: { fontSize: 22, lineHeight: 24, color: '#facc15' },
+    memberRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
     groupTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, paddingHorizontal: 16, paddingTop: 12 },
     form: { gap: 10 },
     input: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
     formError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.errorText },
-    who: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 },
-    avatar: { width: 56, height: 56, borderRadius: 28 },
+    who: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 92, paddingLeft: 22, paddingRight: 6 },
+    avatar: { width: 84, height: 92, borderRadius: 22 },
     avatarEmpty: { backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontSize: 18, fontFamily: FONTS.titleBold, color: '#1e3a8a' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-    name: { fontSize: 22, lineHeight: 30, fontFamily: FONTS.titleBold, color: '#ffffff' },
+    name: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.titleBold, color: '#ffffff' },
     owed: { gap: 6, padding: 16, borderColor: '#f59e0b' },
     owedAmount: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.errorText },
     owedSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },

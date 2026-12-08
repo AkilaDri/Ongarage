@@ -601,3 +601,9 @@ Entry format:
 - 2026-12-08 | owner Account, other-vehicles strip | C2, UPD 148: grey tiles and plate frames removed; name over a muted number, tighter spacing
 - 2026-12-08 | owner Account, other-vehicles strip | C1, UPD 005: a plus entry at the end of the strip opens Add vehicle
 - 2026-12-08 | owner vehicle details pop-up | C5, UPD 134: points on the vehicle removed; the vehicle drives in and stops (shared DrivingVehicle) before the rows appear
+- 2026-12-08 | OnMart header band | UPD 029, 030, C5: trial: the band in the logo's own yellow (#ffed2f) with navy text, chevrons and map icon; one switch (MART_BAND_YELLOW) turns it off
+- 2026-12-08 | OnMart action card | UPD 030, C5: part request light blue, rare-part wall light yellow (was violet)
+- 2026-12-08 | owner tab transition into OnMart | C5: the brand veil keeps the header blue (not OnMart's yellow band), logo and tagline unchanged
+- 2026-12-08 | owner Account, profile band | UPD 006, 092: photo stays left as a rounded rectangle; name larger, text uses the width, chevron moved to the end of the member line
+- 2026-12-08 | owner Account, profile band | UPD 006: the whole profile block nudged right (12px left, 6px right padding) to balance it
+- 2026-12-08 | owner Account, profile band | UPD 006: the city pill matches Home's; the profile block nudged further right (22px left padding)
