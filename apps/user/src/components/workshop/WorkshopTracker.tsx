@@ -22,8 +22,7 @@ import {
   stayingStepIndex,
   STAYING_STEPS,
   type WorkshopStage,
-  getThemeMode,
-} from '@ongarage/shared';
+  getThemeMode, MoneyText } from '@ongarage/shared';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { waitingText } from '../../utils/ownerNeed';
 import { formatDate, formatTime, money } from '../../utils/format';
@@ -390,7 +389,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
               </View>
               <View style={styles.rowBetween}>
                 <Text style={styles.boxTitle}>{p.stage === 'closed' ? (p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල') : 'මුළු මුදල'}</Text>
-                <Text style={styles.total}>{money(bill.total)}</Text>
+                <MoneyText icon style={styles.total}>{money(bill.total)}</MoneyText>
               </View>
             </View>
           )}

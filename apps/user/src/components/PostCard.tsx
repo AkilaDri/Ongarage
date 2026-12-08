@@ -71,10 +71,10 @@ export const StoppedTag: React.FC = () => (
 );
 
 /** The price of a finished job stands beside its rating (the bottom right of the body). */
-export const PriceText: React.FC<{ price: string }> = ({ price }) => <MoneyText style={styles.price}>{price}</MoneyText>;
+export const PriceText: React.FC<{ price: string }> = ({ price }) => <MoneyText icon style={styles.price}>{price}</MoneyText>;
 
 export const PostPrice: React.FC<{ price: string }> = ({ price }) => (
-  <GridRow left={<Text style={styles.priceLabel}>💰 මුළු මිල</Text>} right={<MoneyText style={styles.price}>{price}</MoneyText>} />
+  <GridRow left={<Text style={styles.priceLabel}>💰 මුළු මිල</Text>} right={<MoneyText icon style={styles.price}>{price}</MoneyText>} />
 );
 
 const KIND = {
@@ -131,7 +131,7 @@ export const PostBody: React.FC<{
             </View>
           )
         }
-        right={topRight ?? (!!price ? <MoneyText style={styles.price}>{price}</MoneyText> : undefined)}
+        right={topRight ?? (!!price ? <MoneyText icon style={styles.price}>{price}</MoneyText> : undefined)}
       />
       </View>
       </View>

@@ -160,12 +160,12 @@ const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehic
 
 const styles = StyleSheet.create({
   // Clipped, so the vehicle comes in from the card's edge.
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 16, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 16, overflow: 'hidden' },
   slot: { width: W, zIndex: 1 },
   car: { position: 'absolute', left: 0, top: 0 },
   shadow: { position: 'absolute', left: 0, bottom: 4 },
   line: { position: 'absolute', left: 0, height: 3, borderRadius: 2, backgroundColor: 'rgba(100, 116, 139, 0.45)' },
   dust: { position: 'absolute', left: 0, bottom: 6, width: 18, height: 14, borderRadius: 9, backgroundColor: 'rgba(148, 163, 184, 0.55)' },
   bloom: { position: 'absolute', left: -14 },
-  info: { flex: 1 },
+  info: { flexShrink: 1 },
 });

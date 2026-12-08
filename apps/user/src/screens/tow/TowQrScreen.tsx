@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, CloseCode, Colors, FONTS, Gradient, makeCloseCode, themedStyles } from '@ongarage/shared';
+import { ActionButton, CloseCode, Colors, FONTS, Gradient, makeCloseCode, themedStyles, MoneyText } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { TowPaidDraft } from './TowPayScreen';
 import { TowButton } from './TowButton';
@@ -78,7 +78,7 @@ export const TowQrScreen: React.FC<{
             <View style={styles.divider} />
             <View style={styles.rowBetween}>
               <Text style={styles.total}>මුළු එකතුව</Text>
-              <Text style={styles.total}>{money(finalAmount)}</Text>
+              <MoneyText icon style={styles.total}>{money(finalAmount)}</MoneyText>
             </View>
           </View>
         </ScrollView>

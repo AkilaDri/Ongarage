@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, themedStyles, MoneyText } from '@ongarage/shared';
 import { formatTime, money } from '../utils/format';
 
 export type CalendarItem = {
@@ -144,7 +144,7 @@ export const ActivityCalendar: React.FC<{ visible: boolean; onClose: () => void;
                 {i.sub} · {formatTime(i.at)}
               </Text>
             </View>
-            {!!i.amount && <Text style={styles.itemAmount}>{money(i.amount)}</Text>}
+            {!!i.amount && <MoneyText icon iconSize={14} style={styles.itemAmount}>{money(i.amount)}</MoneyText>}
             <Text style={styles.chevron}>›</Text>
           </Pressable>
         ))

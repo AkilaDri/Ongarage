@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, Colors, directionsUrl, FONTS, Gradient, themedStyles, type TowOperator, type TowQuote } from '@ongarage/shared';
+import { ActionButton, Colors, directionsUrl, FONTS, Gradient, themedStyles, type TowOperator, type TowQuote, MoneyText } from '@ongarage/shared';
 import { TowButton } from './TowButton';
 import { RatingSummary, ReviewCard, Stars } from '../../components/ReviewCard';
 import { useUserLocation } from '../../context/LocationContext';
@@ -117,7 +117,7 @@ export const TowOperatorSheet: React.FC<{
               {quote && (
                 <>
                   <Text style={styles.label}>ඔබේ ගමනට මිල</Text>
-                  <Text style={styles.price}>{money(quote.total)}</Text>
+                  <MoneyText icon style={styles.price}>{money(quote.total)}</MoneyText>
                 </>
               )}
             </View>

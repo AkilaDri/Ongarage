@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { martSwap } from '../utils/martInk';
-import { Colors, FONTS, Gradient, money, MoneyIcon, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, Gradient, money, MoneyIcon, themedStyles, MoneyText } from '@ongarage/shared';
 
 const spendGradient = () => [
   { offset: '0', color: martSwap('#e0edff') },
@@ -21,7 +21,7 @@ export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the r
       {control}
     </View>
     <View style={styles.spendTotalRow}>
-      <Text style={styles.spendTotal}>{money(total)}</Text>
+      <MoneyText icon style={styles.spendTotal}>{money(total)}</MoneyText>
       {/* The money icon sits a little further right of the total. */}
       <View style={{ marginTop: -8 }}>
         <MoneyIcon size={30} />

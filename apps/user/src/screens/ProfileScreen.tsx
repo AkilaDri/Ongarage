@@ -202,26 +202,36 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <Text style={styles.addVehicleText}>වාහනයක්</Text>
             </Pressable>
           </View>
-          {/* The chosen vehicle only; the others unfold under it when the owner asks to switch, and fold away once one is picked. */}
+          {/* The chosen vehicle; the button under it unfolds the others, and the list folds away once one is picked. */}
           <VehicleArrival vehicleId={vehicle.id} type={vehicle.type} onPressVehicle={vehicles.length > 1 ? toggleSwitch : undefined}>
             <View style={styles.vehicleInfo}>
-              <Text style={styles.vehicleName} numberOfLines={2}>{vehicle.name}</Text>
-              <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
-              {vehicles.length > 1 && (
-                <Pressable style={({ pressed }) => [styles.switchBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={10} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="Switch vehicle">
-                  <Text style={styles.switchText}>{switching ? 'වසන්න ▴' : '⇄ මාරු කරන්න'}</Text>
-                </Pressable>
-              )}
+              <View style={styles.vehicleText}>
+                <Text style={styles.vehicleName} numberOfLines={1}>{vehicle.name}</Text>
+                <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
+              </View>
             </View>
           </VehicleArrival>
+          {/* Just above the divider, at the right: unfolds the other vehicles below. */}
+          {vehicles.length > 1 && (
+            <View style={styles.moreRow}>
+              <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="Other vehicles">
+                <Text style={styles.moreText} numberOfLines={1}>{`වෙනත් වාහන (${vehicles.length - 1})`}</Text>
+                <Text style={[styles.moreChevron, switching && styles.moreChevronOpen]}>›</Text>
+              </Pressable>
+            </View>
+          )}
           {switching && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickList} contentContainerStyle={styles.pickListRow} accessibilityLabel="Other vehicles">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickList} contentContainerStyle={styles.pickListRow} accessibilityLabel="Other vehicles list">
               {vehicles.filter((v) => v.id !== vehicle.id).map((v) => (
                 <Pressable key={v.id} style={({ pressed }) => [styles.pickItem, pressed && styles.pickItemPressed]} onPress={() => switchTo(v.id)} accessibilityRole="button" accessibilityLabel={`Vehicle ${v.name}`}>
                   <Text style={styles.pickName} numberOfLines={1}>{v.name}</Text>
-                  <LkPlate plate={v.registrationNo || v.plate} small />
+                  <Text style={styles.pickPlate} numberOfLines={1}>{v.registrationNo || v.plate}</Text>
                 </Pressable>
               ))}
+              {/* The end of the list: add one more vehicle. */}
+              <Pressable style={({ pressed }) => [styles.pickItem, pressed && styles.pickItemPressed]} onPress={() => { setSwitching(false); setAdding(true); }} accessibilityRole="button" accessibilityLabel="Add vehicle from the list">
+                <Text style={styles.pickAdd}>＋</Text>
+              </Pressable>
             </ScrollView>
           )}
           {/* A vehicle with no service on record yet and nothing booked: the way to arrange the first one */}
@@ -418,16 +428,23 @@ const styles = themedStyles(() =>
     removeLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     gHeading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14 },
     contactLine: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: 'rgba(219, 234, 254, 0.9)' },
-    vehicleInfo: { flex: 1, gap: 8, alignItems: 'flex-start' },
-    // A quiet link: the vehicle is the thing to look at.
-    switchBtn: { minHeight: 32, justifyContent: 'center' },
-    switchText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
+    // The name and number on the left, the other vehicles' numbers in the free space on the right.
+    vehicleInfo: { flexShrink: 1 },
     // Side by side like the upcoming services above; the cut-off one at the edge says there are more.
-    pickList: { marginBottom: 12 },
-    pickListRow: { gap: 8, paddingHorizontal: 12 },
-    pickItem: { minWidth: 104, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 16, backgroundColor: Colors.subtleFill },
-    pickItemPressed: { opacity: 0.6 },
+    pickList: { marginBottom: 8 },
+    pickListRow: { gap: 4, paddingHorizontal: 12 },
+    pickItem: { alignItems: 'center', gap: 1, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14 },
+    pickItemPressed: { backgroundColor: Colors.subtleFill },
     pickName: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    // Just the plus: it needs no words. A round soft disc the height of a name and a number, so it is easy to hit.
+    pickAdd: { width: 44, height: 44, borderRadius: 22, textAlign: 'center', textAlignVertical: 'center', lineHeight: 44, overflow: 'hidden', fontSize: 22, fontFamily: FONTS.bodyMedium, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    pickPlate: { fontSize: 12.5, lineHeight: 18, letterSpacing: 0.4, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
+    moreBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 8, paddingRight: 2 },
+    moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    moreChevron: { fontSize: 18, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    moreChevronOpen: { transform: [{ rotate: '90deg' }] },
+    moreRow: { alignItems: 'flex-end', paddingHorizontal: 12, paddingBottom: 12, marginTop: -4 },
+    vehicleText: { flexShrink: 0, gap: 6, alignItems: 'flex-start' },
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     menuRowLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     container: { flex: 1, backgroundColor: pageBg() },

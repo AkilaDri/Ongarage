@@ -1,7 +1,7 @@
 import { EmptyPage } from './EmptyPage';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { categoryInfo, Colors, FONTS, getThemeMode, SERVICE_FLUIDS, SERVICE_KINDS, serviceReminder, themedStyles, vehicleIcon, type ServiceDetails, type Vehicle } from '@ongarage/shared';
+import { categoryInfo, Colors, FONTS, getThemeMode, SERVICE_FLUIDS, SERVICE_KINDS, serviceReminder, themedStyles, vehicleIcon, type ServiceDetails, type Vehicle, MoneyText } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { useSOSRecords } from '../context/SOSRecordsContext';
 import { pendingRepairsOf, usePendingRepairs } from '../context/PendingRepairsContext';
@@ -105,7 +105,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
             </View>
             <View style={styles.sumDivider} />
             <View style={styles.sumCol}>
-              <Text style={styles.sumValue}>{money(spent)}</Text>
+              <MoneyText icon style={styles.sumValue}>{money(spent)}</MoneyText>
               <Text style={styles.sumLabel}>මුළු වියදම</Text>
             </View>
           </View>
@@ -120,7 +120,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
                   <Text style={styles.sub} numberOfLines={1}>{r.garage}</Text>
                 </View>
                 <View style={styles.right}>
-                  <Text style={styles.amount}>{money(r.amount)}</Text>
+                  <MoneyText icon iconSize={14} style={styles.amount}>{money(r.amount)}</MoneyText>
                   <Text style={styles.sub}>{formatDate(r.at)}</Text>
                 </View>
               </View>
@@ -161,7 +161,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
                   <Text style={styles.sub} numberOfLines={1}>{r.garage}</Text>
                 </View>
                 <View style={styles.right}>
-                  {r.amount !== undefined && <Text style={styles.amount}>{money(r.amount)}</Text>}
+                  {r.amount !== undefined && <MoneyText icon iconSize={14} style={styles.amount}>{money(r.amount)}</MoneyText>}
                   <Text style={styles.sub}>{formatDate(r.at)}</Text>
                 </View>
               </View>

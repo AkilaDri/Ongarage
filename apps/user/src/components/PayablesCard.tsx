@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { categoryInfo, Colors, FONTS, getThemeMode, paymentDue, themedStyles } from '@ongarage/shared';
+import { categoryInfo, Colors, FONTS, getThemeMode, paymentDue, themedStyles, MoneyText } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { hideLatePayments } from '../context/PayStanding';
 import { money } from '../utils/format';
@@ -23,7 +23,7 @@ export const PayablesCard: React.FC = () => {
     <View style={styles.card} accessibilityLabel="Payments owed">
       <View style={styles.head}>
         <Text style={styles.title}>💳 ගෙවිය යුතු හිඟ මුදල</Text>
-        <Text style={styles.total}>{money(total)}</Text>
+        <MoneyText icon style={styles.total}>{money(total)}</MoneyText>
       </View>
       <Text style={styles.sub}>ගරාජ {owed.length}ක්{late ? ` · ප්‍රමාද ${late}` : ''}</Text>
       {owed.map((w) => (

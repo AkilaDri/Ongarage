@@ -595,3 +595,8 @@ Entry format:
 - 2026-12-08 | owner Account, switch strip | C2, UPD 148: photos removed, name and plate only; the drive-in shows the chosen one
 - 2026-12-08 | owner job parts, bought part | UX 89, 135, C2: owner's "handed it in" tap removed; the garage confirms receipt and checks (demo simulates it)
 - 2026-12-08 | owner Bids, bid cards | UPD 092: spacing eased back a little (owner: comfortable, not loose)
+- 2026-12-08 | owner app, prices | UPD 094, C5: banknote icon on headline amounts (totals, card prices); item rows, struck prices, map pins and in-sentence amounts left plain
+- 2026-12-08 | owner Account, vehicle picker | C1, C2: the "වෙනත් වාහන" pill background removed (plain navy text link); count of the other vehicles added
+- 2026-12-08 | owner Account, vehicle card | UPD 006 alignment, 092: photo and name+plate centred as one group with a wider gap
+- 2026-12-08 | owner Account, other-vehicles strip | C2, UPD 148: grey tiles and plate frames removed; name over a muted number, tighter spacing
+- 2026-12-08 | owner Account, other-vehicles strip | C1, UPD 005: a plus entry at the end of the strip opens Add vehicle

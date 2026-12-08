@@ -3,7 +3,7 @@ import { PartCheckout } from '../mart/PartCheckout';
 import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer } from '@ongarage/shared';
+import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { useChat } from '../../context/ChatContext';
@@ -87,7 +87,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           <View style={requestStyles.priceBox}>
             <View style={requestStyles.priceRow}>
               <Text style={requestStyles.priceLabel}>{o.qty > 1 ? `මිල ×${o.qty}` : 'මිල'}</Text>
-              {o.total ? <Text style={requestStyles.price}>{money(o.total)}</Text> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
+              {o.total ? <MoneyText icon style={requestStyles.price}>{money(o.total)}</MoneyText> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
             </View>
           </View>
           <Text style={requestStyles.facts}>

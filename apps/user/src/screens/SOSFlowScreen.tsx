@@ -1,4 +1,4 @@
-import { VehicleLine } from '@ongarage/shared';
+import { VehicleLine, MoneyText } from '@ongarage/shared';
 import { useProfile } from '../context/ProfileContext';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1188,7 +1188,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <Text style={styles.detailIcon}>💰</Text>
             <View style={styles.flex1}>
               <Text style={styles.statLabel}>ඇස්තමේන්තුගත අලුත්වැඩියා ගාස්තුව</Text>
-              <Text style={styles.estimateValue}>{money(job.bid)}</Text>
+              <MoneyText icon style={styles.estimateValue}>{money(job.bid)}</MoneyText>
             </View>
           </View>
           {!techConfirmed && (
@@ -1436,7 +1436,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <Text style={styles.detailIcon}>💰</Text>
             <View style={styles.flex1}>
               <Text style={styles.statLabel}>ඇස්තමේන්තුගත අලුත්වැඩියා ගාස්තුව</Text>
-              <Text style={styles.estimateValue}>{money(job.bid)}</Text>
+              <MoneyText icon style={styles.estimateValue}>{money(job.bid)}</MoneyText>
             </View>
           </View>
         </View>
@@ -1493,7 +1493,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <View style={styles.divider} />
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>මුළු එකතුව</Text>
-          <Text style={styles.cardTitle}>{money(job.bid + surcharge + partCharge)}</Text>
+          <MoneyText icon style={styles.cardTitle}>{money(job.bid + surcharge + partCharge)}</MoneyText>
         </View>
       </View>
     </>

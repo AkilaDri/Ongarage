@@ -541,7 +541,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         </View>
         {isAccepted ? (
           <View style={styles.bidRowEnd}>
-            <Text style={styles.bidRowPrice}>{money(priceOf(bid, job))}</Text>
+            <MoneyText icon style={styles.bidRowPrice}>{money(priceOf(bid, job))}</MoneyText>
             <Text style={styles.bidRowDone}>✓</Text>
           </View>
         ) : (
@@ -875,7 +875,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
             </Pressable>
           </View>
           <View style={styles.pinCardRow}>
-            <MoneyText style={styles.pinCardPrice}>{money(priceOf(pinBid.bid, pinBid.job))}</MoneyText>
+            <MoneyText icon style={styles.pinCardPrice}>{money(priceOf(pinBid.bid, pinBid.job))}</MoneyText>
             <Text style={styles.pinCardMeta}>
               ★ {pinBid.bid.rating.toFixed(1)} ({pinBid.bid.reviews}) · {pinBid.bid.distanceKm} km
             </Text>

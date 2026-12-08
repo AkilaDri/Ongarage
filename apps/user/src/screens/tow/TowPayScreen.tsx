@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CloseCode, Colors, FONTS, Gradient, makeCloseCode, themedStyles } from '@ongarage/shared';
+import { CloseCode, Colors, FONTS, Gradient, makeCloseCode, themedStyles, MoneyText } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { TowFinalDraft } from './TowTrackingScreen';
 
@@ -62,7 +62,7 @@ export const TowPayScreen: React.FC<{
             <>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>ගෙවිය යුතු මුදල</Text>
-                <Text style={styles.total}>{money(finalAmount)}</Text>
+                <MoneyText icon style={styles.total}>{money(finalAmount)}</MoneyText>
                 {declined && <Text style={styles.sub}>ඔබ ගිවිසගත් මුදල පමණක් ගෙවනවා. අමතර මුදල ගැන වාර්තාවක් තබා ඇත.</Text>}
               </View>
               <Pressable style={styles.action} onPress={pay} accessibilityLabel={`Pay ${money(finalAmount)}`}>

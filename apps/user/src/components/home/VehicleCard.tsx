@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, serviceReminder, themedStyles, type ServiceDetails } from '@ongarage/shared';
+import { Colors, FONTS, serviceReminder, themedStyles, type ServiceDetails, MoneyText } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import { nextServiceOf, useServiceRecords } from '../ServiceRecordsSheet';
 import { PayStandingBanner } from '../PayStandingViews';
@@ -61,7 +61,7 @@ export const VehicleCard: React.FC<{ onOpenActivity: () => void; onOpenAccount: 
           <Text style={styles.label}>මේ වාහනයට වැය කළ මුදල</Text>
           <Text style={styles.more}>විස්තර ›</Text>
         </View>
-        <Text style={styles.total}>{money(spent)}</Text>
+        <MoneyText icon style={styles.total}>{money(spent)}</MoneyText>
         {records.length === 0 && <Text style={styles.hint}>තවම වියදමක් නැත</Text>}
       </Pressable>
 

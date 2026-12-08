@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, FONTS, Gradient, SCHEDULED_CANCEL_TIERS, scheduledCancelFee, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, Gradient, SCHEDULED_CANCEL_TIERS, scheduledCancelFee, themedStyles, MoneyText } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { TowBidsDraft } from './TowBidsScreen';
 import type { TowRouteDraft } from './TowRouteScreen';
@@ -64,7 +64,7 @@ export const TowHoldScreen: React.FC<{
           <View style={styles.card}>
             <Text style={styles.cardTitle}>ට්‍රක් වේලාව රඳවා තිබේ</Text>
             <Text style={styles.sub}>{`${slotLabel(route)} · ${route.drop.name}`}</Text>
-            <Text style={styles.total}>{money(bid.quote.total)}</Text>
+            <MoneyText icon style={styles.total}>{money(bid.quote.total)}</MoneyText>
             <Text style={styles.sub}>ගිවිසගත් මිල</Text>
           </View>
 

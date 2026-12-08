@@ -17,8 +17,7 @@ import {
   TOW_RADIUS_STEPS_KM,
   zoomToFit,
   type TowCondition,
-  type TowQuote,
-} from '@ongarage/shared';
+  type TowQuote, MoneyText } from '@ongarage/shared';
 import { TowButton } from './TowButton';
 import { TOW_OPERATORS } from '../../constants/towOperators';
 import { TOW_SITE_TEXT } from '../../constants/towSites';
@@ -356,7 +355,7 @@ export const TowBidsScreen: React.FC<{
                     <Text style={styles.cardSub}>{`★ ${b.op.rating.toFixed(1)} · ${b.etaMin} min · ${distanceKm(route.pickup.coords, b.op.coords).toFixed(1)} km${b.quote.siteFee > 0 ? ` · ඇදීමේ ගාස්තුව ${money(b.quote.siteFee)}` : ''}`}</Text>
                     </View>
                   </Pressable>
-                  <Text style={styles.bidTotal}>{money(b.quote.total)}</Text>
+                  <MoneyText icon style={styles.bidTotal}>{money(b.quote.total)}</MoneyText>
                   {on ? (
                     <View style={styles.tickDisc}>
                       <Text style={styles.tickText}>✓</Text>
@@ -402,7 +401,7 @@ export const TowBidsScreen: React.FC<{
           {chosen ? (
             <View style={styles.confirmRow}>
               <View style={styles.flex1}>
-                <Text style={styles.confirmPrice}>{money(chosen.quote.total)}</Text>
+                <MoneyText icon style={styles.confirmPrice}>{money(chosen.quote.total)}</MoneyText>
               </View>
               <Pressable style={styles.confirmBtn} onPress={confirmChosen} accessibilityLabel="Confirm this truck">
                 <Text style={styles.confirmText}>ට්‍රක් තහවුරු කරන්න</Text>

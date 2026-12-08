@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ActionButton, Colors, FITMENT_MAKES, FONTS, fitStatus, getThemeMode, money, partNoExact, partNoMatches, themedStyles, type ShopListing, type ShopStockLine } from '@ongarage/shared';
+import { ActionButton, Colors, FITMENT_MAKES, FONTS, fitStatus, getThemeMode, money, partNoExact, partNoMatches, themedStyles, type ShopListing, type ShopStockLine, MoneyText } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { Sheet } from '../Sheet';
 import { CATEGORIES, OTHER, categoryOf, subOf } from './stockCategories';
@@ -127,7 +127,7 @@ export const StockSearchSheet: React.FC<{
           {fitOf(l) === 'unknown' && <Text style={styles.fitUnknown}>? ගැළපීම තහවුරු නැත — වෙළඳසැලෙන් අසන්න</Text>}
           {partNoExact(l.partNo, partNo) && <Text style={styles.fitExact}>✓ කොටස් අංකය හරියටම ගැළපේ</Text>}
           <View style={styles.priceRow}>
-            <Text style={styles.price}>{money(l.price)}</Text>
+            <MoneyText icon style={styles.price}>{money(l.price)}</MoneyText>
             <View style={[styles.stockTag, out ? styles.stockOut : l.qty <= 2 ? styles.stockLow : styles.stockIn]}>
               <Text style={[styles.stockTagText, out ? styles.stockOutText : l.qty <= 2 ? styles.stockLowText : styles.stockInText]}>
                 {out ? 'තොගයේ නැත' : l.qty <= 2 ? `අවසන් ${l.qty}` : `තොගයේ ${l.qty}`}

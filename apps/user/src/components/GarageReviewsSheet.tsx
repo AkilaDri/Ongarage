@@ -5,7 +5,7 @@ import { elevation1, outline } from '../utils/material';
 import { EmptyPage } from './EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Share, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, LevelBadge, LEVELS, RATING_DIMENSIONS, SERVICE_CATEGORIES, themedStyles, type Bid, type Garage } from '@ongarage/shared';
+import { ActionButton, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, LevelBadge, LEVELS, RATING_DIMENSIONS, SERVICE_CATEGORIES, themedStyles, type Bid, type Garage, MoneyText } from '@ongarage/shared';
 import { MakeLogoStrip } from './MakeLogo';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_COVERS, GARAGE_INFO } from '../constants/home';
@@ -346,7 +346,7 @@ export const GarageReviewsSheet: React.FC<{
           <View style={styles.bidHeroTop}>
             <View style={styles.flex1}>
               <Text style={styles.bidHeroLabel}>💰 ඔබගේ රැකියාවට ලංසුව</Text>
-              <Text style={styles.bidHeroPrice}>{money(bidTotal)}</Text>
+              <MoneyText icon style={styles.bidHeroPrice}>{money(bidTotal)}</MoneyText>
               {!!deal?.amount && <Text style={styles.bidHeroLabel}>🎁 {deal.title} · {money(bid!.price)} වෙනුවට</Text>}
             </View>
             <View style={styles.bidHeroTag}>

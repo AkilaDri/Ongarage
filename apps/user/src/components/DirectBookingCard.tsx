@@ -135,7 +135,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
             <Text style={[styles.state, { color: Colors.successText }]}>
               ✓ තහවුරුයි · {formatDate(b.scheduledAt)} · {formatTime(b.scheduledAt)}
             </Text>
-            {approvedTotal !== null ? <MoneyText style={styles.price}>{money(approvedTotal)}</MoneyText> : !!b.estimate && <MoneyText style={styles.price}>~{money(b.estimate - (b.discount ?? 0))}</MoneyText>}
+            {approvedTotal !== null ? <MoneyText icon style={styles.price}>{money(approvedTotal)}</MoneyText> : !!b.estimate && <MoneyText icon style={styles.price}>~{money(b.estimate - (b.discount ?? 0))}</MoneyText>}
           </View>
           {!!b.discount && !!b.offer && <Text style={styles.sub}>{b.offer.icon} {b.offer.title} · −{money(b.discount)}</Text>}
           <View style={styles.divider} />

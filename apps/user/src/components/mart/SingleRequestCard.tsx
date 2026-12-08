@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ActionButton, ago, hoursText, requestHours, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -207,7 +207,7 @@ export const SingleRequestCard: React.FC<{
           <View style={requestStyles.priceBox}>
             <View style={requestStyles.priceRow}>
               <Text style={requestStyles.priceLabel}>{o.qty > 1 ? `මිල ×${o.qty}` : 'මිල'}</Text>
-              {o.total ? <Text style={requestStyles.price}>{money(o.total)}</Text> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
+              {o.total ? <MoneyText icon style={requestStyles.price}>{money(o.total)}</MoneyText> : <Text style={requestStyles.priceAsk}>කවුන්ටරයේදී</Text>}
             </View>
           </View>
           <Text style={requestStyles.facts}>

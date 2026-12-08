@@ -105,7 +105,7 @@ export const GarageHistorySheet: React.FC<{ visible: boolean; onClose: () => voi
       {done.length > 0 && (
         <View style={styles.summary}>
           <View style={styles.sumCol}>
-            <Text style={styles.sumValue}>{money(total)}</Text>
+            <MoneyText icon style={styles.sumValue}>{money(total)}</MoneyText>
             <Text style={styles.sumLabel}>මුළු වටිනාකම</Text>
           </View>
           <View style={styles.sumCol}>
@@ -141,7 +141,7 @@ export const GarageHistorySheet: React.FC<{ visible: boolean; onClose: () => voi
                   🛡️ මාස {w.warrantyMonths} වගකීම{rating ? ` · ${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}` : ''}
                 </Text>
               </View>
-              <MoneyText style={styles.price}>{money(w.progress.handover?.bill.total ?? w.agreedPrice)}</MoneyText>
+              <MoneyText icon style={styles.price}>{money(w.progress.handover?.bill.total ?? w.agreedPrice)}</MoneyText>
             </View>
           );
         })

@@ -1,7 +1,7 @@
 import { elevation1, outline } from '../../utils/material';
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosure, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosure, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer, MoneyText } from '@ongarage/shared';
 import type { MartEnquiry, MartPurchase } from '../../context/MartContext';
 import { useMart } from '../../context/MartContext';
 import { TxnTag } from '../TxnTag';
@@ -101,7 +101,7 @@ export const EnquiryCard: React.FC<{
               <View style={styles.priceBox}>
                 {o.unitPrice > 0 ? (
                   <>
-                    <Text style={styles.price}>{money(o.total)}</Text>
+                    <MoneyText icon style={styles.price}>{money(o.total)}</MoneyText>
                     <Text style={styles.sub}>
                       {money(o.unitPrice)} × {o.qty}
                     </Text>

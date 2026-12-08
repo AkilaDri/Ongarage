@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { getThemeMode, Colors, FONTS, themedStyles, formatDateYear } from '@ongarage/shared';
+import { getThemeMode, Colors, FONTS, themedStyles, formatDateYear, MoneyText } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';
 import { useWorkshops } from '../context/WorkshopContext';
 import { JobTimelineSheet } from './JobTimelineSheet';
@@ -60,14 +60,14 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
                 <View style={styles.line} />
                 <View style={styles.rowBetween}>
                   <Text style={styles.sub}>ගෙවා ඇත</Text>
-                  <Text style={[styles.sub, { color: Colors.successText }]}>{money(pay.received)}</Text>
+                  <MoneyText icon iconSize={14} style={[styles.sub, { color: Colors.successText }]}>{money(pay.received)}</MoneyText>
                 </View>
                 {pay.balance > 0 && (
                   <>
                     <View style={styles.line} />
                     <View style={styles.rowBetween}>
                       <Text style={styles.sub}>ඉතිරි{pay.promisedAt ? ` · ${formatDate(pay.promisedAt)} දක්වා` : ''}</Text>
-                      <Text style={[styles.sub, { color: Colors.warning }]}>{money(pay.balance)}</Text>
+                      <MoneyText icon iconSize={14} style={[styles.sub, { color: Colors.warning }]}>{money(pay.balance)}</MoneyText>
                     </View>
                   </>
                 )}

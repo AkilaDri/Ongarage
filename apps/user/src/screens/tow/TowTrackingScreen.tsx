@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, Colors, distanceKm, FONTS, finalNeedsApproval, Gradient, ModalCard, Pulse, themedStyles, zoomToFit } from '@ongarage/shared';
+import { ActionButton, Colors, distanceKm, FONTS, finalNeedsApproval, Gradient, ModalCard, Pulse, themedStyles, zoomToFit, MoneyText } from '@ongarage/shared';
 import { TowButton } from './TowButton';
 import { TOW_OPERATORS } from '../../constants/towOperators';
 import { money } from '../../utils/format';
@@ -362,7 +362,7 @@ export const TowTrackingScreen: React.FC<{
             </View>
             <View style={styles.feeBlock}>
               <Text style={styles.sub}>ඇස්තමේන්තුගත ගාස්තුව</Text>
-              <Text style={styles.feeValue}>{money(bid.quote.total)}</Text>
+              <MoneyText icon style={styles.feeValue}>{money(bid.quote.total)}</MoneyText>
             </View>
           </View>
 

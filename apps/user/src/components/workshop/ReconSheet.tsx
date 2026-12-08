@@ -1,7 +1,7 @@
 import { FlowButton } from '../FlowButton';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, getThemeMode, themedStyles, workshopBill } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, themedStyles, workshopBill, MoneyText } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { money } from '../../utils/format';
 import { Sheet } from '../Sheet';
@@ -48,7 +48,7 @@ export const ReconSheet: React.FC<{ workshop: OwnerWorkshop | null; reconId?: st
           {total !== null && (
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>රැකියාවේ නව එකතුව</Text>
-              <Text style={styles.total}>{money(total)}</Text>
+              <MoneyText icon style={styles.total}>{money(total)}</MoneyText>
             </View>
           )}
           <FlowButton

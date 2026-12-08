@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { approvedLines, categoryInfo, Colors, dayText, FONTS, themedStyles, workshopBill } from '@ongarage/shared';
+import { approvedLines, categoryInfo, Colors, dayText, FONTS, themedStyles, workshopBill, MoneyText } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import type { OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../../utils/format';
@@ -62,7 +62,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
         <View style={styles.rule} />
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>{p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල'}</Text>
-          <Text style={styles.total}>{money(bill.total)}</Text>
+          <MoneyText icon style={styles.total}>{money(bill.total)}</MoneyText>
         </View>
         {!!p.payment && p.payment.balance > 0 && (
           <>

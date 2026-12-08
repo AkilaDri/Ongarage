@@ -2,7 +2,7 @@ import { HIDDEN_FROM_QUICK_BOOKING } from './home/HomeServices';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { categoriesForVehicle, Colors, FONTS, marketPrice, SERVICE_CATEGORIES, themedStyles, type ServiceCategory } from '@ongarage/shared';
+import { categoriesForVehicle, Colors, FONTS, marketPrice, SERVICE_CATEGORIES, themedStyles, type ServiceCategory, MoneyText } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { Sheet } from './Sheet';
 import { CategoryPhoto } from './home/CategoryPhoto';
@@ -41,7 +41,7 @@ export const AllServicesSheet: React.FC<{ visible: boolean; onClose: () => void;
           </Text>
         </View>
         <View style={styles.right}>
-          <Text style={styles.price}>{money(marketPrice(c.id))}</Text>
+          <MoneyText icon style={styles.price}>{money(marketPrice(c.id))}</MoneyText>
           <Text style={styles.priceLabel}>සාමාන්‍ය මිල</Text>
         </View>
         <Text style={styles.chevron}>›</Text>

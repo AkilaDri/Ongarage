@@ -3,7 +3,7 @@ import { useJobPartStatuses } from '../utils/jobParts';
 import { InspectionBox } from './workshop/InspectionBox';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { reconDecisionText, canRequestCancel, Colors, FONTS, getThemeMode, pendingExtra, pendingRecon, PhotoStrip, themedStyles, type DiagnosisLine } from '@ongarage/shared';
+import { reconDecisionText, canRequestCancel, Colors, FONTS, getThemeMode, pendingExtra, pendingRecon, PhotoStrip, themedStyles, type DiagnosisLine, MoneyText } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { RatingSheet } from './workshop/RatingSheet';
 import { ProblemSheet } from './workshop/ProblemSheet';
@@ -38,7 +38,7 @@ const Section: React.FC<{ title: string; lines: DiagnosisLine[]; hidePrice?: boo
     <View style={styles.section}>
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>{title}</Text>
-        {!hidePrice && <Text style={styles.sectionTotal}>{money(lines.reduce((sum, l) => sum + l.price, 0))}</Text>}
+        {!hidePrice && <MoneyText icon style={styles.sectionTotal}>{money(lines.reduce((sum, l) => sum + l.price, 0))}</MoneyText>}
       </View>
       {lines.map((l) => (
         <Pressable key={l.id} style={styles.lineBlock} disabled={!onToggle} onPress={() => onToggle?.(l.id)} accessibilityLabel={`Line ${l.name}`} accessibilityState={onToggle ? { checked: !!picked?.includes(l.id) } : undefined}>
@@ -339,12 +339,12 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
           <View style={styles.compare}>
             <View style={styles.compareCol}>
               <Text style={styles.compareLabel}>Genuine (ඇස්තමේන්තුව)</Text>
-              <Text style={styles.total}>{money(recon.genuinePrice)}</Text>
+              <MoneyText icon style={styles.total}>{money(recon.genuinePrice)}</MoneyText>
               <Text style={styles.compareSub}>සොයා ගැනීමට අමතර දිනයක් පමණ</Text>
             </View>
             <View style={[styles.compareCol, styles.compareRecon]}>
               <Text style={styles.compareLabel}>Recon</Text>
-              <Text style={[styles.total, { color: Colors.success }]}>{money(recon.reconPrice)}</Text>
+              <MoneyText icon style={[styles.total, { color: Colors.success }]}>{money(recon.reconPrice)}</MoneyText>
               <Text style={styles.compareSub}>දැන් ලබා ගත හැක · LKR {(recon.genuinePrice - recon.reconPrice).toLocaleString()} අඩුයි</Text>
             </View>
           </View>

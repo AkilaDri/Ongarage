@@ -1,7 +1,7 @@
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, martShopInfo, money, SERVICE_CATEGORIES, type ShopListing, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, martShopInfo, money, SERVICE_CATEGORIES, type ShopListing, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { shopReviews } from '../../constants/shopReviews';
 import { useUserLocation } from '../../context/LocationContext';
@@ -253,7 +253,7 @@ export const ShopSheet: React.FC<{
               <View style={styles.bidHeroTop}>
                 <View style={styles.flex1}>
                   <Text style={styles.bidHeroLabel}>🧾 ඔබගේ කොටසට මිල</Text>
-                  <Text style={styles.bidHeroPrice}>{money(offer.total)}</Text>
+                  <MoneyText icon style={styles.bidHeroPrice}>{money(offer.total)}</MoneyText>
                 </View>
                 <View style={styles.bidHeroTag}>
                   <Text style={styles.bidHeroTagText}>මිල</Text>

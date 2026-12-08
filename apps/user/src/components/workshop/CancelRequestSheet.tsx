@@ -1,7 +1,7 @@
 import { FlowButton } from '../FlowButton';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, themedStyles, MoneyText } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { money } from '../../utils/format';
 import { Sheet } from '../Sheet';
@@ -78,7 +78,7 @@ export const CancelRequestSheet: React.FC<{ workshop: OwnerWorkshop | null; onCl
         <>
           <View style={[styles.box, styles.quote]} accessibilityLabel="Garage compensation">
             <Text style={styles.label}>ගරාජය අනුමත කළා — වන්දිය</Text>
-            <Text style={styles.amount}>{money(req.compensation ?? 0)}</Text>
+            <MoneyText icon style={styles.amount}>{money(req.compensation ?? 0)}</MoneyText>
             {!!req.workDone && <Text style={styles.text}>මෙතෙක් කළ වැඩ: {req.workDone}</Text>}
             <Text style={styles.hint}>මෙම මුදල අවලංගු කළ පසු ගරාජයට ගෙවිය යුතුයි (යෙදුමෙන් පිටත). වන්දිය වැඩි යැයි හැඟේ නම් ඉල්ලීම ඉවත් කර වැඩ දිගටම කරගෙන යන්න.</Text>
           </View>

@@ -1,7 +1,7 @@
 import { elevation1, outline } from '../../utils/material';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, countdown, dealLabel, FONTS, money, themedStyles, softEdge, softShadow, type DealView } from '@ongarage/shared';
+import { Colors, countdown, dealLabel, FONTS, money, themedStyles, softEdge, softShadow, type DealView, MoneyText } from '@ongarage/shared';
 
 const EMOJI: Record<string, string> = { Brake: '🛑', Battery: '🔋', Engine: '🛢️', Oil: '🛢️', Alternator: '⚡', Radiator: '🌡️', Timing: '⚙️', Spark: '🔌', Headlight: '💡', Wiper: '🧽' };
 const emojiFor = (name: string) => EMOJI[Object.keys(EMOJI).find((k) => name.startsWith(k)) ?? ''] ?? '🔩';
@@ -33,7 +33,7 @@ const DealCard: React.FC<{ d: DealView; now: number; onOpen: (d: DealView) => vo
           {d.left <= 3 ? ` · ⚠ ${d.left} ක් පමණි` : ''}
         </Text>
         <View style={styles.prices}>
-          <Text style={styles.now}>{money(d.now)}</Text>
+          <MoneyText icon style={styles.now}>{money(d.now)}</MoneyText>
           <Text style={styles.was}>{money(d.was)}</Text>
         </View>
         <Text style={styles.save}>LKR {d.saving.toLocaleString()} ඉතිරියි</Text>
