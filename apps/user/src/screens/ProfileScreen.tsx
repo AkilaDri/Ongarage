@@ -89,12 +89,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const done = vehicleDetailsDone(vehicle);
   const total = VEHICLE_DETAIL_FIELDS.length;
 
-  const row = (icon: string, label: string, onPress: () => void, accessibility: string, end?: React.ReactNode, first?: boolean) => (
-    <Pressable key={label} style={({ pressed }) => [styles.menuRow, !first && styles.menuRowLine, pressed && styles.pressed]} onPress={onPress} accessibilityLabel={accessibility}>
+  const row = (icon: string, label: string, onPress: () => void, accessibility: string, end?: React.ReactNode, sub?: string) => (
+    <Pressable key={label} style={({ pressed }) => [styles.menuRow, styles.menuRowLine, pressed && styles.pressed]} onPress={onPress} accessibilityLabel={accessibility}>
       <View style={styles.menuIconTile}>
         <Text style={styles.menuIcon}>{icon}</Text>
       </View>
-      <Text style={styles.menuLabel}>{label}</Text>
+      <View style={styles.flex1}>
+        <Text style={styles.rowTitle}>{label}</Text>
+        {!!sub && <Text style={styles.recordsSub}>{sub}</Text>}
+      </View>
       {end ?? <Text style={styles.chevron}>›</Text>}
     </Pressable>
   );
@@ -145,10 +148,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         <View style={styles.gCard}>
           <View style={styles.gHead}>
             <Text style={styles.gHeadingInline}>මගේ වාහන</Text>
-            <Pressable style={styles.addVehicleChip} hitSlop={6} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
+            <Pressable style={styles.addVehicleChip} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
               <Text style={styles.addVehicleText}>🔑 කේතයකින්</Text>
             </Pressable>
-            <Pressable style={styles.addVehicleChip} hitSlop={6} onPress={() => setAdding(true)} accessibilityLabel="Add vehicle">
+            <Pressable style={styles.addVehicleChip} onPress={() => setAdding(true)} accessibilityLabel="Add vehicle">
               <Text style={styles.addVehiclePlus}>＋</Text>
               <Text style={styles.addVehicleText}>වාහනයක්</Text>
             </Pressable>
@@ -262,7 +265,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
                   <Text style={[styles.langText, lang === l && styles.langTextOn]}>{l === 'si' ? 'සිං' : 'EN'}</Text>
                 </Pressable>
               ))}
-            </View>
+            </View>,
+            'EN තවම අසම්පූර්ණයි'
           )}
           {row('♥', savedGarages.length ? `සුරැකි ගරාජ · ${savedGarages.length}` : 'සුරැකි ගරාජ', () => setSheet('saved'), 'Open saved garages')}
           {row('⚙️', 'යෙදුම් සැකසුම්', () => setSheet('settings'), 'Open app settings')}
@@ -363,7 +367,7 @@ const styles = themedStyles(() =>
     // Google-account look: grey page, white 12px cards with an outline, a blue heading in each, rows split by hairlines.
     gCard: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), overflow: 'hidden' },
     gHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12 },
-    addVehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    addVehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 44, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     addVehiclePlus: { fontSize: 14, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     addVehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeadingInline: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
@@ -393,7 +397,7 @@ const styles = themedStyles(() =>
     gHeading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14 },
     contactLine: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     vehicleChips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-    vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
+    vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 44, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
     vehicleChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     vehicleChipEmoji: { fontSize: 16 },
     vehicleChipPlus: { fontSize: 16, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
@@ -461,8 +465,8 @@ const styles = themedStyles(() =>
     menuRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 },
     pressed: { backgroundColor: Colors.bgCardHover },
     menuIcon: { fontSize: 18, textAlign: 'center' },
-    langSwitch: { flexDirection: 'row', gap: 4, padding: 3, borderRadius: 16, backgroundColor: Colors.subtleFill },
-  langChip: { minWidth: 38, height: 26, paddingHorizontal: 8, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+    langSwitch: { flexDirection: 'row', gap: 4, padding: 2, borderRadius: 24, backgroundColor: Colors.subtleFill },
+  langChip: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   langChipOn: { backgroundColor: '#1e3a8a' },
   langText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
   langTextOn: { color: '#ffffff' },

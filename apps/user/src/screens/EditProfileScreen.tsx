@@ -111,13 +111,6 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
           {rows.map(row)}
 
           <Text style={styles.section}>ඔබේ මනාපයන්</Text>
-          <View style={styles.row}>
-            <Text style={styles.rowIcon}>🔤</Text>
-            <View style={styles.flex1}>
-              <Text style={styles.rowLabel}>භාෂාව</Text>
-              <Text style={styles.rowValue}>සිංහල</Text>
-            </View>
-          </View>
           {prefs.map(row)}
         </ScrollView>
 

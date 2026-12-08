@@ -206,6 +206,17 @@ const EN_BASE: Record<string, string> = {
   'මගේ ඉල්ලීම්': 'My requests',
   'විවෘත': 'Open',
   'ඇණවුම්': 'Orders',
+  // Account
+  'කේතයකින්': 'By code',
+  'වාහනයක්': 'Vehicle',
+  'වෙලාවක් වෙන් කරන්න': 'Book a time',
+  'වාහන විස්තර': 'Vehicle details',
+  'ගෙවීම් වාර්තාව': 'Payment record',
+  'ගෙවන හැටි බලන්න ›': 'See how to pay ›',
+  'භාෂාව / Language': 'Language / භාෂාව',
+  'EN තවම අසම්පූර්ණයි': 'Some screens are still in Sinhala',
+  'දුරකථන දැනුම්දීම් තවම නැත': 'No phone notifications yet',
+  'රැකියා සහ ලංසු යාවත්කාලීන දැනට පෙන්වන්නේ යෙදුම විවෘතව ඇති විට පමණි.': 'Job and bid updates show only while the app is open.',
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */
