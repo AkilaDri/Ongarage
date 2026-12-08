@@ -1447,7 +1447,7 @@ const styles = themedStyles(() => StyleSheet.create({
   repubVal: { flex: 1, fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   repubSection: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 6 },
   repubDesc: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 21, padding: 4 },
-  bidAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.subtleFill },
+  bidAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.subtleFill },
   bidTap: { gap: 6 },
   lowestInline: { alignSelf: 'flex-start', fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#047857' },
   bidAction: { padding: 12, paddingTop: 8 },

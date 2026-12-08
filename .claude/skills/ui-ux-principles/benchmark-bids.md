@@ -27,7 +27,7 @@ How to use it:
 
 ## 3. Bid card (inside the job card)
 
-**Spacing (owner request, 2026-12-08; overrides any tighter values below):** garage name 13.5, photo 44; 18px side padding, 20 above the head, 16 between blocks; price box 16 padding, 12 inner gap; 18 under the buttons.
+**Spacing (owner request, 2026-12-08, then tightened a little): garage name 13.5, photo 40; 18px side padding, 16 above the head, 11 between blocks; price box 12–14 padding, 8 inner gap; 12 under the buttons.**
 
 Order, top to bottom:
 1. **Who:** garage photo, name (15px bold, can take the full width, no trash icon beside it), level badge, history tag ("New"), stars + rating (count), then "📍 distance · ago · lowest" line (changed 2026-12-07: the category is on the job card above).
