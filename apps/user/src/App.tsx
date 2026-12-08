@@ -62,7 +62,7 @@ import { BidBookingSheet } from './components/BidBookingSheet';
 import { ServiceReminders } from './components/ServiceReminders';
 import { PaymentReminders } from './components/PaymentReminders';
 import { PayFirstSheet, PayStandingBanner } from './components/PayStandingViews';
-import { setBookingOpener } from './utils/bookingBridge';
+import { setBookingOpener, type BookingInitial } from './utils/bookingBridge';
 import type { AppliedOffer } from './types';
 import { MOCK_GARAGES } from './constants/mockData';
 import { usePayStanding } from './context/PayStanding';
@@ -363,7 +363,7 @@ function AppShell() {
     if (activeTab !== 'bids') setBidsUp(false);
   }, [activeTab]);
   const openPost = (draft: JobDraft | null) => (standing.limited ? setPayFirst(true) : setPostJob({ draft }));
-  const openBooking = (b: { garage: Garage; categoryId?: string; initial?: { description?: string; vehicleId?: string; service?: string }; offer?: AppliedOffer; back?: () => void }) => (standing.limited ? setPayFirst(true) : setBooking(b));
+  const openBooking = (b: { garage: Garage; categoryId?: string; initial?: BookingInitial; offer?: AppliedOffer; back?: () => void }) => (standing.limited ? setPayFirst(true) : setBooking(b));
   // A chat can send the owner to OnMart with a part searched (a part the garage asks for or the owner must buy).
   useEffect(() => {
     setMartOpener((part) => {
@@ -396,7 +396,7 @@ function AppShell() {
   const [bidsTab, setBidsTab] = useState<BidsTab>('received');
   // Booking a garage directly (from Home, a service list, or "book again").
   // `back` brings the garage's profile back when the form is closed without booking (the profile was open when "book" was tapped).
-  const [booking, setBooking] = useState<{ garage: Garage; categoryId?: string; initial?: { description?: string; vehicleId?: string; service?: string }; offer?: AppliedOffer; back?: () => void } | null>(null);
+  const [booking, setBooking] = useState<{ garage: Garage; categoryId?: string; initial?: BookingInitial; offer?: AppliedOffer; back?: () => void } | null>(null);
   const { notify } = useNotice();
   // The garage a booking request has just gone to: the "sent" message (BookedPrompt) shows while this is set.
   const [bookedGarage, setBookedGarage] = useState<string | null>(null);

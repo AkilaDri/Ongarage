@@ -15,7 +15,7 @@ import { elevation1, outline } from '../utils/material';
 const DAY = 24 * 60 * 60 * 1000;
 const TONE = { overdue: '#dc2626', due: '#dc2626', soon: '#d97706', ok: '#059669', booked: '#1e3a8a' };
 const ORDER = { overdue: 0, due: 1, soon: 2, ok: 3 };
-const BOOKING_TEXT = { requested: '⏳ බලාපොරොත්තු', proposed: '⚠️ නව වෙලාවක්', confirmed: '✓ වෙන් කළා' } as const;
+const BOOKING_TEXT = { requested: '⏳ යවා ඇත', proposed: '⚠️ නව වෙලාවක්', confirmed: '✓ වෙන් කළා' } as const;
 
 /** A dial: the ring is the share of the time between two services that has gone by; what it surrounds is passed in. */
 const Ring: React.FC<{ size: number; stroke: number; share: number; color: string; children: React.ReactNode }> = ({ size, stroke, share, color, children }) => {
@@ -143,7 +143,7 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
             ) : detail.next ? (
               <Pressable
                 style={styles.button}
-                onPress={() => leave(() => (garage ? openBookingFor(garage.id, SERVICE_CATEGORY_ID, { vehicleId: detail.v.id, service: serviceKindLabel(detail.next!.service.kind) }) : onFindGarage(detail.v.id)))}
+                onPress={() => leave(() => (garage ? openBookingFor(garage.id, SERVICE_CATEGORY_ID, { vehicleId: detail.v.id, service: serviceKindLabel(detail.next!.service.kind), routine: true, due: detail.dueAt ? { at: detail.dueAt, km: detail.next!.service.nextServiceKm } : undefined }) : onFindGarage(detail.v.id)))}
                 accessibilityRole="button"
                 accessibilityLabel={garage ? `Book the service for ${detail.v.name}` : `Find a garage for ${detail.v.name}`}
               >

@@ -569,3 +569,5 @@ Entry format:
 - 2026-12-08 · owner Account upcoming services made compact (one line per vehicle, three shown) · UPD 148, UPD 070; C2, C3, C7
 - 2026-12-08 · owner Account upcoming services as dials with a detail pop-up · UPD 094, UPD 130, UPD 155; C1, C2, C3
 - 2026-12-08 · owner Account service pop-up: status and due first, last-visit facts, one action · UPD 099, UPD 148; C2, C4, C10, C13
+- 2026-12-08 · owner booking from Account's next service: starts at day, no vehicle/category/problem steps, vehicle shown read-only, no Recon · UX 89, UX 35, UPD 135; C2, C5, C11
+- 2026-12-08 · owner service booking suggests the due day within garage hours and flags a later day · UX 89, UX 13; C3, C4, C10

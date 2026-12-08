@@ -5,7 +5,7 @@ import { FlowButton } from './FlowButton';
 import { Sheet } from './Sheet';
 import { InlineCalendar } from './BookingCalendar';
 import { dayStart, MAX_BOOKING_DAYS, slotIsPast, slotTime } from './SlotPicker';
-import { formatTime } from '../utils/format';
+import { formatTime, formatDate } from '../utils/format';
 
 // The steps of booking an accepted quote, one question each (as the quote request is): which day, what time, where the work is done.
 
@@ -26,7 +26,11 @@ export const dayLabel = (offset: number) => {
 };
 
 /** Step 1: which day. The next seven days as cards; "වෙනත් දිනයක්" opens the calendar for any day within the month. */
-export const DayStep: React.FC<{ day: number | null; onDay: (day: number) => void; /** Picks the first open day and time in one tap (the next step then asks only where). */ onSoonest?: (day: number, hour: number) => void; /** Sits at the right of the heading (the deadline). */ headerRight?: React.ReactNode; /** True while the soonest slot waits for a yes: the caller hides its times meanwhile. */ onAsking?: (asking: boolean) => void }> = ({ day, onDay, onSoonest, headerRight, onAsking }) => {
+/** The garage answers with another time outside these hours, so none is suggested there. */
+const OPEN_HOUR = 8;
+const CLOSE_HOUR = 17;
+
+export const DayStep: React.FC<{ /** A scheduled service: the suggestion is its due day (not the earliest), and a later day is pointed out. */ due?: { at: number; km?: number }; day: number | null; onDay: (day: number) => void; /** Picks the first open day and time in one tap (the next step then asks only where). */ onSoonest?: (day: number, hour: number) => void; /** Sits at the right of the heading (the deadline). */ headerRight?: React.ReactNode; /** True while the soonest slot waits for a yes: the caller hides its times meanwhile. */ onAsking?: (asking: boolean) => void }> = ({ day, onDay, onSoonest, headerRight, onAsking, due }) => {
   const [calendar, setCalendar] = useState(false);
   // The soonest slot waits here for a yes before the flow moves on: one tap on the card must not choose and advance by itself.
   const [ask, setAskState] = useState<{ day: number; hour: number } | null>(null);
@@ -47,10 +51,17 @@ export const DayStep: React.FC<{ day: number | null; onDay: (day: number) => voi
   const extra = day !== null && day >= QUICK_DAYS ? day : null;
   // The first time still open, looking forward day by day: the one-tap choice for an owner who just wants the earliest slot.
   let soonest: { day: number; hour: number } | null = null;
-  for (let d = 0; d < MAX_BOOKING_DAYS && !soonest; d++) {
-    const h = BOOKING_SLOT_HOURS.find((x) => !slotIsPast(slotTime(d, x)));
+  // Days from today to the service date (negative once it has passed).
+  const dueDay = due ? Math.round((new Date(due.at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
+  // For a service not yet due, start looking on its due day; one due beyond the bookable days gets the earliest instead.
+  const from = dueDay !== null && dueDay > 0 && dueDay < MAX_BOOKING_DAYS ? dueDay : 0;
+  for (let d = from; d < MAX_BOOKING_DAYS && !soonest; d++) {
+    const open = BOOKING_SLOT_HOURS.filter((x) => !slotIsPast(slotTime(d, x)) && (!due || (x >= OPEN_HOUR && x < CLOSE_HOUR)));
+    const h = due ? (open.find((x) => x >= 9) ?? open[0]) : open[0];
     if (h !== undefined) soonest = { day: d, hour: h };
   }
+  const matchesDue = from > 0;
+  const late = dueDay !== null && dueDay >= 0 && day !== null && day > dueDay;
   const first = soonest;
   return (
     <>
@@ -68,8 +79,9 @@ export const DayStep: React.FC<{ day: number | null; onDay: (day: number) => voi
       {!!first && !!onSoonest && (
         <Pressable style={[styles.soonest, declined && styles.soonestPlain]} onPress={() => setAsk(first)} accessibilityRole="button" accessibilityLabel="Take the soonest time">
           <View style={styles.flex1}>
-            <Text style={styles.soonestLabel}>⚡ ඉක්මන්ම</Text>
+            <Text style={styles.soonestLabel}>{matchesDue ? '📅 සේවා දිනයට ගැළපෙන' : '⚡ ඉක්මන්ම'}</Text>
             <Text style={styles.soonestValue}>{dayLabel(first.day)} · {formatTime(slotTime(first.day, first.hour))}</Text>
+            {!!due && <Text style={styles.dueLine}>නියමිත දිනය {formatDate(due.at)}{due.km ? ` හෝ ${due.km.toLocaleString('en-US')}\u00a0km` : ''}</Text>}
           </View>
           <Text style={styles.soonestGo}>තෝරන්න ›</Text>
         </Pressable>
@@ -91,6 +103,7 @@ export const DayStep: React.FC<{ day: number | null; onDay: (day: number) => voi
           </ScrollView>
         </>
       )}
+      {late && !ask && <Text style={styles.lateLine} accessibilityLiveRegion="polite">⚠️ සේවා දිනයට පසුව</Text>}
       <Sheet visible={!!ask} noClose title="මෙම වේලාව තෝරන්නද?" onClose={decline}>
         {ask && (
           <>
@@ -216,6 +229,8 @@ const styles = themedStyles(() =>
     soonest: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 26, backgroundColor: '#dbeafe', borderWidth: 1.5, borderColor: '#facc15', minHeight: 64 },
     soonestPlain: { backgroundColor: Colors.bgCard, borderColor: Colors.borderColor },
     soonestLabel: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    dueLine: { fontSize: 12.5, lineHeight: 18, marginTop: 2, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    lateLine: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     soonestValue: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#1e3a8a', marginTop: 2 },
     soonestGo: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
     orLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },

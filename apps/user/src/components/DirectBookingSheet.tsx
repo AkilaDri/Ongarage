@@ -35,6 +35,7 @@ import { DayStep, TimeStep } from './BidBookingSteps';
 import { GARAGE_COVERS } from '../constants/home';
 import { garageCategoryIds, garageTickedSubs } from '../constants/garageSubServices';
 import { SPARE_PARTS } from '../constants/labels';
+import type { BookingInitial } from '../utils/bookingBridge';
 import type { AppliedOffer } from '../types';
 import { CategoryStrip } from './home/CategoryStrip';
 import { slotIsPast, slotTime } from './SlotPicker';
@@ -93,7 +94,7 @@ const sentStyles = themedStyles(() =>
   })
 );
 
-export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: string; defaultVehicleId: string; /** What the owner already told this garage (an inquiry), to start the form from. */ initial?: { description?: string; vehicleId?: string; service?: string }; /** An offer the owner chose on the garage's profile: shown as a note at the top of the form. */ offer?: AppliedOffer; onClose: () => void; onBooked?: () => void; /** The last step's button that goes to the Activity tab, where the booking's answer shows. */ onViewActivity?: () => void }> = ({
+export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: string; defaultVehicleId: string; /** What the owner already told this garage (an inquiry), to start the form from. */ initial?: BookingInitial; /** An offer the owner chose on the garage's profile: shown as a note at the top of the form. */ offer?: AppliedOffer; onClose: () => void; onBooked?: () => void; /** The last step's button that goes to the Activity tab, where the booking's answer shows. */ onViewActivity?: () => void }> = ({
   garage,
   categoryId: initialCategory,
   initial,
@@ -147,7 +148,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
     setService(initial?.service);
     setPicked(!!initialCategory);
     setVehicleId(initial?.vehicleId ?? defaultVehicleId);
-    setTab('service');
+    setTab(initial?.routine ? 'when' : 'service');
     setDay(null);
     setHour(null);
     setPartType(null);
@@ -155,7 +156,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
     setAsking(false);
     setDoorstep(false);
     setStays(null);
-    setDescription(initial?.description ?? '');
+    setDescription(initial?.routine ? `නියමිත සේවාව · ${initial.service ?? 'Service'}` : (initial?.description ?? ''));
     setPhotos([]);
     setVoiceNotes([]);
     setSuggestion(null);
@@ -194,8 +195,14 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
   const partOk = partType !== null || (fitting && fitSupply === 'owner');
   const valid = detailsOk && !slotPast && partOk && stays !== null;
 
-  const ORDER = ['service', 'details', 'when', 'options', 'track', 'summary'] as const;
-  const STEP_NAMES = ['සේවාව සහ වාහනය', 'විස්තර', 'දිනය සහ වේලාව', 'කොටස් සහ ස්ථානය', 'රැඳී සිටීම', 'සාරාංශය'] as const;
+  // A scheduled service already knows its vehicle, category and reason: it starts at the day, and offers no reconditioned oil or filters.
+  const routine = !!initial?.routine;
+  const ALL = ['service', 'details', 'when', 'options', 'track', 'summary'] as const;
+  const NAMES = { service: 'සේවාව සහ වාහනය', details: 'විස්තර', when: 'දිනය සහ වේලාව', options: routine ? 'තෙල් සහ ස්ථානය' : 'කොටස් සහ ස්ථානය', track: 'රැඳී සිටීම', summary: 'සාරාංශය' };
+  const ORDER = routine ? ALL.slice(2) : ALL;
+  const STEP_NAMES = ORDER.map((s) => NAMES[s]);
+  const partChoices = routine ? SPARE_PARTS.filter((x) => x.id !== 'Recon') : SPARE_PARTS;
+  const vehicle = vehicles.find((v) => v.id === vehicleId);
   const tabIndex = ORDER.indexOf(tab);
   const lastTab = tabIndex === ORDER.length - 1;
   // A step's own requirement for moving on.
@@ -207,7 +214,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
     setTab('summary');
   };
   const next = () => (editing ? backToSummary() : setTab(ORDER[Math.min(ORDER.length - 1, tabIndex + 1)]));
-  const editStep = (step: (typeof ORDER)[number]) => {
+  const editStep = (step: (typeof ALL)[number]) => {
     setEditing(true);
     setTab(step);
   };
@@ -258,7 +265,11 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
               </Text>
             </View>
           </View>
-          <GarageLastLine garage={shown} />
+          {routine && vehicle ? (
+            <Text style={styles.forVehicle} numberOfLines={2}>{vehicle.name} · {vehicle.plate} · {service}</Text>
+          ) : (
+            <GarageLastLine garage={shown} />
+          )}
         </View>
       )}
       {!!offer?.title && (
@@ -384,6 +395,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
       {tab === 'when' && (
         <>
           <DayStep
+            due={initial?.routine ? initial.due : undefined}
             day={day}
             onDay={pickDay}
             onAsking={setAsking}
@@ -408,7 +420,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
                   <Text style={styles.stepBadgeText}>✓</Text>
                 </View>
               )}
-              <Text style={styles.question}>කැමති අමතර කොටස් වර්ගය</Text>
+              <Text style={styles.question}>{routine ? 'තෙල් සහ පෙරහන් වර්ගය' : 'කැමති අමතර කොටස් වර්ගය'}</Text>
             </View>
             {!partOk && (
               <View style={styles.requiredPill} accessibilityLabel="Required">
@@ -417,7 +429,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
             )}
           </View>
           <View style={styles.partGrid}>
-            {SPARE_PARTS.map((x) => {
+            {partChoices.map((x) => {
               const on = partType === x.id;
               return (
                 <Pressable key={x.id} style={[styles.place, styles.partCell, on && styles.placeOn]} onPress={() => setPartType(x.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Part type ${x.id}`}>
@@ -461,8 +473,8 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
           garage={shown}
           categoryId={categoryId}
           title={service ? `${cat.name} · ${service}` : cat.name}
-          description={[fitting && fitPart.trim() ? `🔩 ${fitPart.trim()}` : '', description.trim()].filter(Boolean).join(' · ')}
-          vehicle={vehicles.find((v) => v.id === vehicleId)}
+          description={routine ? '' : [fitting && fitPart.trim() ? `🔩 ${fitPart.trim()}` : '', description.trim()].filter(Boolean).join(' · ')}
+          vehicle={vehicle}
           lines={[
             { label: 'date and time', icon: '🗓', text: hour === null ? '—' : `${formatDate(preferredAt)} · ${formatTime(preferredAt)}`, onChange: () => editStep('when') },
             { label: 'part type', icon: '🔧', text: partType ? SPARE_PARTS.find((x) => x.id === partType)?.label ?? '—' : fitting ? 'මම කොටස ගෙනෙමි' : '—', onChange: () => editStep('options') },
@@ -508,6 +520,7 @@ const styles = themedStyles(() =>
     garage: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.55)', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     garageTop: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
     avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.subtleFill },
+    forVehicle: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: Colors.borderColor, fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     rating: { fontSize: 12, lineHeight: 16, fontFamily: FONTS.bodyMedium, color: Colors.textMain, marginTop: 1 },
     stars: { color: '#f5a623', letterSpacing: 1 },
     stepCard: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), padding: 16, gap: 12 },

@@ -234,7 +234,7 @@ const EN_BASE: Record<string, string> = {
   'ගරාජයක් තෝරන්න': 'Choose a garage',
   'වෙන් කරන්න': 'Book',
   'ගරාජ බලන්න': 'Find garage',
-  '⏳ බලාපොරොත්තු': '⏳ Waiting',
+  '⏳ යවා ඇත': '⏳ Sent',
   '⚠️ නව වෙලාවක්': '⚠️ New time',
   '✓ වෙන් කළා': '✓ Booked',
   'අඩුවෙන් පෙන්වන්න ⌃': 'Show fewer ⌃',
@@ -244,6 +244,10 @@ const EN_BASE: Record<string, string> = {
   'අවසන් වරට': 'Last time',
   'දැනට යෙදුමෙන් වෙන් කළ නොහැක': 'Cannot be booked in the app now',
   'වෙනත් ගරාජයක් තෝරන්න': 'Choose another garage',
+  'තෙල් සහ පෙරහන් වර්ගය': 'Oil and filter type',
+  'තෙල් සහ ස්ථානය': 'Oil and place',
+  '📅 සේවා දිනයට ගැළපෙන': '📅 Fits your service date',
+  '⚠️ සේවා දිනයට පසුව': '⚠️ After your service date',
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */
