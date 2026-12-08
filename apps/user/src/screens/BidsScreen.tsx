@@ -622,9 +622,13 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                 ) : undefined
               )}
               {!job.acceptedBidId && now < biddingEndsAt(job) && (
-                <View style={[styles.countChip, biddingEndsAt(job) - now < 3600000 && styles.countChipUrgent]} accessibilityLabel="Time left for bids">
-                  <Text style={[styles.countChipText, biddingEndsAt(job) - now < 3600000 && styles.countChipTextUrgent]}>⏱️ {remaining(biddingEndsAt(job) - now)} ඉතිරියි</Text>
-                </View>
+                <>
+                  <View style={[styles.countChip, biddingEndsAt(job) - now < 3600000 && styles.countChipUrgent]} accessibilityLabel="Time left for bids">
+                    <Text style={[styles.countChipText, biddingEndsAt(job) - now < 3600000 && styles.countChipTextUrgent]}>⏱️ {remaining(biddingEndsAt(job) - now)} ඉතිරියි</Text>
+                  </View>
+                  {/* A thin line closes the countdown off from the bids below it. */}
+                  <View style={styles.countRule} />
+                </>
               )}
               {!job.acceptedBidId && job.bids.length > 0 && (
                 <Text style={styles.bidsCountLabel} accessibilityRole="header">{`ලංසු ${job.bids.length} ක් ලැබී ඇත · තෝරන්න`}</Text>
@@ -1348,6 +1352,7 @@ const styles = themedStyles(() => StyleSheet.create({
   peekBadgeText: { fontSize: 9.5, fontWeight: '800', color: '#fff' },
   bidsCountLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 12, paddingTop: 4 },
   countChip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+  countRule: { height: 1, marginHorizontal: 12, marginTop: 2, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e1e5eb' },
   countChipUrgent: { backgroundColor: 'rgba(239, 68, 68, 0.14)' },
   countChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
   countChipTextUrgent: { color: '#b91c1c' },
