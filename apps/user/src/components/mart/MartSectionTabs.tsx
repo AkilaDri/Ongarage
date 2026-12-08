@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONTS } from '@ongarage/shared';
 import { MART_TABS, type MartSegment } from '../../constants/tabs';
 import { useOwnerCounts } from '../OwnerNav';
+import { bandInk, onYellowBand } from '../../utils/martInk';
 
 /**
  * OnMart's main sections at the top of each of its pages' blue header (the bottom bar stays OnGarage's): words with a yellow line under the open one,
@@ -12,7 +13,7 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
   const counts = useOwnerCounts();
   const news: Partial<Record<MartSegment, number>> = { mine: counts.mart.requests, wall: counts.mart.wall, orders: counts.mart.orders };
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, onYellowBand() && { borderBottomColor: bandInk(0.2) }]}>
       {MART_TABS.filter((t) => t.id !== 'ongarage').map((t) => {
         const id = t.id as MartSegment;
         const on = id === section;
@@ -20,16 +21,16 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
         return (
           <Pressable key={id} style={styles.tab} onPress={() => onSection(id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.accessibilityLabel}>
             <View style={styles.word}>
-              <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>
+              <Text style={[styles.label, on && styles.labelOn, onYellowBand() && { color: bandInk(on ? 1 : 0.62) }]} numberOfLines={1}>
                 {t.label}
               </Text>
               {count > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{count}</Text>
+                <View style={[styles.badge, onYellowBand() && { backgroundColor: '#1e3a8a' }]}>
+                  <Text style={[styles.badgeText, onYellowBand() && { color: '#ffffff' }]}>{count}</Text>
                 </View>
               )}
             </View>
-            {on && <View style={styles.line} />}
+            {on && <View style={[styles.line, onYellowBand() && { backgroundColor: '#1e3a8a' }]} />}
           </Pressable>
         );
       })}

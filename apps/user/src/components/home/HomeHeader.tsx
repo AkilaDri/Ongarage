@@ -11,7 +11,7 @@ import { OnGarageLogo } from './OnGarageLogo';
 import { VehiclePicker } from '../Header';
 import WeatherAnimation, { periodOf, useHour } from '../WeatherAnimation';
 import { MOCK_USER } from '../../constants/mockData';
-import { martSwap } from '../../utils/martInk';
+import { bandInk, martSwap, onYellowBand } from '../../utils/martInk';
 
 /** Every page's top band is this tall - the height of Home's greeting band. */
 export const HEADER_BAND_H = 100;
@@ -68,18 +68,18 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 
   const sentence = (
       <View style={[hh.vehicleRow, !!top && hh.vehicleRowTop]} accessibilityLabel={vehicle ? `Your vehicle ${vehicle.name} ${vehicle.plate}` : 'Your vehicle'}>
-        <Text style={hh.ready}>ඔබේ වාහනය</Text>
+        <Text style={[hh.ready, !!top && onYellowBand() && { color: bandInk() }]}>ඔබේ වාහනය</Text>
         {vehicle && (
           <>
-            <Text style={hh.vehicleName} numberOfLines={1}>
+            <Text style={[hh.vehicleName, !!top && onYellowBand() && { color: bandInk() }]} numberOfLines={1}>
               {vehicle.name}
             </Text>
             {/* The number plate with a small arrow: touch it to choose another vehicle. */}
             <Pressable ref={anchorRef} style={hh.plateBtn} onPress={() => setPickerOpen(true)} hitSlop={8} accessibilityLabel="Choose another vehicle">
               <View style={hh.plate}>
-                <Text style={hh.plateText}>{vehicle.plate}</Text>
+                <Text style={[hh.plateText, !!top && onYellowBand() && { color: bandInk() }]}>{vehicle.plate}</Text>
               </View>
-              <Text style={hh.plateArrow}>⌄</Text>
+              <Text style={[hh.plateArrow, !!top && onYellowBand() && { color: bandInk() }]}>⌄</Text>
             </Pressable>
           </>
         )}

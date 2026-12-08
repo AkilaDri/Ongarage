@@ -23,13 +23,14 @@ setCardCorner(22);
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
 const HOME_TONE = { header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' };
 // OnMart is its own place: the same layout in a deep indigo-violet (same darkness as the navy), so the owner feels the change of area.
-const MART_TONE = { header: { bg: '#3b2d8f', title: '#ffffff', sub: '#e4defa' }, navInk: '#1e3a8a', navAccent: '#facc15', navy: '#3b2d8f', primary: '#3b2d8f' };
+const MART_TONE = { header: { bg: MART_BAND_BG, title: MART_BAND_YELLOW ? '#1e3a8a' : '#ffffff', sub: MART_BAND_YELLOW ? '#1e3a8a' : '#e4defa' }, navInk: '#1e3a8a', navAccent: '#facc15', navy: '#3b2d8f', primary: '#3b2d8f' };
 setAppTone(HOME_TONE);
 // The owner app's page is white and its cards are the light grey (the other apps keep grey pages with white cards).
 setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1e3a8a', primaryLight: '#60a5fa' } });
 import { VehiclesProvider, useVehicles } from './context/VehiclesContext';
 import { HandoverProvider } from './context/HandoverContext';
 import { OwnerNav } from './components/OwnerNav';
+import { MART_BAND_BG, MART_BAND_YELLOW } from './utils/martInk';
 import { setMartOpener, setSegmentOpener, setShopOpener } from './utils/martBridge';
 import { setFittingOpener } from './utils/fittingBridge';
 import { LocationProvider } from './context/LocationContext';
@@ -778,7 +779,7 @@ function AppShell() {
         }}
       />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fadeColor, opacity: fade }]} />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.brandVeil, { opacity: veil, backgroundColor: MART_TONE.header.bg }]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.brandVeil, { opacity: veil, backgroundColor: HOME_TONE.header.bg }]}>
         <Animated.View style={{ alignItems: 'center', opacity: logoGrow.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ scale: logoGrow.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }] }}>
           <OnGarageLogo width={190} height={62} optical />
           {/* The line under the logo stays on one line on every screen: its size follows the width (about 0.6 of its size per letter). */}

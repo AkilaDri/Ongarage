@@ -102,7 +102,7 @@ import { ReserveSheet } from '../components/mart/ReserveSheet';
 import { ThreadSheet, type ThreadTarget } from '../components/mart/ThreadSheet';
 import type { MartSegment } from '../constants/tabs';
 import { chatHide } from '../utils/chatDock';
-import { martInk, martSwap } from '../utils/martInk';
+import { bandInk, martInk, martSwap, onYellowBand } from '../utils/martInk';
 
 /**
  * OnMart: the spare-parts marketplace. It opens on the shops nearest the owner, which can be sorted by rating,
@@ -702,8 +702,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             titleH={reqTitleH}
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
             icons={
-              <Pressable style={styles.wallRecord} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
-                <Text style={styles.wallRecordText}>☰ මගේ වාර්තාව</Text>
+              <Pressable style={[styles.wallRecord, onYellowBand() && { backgroundColor: bandInk(0.1) }]} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
+                <Text style={[styles.wallRecordText, onYellowBand() && { color: bandInk() }]}>☰ මගේ වාර්තාව</Text>
               </Pressable>
             }
           >
@@ -754,7 +754,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               actions={
                 <>
                   <Pressable style={styles.reqIcon} onPress={() => setMapOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open the map">
-                    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+                    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={bandInk()} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
                       <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
                     </Svg>
                   </Pressable>

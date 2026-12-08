@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles } from '@ongarage/shared';
+import { bandInk, onYellowBand } from '../utils/martInk';
 import { useVehicles } from '../context/VehiclesContext';
 import { VehiclePicker } from './Header';
 
@@ -17,15 +18,15 @@ export const VehicleChip: React.FC<{ onBlue?: boolean; /** One vehicle only, wit
     <>
       <Pressable ref={anchor} style={({ pressed }) => [styles.chip, onBlue && styles.chipBlue, pressed && styles.pressed]} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={showAllVehicles ? 'Showing every vehicle. Change vehicle' : `Vehicle ${activeVehicle.name}. Change vehicle`}>
         {showAllVehicles ? (
-          <Text style={[styles.allText, onBlue && styles.nameBlue]} numberOfLines={1}>
+          <Text style={[styles.allText, onBlue && styles.nameBlue, onBlue && onYellowBand() && { color: bandInk() }]} numberOfLines={1}>
             සියලු වාහන
           </Text>
         ) : (
-          <Text style={[styles.name, onBlue && styles.nameBlue]} numberOfLines={1}>
+          <Text style={[styles.name, onBlue && styles.nameBlue, onBlue && onYellowBand() && { color: bandInk() }]} numberOfLines={1}>
             {onBlue ? activeVehicle.plate : activeVehicle.name}
           </Text>
         )}
-        <Text style={[styles.caret, onBlue && styles.caretBlue]}>▾</Text>
+        <Text style={[styles.caret, onBlue && styles.caretBlue, onBlue && onYellowBand() && { color: bandInk() }]}>▾</Text>
       </Pressable>
       <VehiclePicker
         visible={open}
