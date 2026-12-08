@@ -567,3 +567,5 @@ Entry format:
 - 2026-12-08 · owner Account header with Home's pieces (city, logo, name on navy, overlapping card) · UPD 035; C5
 - 2026-12-08 · owner Account: all vehicles' next services in one card with booked state, first-service row, account/app groups, direct emergency form, softer payment wording · UPD 155, UX 13; C2, C3, C4, C14
 - 2026-12-08 · owner Account upcoming services made compact (one line per vehicle, three shown) · UPD 148, UPD 070; C2, C3, C7
+- 2026-12-08 · owner Account upcoming services as dials with a detail pop-up · UPD 094, UPD 130, UPD 155; C1, C2, C3
+- 2026-12-08 · owner Account service pop-up: status and due first, last-visit facts, one action · UPD 099, UPD 148; C2, C4, C10, C13

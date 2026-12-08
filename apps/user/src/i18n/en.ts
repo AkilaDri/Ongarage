@@ -238,6 +238,12 @@ const EN_BASE: Record<string, string> = {
   '⚠️ නව වෙලාවක්': '⚠️ New time',
   '✓ වෙන් කළා': '✓ Booked',
   'අඩුවෙන් පෙන්වන්න ⌃': 'Show fewer ⌃',
+  'අවසන් සේවාව': 'Last service',
+  'වෙන්කිරීම බලන්න ›': 'See the booking ›',
+  'සේවාව අදයි': 'Service is due today',
+  'අවසන් වරට': 'Last time',
+  'දැනට යෙදුමෙන් වෙන් කළ නොහැක': 'Cannot be booked in the app now',
+  'වෙනත් ගරාජයක් තෝරන්න': 'Choose another garage',
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */
