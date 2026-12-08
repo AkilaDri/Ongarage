@@ -184,7 +184,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <View style={styles.flex1}>
                 <Text style={styles.menuLabel}>ඊළඟ සේවාව</Text>
                 <Text style={styles.recordsSub}>
-                  {[nextService.service.nextServiceAt ? formatDate(nextService.service.nextServiceAt) : '', nextService.service.nextServiceKm ? `${nextService.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ')}{'\n'}{'අවසන්\u00a0සේවාව: '}{SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label} ({nextService.service.mileageKm.toLocaleString('en-US')} km)
+                  {[nextService.service.nextServiceAt ? formatDate(nextService.service.nextServiceAt) : '', nextService.service.nextServiceKm ? `${nextService.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ')}{'\n'}{'අවසන්\u00a0සේවාව: '}{SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label} ({nextService.service.mileageKm.toLocaleString('en-US')}{'\u00a0km)'}
                 </Text>
               </View>
               <View style={[styles.nextChip, nextService.reminder.state === 'ok' ? styles.nextChipOk : nextService.reminder.state === 'soon' ? styles.nextChipSoon : styles.nextChipLate]}>
