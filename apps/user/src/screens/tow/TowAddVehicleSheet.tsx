@@ -94,15 +94,9 @@ export const TowAddVehicleSheet: React.FC<{
                   const on = t.id === type;
                   return (
                     <Pressable key={t.id} style={styles.item} onPress={() => pickType(t.id)} accessibilityLabel={`Vehicle type ${t.label}`}>
-                      <View style={[styles.tile, on && styles.tileOn]}>
-                        <VehicleIcon3D type={t.id} size={52} />
-                        {on && (
-                          <View style={styles.tick}>
-                            <Text style={styles.tickText}>✓</Text>
-                          </View>
-                        )}
-                      </View>
+                      <VehicleIcon3D type={t.id} size={104} />
                       <Text style={[styles.itemLabel, on && styles.itemLabelOn]} numberOfLines={1}>{t.label}</Text>
+                      <View style={[styles.mark, on && styles.markOn]} />
                     </Pressable>
                   );
                 })}
@@ -154,12 +148,10 @@ const styles = themedStyles(() =>
     summary: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#1d367f', paddingHorizontal: 18, marginTop: 10 },
     body: { padding: 18, gap: 12, paddingBottom: 12 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
-    item: { width: '33.33%', alignItems: 'center', gap: 6 },
-    tile: { width: 84, height: 80, borderRadius: 10, backgroundColor: 'rgba(143, 155, 176, 0.2)', borderWidth: 2, borderColor: 'transparent', justifyContent: 'center', alignItems: 'center' },
-    tileOn: { borderColor: '#1a73e8', borderWidth: 3, backgroundColor: 'rgba(26, 115, 232, 0.16)' },
-    tick: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#1a73e8', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
-    tickText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
-    itemLabel: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
+    item: { width: '33.33%', alignItems: 'center', gap: 2 },
+    mark: { width: 28, height: 3, borderRadius: 2 },
+    markOn: { backgroundColor: '#1a73e8' },
+    itemLabel: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
     itemLabelOn: { color: '#1a73e8' },
     card: { padding: 16, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1(), gap: 10 },
     label: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },

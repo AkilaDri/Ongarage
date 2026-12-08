@@ -129,7 +129,7 @@ export const Sheet: React.FC<{
               {headerRight}
             </View>
           )}
-          {!hero && !fullScreen && !title && !subtitle && (
+          {!hero && !fullScreen && !title && !subtitle && !noClose && (
             <Pressable style={[styles.closeBtn, { position: 'absolute', top: 8, right: 14, zIndex: 2 }]} onPress={onClose} hitSlop={8} accessibilityLabel="Close sheet">
               <Text style={styles.closeText}>✕</Text>
             </Pressable>

@@ -576,3 +576,20 @@ Entry format:
 - 2026-12-08 · owner part check: four ticks and vehicle numbers replaced by photo comparison + count/part no, two buttons; cancel on order card · UPD 155, UPD 135, UX 11, UX 92; C2, C3, C6, C9
 - 2026-12-08 · Owner OnMart card, PickMe Flash and bank transfer boxes: two-stop route with copy buttons, chunked code, optional field behind a link, step label says it is the owner's turn · C1, C2, C3, C4, C7, UPD 117, UPD 035
 - 2026-12-08 · Owner Home order notice (and must-buy warning once ordered): state as headline, part and shop below, progress bar, one hint, action pill only on the owner's turn · UPD 099, UX 11, UX 13, C4, C11
+- 2026-12-08 · Vehicle type pictures: owner's side photos replace the drawn icons; larger where there is room; white backing on the selected navy chip · C7, UPD 140, UPD 067
+- 2026-12-08 · Vehicle photos without tiles, discs, rings or pills (add-vehicle, Account, vehicle picker, tow add-vehicle), larger; chosen one named in blue with a bar; service ring became a bar under the car · C2, C7, UPD 067, UPD 035
+- 2026-12-08 · Account selected vehicle: Animation Lab 'Garage › Scan & appear' bay for all types, name and plate to its right; still frame when reduce-motion is on · C4, UX 13, UPD 140
+- 2026-12-08 · Vehicle switch arrival moved to a full-screen dimmed overlay, skippable by touch; new vehicle fades into its place after · UPD 067, UX 14, C4
+- 2026-12-08 | owner Bids, bid cards | C7, C13, UPD 092 (white space): smaller garage name (13.5), larger photo, wider spacing between every block and card (owner request)
+- 2026-12-08 | owner Account, my vehicles | UPD 148, UX 11, C1, C3: vehicle strip removed (duplicate of the chosen vehicle); a switch button opens a sheet of all vehicles (option A)
+- 2026-12-08 | owner Account, switch vehicle | C3, C5, UX 13, UPD 134: list unfolds under the chosen car (no pop-up), scrolls, folds on pick; new car drives in from the right in the card, then name and plate
+- 2026-12-08 | owner Account, switch vehicle list | C5, UPD 035: sideways strip like the upcoming-services row instead of a vertical list
+- 2026-12-08 | owner Account, switch button | UPD 091, C2: filled pill made a quiet grey link; advised against a prominent delete (UPD 069, 033)
+- 2026-12-08 | owner Account, vehicle details | UPD 127, 069, 033, C5: lab HUD scan pop-up; actions arrive after the details, remove last, plain red text, confirmation kept
+- 2026-12-08 | owner Account, vehicle details | C5, UPD 035: standard bottom sheet (no close button, swipe down) with the lab's leader-lines drawing
+- 2026-12-08 | owner service reminder pop-up | UPD 091, 087, C15: lab alert-pulse (rings, count, pill, state border) only for real due states; pulsing rests after a few seconds
+- 2026-12-08 | owner service reminder pop-up | C1, C3, UPD 035: swipe sideways between vehicles with position dots; close button removed like vehicle details (swipe down)
+- 2026-12-08 | owner service reminder swipe | UPD 113, C4, C5: frame stays; next vehicle drives in (shared DrivingVehicle), then the frame takes its due colour
+- 2026-12-08 | owner service reminder header | C2, C5, UPD 152: name and plate under the vehicle (as on Account), title row removed, position dots inside the frame
+- 2026-12-08 | owner service reminder size | UPD 035, C5: same rows and line counts for every vehicle so the pop-up never resizes on swipe
+- 2026-12-08 | owner Account, switch strip | C2, UPD 148: photos removed, name and plate only; the drive-in shows the chosen one

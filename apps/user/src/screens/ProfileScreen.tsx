@@ -1,4 +1,6 @@
-import { LkPlate, VehicleIcon3D, pageHeaderBlue } from '@ongarage/shared';
+import { VehicleDetailsDiagram } from '../components/VehicleDetailsDiagram';
+import { VehicleArrival } from '../components/VehicleArrival';
+import { LkPlate, pageHeaderBlue } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { PAGE_TITLE_H } from '../constants/layout';
 import React, { useRef, useState } from 'react';
@@ -68,6 +70,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const [showRemoved, setShowRemoved] = useState(false);
   const [handingOver, setHandingOver] = useState<typeof vehicle | null>(null);
   const [claiming, setClaiming] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const page = useRef<ScrollView>(null);
+  // Where the vehicle card stands on the page, to bring it up when its list opens.
+  const bodyY = useRef(0);
+  const cardY = useRef(0);
+  const toggleSwitch = () => {
+    if (!switching) page.current?.scrollTo({ y: bodyY.current + cardY.current - 8, animated: true });
+    setSwitching(!switching);
+  };
+  const switchTo = (id: string) => {
+    setSwitching(false);
+    onVehicleChange(id);
+  };
   const vehicle = findVehicle(activeVehicle);
   const [sheet, setSheet] = useState<SheetId>(null);
   // Garages saved with the heart: a row here opens them as a list (the same row appears on Home).
@@ -125,6 +140,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   return (
     <View style={styles.container}>
       <ScrollView
+        ref={page}
         style={styles.flex1}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -160,7 +176,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             <Text style={styles.whoChevron}>›</Text>
           </Pressable>
         </View>
-        <View style={styles.body}>
+        <View style={styles.body} onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }}>
         {/* Money owed comes first, with who it is owed to and where to settle it */}
         {standing.owed > 0 && (
           <View style={[styles.gCard, styles.owed]} accessibilityLabel="Balance owed">
@@ -174,8 +190,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
 
         <ServiceDueCard onViewBooking={() => onViewBooking?.()} onFindGarage={(id) => { onVehicleChange(id); onBookFirst?.(); }} />
 
-        {/* My vehicles: one card, the vehicles as chips, then the chosen one in full */}
-        <View style={styles.gCard}>
+        {/* My vehicles: one card with the chosen vehicle and its records */}
+        <View style={styles.gCard} onLayout={(e) => { cardY.current = e.nativeEvent.layout.y; }}>
           <View style={styles.gHead}>
             <Text style={styles.gHeadingInline}>මගේ වාහන</Text>
             <Pressable style={styles.addVehicleChip} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
@@ -186,28 +202,28 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <Text style={styles.addVehicleText}>වාහනයක්</Text>
             </Pressable>
           </View>
-          <ScrollView key={vehicle.id} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vehicleChips}>
-            {[vehicle, ...vehicles.filter((v) => v.id !== vehicle.id)].map((v) => {
-              const active = v.id === vehicle.id;
-              return (
-                <Pressable key={v.id} style={[styles.vehicleChip, active && styles.vehicleChipOn]} onPress={() => onVehicleChange(v.id)} accessibilityLabel={`Vehicle ${v.name}`}>
-                  <VehicleIcon3D type={v.type} size={24} />
-                  <Text style={[styles.vehicleChipText, active && styles.vehicleChipTextOn]} numberOfLines={1}>
-                    {v.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-          <View style={styles.vehicleTitle}>
-            <View style={styles.vehicleEmojiTile}>
-              <VehicleIcon3D type={vehicle.type} size={36} />
-            </View>
-            <View style={styles.flex1}>
+          {/* The chosen vehicle only; the others unfold under it when the owner asks to switch, and fold away once one is picked. */}
+          <VehicleArrival vehicleId={vehicle.id} type={vehicle.type} onPressVehicle={vehicles.length > 1 ? toggleSwitch : undefined}>
+            <View style={styles.vehicleInfo}>
               <Text style={styles.vehicleName} numberOfLines={2}>{vehicle.name}</Text>
               <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
+              {vehicles.length > 1 && (
+                <Pressable style={({ pressed }) => [styles.switchBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={10} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="Switch vehicle">
+                  <Text style={styles.switchText}>{switching ? 'වසන්න ▴' : '⇄ මාරු කරන්න'}</Text>
+                </Pressable>
+              )}
             </View>
-          </View>
+          </VehicleArrival>
+          {switching && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickList} contentContainerStyle={styles.pickListRow} accessibilityLabel="Other vehicles">
+              {vehicles.filter((v) => v.id !== vehicle.id).map((v) => (
+                <Pressable key={v.id} style={({ pressed }) => [styles.pickItem, pressed && styles.pickItemPressed]} onPress={() => switchTo(v.id)} accessibilityRole="button" accessibilityLabel={`Vehicle ${v.name}`}>
+                  <Text style={styles.pickName} numberOfLines={1}>{v.name}</Text>
+                  <LkPlate plate={v.registrationNo || v.plate} small />
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
           {/* A vehicle with no service on record yet and nothing booked: the way to arrange the first one */}
           {!nextService && !serviceBooking && (
             <Pressable style={({ pressed }) => [styles.recordsRow, pressed && styles.pressed]} onPress={onBookFirst} accessibilityRole="button" accessibilityLabel="Book the first service">
@@ -300,29 +316,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
       <Sheet visible={sheet === 'pay'} title="ගෙවීම් වාර්තාව" onClose={() => setSheet(null)}>
         <PayReliabilityCard />
       </Sheet>
-      <Sheet visible={sheet === 'vehicle'} title="වාහන විස්තර" subtitle={`${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}`} onClose={() => setSheet(null)}>
-        <View>
-          {VEHICLE_DETAIL_FIELDS.map((f) => {
-            const value = (vehicle[f.id] ?? '').toString().trim();
-            return (
-              <View key={f.id} style={styles.infoRow}>
-                <Text style={styles.infoLabel}>{f.label.split(' (')[0]}</Text>
-                <Text style={value ? styles.infoValue : styles.infoLabel}>{value || '—'}</Text>
-              </View>
-            );
-          })}
-        </View>
-        <Pressable style={styles.editDetails} onPress={() => { setSheet(null); setDetailsFor(vehicle); }} accessibilityRole="button" accessibilityLabel="Edit vehicle details">
-          <Text style={styles.editDetailsText}>✎ වාහන තොරතුරු සංස්කරණය</Text>
-        </Pressable>
-        <View>
-          <Pressable style={styles.removeLink} onPress={() => { setSheet(null); setHandingOver(vehicle); }} accessibilityLabel="Hand over this vehicle's history">
-            <Text style={styles.removeLinkText}>විකුණා ඇත — ඉතිහාසය භාර දෙන්න</Text>
-          </Pressable>
-          <Pressable style={styles.removeLink} onPress={() => { setSheet(null); setRemoving(vehicle); }} accessibilityLabel="Remove this vehicle">
-            <Text style={styles.removeLinkText}>වාහනය ඉවත් කරන්න</Text>
-          </Pressable>
-        </View>
+      <Sheet visible={sheet === 'vehicle'} title="වාහන විස්තර" subtitle={`${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}`} noClose onClose={() => setSheet(null)}>
+        <VehicleDetailsDiagram
+          type={vehicle.type}
+          rows={VEHICLE_DETAIL_FIELDS.map((f) => ({ label: f.label.split(' (')[0], value: (vehicle[f.id] ?? '').toString().trim() || '—' }))}
+          actions={[
+            { label: '✎ වාහන තොරතුරු සංස්කරණය', a11y: 'Edit vehicle details', tone: 'main', onPress: () => { setSheet(null); setDetailsFor(vehicle); } },
+            { label: 'විකුණා ඇත — ඉතිහාසය භාර දෙන්න', a11y: "Hand over this vehicle's history", onPress: () => { setSheet(null); setHandingOver(vehicle); } },
+            { label: 'වාහනය ඉවත් කරන්න', a11y: 'Remove this vehicle', tone: 'danger', onPress: () => { setSheet(null); setRemoving(vehicle); } },
+          ]}
+        />
       </Sheet>
       <Sheet visible={!!contact} title="හදිසි සම්බන්ධතාව" subtitle="SOS හිදී අමතන්න සහ තැන යවන්න" onClose={() => setContact(null)} footer={<ActionButton label="සුරකින්න" variant="primary" onPress={saveContact} />}>
         {contact && (
@@ -411,19 +414,20 @@ const styles = themedStyles(() =>
     recordsSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     recordsCount: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.34)' : '#bfdbfe' },
     recordsCountText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    editDetails: { height: 48, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: outline() },
     removeLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', marginBottom: 6 },
     removeLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    editDetailsText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14 },
     contactLine: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: 'rgba(219, 234, 254, 0.9)' },
-    vehicleChips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-    vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 44, borderRadius: 22, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    vehicleChipOn: { backgroundColor: '#1e3a8a', borderColor: '#1e3a8a' },
-    vehicleChipEmoji: { fontSize: 16 },
-    vehicleChipPlus: { fontSize: 16, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    vehicleChipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, maxWidth: 140 },
-    vehicleChipTextOn: { color: '#ffffff' },
+    vehicleInfo: { flex: 1, gap: 8, alignItems: 'flex-start' },
+    // A quiet link: the vehicle is the thing to look at.
+    switchBtn: { minHeight: 32, justifyContent: 'center' },
+    switchText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
+    // Side by side like the upcoming services above; the cut-off one at the edge says there are more.
+    pickList: { marginBottom: 12 },
+    pickListRow: { gap: 8, paddingHorizontal: 12 },
+    pickItem: { minWidth: 104, alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 16, backgroundColor: Colors.subtleFill },
+    pickItemPressed: { opacity: 0.6 },
+    pickName: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     menuRowLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     container: { flex: 1, backgroundColor: pageBg() },
@@ -462,9 +466,6 @@ const styles = themedStyles(() =>
     vehicleName: { fontSize: 20, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     plate: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.bgDark },
     plateText: { fontSize: 11.5, fontWeight: '800', color: Colors.primary, letterSpacing: 0.5 },
-    infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
-    infoLabel: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    infoValue: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, maxWidth: '60%', textAlign: 'right' },
     vehicleRow: { gap: 12, paddingRight: 8 },
     vehicleItem: { width: 66, alignItems: 'center', gap: 5 },
     thumbRing: { width: 58, height: 58, borderRadius: 29, borderWidth: 2, borderColor: Colors.borderColor, padding: 2 },
@@ -481,8 +482,6 @@ const styles = themedStyles(() =>
     vehicleColumnThumb: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4' },
     vehicleColumnThumbActive: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     vehicleColumnEmoji: { fontSize: 24 },
-    vehicleTitle: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 6 },
-    vehicleEmojiTile: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     vehicleEmoji: { fontSize: 26 },
     vehicleAddButton: { alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 10 },
     vehicleAddIcon: { width: 44, height: 44, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },

@@ -14,7 +14,7 @@ export const HEADER_BAND_H = 100;
 // The top bar keeps its emoji as they are (the line-icon patch skips a Text marked this way).
 const KEEP_EMOJI = { keepEmoji: true } as object;
 const eveningShadow = { textShadowColor: 'rgba(20, 10, 40, 0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 };
-const POPOVER_WIDTH = 264;
+const POPOVER_WIDTH = 312;
 const EDGE_GAP = 12;
 
 interface VehiclePickerProps {
@@ -93,7 +93,7 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
       accessibilityLabel="Show every vehicle"
       accessibilityState={{ checked: allOn }}
     >
-      <View style={[styles.iconTile, allOn && styles.iconTileActive]}>
+      <View style={styles.iconSlot}>
         <Text style={{ fontSize: 20 }}>🚗</Text>
       </View>
       <View style={styles.rowText}>
@@ -163,9 +163,7 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
                     close();
                   }}
                 >
-                  <View style={[styles.iconTile, active && styles.iconTileActive]}>
-                    <VehicleIcon3D type={vehicle.type} size={18} />
-                  </View>
+                  <VehicleIcon3D type={vehicle.type} size={64} />
                   <View style={styles.rowText}>
                     <Text style={[styles.name, active && styles.nameActive]} numberOfLines={1}>{vehicle.name}</Text>
                     <Text style={styles.plate} numberOfLines={1}>{vehicle.plate}</Text>
@@ -190,7 +188,7 @@ export const VehiclePicker: React.FC<VehiclePickerProps> = ({ visible, activeVeh
               }}
               accessibilityLabel="Add a new vehicle"
             >
-              <View style={styles.iconTile}>
+              <View style={styles.iconSlot}>
                 <Text style={{ fontSize: 22, color: Colors.primary }}>＋</Text>
               </View>
               <View style={styles.rowText}>
@@ -390,24 +388,13 @@ const styles = themedStyles(() => StyleSheet.create({
     marginBottom: 1,
   },
   // Heights that end part-way down a row, so it is plain that the list goes on.
-  list: { maxHeight: 214 },
-  listWithAll: { maxHeight: 242 },
+  list: { maxHeight: 360 },
+  listWithAll: { maxHeight: 388 },
   listContent: { paddingBottom: 2 },
   rowActive: { backgroundColor: 'rgba(56, 189, 248, 0.1)', borderColor: 'rgba(56, 189, 248, 0.35)' },
   rowPressed: { backgroundColor: Colors.bgCardHover },
-  iconTile: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    overflow: 'hidden',
-    backgroundColor: Colors.bgDark,
-    borderWidth: 1,
-    borderColor: Colors.borderColor,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconTileActive: { borderWidth: 1.5, borderColor: Colors.primary },
-  iconText: { fontSize: 15 },
+  iconSlot: { width: 64, height: 48, alignItems: 'center', justifyContent: 'center' },
+  iconText: { fontSize: 20 },
   rowText: { flex: 1 },
   name: { fontSize: 12.5, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   nameActive: { color: Colors.textMain },

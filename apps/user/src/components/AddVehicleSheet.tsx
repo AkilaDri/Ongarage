@@ -129,7 +129,7 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
             <View style={styles.preview}>
               <Animated.View style={[styles.previewIcon, { transform: [{ scale: iconPop }] }]}>
-                <VehicleIcon3D type={typeInfo.id} size={50} />
+                <VehicleIcon3D type={typeInfo.id} size={120} />
               </Animated.View>
               <View style={styles.flex1}>
                 <Text style={styles.previewName} numberOfLines={1}>
@@ -146,12 +146,11 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
                 const active = t.id === type;
                 return (
                   <Pressable key={t.id} style={styles.typeItem} onPress={() => pickType(t.id)}>
-                    <View style={[styles.typeTile, active && styles.typeTileActive]}>
-                      <VehicleIcon3D type={t.id} size={40} />
-                    </View>
+                    <VehicleIcon3D type={t.id} size={104} />
                     <Text style={[styles.typeLabel, active && { color: Colors.primary }]} numberOfLines={1}>
                       {t.label}
                     </Text>
+                    <View style={[styles.typeMark, active && styles.typeMarkOn]} />
                   </Pressable>
                 );
               })}
@@ -234,7 +233,7 @@ const styles = themedStyles(() =>
     closeText: { fontSize: 12, color: Colors.textMain },
     body: { paddingHorizontal: 6, paddingVertical: 18, gap: 10 },
     preview: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), marginBottom: 4 },
-    previewIcon: { width: 72, height: 72, borderRadius: 12, ...glassStyle(), justifyContent: 'center', alignItems: 'center' },
+    previewIcon: { alignItems: 'center', justifyContent: 'center' },
     previewEmoji: { fontSize: 38 },
     previewName: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.primary },
     sub: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
@@ -250,12 +249,13 @@ const styles = themedStyles(() =>
     },
     plateText: { fontSize: 12, fontWeight: '800', color: Colors.primary, letterSpacing: 1 },
     label: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.4, marginTop: 6 },
-    types: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    typeItem: { width: 64, alignItems: 'center', gap: 5 },
-    typeTile: { width: 56, height: 56, borderRadius: 17, ...glassStyle(), justifyContent: 'center', alignItems: 'center' },
-    typeTileActive: { backgroundColor: 'rgba(56, 189, 248, 0.2)', borderColor: Colors.primary, shadowColor: Colors.primary, shadowOpacity: 0.5 },
+    types: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+    typeItem: { width: '33.33%', alignItems: 'center', gap: 2 },
+    // The photo stands on its own; the chosen type is named in blue with a bar under it.
+    typeMark: { width: 28, height: 3, borderRadius: 2 },
+    typeMarkOn: { backgroundColor: Colors.primary },
     typeEmoji: { fontSize: 26 },
-    typeLabel: { fontSize: 10, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    typeLabel: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     input: {
       height: 46,
       paddingHorizontal: 14,
