@@ -1,4 +1,4 @@
-import { TransferStep, awaitsTransfer } from './TransferStep';
+import { TransferStep, awaitsOwner, preparingText, riderText } from './TransferStep';
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, countdown, directionsUrl, FONTS, getThemeMode, martShop, money, PurchaseCode, themedStyles } from '@ongarage/shared';
@@ -109,7 +109,8 @@ export const OrderDetailView: React.FC<{
         </View>
       )}
 
-      {awaitsTransfer(p) && <TransferStep purchase={p} />}
+      {p.stage === 'reserved' && delivery && <Text style={requestStyles.muted}>{preparingText(p)}</Text>}
+      {awaitsOwner(p) && <TransferStep purchase={p} />}
 
       {showCode && (
         <View style={styles.card}>
@@ -121,11 +122,13 @@ export const OrderDetailView: React.FC<{
       {p.stage === 'dispatched' && p.delivery && (
         <View style={styles.card}>
           <Text style={requestStyles.facts}>
-            🛵 {p.delivery.rider.name} · {p.delivery.courier ?? 'වෙළඳසැලේ රියදුරු'} · මිනි. {Math.max(0, Math.round((p.delivery.etaAt - now) / 60000))}කින්
+            🛵 {riderText(p, now)}
           </Text>
-          <Pressable style={requestStyles.action} onPress={() => Linking.openURL(`tel:${p.delivery!.rider.phone}`)} accessibilityRole="button" accessibilityLabel="Call the rider">
-            <Text style={requestStyles.actionText}>📞 රියදුරු අමතන්න</Text>
+          {!!p.delivery.rider.phone && (
+            <Pressable style={requestStyles.action} onPress={() => Linking.openURL(`tel:${p.delivery!.rider.phone}`)} accessibilityRole="button" accessibilityLabel="Call the rider">
+              <Text style={requestStyles.actionText}>📞 රියදුරු අමතන්න</Text>
           </Pressable>
+          )}
         </View>
       )}
 

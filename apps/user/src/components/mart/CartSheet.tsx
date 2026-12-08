@@ -41,6 +41,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
       atGarage: !!one && !!workshops[one.bookingId]?.progress.stays,
       delivery: lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean),
       priced: lines.every((l) => !!offers.find((o) => o.id === l.offerId)?.total),
+      km: offers.find((o) => o.id === lines[0]?.offerId)?.shop.distanceKm ?? 0,
       here: user.address,
     };
   };

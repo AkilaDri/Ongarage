@@ -26,7 +26,7 @@ export const ReserveSheet: React.FC<{ offer: ShopOffer | null; brief: PartBrief 
 
   if (!shown || !brief) return null;
   const o = shown;
-  const ctx = { garage: jobRef?.garage.name, atGarage: !!jobRef && !!workshops[jobRef.bookingId]?.progress.stays, delivery: o.delivery, priced: !!o.unitPrice, here: user.address };
+  const ctx = { garage: jobRef?.garage.name, atGarage: !!jobRef && !!workshops[jobRef.bookingId]?.progress.stays, delivery: o.delivery, km: o.shop.distanceKm, priced: !!o.unitPrice, here: user.address };
   const choice = resolveGet(get, ctx);
   const total = o.total + choice.fee;
 

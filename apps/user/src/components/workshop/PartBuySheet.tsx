@@ -1,5 +1,5 @@
 import { PartDestination, resolveGet, type GetChoice } from '../mart/PartDestination';
-import { TransferStep, awaitsTransfer } from '../mart/TransferStep';
+import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer } from '@ongarage/shared';
@@ -58,7 +58,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const offers = s.enquiryId && s.state === 'offers' ? offersFor(s.enquiryId).filter((o) => o.available).sort((a, b) => (a.total || Infinity) - (b.total || Infinity)) : [];
   const picked = offers.find((o) => o.id === offerId);
   const stays = !!w.progress.stays;
-  const ctx = { garage: w.garageName, delivery: picked?.delivery, atGarage: stays, priced: !!picked?.total, here: user.address };
+  const ctx = { garage: w.garageName, delivery: picked?.delivery, km: picked?.shop.distanceKm ?? 0, atGarage: stays, priced: !!picked?.total, here: user.address };
   const choice = resolveGet(get, ctx);
   const total = picked ? picked.total + choice.fee : 0;
   const sameKind = (o: ShopOffer) => !s.line.partType || s.line.partType === 'GarageChoice' || o.partType === s.line.partType;
@@ -215,12 +215,12 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
             {purchase.delivery ? (
               <>
                 <Text style={styles.text}>
-                  {purchase.stage === 'arrived' ? (purchase.delivery.paidAt ? '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර භාර ගන්න.' : '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර ගෙවන්න.') : purchase.stage === 'dispatched' ? `🛵 ${purchase.delivery.toGarage ?? purchase.delivery.toPlace ?? 'ඔබ'} වෙත එමින්` : awaitsTransfer(purchase) ? `⏳ ${purchase.delivery.toGarage ?? purchase.delivery.toPlace ?? 'ඔබ'} වෙත එවීමට මුදල් බලාපොරොත්තුවෙන්` : '⏳ වෙළඳසැල ඇසුරුම් කරමින්'}
+                  {purchase.stage === 'arrived' ? (purchase.delivery.paidAt ? '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර භාර ගන්න.' : '🚪 රියදුරු පැමිණ ඇත. පරීක්ෂා කර ගෙවන්න.') : purchase.stage === 'dispatched' ? `🛵 ${purchase.delivery.toGarage ?? purchase.delivery.toPlace ?? 'ඔබ'} වෙත එමින් · ${riderText(purchase, Date.now())}` : preparingText(purchase)}
                 </Text>
-                {awaitsTransfer(purchase) && <TransferStep purchase={purchase} />}
+                {awaitsOwner(purchase) && <TransferStep purchase={purchase} />}
                 <Text style={styles.sub}>{purchase.delivery.toGarage ? '' : `ලැබුණු පසු ${w.garageName} වෙත භාර දෙන්න.`}
                 </Text>
-                {purchase.stage !== 'reserved' && (
+                {purchase.stage !== 'reserved' && !!purchase.delivery.rider.phone && (
                   <Pressable style={styles.linkRow} onPress={() => Linking.openURL(`tel:${purchase.delivery!.rider.phone}`)} accessibilityRole="button" accessibilityLabel="Call the rider">
                     <Text style={styles.link}>📞 {purchase.delivery.rider.name} අමතන්න</Text>
                   </Pressable>

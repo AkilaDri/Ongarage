@@ -1,4 +1,4 @@
-import { TransferStep, awaitsTransfer } from './TransferStep';
+import { TransferStep, awaitsOwner, preparingText, riderText } from './TransferStep';
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -109,7 +109,7 @@ export const OrderPickupCard: React.FC<{
           </View>
         )}
 
-        {parts.some(awaitsTransfer) && <TransferStep purchase={parts.find(awaitsTransfer)!} />}
+        {parts.some(awaitsOwner) && <TransferStep purchase={parts.find(awaitsOwner)!} />}
 
         <View style={styles.box}>
           {parts.map((p) => (
@@ -167,13 +167,14 @@ export const OrderPickupCard: React.FC<{
         {delivery && first.delivery && (
           <View style={styles.rider}>
             <Text style={[requestStyles.muted, requestStyles.flex1]}>
-              🛵 {first.delivery.rider.name}
-              {first.stage === 'dispatched' ? ` · මිනි. ${Math.max(0, Math.round((first.delivery.etaAt - now) / 60000))}කින්` : ''}
+              🛵 {first.stage === 'reserved' ? preparingText(first) : riderText(first, now)}
               {first.delivery.fee ? ` · බෙදාහැරීම ${money(first.delivery.fee)}` : ''}
             </Text>
+            {!!first.delivery.rider.phone && first.stage !== 'reserved' && (
             <Pressable style={styles.call} onPress={() => Linking.openURL(`tel:${first.delivery!.rider.phone}`)} accessibilityRole="button" accessibilityLabel="Call the rider">
               <Text style={requestStyles.link}>📞 අමතන්න</Text>
             </Pressable>
+            )}
           </View>
         )}
 
