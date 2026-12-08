@@ -1,5 +1,5 @@
 import { NoReplyOptions } from '../mart/NoReplyOptions';
-import { PartDestination, resolveGet, type GetChoice } from '../mart/PartDestination';
+import { PartCheckout } from '../mart/PartCheckout';
 import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -28,7 +28,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const statusesOf = useJobPartStatuses();
   const [shown, setShown] = useState<{ w: OwnerWorkshop; lineId: string } | null>(null);
   const [offerId, setOfferId] = useState<string | null>(null);
-  const [get, setGet] = useState<GetChoice>({});
+  const [buying, setBuying] = useState(false);
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
   const [rows, setRows] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -41,7 +41,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   }, [workshop, lineId]);
   useEffect(() => {
     setOfferId(null);
-    setGet({});
+    setBuying(false);
     setInspect(null);
     setRows(false);
     setMapOpen(false);
@@ -58,21 +58,10 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   const purchase = purchases.find((p) => p.purchase.jobRef?.bookingId === w.id && p.purchase.jobRef.lineId === s.line.id && !['rejected', 'released', 'returned'].includes(p.stage));
   const offers = s.enquiryId && s.state === 'offers' ? offersFor(s.enquiryId).filter((o) => o.available).sort((a, b) => (a.total || Infinity) - (b.total || Infinity)) : [];
   const picked = offers.find((o) => o.id === offerId);
-  const stays = !!w.progress.stays;
-  const ctx = { garage: w.garageName, delivery: picked?.delivery, km: picked?.shop.distanceKm ?? 0, atGarage: stays, priced: !!picked?.total, here: user.address };
-  const choice = resolveGet(get, ctx);
-  const total = picked ? picked.total + choice.fee : 0;
   const sameKind = (o: ShopOffer) => !s.line.partType || s.line.partType === 'GarageChoice' || o.partType === s.line.partType;
 
   const cheapest = offers.length > 1 && offers[0].total ? offers[0].id : undefined;
   const recommends = (o: ShopOffer) => !!request?.jobRef?.recommendedShopIds.includes(o.shop.id);
-
-  // Asked inside the chosen shop's card, next to the choice it belongs to.
-  const howToGet = !!picked && (
-    <View style={[styles.ways, !rows && styles.waysInCard]}>
-      <PartDestination {...ctx} value={get} onChange={setGet} />
-    </View>
-  );
 
   // The offer card of OnMart's Received, with "choose" where OnMart adds to the cart: a job's part is reserved at once.
   const offerCard = (o: ShopOffer) => {
@@ -137,7 +126,6 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
             <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>{on ? '✓ තෝරා ඇත' : 'තෝරන්න'}</Text>
           </Pressable>
         </View>
-        {on && howToGet}
       </View>
     );
   };
@@ -157,10 +145,10 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
   else if (s.state === 'offers')
     footer = (
       <FlowButton
-        label={!picked ? 'වෙළඳසැලක් තෝරන්න' : 'වෙන් කරන්න'}
-        detail={picked?.total ? money(total) : undefined}
+        label={!picked ? 'වෙළඳසැලක් තෝරන්න' : 'මේ කොටස ගන්න ›'}
+        detail={picked?.total ? money(picked.total) : undefined}
         disabled={!picked}
-        onPress={() => picked && reserve(picked.id, choice.fulfilment, undefined, choice.plan)}
+        onPress={() => setBuying(true)}
       />
     );
   else if (s.state === 'reserved' && purchase && s.toCheck) footer = <FlowButton label="කොටස පරීක්ෂා කර මිලදී ගන්න" icon="🔍" variant="success" onPress={() => setInspect(purchase)} />;
@@ -170,7 +158,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
 
   return (
     <>
-      <Sheet visible={visible && !inspect} title={`${s.line.name} × ${s.line.qty}`} subtitle={`${w.garageName}${brief?.vehicle ? ` · ${brief.vehicle.plate}` : ''}`} onClose={onClose} footer={footer}>
+      <Sheet visible={visible && !inspect && !buying} title={`${s.line.name} × ${s.line.qty}`} subtitle={`${w.garageName}${brief?.vehicle ? ` · ${brief.vehicle.plate}` : ''}`} onClose={onClose} footer={footer}>
         {s.state === 'toAsk' && <Text style={styles.text}>මෙම කොටසට තවම ඉල්ලීමක් නැත.</Text>}
         {s.state === 'waiting' && (
           <>
@@ -204,7 +192,6 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
                   />
                 ))
               : offers.map(offerCard)}
-            {rows && !!picked && howToGet}
             <Text style={styles.sub}>{'මිලදී ගත් පසු දින 7ක් ඇතුළත ආපසු දිය\u00a0හැක.'}</Text>
           </>
         )}
@@ -300,6 +287,21 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           </View>
         </Modal>
       )}
+      {!!picked && (
+        <PartCheckout
+          visible={visible && buying}
+          shopName={picked.shop.name}
+          items={[{ name: s.line.name, qty: picked.qty, price: picked.total, warrantyMonths: picked.warrantyMonths }]}
+          context={{ garage: w.garageName, delivery: picked.delivery, km: picked.shop.distanceKm, atGarage: !!w.progress.stays, priced: !!picked.total }}
+          neededBy={s.line.neededBy}
+          onClose={() => setBuying(false)}
+          onConfirm={(c) => {
+            setBuying(false);
+            reserve(picked.id, c.fulfilment, undefined, c.plan);
+            onClose();
+          }}
+        />
+      )}
       <CounterSheet item={inspect} onClose={() => setInspect(null)} />
     </>
   );
@@ -309,8 +311,6 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     confirm: { gap: 8 },
     listHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    ways: { gap: 8 },
-    waysInCard: { paddingHorizontal: 10, paddingBottom: 10 },
     mapWrap: { flex: 1 },
     head: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

@@ -70,6 +70,7 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.clickLabel('Open the cart');
   await t.wait(900);
   await t.clickLabel('Confirm the order at Galle Auto Parts');
+  await t.clickText('වෙන් කරන්න');
   await t.wait(1500);
   t.check('the order lists the purchase code', (await t.labels('Close code')).length > 0);
   // Back out of the shop's chat, then close the pop-up.
@@ -85,11 +86,7 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
 
   // At the counter: inspect, then buy
   await t.clickText('කොටස පරීක්ෂා කරන්න');
-  await t.clickText('කොටස නිවැරදි වර්ගයයි');
-  await t.clickText('කොටස හොඳ තත්ත්වයේ ඇත');
-  await t.clickText('ප්‍රමාණය නිවැරදියි');
-  await t.clickText('මිල සහ වගකීම');
-  await t.clickText('මිලදී ගන්න ·');
+  await t.clickLabel('The part is right');
   t.check('bought: warranty card and invoice', (await t.has('වගකීම')) && (await t.has('බිල්පත INV-')));
   await t.clickLabel('Rate 5 stars');
   t.check('a verified purchase can be rated', await t.has('ඔබගේ ශ්‍රේණිය'));

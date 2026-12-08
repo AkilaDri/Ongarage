@@ -97,6 +97,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
             onDetails={setOpen}
             onInspect={setInspect}
             onShowCode={() => setCodeKey(key)}
+            onCancel={setCancelling}
             onChat={(x) => setThread({ enquiryId: x.purchase.enquiryId ?? x.offer.enquiryId, shop: x.offer.shop })}
           />
         );
@@ -147,7 +148,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
               icon="✕"
               variant="sos"
               onPress={() => {
-                if (cancelling) cancelReservation(cancelling.purchase.id);
+                if (cancelling) purchases.filter((x) => ACTIVE_STAGES.includes(x.stage) && orderKeyOf(x) === orderKeyOf(cancelling)).forEach((x) => cancelReservation(x.purchase.id));
                 setCancelling(null);
               }}
             />
@@ -158,7 +159,6 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
         <Text style={styles.ask}>
           වෙළඳසැල මේ කොටස වෙනත් කෙනෙකුට දිය හැක. ඔබ කිසිවක් ගෙවා නැත. ඉල්ලීමේ කාලය ඉතිරිව ඇත්නම් එය නැවත විවෘත වේ.
         </Text>
-        {!!cancelling && purchases.some((x) => x !== cancelling && ACTIVE_STAGES.includes(x.stage) && orderKeyOf(x) === orderKeyOf(cancelling)) && <Text style={styles.ask}>මේ කේතයේ අනෙක් කොටස් වෙන් කර තිබේ.</Text>}
       </Sheet>
       {(() => {
         const rated = purchases.find((p) => p.purchase.id === ratingId);

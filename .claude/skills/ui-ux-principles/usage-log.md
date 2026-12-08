@@ -571,3 +571,6 @@ Entry format:
 - 2026-12-08 · owner Account service pop-up: status and due first, last-visit facts, one action · UPD 099, UPD 148; C2, C4, C10, C13
 - 2026-12-08 · owner booking from Account's next service: starts at day, no vehicle/category/problem steps, vehicle shown read-only, no Recon · UX 89, UX 35, UPD 135; C2, C5, C11
 - 2026-12-08 · owner service booking suggests the due day within garage hours and flags a later day · UX 89, UX 13; C3, C4, C10
+- 2026-12-08 · owner part checkout: choices moved out of the offer card into steps (review, where, send only if delivered) · UPD 135, UX 49, UX 50; C2, C3, C5, C10, C11
+- 2026-12-08 · owner part order tracking: status pop-up removed; Home notice strip, job card line, OnMart card · UX 33, UX 13, UPD 035; C2, C4, C8
+- 2026-12-08 · owner part check: four ticks and vehicle numbers replaced by photo comparison + count/part no, two buttons; cancel on order card · UPD 155, UPD 135, UX 11, UX 92; C2, C3, C6, C9

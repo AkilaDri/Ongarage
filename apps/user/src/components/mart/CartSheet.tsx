@@ -4,9 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop, money, themedStyles } from '@ongarage/shared';
 import { useMart, type CartLine, type MartEnquiry } from '../../context/MartContext';
 import { elevation1, outline } from '../../utils/material';
-import { PartDestination, resolveGet, type GetChoice } from './PartDestination';
+import { PartCheckout } from './PartCheckout';
 import { useWorkshops } from '../../context/WorkshopContext';
-import { useUserLocation } from '../../context/LocationContext';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 import { martInk } from '../../utils/martInk';
 
@@ -18,10 +17,9 @@ import { martInk } from '../../utils/martInk';
 export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   const { cart, offers, removeFromCart, restoreToCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
-  // Where each of the cart's boxes goes and how it is paid.
-  const [gets, setGets] = useState<Record<string, GetChoice>>({});
+  // The box being checked out: its parts are asked about where they go, one step at a time.
+  const [buying, setBuying] = useState<{ shopId: string; cheapest: boolean } | null>(null);
   const { workshops } = useWorkshops();
-  const user = useUserLocation();
   // The last part taken out, so it can be put back.
   const [removed, setRemoved] = useState<{ line: CartLine; name: string } | null>(null);
   const [terms, setTerms] = useState(false);
@@ -42,20 +40,14 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
       delivery: lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean),
       priced: lines.every((l) => !!offers.find((o) => o.id === l.offerId)?.total),
       km: offers.find((o) => o.id === lines[0]?.offerId)?.shop.distanceKm ?? 0,
-      here: user.address,
     };
   };
-  // The top line counts the delivery of every box set to be delivered, as that box's button does.
-  const rides = [...groups.map((g) => ({ g, key: `false-${g.shopId}` })), ...cheapGroups.map((g) => ({ g, key: `true-${g.shopId}` }))].reduce((t, { g, key }) => t + resolveGet(gets[key] ?? {}, contextOf(g.lines)).fee, 0);
 
   const renderGroup = (g: (typeof groups)[number], cheapest: boolean) => {
     const shop = offers.find((o) => o.shop.id === g.shopId)?.shop;
     const sum = g.lines.reduce((t, l) => t + (offers.find((o) => o.id === l.offerId)?.total ?? 0), 0);
     const left = Math.min(...g.lines.map((l) => cartLeftMin(l.addedAt, now)));
     const key = `${cheapest}-${g.shopId}`;
-    const ctx = contextOf(g.lines);
-    const choice = resolveGet(gets[key] ?? {}, ctx);
-    const due = sum + choice.fee;
     return (
       <View key={key} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
         <Text style={styles.shop} numberOfLines={1}>{shop?.name ?? g.shopId}</Text>
@@ -88,19 +80,15 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
             </View>
           );
         })}
-        <PartDestination {...ctx} value={gets[key] ?? {}} onChange={(c) => setGets((all) => ({ ...all, [key]: c }))} a11y={` at ${shop?.name ?? g.shopId}`} />
-        <Text style={styles.pay}>{choice.plan?.payWay === 'transfer' ? 'තහවුරු කළ පසු transfer විස්තර ලැබේ' : 'දැන් ගෙවීමක් නැත · කොටස\u00a0බලා\u00a0ගෙවන්න'}</Text>
+        <Text style={styles.pay}>දැන් ගෙවීමක් නැත</Text>
         <Pressable
           style={styles.confirm}
-          onPress={() => {
-            const eid = confirmCart(g.shopId, cheapest, choice.fulfilment, choice.plan);
-            if (eid && shop) setThread({ enquiryId: eid, shop });
-          }}
+          onPress={() => setBuying({ shopId: g.shopId, cheapest })}
           accessibilityLabel={`Confirm the order at ${shop?.name ?? g.shopId}`}
         >
-          <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(due)}` : ''}</Text>
+          <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(sum)}` : ''}</Text>
         </Pressable>
-        <Text style={[styles.sub, styles.center]}>{'ඊළඟට: වෙළඳසැල සමඟ chat\u00a0එක\u00a0ඇරෙයි'}</Text>
+        <Text style={[styles.sub, styles.center]}>{'ඊළඟට: කොටස ලබා ගන්නේ\u00a0කෙසේද'}</Text>
       </View>
     );
   };
@@ -109,7 +97,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
     <>
       <View style={styles.panel}>
         {/* With one box its button already says the total. */}
-        {groups.length + cheapGroups.length > 1 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {(total + rides).toLocaleString()}{rides ? ' (බෙදාහැරීම සමඟ)' : ''}</Text>}
+        {groups.length + cheapGroups.length > 1 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {total.toLocaleString()}</Text>}
         {!!removed && !mine.some((l) => l.enquiryId === removed.line.enquiryId) && (
           <View style={styles.undo}>
             <Text style={[styles.rule, styles.flex1]} numberOfLines={2}>{removed.name} ඉවත් කළා</Text>
@@ -149,6 +137,29 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
           </View>
         )}
       </View>
+      {(() => {
+        const g = buying && (buying.cheapest ? cheapGroups : groups).find((x) => x.shopId === buying.shopId);
+        const shop = g && offers.find((o) => o.shop.id === g.shopId)?.shop;
+        if (!buying || !g || !shop) return null;
+        return (
+          <PartCheckout
+            visible
+            review={false}
+            shopName={shop.name}
+            items={g.lines.map((l) => {
+              const o = offers.find((x) => x.id === l.offerId);
+              return { name: nameOf(l.enquiryId), qty: o?.qty ?? 1, price: o?.total ?? 0 };
+            })}
+            context={contextOf(g.lines)}
+            onClose={() => setBuying(null)}
+            onConfirm={(c) => {
+              setBuying(null);
+              const eid = confirmCart(g.shopId, buying.cheapest, c.fulfilment, c.plan);
+              if (eid) setThread({ enquiryId: eid, shop });
+            }}
+          />
+        );
+      })()}
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
     </>
   );

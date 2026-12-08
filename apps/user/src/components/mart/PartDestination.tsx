@@ -12,7 +12,7 @@ export type GetChoice = { to?: 'garage' | 'pickup' | 'me'; pay?: DeliveryPlan['p
 /** Further than this a bike courier is not offered. */
 const FLASH_MAX_KM = 30;
 
-type Context = {
+export type GetContext = {
   /** The garage waiting for the part (job parts only). */
   garage?: string;
   /** The shop's own rider; without one a nearby shop's part can go by PickMe Flash. */
@@ -28,7 +28,7 @@ type Context = {
 };
 
 /** The choice as it stands, with the defaults filled in: a job part goes to the garage, and is paid for by transfer unless the owner is there to receive it. */
-export const resolveGet = (c: GetChoice, x: Context) => {
+export const resolveGet = (c: GetChoice, x: GetContext) => {
   const flash = !x.delivery && x.priced && x.km <= FLASH_MAX_KM;
   const to = !x.delivery && !flash ? 'pickup' : c.to ?? (x.garage ? 'garage' : 'pickup');
   const fulfilment = to === 'pickup' ? ('pickup' as const) : ('delivery' as const);
@@ -38,49 +38,38 @@ export const resolveGet = (c: GetChoice, x: Context) => {
   return { to, pay, fulfilment, plan, flash, by: c.by ?? 'owner', fee: fulfilment === 'delivery' ? x.delivery?.fee ?? 0 : 0 };
 };
 
-/** Where the part should go and, when it is sent, how the shop is paid. */
-export const PartDestination: React.FC<Context & { value: GetChoice; onChange: (c: GetChoice) => void; a11y?: string }> = ({ value, onChange, a11y = '', ...x }) => {
+type ChoiceProps = GetContext & { value: GetChoice; onChange: (c: GetChoice) => void };
+
+const Option: React.FC<{ on: boolean; title: string; text?: string; label: string; onPress: () => void }> = ({ on, title, text, label, onPress }) => (
+  <Pressable style={[styles.option, on && styles.on]} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={label}>
+    <View style={styles.flex1}>
+      <Text style={styles.title}>{title}</Text>
+      {!!text && <Text style={styles.text}>{text}</Text>}
+    </View>
+    <View style={[styles.tick, on && styles.tickOn]}>{on && <Text style={styles.tickMark}>✓</Text>}</View>
+  </Pressable>
+);
+
+/** Step: where the part should go. */
+export const WhereChoice: React.FC<ChoiceProps> = ({ value, onChange, ...x }) => {
   const user = useUserLocation();
   const [mapOpen, setMapOpen] = useState(false);
-  const { to, pay, flash, by } = resolveGet(value, x);
-  const canSend = !!x.delivery || flash;
+  const { to, flash } = resolveGet(value, x);
   const { garage, delivery } = x;
-  const then = garage ? `ඉන්පසු ${garage} වෙත ඔබ භාර දිය යුතුයි` : '';
-  const fee = delivery ? `වෙළඳසැලේ රියදුරා · ${delivery.fee ? `+${money(delivery.fee)}` : 'නොමිලේ'} · මිනිත්තු ${delivery.etaMin}ක් පමණ` : 'PickMe Flash · ගාස්තුව PickMe අනුව';
-
-  const option = (key: string, on: boolean, title: string, text: string, label: string, press: () => void) => (
-    <Pressable key={key} style={[styles.option, on && styles.on]} onPress={press} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${label}${a11y}`}>
-      <Text style={styles.title}>{`${on ? '✓ ' : ''}${title}`}</Text>
-      {!!text && <Text style={styles.text}>{text}</Text>}
-    </Pressable>
-  );
+  const canSend = !!delivery || flash;
+  const hand = garage ? 'ඉන්පසු ගරාජයට ඔබ භාර දෙන්න' : '';
+  const how = delivery ? `වෙළඳසැලේ රියදුරා · ${delivery.fee ? `+${money(delivery.fee)}` : 'නොමිලේ'}` : 'PickMe Flash';
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.head}>කොටස යා යුත්තේ කොහාටද?</Text>
-      {!!garage && canSend && option('garage', to === 'garage', `🔧 ${garage} වෙත එවන්න`, fee, 'Send to the garage', () => onChange({ ...value, to: 'garage' }))}
-      {option('pickup', to === 'pickup', '🏪 මම ගොස් ගන්නවා', ['කොටස බලා කවුන්ටරයේදී ගෙවන්න', then].filter(Boolean).join(' · '), 'Collect from the shop', () => onChange({ ...value, to: 'pickup' }))}
-      {canSend && option('me', to === 'me', '📍 මා වෙත එවන්න', [fee, then].filter(Boolean).join(' · '), 'Send to me', () => onChange({ ...value, to: 'me' }))}
+      {!!garage && canSend && <Option on={to === 'garage'} title={`🔧 ${garage} වෙත`} text={how} label="Send to the garage" onPress={() => onChange({ ...value, to: 'garage' })} />}
+      <Option on={to === 'pickup'} title="🏪 මම ගොස් ගන්නවා" text={hand || 'කවුන්ටරයේදී බලා ගෙවන්න'} label="Collect from the shop" onPress={() => onChange({ ...value, to: 'pickup' })} />
+      {canSend && <Option on={to === 'me'} title="📍 මා වෙත" text={[how, hand].filter(Boolean).join(' · ')} label="Send to me" onPress={() => onChange({ ...value, to: 'me' })} />}
       {to === 'me' && (
-        <Pressable style={styles.place} onPress={() => setMapOpen(true)} accessibilityRole="button" accessibilityLabel={`Change the delivery place${a11y}`}>
+        <Pressable style={styles.place} onPress={() => setMapOpen(true)} accessibilityRole="button" accessibilityLabel="Change the delivery place">
           <Text style={[styles.text, styles.flex1]} numberOfLines={2}>📍 {value.place?.address ?? user.address}</Text>
           <Text style={styles.link}>වෙනස් කරන්න</Text>
         </Pressable>
-      )}
-      {to !== 'pickup' && flash && (
-        <>
-          <Text style={styles.head}>PickMe Flash book කරන්නේ කවුද?</Text>
-          {option('by-owner', by === 'owner', '🙋 මම', 'රියදුරු PickMe හි බලන්න · ගාස්තුව PickMe හරහා ගෙවන්න', 'I book the Flash', () => onChange({ ...value, by: 'owner' }))}
-          {option('by-shop', by === 'shop', '🏪 වෙළඳසැල', 'රියදුරුගේ විස්තර මෙහි පෙන්වයි · ගාස්තුව වෙළඳසැල සමඟ chat හි එකඟ වන්න', 'The shop books the Flash', () => onChange({ ...value, by: 'shop' }))}
-          <Text style={styles.text}>🏦 කොටසේ මිල එවන්න කලින් bank transfer කළ යුතුයි.</Text>
-        </>
-      )}
-      {to !== 'pickup' && !flash && (
-        <>
-          <Text style={styles.head}>ගෙවන්නේ කොහොමද?</Text>
-          {x.priced && option('transfer', pay === 'transfer', '🏦 එවන්න කලින් bank transfer', 'වෙළඳසැලට · නොගැළපේ නම් දින 7ක් ඇතුළත ආපසු', 'Pay by bank transfer', () => onChange({ ...value, pay: 'transfer' }))}
-          {option('arrival', pay === 'arrival', '💵 ලැබුණු විට බලා ගෙවන්න', to === 'garage' ? 'එවිට ඔබ ගරාජයේ සිටිය යුතුයි' : 'එවිට ඔබ එතැන සිටිය යුතුයි', 'Pay on arrival', () => onChange({ ...value, pay: 'arrival' }))}
-        </>
       )}
       {mapOpen && (
         <Modal visible animationType="slide" onRequestClose={() => setMapOpen(false)}>
@@ -102,15 +91,37 @@ export const PartDestination: React.FC<Context & { value: GetChoice; onChange: (
   );
 };
 
+/** Step, only for a part that is sent: who books the Flash, or how the shop's own rider is paid. */
+export const SendChoice: React.FC<ChoiceProps> = ({ value, onChange, ...x }) => {
+  const { to, pay, flash, by } = resolveGet(value, x);
+  if (flash)
+    return (
+      <View style={styles.wrap}>
+        <Option on={by === 'owner'} title="👤 මම" text="PickMe හි රියදුරු බලන්න · ගාස්තුව එහිම ගෙවන්න" label="I book the Flash" onPress={() => onChange({ ...value, by: 'owner' })} />
+        <Option on={by === 'shop'} title="🏪 වෙළඳසැල" text="ගාස්තුව chat හි එකඟ වන්න" label="The shop books the Flash" onPress={() => onChange({ ...value, by: 'shop' })} />
+        <Text style={styles.note}>🏦 කොටසේ මිල එවන්න කලින් bank transfer කරන්න.</Text>
+      </View>
+    );
+  return (
+    <View style={styles.wrap}>
+      {x.priced && <Option on={pay === 'transfer'} title="🏦 කලින් bank transfer" text="නොගැළපේ නම් දින 7ක් ඇතුළත ආපසු" label="Pay by bank transfer" onPress={() => onChange({ ...value, pay: 'transfer' })} />}
+      <Option on={pay === 'arrival'} title="💵 ලැබුණු විට ගෙවන්න" text={to === 'garage' ? 'ඔබ ගරාජයේ සිටිය යුතුයි' : 'ඔබ එතැන සිටිය යුතුයි'} label="Pay on arrival" onPress={() => onChange({ ...value, pay: 'arrival' })} />
+    </View>
+  );
+};
+
 const styles = themedStyles(() =>
   StyleSheet.create({
-    wrap: { gap: 8 },
+    wrap: { gap: 12 },
     flex1: { flex: 1, minWidth: 0 },
-    head: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    option: { minHeight: 48, justifyContent: 'center', gap: 2, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 2, borderColor: outline(), backgroundColor: Colors.bgCard },
-    on: { borderColor: martInk(), backgroundColor: getThemeMode() === 'dark' ? 'rgba(138, 180, 248, 0.16)' : martSwap('#eff6ff') },
-    title: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    text: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    option: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: outline(), backgroundColor: Colors.bgCard },
+    on: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
+    tickOn: { borderColor: martSwap('#1a73e8'), backgroundColor: martSwap('#1a73e8') },
+    tickMark: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    title: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    text: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
+    note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     place: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
     link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: martInk() },
   })

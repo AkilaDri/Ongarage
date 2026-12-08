@@ -104,7 +104,7 @@ export const JobPartsToBuy: React.FC<{ onBuy?: (item: JobPartItem) => void; onOp
                 return (
                   <>
                     <Text style={styles.shop}>{partStatusText(s)}</Text>
-                    {s.state !== 'held' && <ActionButton label="විස්තර සහ ඊළඟ පියවර" variant="ghost" compact onPress={() => setOpenPart({ workshopId: i.workshopId, lineId: i.line.id })} />}
+                    {s.state !== 'held' && s.state !== 'reserved' && <ActionButton label="විස්තර සහ ඊළඟ පියවර" variant="ghost" compact onPress={() => setOpenPart({ workshopId: i.workshopId, lineId: i.line.id })} />}
                   </>
                 );
               })()}

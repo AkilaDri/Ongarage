@@ -1,3 +1,7 @@
+import { ACTIVE_STAGES, useMart, type MartPurchase } from '../../context/MartContext';
+import { focusActivity } from '../../utils/activityFocus';
+import { CounterSheet } from '../mart/CounterSheet';
+import { orderStatus } from '../mart/orderStatus';
 import { NoReplyOptions } from '../mart/NoReplyOptions';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -17,7 +21,10 @@ import { Sheet } from '../Sheet';
  */
 export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w }) => {
   const statusesOf = useJobPartStatuses();
-  const { disputePart } = useWorkshops();
+  const { disputePart, handInPart } = useWorkshops();
+  const { purchases } = useMart();
+  const [inspect, setInspect] = useState<MartPurchase | null>(null);
+  const orderOf = (s: JobPartStatus) => purchases.find((p) => p.purchase.jobRef?.bookingId === w.id && p.purchase.jobRef.lineId === s.line.id && ACTIVE_STAGES.includes(p.stage));
   const { openBasket, say } = useChat();
   // The part whose pop-up is open.
   const [openId, setOpenId] = useState<string | null>(null);
@@ -48,11 +55,22 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
           ) : (
             agreedHere.has(s.line.id) && <Text style={styles.sub}>🤝 ගරාජයේදී එකඟ වූ</Text>
           )}
-          {!!partStatusText(s) && <Text style={[styles.status, s.state === 'done' && styles.done, (s.state === 'held' || s.state === 'wrong') && styles.warn]}>{partStatusText(s)}</Text>}
+          {s.state === 'reserved' && orderOf(s) ? (
+            // Reserved: the order is followed on its OnMart card, so there is no pop-up; only checking the part opens a sheet.
+            <>
+              <Text style={[styles.status, orderStatus(orderOf(s)!).yours && styles.warn]}>{orderStatus(orderOf(s)!).text}</Text>
+              {s.toCheck && <FlowButton label="කොටස පරීක්ෂා කරන්න" icon="🔍" variant="success" onPress={() => setInspect(orderOf(s)!)} a11y={`Check the part ${s.line.name}`} />}
+              <Pressable style={styles.linkRow} onPress={() => focusActivity({ kind: 'mart' })} accessibilityRole="button" accessibilityLabel={`Open the order for ${s.line.name}`}>
+                <Text style={styles.link}>ඇණවුම බලන්න ›</Text>
+              </Pressable>
+            </>
+          ) : (
+            !!partStatusText(s) && <Text style={[styles.status, s.state === 'done' && styles.done, (s.state === 'held' || s.state === 'wrong') && styles.warn]}>{partStatusText(s)}</Text>
+          )}
           {s.state === 'waiting' && !!s.enquiryId && <NoReplyOptions enquiryId={s.enquiryId} />}
           {s.state === 'toAsk' && toAsk.length === 1 && <FlowButton label="මිල ඉල්ලන්න" icon="🛍️" onPress={() => openBasket(w.id)} a11y={`Ask prices for ${s.line.name}`} />}
-          {s.state !== 'toAsk' && s.state !== 'held' && s.state !== 'done' && (
-            <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' || s.state === 'checking' ? 'ghost' : s.state === 'toGive' ? 'success' : 'primary'} onPress={() => setOpenId(s.line.id)} a11y={`Open the part ${s.line.name}`} />
+          {!['toAsk', 'held', 'done', 'reserved', 'checking'].includes(s.state) && (
+            <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' ? 'ghost' : s.state === 'toGive' ? 'success' : 'primary'} onPress={() => (s.state === 'toGive' ? handInPart(w.id, s.line.id) : setOpenId(s.line.id))} a11y={`Open the part ${s.line.name}`} />
           )}
           {/* A safeguard against a wrong record: only for what was agreed face to face, and only until it is bought. */}
           {agreedHere.has(s.line.id) && ['toAsk', 'waiting', 'offers', 'reserved', 'held'].includes(s.state) && (
@@ -64,6 +82,7 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
       ))}
       {toAsk.length > 1 && <FlowButton label="මිල ඉල්ලන්න" detail={`කොටස් ${toAsk.length}`} icon="🛍️" onPress={() => openBasket(w.id)} a11y="Ask prices for all the parts" />}
       {open.some((s) => !s.unconfirmed && s.state !== 'held') && <Text style={styles.sub} numberOfLines={1}>⏸ කොටස ලැබුනු පසු වැඩ කළ හැක.</Text>}
+      <CounterSheet item={inspect} onClose={() => setInspect(null)} />
       <PartBuySheet workshop={openId ? w : null} lineId={openId} onClose={() => setOpenId(null)} />
     </View>
   );
@@ -73,9 +92,7 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
 const PART_ACTION: Partial<Record<JobPartStatus['state'], string>> = {
   waiting: 'ඉල්ලීම බලන්න',
   offers: 'මිල සසඳන්න',
-  reserved: 'කේතය සහ විස්තර',
-  toGive: 'ගරාජයට භාර දෙන්න',
-  checking: 'විස්තර බලන්න',
+  toGive: 'ගරාජයට භාර දුන්නා',
   wrong: 'ආපසු දෙන පියවර',
 };
 

@@ -67,6 +67,7 @@ import type { AppliedOffer } from './types';
 import { MOCK_GARAGES } from './constants/mockData';
 import { usePayStanding } from './context/PayStanding';
 import { chatDockOffset, chatHide, chatLift } from './utils/chatDock';
+import { OrderStrip } from './components/home/OrderStrip';
 import { openActivityCalendar } from './utils/activityCalendar';
 import { focusActivity } from './utils/activityFocus';
 import { BIDS_TITLE_H, PAGE_TITLE_H } from './constants/layout';
@@ -541,6 +542,12 @@ function AppShell() {
                   <Text style={styles.sosReturnText}>{`🛻 ${towStatus.label} ›`}</Text>
                 </Pressable>
               ) : null}
+                      <OrderStrip
+                        onPress={() => {
+                          focusActivity({ kind: 'mart' });
+                          setActiveTab('activity');
+                        }}
+                      />
                       <PayStandingBanner
                         inline
                         onPress={() => {

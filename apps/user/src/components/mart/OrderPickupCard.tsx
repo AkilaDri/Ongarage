@@ -39,7 +39,10 @@ export const OrderPickupCard: React.FC<{
   onInspect: (p: MartPurchase) => void;
   onShowCode: () => void;
   onChat: (p: MartPurchase) => void;
-}> = ({ parts, now, onDetails, onInspect, onShowCode, onChat }) => {
+  onCancel: (p: MartPurchase) => void;
+}> = ({ parts, now, onDetails, onInspect, onShowCode, onChat, onCancel }) => {
+  // Until the money or the part has moved, the order can be called off.
+  const cancellable = parts.every((p) => (p.purchase.fulfilment === 'delivery' ? p.stage === 'reserved' && !p.delivery?.paidAt : p.stage === 'reserved' || p.stage === 'ready'));
   const { coords } = useUserLocation();
   const first = parts[0];
   const shopInfo = first.offer.shop;
@@ -48,7 +51,9 @@ export const OrderPickupCard: React.FC<{
   const steps = delivery ? DELIVERY : PICKUP;
   // The card stands at its least advanced part.
   const step = Math.max(0, Math.min(...parts.map((p) => steps.indexOf(p.stage)).filter((i) => i >= 0)));
-  const stepLabel = (delivery ? DELIVERY_LABEL : PICKUP_LABEL)[steps[step]];
+  // While the order waits on the owner, the step says so and their box above carries the details.
+  const owed = parts.find(awaitsOwner);
+  const stepLabel = owed ? (owed.delivery?.payWay === 'transfer' && !owed.delivery.paidAt ? 'ඔබේ transfer එක තුරු' : 'ඔබ Flash book කරන තුරු') : (delivery ? DELIVERY_LABEL : PICKUP_LABEL)[steps[step]];
   const checkable = parts.filter((p) => p.stage === 'ready' || p.stage === 'arrived');
   const holdLeft = Math.min(...parts.map((p) => p.purchase.reservedUntil)) - now;
   const holdOver = !delivery && holdLeft <= 0;
@@ -80,7 +85,7 @@ export const OrderPickupCard: React.FC<{
             <Text style={requestStyles.shopName} numberOfLines={2}>
               {shopInfo.name}
             </Text>
-            <Text style={requestStyles.rating} numberOfLines={1}>
+            <Text style={requestStyles.rating} numberOfLines={2}>
               <Text style={requestStyles.stars}>★</Text> {shopInfo.rating.toFixed(1)} · {delivery ? (first.delivery?.toGarage || first.delivery?.toPlace ? `${first.delivery.toGarage ?? first.delivery.toPlace} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}
             </Text>
           </View>
@@ -109,7 +114,7 @@ export const OrderPickupCard: React.FC<{
           </View>
         )}
 
-        {parts.some(awaitsOwner) && <TransferStep purchase={parts.find(awaitsOwner)!} />}
+        {owed && <TransferStep purchase={owed} />}
 
         <View style={styles.box}>
           {parts.map((p) => (
@@ -164,10 +169,10 @@ export const OrderPickupCard: React.FC<{
           </Text>
         </View>
 
-        {delivery && first.delivery && (
+        {delivery && first.delivery && !owed && (
           <View style={styles.rider}>
             <Text style={[requestStyles.muted, requestStyles.flex1]}>
-              🛵 {first.stage === 'reserved' ? preparingText(first) : riderText(first, now)}
+              {first.stage === 'reserved' ? preparingText(first) : `🛵 ${riderText(first, now)}`}
               {first.delivery.fee ? ` · බෙදාහැරීම ${money(first.delivery.fee)}` : ''}
             </Text>
             {!!first.delivery.rider.phone && first.stage !== 'reserved' && (
@@ -182,7 +187,7 @@ export const OrderPickupCard: React.FC<{
         <View style={styles.note}>
           {!delivery && !holdOver && <Text style={styles.hold}>🔒 වෙළඳසැල තවත් {countdown(holdLeft)} තබා ගනී</Text>}
           {holdOver && <Text style={styles.holdBad}>වෙළඳසැල හා සම්බන්ධ වන්න</Text>}
-          <Text style={requestStyles.muted}>{delivery ? 'දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න' : 'කොටස පරීක්ෂා කර කවුන්ටරයේ ගෙවන්න'}</Text>
+          <Text style={requestStyles.muted}>{!delivery ? 'කොටස පරීක්ෂා කර කවුන්ටරයේ ගෙවන්න' : first.delivery?.payWay === 'transfer' ? (first.delivery.toGarage ? 'ගරාජය කොටස පරීක්ෂා කරයි' : 'ලැබුණු විට කොටස පරීක්ෂා කරන්න') : 'ලැබුණු විට කොටස පරීක්ෂා කර ගෙවන්න'}</Text>
         </View>
 
         <View style={styles.foot}>
@@ -197,6 +202,11 @@ export const OrderPickupCard: React.FC<{
             <Text style={requestStyles.link}>විස්තර ›</Text>
           </Pressable>
         </View>
+        {cancellable && (
+          <Pressable style={styles.cancel} onPress={() => onCancel(parts[0])} accessibilityRole="button" accessibilityLabel={`Cancel the order at ${shopInfo.name}`}>
+            <Text style={styles.cancelText}>ඇණවුම අවලංගු කරන්න</Text>
+          </Pressable>
+        )}
       </View>
     </SwipeCard>
   );
@@ -205,6 +215,8 @@ export const OrderPickupCard: React.FC<{
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
+    cancel: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    cancelText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
     card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     inner: { gap: 12, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -154,7 +154,7 @@ export const OrderDetailView: React.FC<{
       {p.stage === 'released' && <Text style={styles.fail}>🔓 වෙන් කිරීම අවසන් විය. ඔබ ගෙවූයේ නැත.</Text>}
       {p.stage === 'returned' && <Text style={styles.fail}>↩️ ආපසු දුන්නා — {p.returnReason}. වෙළඳසැල පරීක්ෂා කර මුදල ආපසු දෙයි.</Text>}
 
-      {active && !delivery && (
+      {active && (!delivery || (p.stage === 'reserved' && !p.delivery?.paidAt)) && (
         <Pressable style={styles.quiet} onPress={() => onCancel(p)} accessibilityRole="button" accessibilityLabel="Cancel reservation">
           <Text style={styles.quietText}>වෙන් කිරීම අවලංගු කරන්න</Text>
         </Pressable>

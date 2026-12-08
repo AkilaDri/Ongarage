@@ -26,6 +26,7 @@ module.exports = spec('Owner · parts basket, compare and reserve together', 'us
   const confirm = await t.labels('Confirm the order at ');
   t.check('the picked parts wait in the cart, shop by shop', confirm.length === 1, confirm);
   await t.clickLabel(confirm[0]);
+  await t.clickText('වෙන් කරන්න');
   await t.wait(2500);
   // Confirming also opens the shop's chat, with the order and its code, over the pop-up: back out of the chat, then close the pop-up.
   await t.wait(1000);

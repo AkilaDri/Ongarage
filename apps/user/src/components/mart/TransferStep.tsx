@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Colors, FONTS, martShop, money, themedStyles } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
@@ -18,9 +19,14 @@ const Transfer: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) => {
   return (
     <View style={styles.box} accessibilityLabel={`Bank transfer to ${p.offer.shop.name}`}>
       <Text style={styles.head}>🏦 {money(due)} transfer කරන්න</Text>
-      <Text style={styles.text} selectable>
-        Bank of Ceylon · {p.offer.shop.name}{'\n'}ගිණුම් අංකය {account} · යොමුව {p.purchase.code}
-      </Text>
+      <View style={styles.stop}>
+        <Text style={styles.label}>Bank of Ceylon</Text>
+        <Text style={styles.name}>{p.offer.shop.name}</Text>
+        <View style={styles.chips}>
+          <CopyChip value={account} label="ගිණුම" a11y="Copy the account number" />
+          <CopyChip value={p.purchase.code} label="යොමුව" a11y="Copy the reference" />
+        </View>
+      </View>
       <Text style={styles.sub}>මුදල ලැබුණු පසු වෙළඳසැල කොටස පිටත් කරයි.</Text>
       <Pressable style={styles.button} onPress={() => payTransfer(p.purchase.id)} accessibilityRole="button" accessibilityLabel="I have transferred">
         <Text style={styles.buttonText}>✓ මම transfer කළා</Text>
@@ -29,27 +35,71 @@ const Transfer: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) => {
   );
 };
 
-/** The owner books the Flash: what to put into PickMe, and "I have booked" so the shop expects the rider. */
+/** A value to put into another app: shown in full, copied with one touch. */
+const CopyChip: React.FC<{ value: string; label?: string; a11y: string }> = ({ value, label, a11y }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await Clipboard.setStringAsync(value);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <Pressable style={[styles.chip, copied && styles.chipDone]} onPress={copy} accessibilityRole="button" accessibilityLabel={a11y}>
+      {!!label && <Text style={styles.chipLabel}>{label}</Text>}
+      <Text style={styles.chipValue}>{value}</Text>
+      <Text style={[styles.chipAction, copied && styles.chipActionDone]}>{copied ? '✓' : '⧉'}</Text>
+    </Pressable>
+  );
+};
+
+/** One end of the Flash: the place, and the two things PickMe asks for. */
+const Stop: React.FC<{ end: 'from' | 'to'; name: string; address?: string; phone?: string }> = ({ end, name, address, phone }) => (
+  <View style={styles.routeRow}>
+    <View style={styles.rail}>
+      <View style={[styles.dot, end === 'to' && styles.dotTo]} />
+      {end === 'from' && <View style={styles.line} />}
+    </View>
+    <View style={[styles.stop, styles.flex1, end === 'from' && styles.stopGap]}>
+      <Text style={styles.label}>{end === 'from' ? 'ගන්නා තැන' : 'දෙන තැන'}</Text>
+      <Text style={styles.name}>{name}</Text>
+      {!!address && <Text style={styles.sub}>{address}</Text>}
+      <View style={styles.chips}>
+        <CopyChip value={address ? `${name}, ${address}` : name} a11y={`Copy the address of ${name}`} label="ලිපිනය" />
+        {!!phone && <CopyChip value={phone} a11y={`Copy the phone number of ${name}`} />}
+      </View>
+    </View>
+  </View>
+);
+
+/** The owner books the Flash: the route to put into PickMe, the code for the rider, and "I have booked" so the shop expects them. */
 const FlashStep: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) => {
   const { bookedFlash } = useMart();
   const [vehicleNo, setVehicleNo] = useState('');
+  const [adding, setAdding] = useState(false);
   const garage = MOCK_GARAGES.find((g) => g.name === p.delivery?.toGarage);
   const shop = martShop(p.offer.shop.id);
-  const to = p.delivery?.toGarage ? [p.delivery.toGarage, garage?.address, garage?.phone] : [p.delivery?.toPlace];
+  const code = p.purchase.code;
   return (
     <View style={styles.box} accessibilityLabel="Book PickMe Flash">
-      <Text style={styles.head}>🛵 දැන් PickMe Flash book කරන්න</Text>
-      <Text style={styles.sub}>PickMe app එකේ Flash තෝරා මේ විස්තර දෙන්න.</Text>
-      <Text style={styles.text} selectable>
-        ගන්නා තැන: {[p.offer.shop.name, shop?.address, p.offer.shop.phone].filter(Boolean).join(' · ')}
-      </Text>
-      <Text style={styles.text} selectable>
-        දෙන තැන: {to.filter(Boolean).join(' · ')}
-      </Text>
-      <Text style={styles.text} selectable>
-        ඇණවුම් අංකය (රියදුරු වෙළඳසැලේදී කියයි): {p.purchase.code}
-      </Text>
-      <TextInput style={styles.input} value={vehicleNo} onChangeText={setVehicleNo} placeholder="රියදුරුගේ වාහන අංකය (කැමති නම්)" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Rider vehicle number" />
+      <View>
+        <Text style={styles.head}>🛵 PickMe Flash book කරන්න</Text>
+        <Text style={styles.sub}>කොටස ඇසුරුම් කර ඇත. PickMe හි මේ විස්තර දෙන්න.</Text>
+      </View>
+      <View>
+        <Stop end="from" name={p.offer.shop.name} address={shop?.address} phone={p.offer.shop.phone} />
+        <Stop end="to" name={p.delivery?.toGarage ?? p.delivery?.toPlace ?? ''} address={garage?.address} phone={garage?.phone} />
+      </View>
+      <View style={styles.code}>
+        <Text style={[styles.sub, styles.flex1]}>රියදුරු වෙළඳසැලේදී කියන අංකය</Text>
+        <Text style={styles.codeValue} selectable>{code.slice(0, 3)} {code.slice(3)}</Text>
+      </View>
+      {adding ? (
+        <TextInput style={styles.input} autoFocus value={vehicleNo} onChangeText={setVehicleNo} placeholder="රියදුරුගේ වාහන අංකය" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Rider vehicle number" />
+      ) : (
+        <Pressable style={styles.add} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add the rider's vehicle number">
+          <Text style={styles.addText}>＋ රියදුරුගේ වාහන අංකය (කැමති නම්)</Text>
+        </Pressable>
+      )}
       <Pressable style={styles.button} onPress={() => bookedFlash(p.purchase.id, vehicleNo.trim() || undefined)} accessibilityRole="button" accessibilityLabel="I have booked the Flash">
         <Text style={styles.buttonText}>✓ මම Flash book කළා</Text>
       </Pressable>
@@ -80,12 +130,33 @@ export const riderText = (p: MartPurchase, now: number) => {
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    box: { gap: 6, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: outline(), backgroundColor: Colors.bgCard },
-    head: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    text: { fontSize: 13, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    sub: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    input: { minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: outline(), paddingHorizontal: 12, fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
-    button: { minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
-    buttonText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    // Amber edge, as on the job card: this one is the owner's to do.
+    box: { gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(245, 158, 11, 0.6)', backgroundColor: Colors.bgCard },
+    head: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    flex1: { flex: 1 },
+    routeRow: { flexDirection: 'row', gap: 10 },
+    rail: { width: 12, alignItems: 'center', paddingTop: 5 },
+    dot: { width: 11, height: 11, borderRadius: 6, borderWidth: 3, borderColor: martInk() },
+    dotTo: { borderRadius: 2, backgroundColor: martInk() },
+    line: { flex: 1, width: 2, marginTop: 3, backgroundColor: outline() },
+    stop: { gap: 2 },
+    stopGap: { paddingBottom: 14 },
+    label: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    name: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+    chip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 22, backgroundColor: Colors.subtleFill },
+    chipDone: { backgroundColor: 'rgba(16, 185, 129, 0.16)' },
+    chipLabel: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    chipValue: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    chipAction: { fontSize: 15, color: Colors.textMuted },
+    chipActionDone: { color: Colors.successText },
+    code: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: Colors.subtleFill },
+    codeValue: { fontSize: 22, lineHeight: 30, fontFamily: FONTS.titleBold, letterSpacing: 1, color: Colors.textMain },
+    add: { minHeight: 44, justifyContent: 'center' },
+    addText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    input: { minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: outline(), paddingHorizontal: 12, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    button: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
+    buttonText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   })
 );
