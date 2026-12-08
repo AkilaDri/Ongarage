@@ -53,7 +53,7 @@ export const OrderPickupCard: React.FC<{
   const step = Math.max(0, Math.min(...parts.map((p) => steps.indexOf(p.stage)).filter((i) => i >= 0)));
   // While the order waits on the owner, the step says so and their box above carries the details.
   const owed = parts.find(awaitsOwner);
-  const stepLabel = owed ? (owed.delivery?.payWay === 'transfer' && !owed.delivery.paidAt ? 'ඔබේ transfer එක තුරු' : 'ඔබ Flash book කරන තුරු') : (delivery ? DELIVERY_LABEL : PICKUP_LABEL)[steps[step]];
+  const stepLabel = owed ? (owed.delivery?.payWay === 'transfer' && !owed.delivery.paidAt ? 'ඔබේ transfer එක තුරු' : 'ඔබ Flash book කරන තුරු') : steps[step] === 'reserved' && first.delivery?.flash?.bookedAt ? 'රියදුරු එනතුරු' : (delivery ? DELIVERY_LABEL : PICKUP_LABEL)[steps[step]];
   const checkable = parts.filter((p) => p.stage === 'ready' || p.stage === 'arrived');
   const holdLeft = Math.min(...parts.map((p) => p.purchase.reservedUntil)) - now;
   const holdOver = !delivery && holdLeft <= 0;

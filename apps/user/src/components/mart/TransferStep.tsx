@@ -36,7 +36,7 @@ const Transfer: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) => {
 };
 
 /** A value to put into another app: shown in full, copied with one touch. */
-const CopyChip: React.FC<{ value: string; label?: string; a11y: string }> = ({ value, label, a11y }) => {
+const CopyChip: React.FC<{ value: string; label?: string; hideValue?: boolean; a11y: string }> = ({ value, label, hideValue, a11y }) => {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await Clipboard.setStringAsync(value);
@@ -46,7 +46,7 @@ const CopyChip: React.FC<{ value: string; label?: string; a11y: string }> = ({ v
   return (
     <Pressable style={[styles.chip, copied && styles.chipDone]} onPress={copy} accessibilityRole="button" accessibilityLabel={a11y}>
       {!!label && <Text style={styles.chipLabel}>{label}</Text>}
-      <Text style={styles.chipValue}>{value}</Text>
+      {!hideValue && <Text style={styles.chipValue}>{value}</Text>}
       <Text style={[styles.chipAction, copied && styles.chipActionDone]}>{copied ? '✓' : '⧉'}</Text>
     </Pressable>
   );
@@ -64,7 +64,7 @@ const Stop: React.FC<{ end: 'from' | 'to'; name: string; address?: string; phone
       <Text style={styles.name}>{name}</Text>
       {!!address && <Text style={styles.sub}>{address}</Text>}
       <View style={styles.chips}>
-        <CopyChip value={address ? `${name}, ${address}` : name} a11y={`Copy the address of ${name}`} label="ලිපිනය" />
+        <CopyChip value={address ? `${name}, ${address}` : name} a11y={`Copy the address of ${name}`} label="ලිපිනය" hideValue />
         {!!phone && <CopyChip value={phone} a11y={`Copy the phone number of ${name}`} />}
       </View>
     </View>
