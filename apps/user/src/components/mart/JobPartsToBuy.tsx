@@ -56,10 +56,12 @@ export const JobPartsToBuy: React.FC<{ onBuy?: (item: JobPartItem) => void; onOp
   const jobsWithMany = [...new Set(toAsk.map((i) => i.workshopId))].filter((wid) => toAsk.filter((i) => i.workshopId === wid).length > 1);
 
   if (compact) {
-    if (todo.length === 0) return null;
+    // The warning is only for parts still to be ordered: once one is reserved its order card carries it.
+    const toOrder = needing.filter((i) => !i.bought);
+    if (toOrder.length === 0) return null;
     return (
       <Pressable style={styles.prompt} onPress={onOpenMart} accessibilityLabel="Parts to buy for your job">
-        <Text style={styles.promptText}>⚠️ ඔබ OnMart හි මිලදී ගත යුතුය - {todo.map((i) => i.line.name).join(', ')} ›</Text>
+        <Text style={styles.promptText}>⚠️ ඔබ OnMart හි මිලදී ගත යුතුය - {toOrder.map((i) => i.line.name).join(', ')} ›</Text>
       </Pressable>
     );
   }

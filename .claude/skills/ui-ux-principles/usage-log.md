@@ -575,3 +575,4 @@ Entry format:
 - 2026-12-08 · owner part order tracking: status pop-up removed; Home notice strip, job card line, OnMart card · UX 33, UX 13, UPD 035; C2, C4, C8
 - 2026-12-08 · owner part check: four ticks and vehicle numbers replaced by photo comparison + count/part no, two buttons; cancel on order card · UPD 155, UPD 135, UX 11, UX 92; C2, C3, C6, C9
 - 2026-12-08 · Owner OnMart card, PickMe Flash and bank transfer boxes: two-stop route with copy buttons, chunked code, optional field behind a link, step label says it is the owner's turn · C1, C2, C3, C4, C7, UPD 117, UPD 035
+- 2026-12-08 · Owner Home order notice (and must-buy warning once ordered): state as headline, part and shop below, progress bar, one hint, action pill only on the owner's turn · UPD 099, UX 11, UX 13, C4, C11

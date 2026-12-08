@@ -1,4 +1,5 @@
 import { ReceiptDisputeBox, ReceiptReasonSheet } from './workshop/ReceiptDispute';
+import { useJobPartStatuses } from '../utils/jobParts';
 import { InspectionBox } from './workshop/InspectionBox';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -66,9 +67,12 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
   const [quick, setQuick] = useState(0);
   // The report's lines the owner has left unticked (all are approved unless some are untouched-off).
   const [off, setOff] = useState<string[]>([]);
+  const statusesOf = useJobPartStatuses();
   const w = workshops[id];
   if (!w) return null;
   const p = w.progress;
+  // Parts already ordered or bought: no longer "you must buy".
+  const ordered = new Set(statusesOf(w).filter((s) => s.state !== 'toAsk' && s.state !== 'offers').map((s) => s.line.id));
   // A cancelled job asks nothing more of the owner.
   if (p.cancelled) return null;
   // A cancellation the owner asked for is the only thing to answer now: the garage's compensation (or its silence) and what to do about it.
@@ -112,7 +116,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
   const recon = p.stays ? undefined : pendingRecon(p);
   // Parts the owner buys themselves: the repair waits for them, so this is a nudge card of its own (amber, with a filled button), not a quiet chip.
   const ownerBuys = (lines: DiagnosisLine[]) => {
-    const buys = lines.filter((l) => l.kind === 'part' && l.source === 'owner');
+    const buys = lines.filter((l) => l.kind === 'part' && l.source === 'owner' && !ordered.has(l.id));
     const part = buys[0];
     if (!part) return null;
     const several = buys.length > 1 && !!onOpenBasket;
