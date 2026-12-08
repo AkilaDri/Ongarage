@@ -224,6 +224,20 @@ const EN_BASE: Record<string, string> = {
   'පැතිකඩ පින්තූරය වෙනස් කරන්න': 'Change profile photo',
   'වෙනත් පින්තූරයක් තෝරන්න': 'Choose another photo',
   'පින්තූරය ඉවත් කරන්න': 'Remove photo',
+  'ඊළඟ සේවා': 'Upcoming services',
+  'මගේ ගිණුම': 'My account',
+  'පළමු සේවාව වෙන් කරන්න': 'Book the first service',
+  'ගරාජයක් තෝරා වෙලාවක් ගන්න': 'Pick a garage and a time',
+  '✓ වෙන් කර ඇත': '✓ Booked',
+  '⏳ ගරාජයේ පිළිතුර බලාපොරොත්තුවෙන්': '⏳ Waiting for the garage',
+  '⚠️ වෙනත් වෙලාවක් යෝජනා කර ඇත': '⚠️ Another time offered',
+  'ගරාජයක් තෝරන්න': 'Choose a garage',
+  'වෙන් කරන්න': 'Book',
+  'ගරාජ බලන්න': 'Find garage',
+  '⏳ බලාපොරොත්තු': '⏳ Waiting',
+  '⚠️ නව වෙලාවක්': '⚠️ New time',
+  '✓ වෙන් කළා': '✓ Booked',
+  'අඩුවෙන් පෙන්වන්න ⌃': 'Show fewer ⌃',
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */

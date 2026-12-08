@@ -4,7 +4,8 @@ import { useVehicles } from '../context/VehiclesContext';
 import { useNotice } from '../context/NoticeContext';
 import { useWorkshops } from '../context/WorkshopContext';
 import { formatDate } from '../utils/format';
-import { nextServiceOf, type ServiceRecord } from './ServiceRecordsSheet';
+import { nextServiceFor, serviceBookingFor } from '../utils/serviceDue';
+import { useBookings } from '../context/BookingsContext';
 
 /**
  * Reminds the owner, once when the app opens, of every vehicle whose next service is near (within 14 days or 500 km), due or
@@ -15,18 +16,16 @@ export const ServiceReminders: React.FC<{ hold?: boolean }> = ({ hold }) => {
   const { vehicles } = useVehicles();
   const { workshops } = useWorkshops();
   const { notify } = useNotice();
+  const { bookings } = useBookings();
   const told = useRef(new Set<string>());
 
   useEffect(() => {
     if (hold) return;
     const timer = setTimeout(() => {
       for (const v of vehicles) {
-        if (told.current.has(v.id)) continue;
-        const records: ServiceRecord[] = Object.values(workshops)
-          .filter((w) => w.progress.stage === 'closed' && w.vehicleId === v.id && w.progress.handover?.service)
-          .sort((a, b) => (b.progress.closedAt ?? 0) - (a.progress.closedAt ?? 0))
-          .map((w) => ({ id: w.id, icon: '🛠️', title: '', garage: w.garageName, at: w.progress.closedAt ?? 0, amount: 0, kind: 'job' as const, service: w.progress.handover?.service }));
-        const next = nextServiceOf(records);
+        // Nothing to remind when a service is already booked.
+        if (told.current.has(v.id) || serviceBookingFor(v.id, bookings, workshops)) continue;
+        const next = nextServiceFor(v.id, workshops);
         if (!next || next.reminder.state === 'ok') continue;
         told.current.add(v.id);
         const when = [next.service.nextServiceAt ? formatDate(next.service.nextServiceAt) : '', next.service.nextServiceKm ? `${next.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ');
@@ -39,7 +38,7 @@ export const ServiceReminders: React.FC<{ hold?: boolean }> = ({ hold }) => {
       }
     }, 5000);
     return () => clearTimeout(timer);
-  }, [hold, vehicles, workshops, notify]);
+  }, [hold, vehicles, workshops, bookings, notify]);
 
   return null;
 };

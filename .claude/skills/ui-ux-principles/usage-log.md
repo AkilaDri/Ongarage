@@ -565,3 +565,5 @@ Entry format:
 - 2026-12-08 · owner emergency contact in SOS, photo removal asks first · UX 92, UPD 033, UPD 069; C1, C7, C9
 - 2026-12-08 · owner Account branding to match Bids/Activity (navy band, navy selected chip, yellow-edge button) · UPD 035; C5, C6
 - 2026-12-08 · owner Account header with Home's pieces (city, logo, name on navy, overlapping card) · UPD 035; C5
+- 2026-12-08 · owner Account: all vehicles' next services in one card with booked state, first-service row, account/app groups, direct emergency form, softer payment wording · UPD 155, UX 13; C2, C3, C4, C14
+- 2026-12-08 · owner Account upcoming services made compact (one line per vehicle, three shown) · UPD 148, UPD 070; C2, C3, C7

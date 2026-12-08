@@ -601,7 +601,7 @@ function AppShell() {
               onHeaderVisibilityChange={setMartHeaderVisible}
             />
           ) : (
-            <ProfileScreen activeVehicle={selectedVehicle} onVehicleChange={setSelectedVehicle} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} onViewOwed={() => { focusActivity({ kind: 'done' }); setActiveTab('activity'); }} />
+            <ProfileScreen activeVehicle={selectedVehicle} onVehicleChange={setSelectedVehicle} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} onViewOwed={() => { focusActivity({ kind: 'done' }); setActiveTab('activity'); }} onViewBooking={() => { focusActivity({ kind: 'current', current: 'direct' }); setActiveTab('activity'); }} onBookFirst={() => setSelectedService(categoryInfo('14'))} />
           )}
         </Animated.View>
 

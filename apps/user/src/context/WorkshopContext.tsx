@@ -376,6 +376,27 @@ const HISTORY: OwnerWorkshop[] = [
     unpaid: { received: 5000, promisedDaysAgo: 1 },
     rating: { stars: 2, tags: ['unpaid'], note: 'ඉතිරි මුදල තවම ගෙවා නැත.' },
   }),
+  // Demo: other vehicles with a next service overdue, due today, close and far off, for the Account tab's list.
+  pastJob({
+    id: 'h4', title: 'Oil change', icon: '🛢️', garageName: 'AutoTech Motors', categoryId: '14', vehicleId: 'alto',
+    service: { kind: 'oil', fluids: ['engineOil'], mileageKm: 61200, nextServiceKm: 66200, nextServiceAt: Date.now() - 9 * DAY },
+    daysAgo: 175, warrantyMonths: 3, labour: 1800, parts: [{ name: 'Engine oil 3L', type: 'Genuine', price: 5400 }],
+  }),
+  pastJob({
+    id: 'h5', title: 'Oil change', icon: '🛢️', garageName: 'City Brake Center', categoryId: '14', vehicleId: 'tuk',
+    service: { kind: 'oil', fluids: ['engineOil'], mileageKm: 38400, nextServiceKm: 41400, nextServiceAt: Date.now() },
+    daysAgo: 92, warrantyMonths: 3, labour: 900, parts: [{ name: 'Engine oil 1L', type: 'Genuine', price: 2100 }],
+  }),
+  pastJob({
+    id: 'h6', title: 'Full service', icon: '🛢️', garageName: 'AutoTech Motors', categoryId: '14', vehicleId: 'vezel',
+    service: { kind: 'full', fluids: ['engineOil'], mileageKm: 54800, nextServiceKm: 64800, nextServiceAt: Date.now() + 3 * DAY },
+    daysAgo: 180, warrantyMonths: 3, labour: 7500, parts: [{ name: 'Engine oil 4L', type: 'Genuine', price: 9200 }],
+  }),
+  pastJob({
+    id: 'h7', title: 'Oil change', icon: '🛢️', garageName: 'AutoTech Motors', categoryId: '14', vehicleId: 'hiace',
+    service: { kind: 'oil', fluids: ['engineOil'], mileageKm: 142000, nextServiceKm: 147000, nextServiceAt: Date.now() + 75 * DAY },
+    daysAgo: 15, warrantyMonths: 3, labour: 3200, parts: [{ name: 'Engine oil 7L', type: 'Genuine', price: 14500 }],
+  }),
 ];
 
 /** Seed: a direct booking (see BookingsContext) whose diagnosis waits for the owner. */

@@ -2,9 +2,14 @@ import { LkPlate, VehicleIcon3D, pageHeaderBlue } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { PAGE_TITLE_H } from '../constants/layout';
 import React, { useRef, useState } from 'react';
-import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, Text, View, TextInput } from 'react-native';
 import { Colors, FONTS, getThemeMode, Gradient, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
 import { OnGarageLogo } from '../components/home/OnGarageLogo';
+import { ServiceDueCard } from '../components/ServiceDueCard';
+import { useBookings } from '../context/BookingsContext';
+import { serviceBookingFor } from '../utils/serviceDue';
+import { ActionButton } from '@ongarage/shared';
+import { validateField } from '../context/ProfileContext';
 import { useLang } from '../context/LanguageContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useProfile } from '../context/ProfileContext';
@@ -13,8 +18,6 @@ import { RemoveVehicleSheet, RemovedVehiclesSheet } from '../components/RemoveVe
 import { ClaimHandoverSheet, HandoverSheet } from '../components/HandoverSheets';
 import { AddVehicleSheet } from '../components/AddVehicleSheet';
 import { nextServiceOf, ServiceRecordsSheet, useServiceRecords } from '../components/ServiceRecordsSheet';
-import { SERVICE_KINDS } from '@ongarage/shared';
-import { formatDate } from '../utils/format';
 import { VEHICLE_DETAIL_FIELDS, VehicleDetailsSheet, vehicleDetailsDone } from '../components/VehicleDetailsSheet';
 import { AppSettingsSheet } from '../components/AppSettingsSheet';
 import { Sheet } from '../components/Sheet';
@@ -29,7 +32,6 @@ import { PayReliabilityCard } from '../components/PayStandingViews';
 import { usePayStanding } from '../context/PayStanding';
 import { useCustomerRecord } from '../context/CustomerRecord';
 import { useWorkshops } from '../context/WorkshopContext';
-import { openBookingFor } from '../utils/bookingBridge';
 import { money } from '../utils/format';
 import { PAY_LEVEL_TEXT } from '@ongarage/shared';
 
@@ -47,15 +49,19 @@ interface ProfileScreenProps {
   onHeaderProgress?: (progress: number) => void;
   /** Opens Activity on the job whose balance is owed. */
   onViewOwed?: () => void;
+  /** Opens Activity on the direct bookings. */
+  onViewBooking?: () => void;
+  /** Shows the garages that do services, for a vehicle with none on record. */
+  onBookFirst?: () => void;
 }
 
 type SheetId = 'settings' | 'help' | 'about' | 'saved' | 'pay' | 'vehicle' | null;
 
 /** The account page: who you are (one row), money owed if any, your vehicle with its next service, then a list of rows. */
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onVehicleChange, onHeaderProgress, onViewOwed }) => {
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onVehicleChange, onHeaderProgress, onViewOwed, onViewBooking, onBookFirst }) => {
   const { isDark, toggle } = useTheme();
   const { lang, setLang } = useLang();
-  const { profile, fullName, initials } = useProfile();
+  const { profile, update, fullName, initials } = useProfile();
   const { vehicles, findVehicle, archivedVehicles } = useVehicles();
   const { notify } = useNotice();
   const [removing, setRemoving] = useState<typeof vehicle | null>(null);
@@ -78,11 +84,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const [recordsFor, setRecordsFor] = useState<typeof vehicle | null>(null);
   const serviceRecords = useServiceRecords(vehicle);
   const nextService = nextServiceOf(serviceRecords);
-  // The garage that did the last service: the "book" button on the next service goes straight to it.
-  const lastGarage = nextService && MOCK_GARAGES.find((g) => g.name === nextService.record.garage);
+  const { bookings } = useBookings();
+  const [contact, setContact] = useState<{ emergencyName: string; emergencyPhone: string } | null>(null);
+  const [contactError, setContactError] = useState('');
+  const openEmergency = () => {
+    setContactError('');
+    setContact({ emergencyName: profile.emergencyName, emergencyPhone: profile.emergencyPhone });
+  };
+  const saveContact = () => {
+    if (!contact) return;
+    const error = validateField('emergencyPhone', contact.emergencyPhone);
+    if (error) return setContactError(error);
+    update({ emergencyName: contact.emergencyName.trim(), emergencyPhone: contact.emergencyPhone.trim() });
+    setContact(null);
+  };
   const standing = usePayStanding();
   const record = useCustomerRecord();
   const { workshops } = useWorkshops();
+  const serviceBooking = serviceBookingFor(vehicle.id, bookings, workshops);
   const owedTo = standing.owed > 0 ? [...new Set(Object.values(workshops).filter((w) => !!w.progress.payment && w.progress.payment.balance > 0 && w.progress.payment.confirm !== 'disputed').map((w) => w.garageName))] : [];
   const ratedCount = Object.values(workshops).filter((w) => !!w.progress.customerRating).length;
   const pay = PAY_LEVEL_TEXT[record.level];
@@ -153,6 +172,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           </View>
         )}
 
+        <ServiceDueCard onViewBooking={() => onViewBooking?.()} onFindGarage={(id) => { onVehicleChange(id); onBookFirst?.(); }} />
+
         {/* My vehicles: one card, the vehicles as chips, then the chosen one in full */}
         <View style={styles.gCard}>
           <View style={styles.gHead}>
@@ -187,34 +208,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
             </View>
           </View>
-          {/* When the next service is due, from the record the garage wrote at the last one; the owner is reminded before it */}
-          {nextService && (
-            <View style={styles.nextService} accessibilityLabel="Next service">
-              <View style={[styles.nextIcon, nextService.reminder.state !== 'ok' && styles.nextIconWarn]}>
-                <Text style={styles.menuIcon}>🔔</Text>
+          {/* A vehicle with no service on record yet and nothing booked: the way to arrange the first one */}
+          {!nextService && !serviceBooking && (
+            <Pressable style={({ pressed }) => [styles.recordsRow, pressed && styles.pressed]} onPress={onBookFirst} accessibilityRole="button" accessibilityLabel="Book the first service">
+              <View style={styles.menuIconTile}>
+                <Text style={styles.menuIcon}>🛠️</Text>
               </View>
               <View style={styles.flex1}>
-                <Text style={styles.menuLabel}>ඊළඟ සේවාව</Text>
-                <Text style={styles.recordsSub}>
-                  {[nextService.service.nextServiceAt ? formatDate(nextService.service.nextServiceAt) : '', nextService.service.nextServiceKm ? `${nextService.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ')}{'\n'}{'අවසන්\u00a0සේවාව: '}{SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label} ({nextService.service.mileageKm.toLocaleString('en-US')}{'\u00a0km)'}
-                </Text>
+                <Text style={styles.menuLabel}>පළමු සේවාව වෙන් කරන්න</Text>
+                <Text style={styles.recordsSub}>ගරාජයක් තෝරා වෙලාවක් ගන්න</Text>
               </View>
-              <View style={[styles.nextChip, nextService.reminder.state === 'ok' ? styles.nextChipOk : nextService.reminder.state === 'soon' ? styles.nextChipSoon : styles.nextChipLate]}>
-                <Text style={styles.nextChipText}>
-                  {nextService.reminder.state === 'ok' ? 'හරි' : nextService.reminder.state === 'soon' ? `දින ${nextService.reminder.daysLeft ?? '—'}` : nextService.reminder.state === 'due' ? 'අද' : 'ප්‍රමාදයි'}
-                </Text>
-              </View>
-            </View>
-          )}
-          {!!nextService && !!lastGarage && (
-            <Pressable
-              style={[styles.mainBtn, styles.bookBtn]}
-              onPress={() => openBookingFor(lastGarage.id, undefined, { vehicleId: vehicle.id, service: SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label })}
-              accessibilityRole="button"
-              accessibilityLabel="Book the next service"
-            >
-              <Text style={styles.mainBtnText}>වෙලාවක් වෙන් කරන්න</Text>
-              <Text style={styles.mainBtnSub} numberOfLines={1}>{lastGarage.name}</Text>
+              <Text style={styles.chevron}>›</Text>
             </Pressable>
           )}
           {/* The vehicle's service history: every job a garage finished on it is its own record */}
@@ -239,7 +243,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>
             <View style={styles.flex1}>
               <Text style={styles.menuLabel}>වාහන විස්තර</Text>
-              <Text style={styles.recordsSub}>{done === total ? '✓ සියලු තොරතුරු ඇතුළත් කර ඇත' : `තොරතුරු ${total} න් ${done} ක් ඇතුළත් කර ඇත`}</Text>
+              <Text style={styles.recordsSub}>{done === total ? 'අංක · විකිණීම · ඉවත් කිරීම' : `තොරතුරු ${done}/${total} · විකිණීම · ඉවත් කිරීම`}</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
@@ -250,19 +254,25 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           )}
         </View>
 
-        {/* Settings and help: one card of list rows */}
+        {/* The owner's own things first, then how the app behaves */}
         <View style={styles.gCard}>
+          <Text style={styles.groupTitle}>මගේ ගිණුම</Text>
           <Pressable style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]} onPress={() => setSheet('pay')} accessibilityRole="button" accessibilityLabel="Open payment record">
             <View style={styles.menuIconTile}>
-              <Text style={styles.menuIcon}>{pay.icon}</Text>
+              <Text style={styles.menuIcon}>{record.level === 'poor' ? '🟡' : pay.icon}</Text>
             </View>
             <View style={styles.flex1}>
               <Text style={styles.rowTitle}>ගෙවීම් වාර්තාව</Text>
-              <Text style={styles.recordsSub}>{[pay.label, ratedCount ? `ගරාජ ${ratedCount}ක් ඔබ ගැන ලියා\u00a0ඇත` : ''].filter(Boolean).join(' · ')}</Text>
+              <Text style={styles.recordsSub}>{[record.level === 'poor' || record.level === 'fair' ? 'ඉතිරි ගෙවීම බලන්න' : pay.label, ratedCount ? `ගරාජ ${ratedCount}ක් ඔබ ගැන ලියා\u00a0ඇත` : ''].filter(Boolean).join(' · ')}</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
-          {row('🚨', 'හදිසි සම්බන්ධතාව', () => setEditing(true), 'Open emergency contact', undefined, profile.emergencyPhone ? `${profile.emergencyName || profile.emergencyPhone} · SOS හි පෙන්වයි` : 'SOS හිදී අමතන්න කෙනෙක් එක් කරන්න')}
+          {row('🚨', 'හදිසි සම්බන්ධතාව', openEmergency, 'Open emergency contact', undefined, profile.emergencyPhone ? `${profile.emergencyName || profile.emergencyPhone} · SOS හි පෙන්වයි` : 'SOS හිදී අමතන්න කෙනෙක් එක් කරන්න')}
+          {row('♥', savedGarages.length ? `සුරැකි ගරාජ · ${savedGarages.length}` : 'සුරැකි ගරාජ', () => setSheet('saved'), 'Open saved garages')}
+        </View>
+
+        <View style={styles.gCard}>
+          <Text style={styles.groupTitle}>App</Text>
           {row(isDark ? '🌙' : '☀️', isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />)}
           {row(
             '🌐',
@@ -278,7 +288,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>,
             'EN තවම අසම්පූර්ණයි'
           )}
-          {row('♥', savedGarages.length ? `සුරැකි ගරාජ · ${savedGarages.length}` : 'සුරැකි ගරාජ', () => setSheet('saved'), 'Open saved garages')}
           {row('⚙️', 'යෙදුම් සැකසුම්', () => setSheet('settings'), 'Open app settings')}
           {row('❓', 'උදව් සහ සහාය', () => setSheet('help'), 'Open help')}
           {row('ℹ️', 'OnGarage ගැන', () => setSheet('about'), 'Open about')}
@@ -314,6 +323,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             <Text style={styles.removeLinkText}>වාහනය ඉවත් කරන්න</Text>
           </Pressable>
         </View>
+      </Sheet>
+      <Sheet visible={!!contact} title="හදිසි සම්බන්ධතාව" subtitle="SOS හිදී අමතන්න සහ තැන යවන්න" onClose={() => setContact(null)} footer={<ActionButton label="සුරකින්න" variant="primary" onPress={saveContact} />}>
+        {contact && (
+          <View style={styles.form}>
+            <TextInput style={styles.input} value={contact.emergencyName} onChangeText={(emergencyName) => setContact({ ...contact, emergencyName })} placeholder="නම" placeholderTextColor={Colors.textMuted} accessibilityLabel="Field emergencyName" />
+            <TextInput style={styles.input} value={contact.emergencyPhone} onChangeText={(emergencyPhone) => setContact({ ...contact, emergencyPhone })} placeholder="0771234567" placeholderTextColor={Colors.textMuted} keyboardType="phone-pad" accessibilityLabel="Field emergencyPhone" />
+            {!!contactError && <Text style={styles.formError}>{contactError}</Text>}
+          </View>
+        )}
       </Sheet>
       <EditProfileScreen visible={editing} onClose={() => setEditing(false)} />
       <VehicleDetailsSheet vehicle={detailsFor} onClose={() => setDetailsFor(null)} />
@@ -390,14 +408,6 @@ const styles = themedStyles(() =>
     missingPlus: { fontSize: 13, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     missingText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     recordsRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
-    nextService: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
-    nextIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
-    nextIconWarn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(253, 214, 99, 0.2)' : '#fef7e0' },
-    nextChip: { paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 8 },
-    nextChipOk: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
-    nextChipSoon: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(253, 214, 99, 0.2)' : '#fef7e0' },
-    nextChipLate: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(242, 139, 130, 0.2)' : '#fce8e6' },
-    nextChipText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     recordsSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     recordsCount: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.34)' : '#bfdbfe' },
     recordsCountText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
@@ -424,6 +434,10 @@ const styles = themedStyles(() =>
     cityPill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     cityText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     whoChevron: { fontSize: 26, color: '#facc15' },
+    groupTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, paddingHorizontal: 16, paddingTop: 12 },
+    form: { gap: 10 },
+    input: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
+    formError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.errorText },
     who: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 },
     avatar: { width: 56, height: 56, borderRadius: 28 },
     avatarEmpty: { backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
@@ -435,8 +449,6 @@ const styles = themedStyles(() =>
     owedSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     mainBtn: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
     mainBtnText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    mainBtnSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    bookBtn: { marginHorizontal: 16, marginBottom: 12 },
     rowTitle: { fontSize: 15, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     nameArrow: { fontSize: 24, color: '#facc15', marginTop: -3 },
     memberText: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#facc15' },

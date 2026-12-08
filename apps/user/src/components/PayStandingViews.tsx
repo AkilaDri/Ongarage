@@ -18,7 +18,8 @@ export const PayReliabilityCard: React.FC = () => {
   const rec = useCustomerRecord();
   const { workshops } = useWorkshops();
   // What other garages see: the worse of how I pay and what garages said. The ratings themselves are listed below, to answer or dispute.
-  const t = PAY_LEVEL_TEXT[rec.level];
+  // The owner reads their own record as something to settle, not a judgement (garages keep the shared wording).
+  const t = rec.level === 'poor' ? { ...PAY_LEVEL_TEXT.poor, icon: '🟡', label: 'ගෙවීමක් ප්‍රමාදයි' } : PAY_LEVEL_TEXT[rec.level];
   const rated = Object.values(workshops).filter((w) => !!w.progress.customerRating);
   return (
     <View style={styles.card} accessibilityLabel="Payment record">
