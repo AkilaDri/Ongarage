@@ -253,6 +253,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
+          {row('🚨', 'හදිසි සම්බන්ධතාව', () => setEditing(true), 'Open emergency contact', undefined, profile.emergencyPhone ? `${profile.emergencyName || profile.emergencyPhone} · SOS හි පෙන්වයි` : 'SOS හිදී අමතන්න කෙනෙක් එක් කරන්න')}
           {row(isDark ? '🌙' : '☀️', isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />)}
           {row(
             '🌐',

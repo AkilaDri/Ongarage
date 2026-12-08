@@ -1,7 +1,8 @@
 import { VehicleLine } from '@ongarage/shared';
+import { useProfile } from '../context/ProfileContext';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BREAKDOWN_IMAGES } from '../constants/home';
 
 /** The pastel colour of each breakdown type's tile. */
@@ -324,6 +325,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   onStatus,
 }) => {
   const [step, setStep] = useState<Step>('confirm');
+  const { profile } = useProfile();
+  /** Opens the phone's message app with the breakdown place written in; the owner presses send. */
+  const messageContact = () => {
+    const body = `මගේ වාහනය බිඳවැටී ඇත. මා සිටින තැන: https://maps.google.com/?q=${location.coords.latitude},${location.coords.longitude}`;
+    void Linking.openURL(`sms:${profile.emergencyPhone.replace(/[\s-]/g, '')}${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(body)}`);
+  };
   // The owner's closing code: the technician scans the QR or types these six digits.
   const [closeCode] = useState(makeCloseCode);
   const [breakdown, setBreakdown] = useState<string | null>(null);
@@ -1148,6 +1155,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     const arrived = baseStep === 'arrived';
     return (
       <>
+        {renderEmergencyChip()}
         {arrived ? (
           <View style={styles.hero}>
             <Animated.View style={[styles.heroCircle, styles.heroCircleSmall, styles.heroCircleSuccess, { opacity: popAnim, transform: [{ scale: popAnim }] }]}>
@@ -1862,6 +1870,21 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       {showEmergency && (
         <ModalCard icon="🚨" tone="danger" title="හදිසි ඇමතුම් අංක" body="">
           <View style={styles.deferStack}>
+            {profile.emergencyPhone ? (
+              <View style={styles.contactBox}>
+                <Text style={styles.detailText} numberOfLines={1}>{profile.emergencyName || profile.emergencyPhone}</Text>
+                <View style={styles.contactActions}>
+                <Pressable style={styles.contactBtn} onPress={() => Linking.openURL(`tel:${profile.emergencyPhone.replace(/[\s-]/g, '')}`)} accessibilityLabel="Call emergency contact">
+                  <Text style={styles.emergencyChipText}>📞 අමතන්න</Text>
+                </Pressable>
+                <Pressable style={styles.contactBtn} onPress={messageContact} accessibilityLabel="Message emergency contact">
+                  <Text style={styles.emergencyChipText}>💬 තැන යවන්න</Text>
+                </Pressable>
+                </View>
+              </View>
+            ) : (
+              <Text style={styles.cardSub}>ඔබේම කෙනෙකුට අමතන්න, Account හි හදිසි සම්බන්ධතාවක් එක් කරන්න.</Text>
+            )}
             {EMERGENCY_NUMBERS.map((e) => (
               <Pressable
                 key={e.number}
@@ -2079,6 +2102,9 @@ const styles = themedStyles(() => StyleSheet.create({
   kittLight: { position: 'absolute', left: 0, top: 0, height: 8, borderRadius: 4, backgroundColor: '#ff2a2a' },
   kittHead: { backgroundColor: '#ff4d4d', shadowColor: '#ff2a2a', shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
   emergencyIcon: { fontSize: 22, marginRight: 10 },
+  contactBox: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: 'rgba(100, 116, 139, 0.10)' },
+  contactActions: { gap: 8 },
+  contactBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 22, backgroundColor: 'rgba(100, 116, 139, 0.18)' },
   emergencyNumber: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: 'rgba(100, 116, 139, 0.14)' },
   emergencyNumberText: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain, letterSpacing: 0.5 },
   termsSheet: { maxHeight: '80%' },

@@ -562,3 +562,4 @@ Entry format:
 - 2026-12-07 · Job part quotes (PartBuySheet: OnMart cards, rows, map) · C3, C5, C6, C10; UPD 152 proximity; no missing core principle
 - 2026-12-08 · owner Account tab (one-row profile, owed card, book button, details and payment record folded, reminder held) · UPD 155, UX 11, UPD 168, UPD 069, UX 33; C1, C2, C6, C8
 - 2026-12-08 · owner Account honest controls (one language switch, dead notification switches removed, 44px targets) · UX 13, UPD 035, UPD 069; C4, C5, C7
+- 2026-12-08 · owner emergency contact in SOS, photo removal asks first · UX 92, UPD 033, UPD 069; C1, C7, C9

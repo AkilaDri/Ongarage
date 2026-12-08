@@ -217,6 +217,13 @@ const EN_BASE: Record<string, string> = {
   'EN තවම අසම්පූර්ණයි': 'Some screens are still in Sinhala',
   'දුරකථන දැනුම්දීම් තවම නැත': 'No phone notifications yet',
   'රැකියා සහ ලංසු යාවත්කාලීන දැනට පෙන්වන්නේ යෙදුම විවෘතව ඇති විට පමණි.': 'Job and bid updates show only while the app is open.',
+  'හදිසි සම්බන්ධතාව': 'Emergency contact',
+  'SOS හිදී අමතන්න කෙනෙක් එක් කරන්න': 'Add someone to call during SOS',
+  '📞 අමතන්න': '📞 Call',
+  '💬 තැන යවන්න': '💬 Send location',
+  'පැතිකඩ පින්තූරය වෙනස් කරන්න': 'Change profile photo',
+  'වෙනත් පින්තූරයක් තෝරන්න': 'Choose another photo',
+  'පින්තූරය ඉවත් කරන්න': 'Remove photo',
 };
 
 /** Everything translated so far: the main screens (above), the SOS flow and OnMart / post-a-job; more files join here as more screens are done. */

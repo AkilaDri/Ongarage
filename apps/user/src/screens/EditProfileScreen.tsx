@@ -30,6 +30,8 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
   const [editor, setEditor] = useState<Editor | null>(null);
   const [draft, setDraft] = useState<Partial<OwnerProfile>>({});
   const [error, setError] = useState('');
+  const [photoAsk, setPhotoAsk] = useState(false);
+  const pickPhoto = () => void pickPhotos(1).then((ph) => ph[0] && update({ photo: ph[0] }));
 
   const open = (e: Editor) => {
     setDraft(e.kind === 'text' ? Object.fromEntries(e.fields.map((f) => [f.field, profile[f.field]])) : {});
@@ -101,10 +103,10 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
           <Text style={styles.section}>ඔබගේ තොරතුරු</Text>
-          <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => (profile.photo ? update({ photo: '' }) : void pickPhotos(1).then((ph) => ph[0] && update({ photo: ph[0] })))} accessibilityLabel="Toggle profile photo">
+          <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => (profile.photo ? setPhotoAsk(true) : pickPhoto())} accessibilityLabel="Toggle profile photo">
             {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatar} /> : <View style={[styles.avatar, styles.avatarEmpty]}><Text style={styles.avatarText}>{initials}</Text></View>}
             <View style={styles.flex1}>
-              <Text style={styles.rowValue}>{profile.photo ? 'පැතිකඩ පින්තූරය ඉවත් කරන්න' : 'පැතිකඩ පින්තූරය එක් කරන්න'}</Text>
+              <Text style={styles.rowValue}>{profile.photo ? 'පැතිකඩ පින්තූරය වෙනස් කරන්න' : 'පැතිකඩ පින්තූරය එක් කරන්න'}</Text>
             </View>
             {!profile.photo && <View style={styles.dot} />}
           </Pressable>
@@ -113,6 +115,11 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
           <Text style={styles.section}>ඔබේ මනාපයන්</Text>
           {prefs.map(row)}
         </ScrollView>
+
+        <Sheet visible={photoAsk} title="පැතිකඩ පින්තූරය" noClose onClose={() => setPhotoAsk(false)}>
+          <ActionButton label="වෙනත් පින්තූරයක් තෝරන්න" variant="primary" onPress={() => { setPhotoAsk(false); pickPhoto(); }} />
+          <ActionButton label="පින්තූරය ඉවත් කරන්න" variant="ghost" onPress={() => { setPhotoAsk(false); update({ photo: '' }); }} />
+        </Sheet>
 
         <Sheet
           visible={!!editor}
