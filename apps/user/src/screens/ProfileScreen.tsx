@@ -25,6 +25,12 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { distanceKm, type Garage } from '@ongarage/shared';
 import { EditProfileScreen } from './EditProfileScreen';
 import { PayReliabilityCard } from '../components/PayStandingViews';
+import { usePayStanding } from '../context/PayStanding';
+import { useCustomerRecord } from '../context/CustomerRecord';
+import { useWorkshops } from '../context/WorkshopContext';
+import { openBookingFor } from '../utils/bookingBridge';
+import { money } from '../utils/format';
+import { PAY_LEVEL_TEXT } from '@ongarage/shared';
 
 const VEHICLE_SHADE = [
   { offset: '0', color: '#020617', opacity: 0 },
@@ -38,12 +44,14 @@ interface ProfileScreenProps {
   onVehicleChange: (vehicleId: string) => void;
   /** 0 at the top, 1 once scrolled: how far the sheet has risen over the top band (as on Home). */
   onHeaderProgress?: (progress: number) => void;
+  /** Opens Activity on the job whose balance is owed. */
+  onViewOwed?: () => void;
 }
 
-type SheetId = 'settings' | 'help' | 'about' | 'saved' | null;
+type SheetId = 'settings' | 'help' | 'about' | 'saved' | 'pay' | 'vehicle' | null;
 
-/** The account page: who you are (tap to edit), how complete the profile is, your vehicles, then a list of rows. */
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onVehicleChange, onHeaderProgress }) => {
+/** The account page: who you are (one row), money owed if any, your vehicle with its next service, then a list of rows. */
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onVehicleChange, onHeaderProgress, onViewOwed }) => {
   const { isDark, toggle } = useTheme();
   const { lang, setLang } = useLang();
   const { profile, fullName, initials } = useProfile();
@@ -69,11 +77,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const [recordsFor, setRecordsFor] = useState<typeof vehicle | null>(null);
   const serviceRecords = useServiceRecords(vehicle);
   const nextService = nextServiceOf(serviceRecords);
+  // The garage that did the last service: the "book" button on the next service goes straight to it.
+  const lastGarage = nextService && MOCK_GARAGES.find((g) => g.name === nextService.record.garage);
+  const standing = usePayStanding();
+  const record = useCustomerRecord();
+  const { workshops } = useWorkshops();
+  const owedTo = standing.owed > 0 ? [...new Set(Object.values(workshops).filter((w) => !!w.progress.payment && w.progress.payment.balance > 0 && w.progress.payment.confirm !== 'disputed').map((w) => w.garageName))] : [];
+  const ratedCount = Object.values(workshops).filter((w) => !!w.progress.customerRating).length;
+  const pay = PAY_LEVEL_TEXT[record.level];
   // Progress of the chosen vehicle's details (the personal details have none).
   const done = vehicleDetailsDone(vehicle);
   const total = VEHICLE_DETAIL_FIELDS.length;
-  const percent = Math.round((done / total) * 100);
-  const missing = VEHICLE_DETAIL_FIELDS.filter((f) => !(vehicle[f.id] ?? '').toString().trim()).map((f) => ({ key: f.id, label: f.label.split(' (')[0], open: () => setDetailsFor(vehicle) }));
 
   const row = (icon: string, label: string, onPress: () => void, accessibility: string, end?: React.ReactNode, first?: boolean) => (
     <Pressable key={label} style={({ pressed }) => [styles.menuRow, !first && styles.menuRowLine, pressed && styles.pressed]} onPress={onPress} accessibilityLabel={accessibility}>
@@ -99,39 +113,44 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           onHeaderProgress?.(Math.min(1, Math.max(0, y / PAGE_TITLE_H)));
         }}
       >
-        {/* Who you are, like a Google account page: a big avatar, the name, the contact line and a "manage" button */}
-        <View style={styles.top}>
-          <Pressable onPress={() => setEditing(true)} accessibilityLabel="Edit profile photo">
-            {profile.photo ? (
-              <Image source={{ uri: profile.photo }} style={styles.avatar} />
-            ) : (
-              <View style={[styles.avatar, styles.avatarEmpty]}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-            )}
-          </Pressable>
-          <Text style={styles.name}>{fullName}</Text>
-          {!!(profile.email || profile.phone) && <Text style={styles.contactLine}>{profile.email || profile.phone}</Text>}
-          <View style={styles.member}>
+        {/* Who you are, in one row: the whole row opens the profile */}
+        <Pressable style={({ pressed }) => [styles.gCard, styles.who, pressed && styles.pressed]} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Edit profile">
+          {profile.photo ? (
+            <Image source={{ uri: profile.photo }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarEmpty]}>
+              <Text style={styles.avatarText}>{initials}</Text>
+            </View>
+          )}
+          <View style={styles.flex1}>
+            <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
+            {!!(profile.email || profile.phone) && <Text style={styles.contactLine} numberOfLines={1}>{profile.email || profile.phone}</Text>}
             <Text style={styles.memberText}>OnGarage සාමාජික</Text>
           </View>
-          <Pressable style={({ pressed }) => [styles.manageBtn, pressed && styles.pressed]} onPress={() => setEditing(true)} accessibilityLabel="Edit profile">
-            <Text style={styles.manageText}>ඔබගේ ගිණුම කළමනාකරණය කරන්න</Text>
-          </Pressable>
-        </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
 
-        <PayReliabilityCard />
+        {/* Money owed comes first, with who it is owed to and where to settle it */}
+        {standing.owed > 0 && (
+          <View style={[styles.gCard, styles.owed]} accessibilityLabel="Balance owed">
+            <Text style={styles.owedAmount}>{`ගෙවිය යුතු ${money(standing.owed)}`}</Text>
+            <Text style={styles.owedSub}>{[owedTo.join(', '), standing.overdueDays ? `දින ${standing.overdueDays}ක් ප්‍රමාදයි` : ''].filter(Boolean).join(' · ')}</Text>
+            <Pressable style={styles.mainBtn} onPress={onViewOwed} accessibilityRole="button" accessibilityLabel="See how to pay">
+              <Text style={styles.mainBtnText}>ගෙවන හැටි බලන්න ›</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* My vehicles: one card, the vehicles as chips, then the chosen one in full */}
         <View style={styles.gCard}>
           <View style={styles.gHead}>
             <Text style={styles.gHeadingInline}>මගේ වාහන</Text>
-            <Pressable style={styles.addVehicleChip} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
+            <Pressable style={styles.addVehicleChip} hitSlop={6} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
               <Text style={styles.addVehicleText}>🔑 කේතයකින්</Text>
             </Pressable>
-            <Pressable style={styles.addVehicleChip} onPress={() => setAdding(true)} accessibilityLabel="Add vehicle">
+            <Pressable style={styles.addVehicleChip} hitSlop={6} onPress={() => setAdding(true)} accessibilityLabel="Add vehicle">
               <Text style={styles.addVehiclePlus}>＋</Text>
-              <Text style={styles.addVehicleText}>අලුත් වාහනයක්</Text>
+              <Text style={styles.addVehicleText}>වාහනයක්</Text>
             </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vehicleChips}>
@@ -156,27 +175,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
             </View>
           </View>
-          {/* How much of this vehicle's details is filled in (changes with the vehicle chosen above) */}
-          <View style={styles.vehicleProgress} accessibilityLabel="Vehicle details completion">
-            <View style={styles.progressTop2}>
-              <Text style={styles.progressSub2}>{done === total ? '✓ සියලු තොරතුරු ඇතුළත් කර ඇත' : `තොරතුරු ${total} න් ${done} ක් ඇතුළත් කර ඇත`}</Text>
-              <Text style={styles.progressPercent}>{percent}%</Text>
-            </View>
-            <View style={styles.progressTrack2}>
-              <View style={[styles.progressFill, { width: `${percent}%` }]} />
-            </View>
-          </View>
-          <View style={styles.vehicleInfoList}>
-            {VEHICLE_DETAIL_FIELDS.map((f) => {
-              const value = (vehicle[f.id] ?? '').toString().trim();
-              return (
-                <Pressable key={f.id} style={styles.infoRow} onPress={() => setDetailsFor(vehicle)} accessibilityLabel={`Edit ${f.label}`}>
-                  <Text style={styles.infoLabel}>{f.label.split(' (')[0]}</Text>
-                  {value ? <Text style={styles.infoValue}>{value}</Text> : <Text style={styles.infoAdd}>＋ ඇතුළත් කරන්න</Text>}
-                </Pressable>
-              );
-            })}
-          </View>
           {/* When the next service is due, from the record the garage wrote at the last one; the owner is reminded before it */}
           {nextService && (
             <View style={styles.nextService} accessibilityLabel="Next service">
@@ -186,7 +184,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
               <View style={styles.flex1}>
                 <Text style={styles.menuLabel}>ඊළඟ සේවාව</Text>
                 <Text style={styles.recordsSub}>
-                  {[nextService.service.nextServiceAt ? formatDate(nextService.service.nextServiceAt) : '', nextService.service.nextServiceKm ? `${nextService.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ')} · අවසන් සේවාව: {SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label} ({nextService.service.mileageKm.toLocaleString('en-US')} km)
+                  {[nextService.service.nextServiceAt ? formatDate(nextService.service.nextServiceAt) : '', nextService.service.nextServiceKm ? `${nextService.service.nextServiceKm.toLocaleString('en-US')} km` : ''].filter(Boolean).join(' · ')}{'\n'}{'අවසන්\u00a0සේවාව: '}{SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label} ({nextService.service.mileageKm.toLocaleString('en-US')} km)
                 </Text>
               </View>
               <View style={[styles.nextChip, nextService.reminder.state === 'ok' ? styles.nextChipOk : nextService.reminder.state === 'soon' ? styles.nextChipSoon : styles.nextChipLate]}>
@@ -195,6 +193,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
                 </Text>
               </View>
             </View>
+          )}
+          {!!nextService && !!lastGarage && (
+            <Pressable
+              style={[styles.mainBtn, styles.bookBtn]}
+              onPress={() => openBookingFor(lastGarage.id, undefined, { vehicleId: vehicle.id, service: SERVICE_KINDS.find((k) => k.id === nextService.service.kind)?.label })}
+              accessibilityRole="button"
+              accessibilityLabel="Book the next service"
+            >
+              <Text style={styles.mainBtnText}>වෙලාවක් වෙන් කරන්න</Text>
+              <Text style={styles.mainBtnSub} numberOfLines={1}>{lastGarage.name}</Text>
+            </Pressable>
           )}
           {/* The vehicle's service history: every job a garage finished on it is its own record */}
           <Pressable style={({ pressed }) => [styles.recordsRow, pressed && styles.pressed]} onPress={() => setRecordsFor(vehicle)} accessibilityLabel="Service records">
@@ -212,14 +221,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             )}
             <Text style={styles.chevron}>›</Text>
           </Pressable>
-          <Pressable style={styles.editDetails} onPress={() => setDetailsFor(vehicle)} accessibilityLabel="Edit vehicle details">
-            <Text style={styles.editDetailsText}>✎ වාහන තොරතුරු සංස්කරණය</Text>
-          </Pressable>
-          <Pressable style={styles.removeLink} onPress={() => setHandingOver(vehicle)} hitSlop={6} accessibilityLabel="Hand over this vehicle's history">
-            <Text style={styles.removeLinkText}>විකුණා ඇත — ඉතිහාසය භාර දෙන්න</Text>
-          </Pressable>
-          <Pressable style={styles.removeLink} onPress={() => setRemoving(vehicle)} hitSlop={6} accessibilityLabel="Remove this vehicle">
-            <Text style={styles.removeLinkText}>වාහනය ඉවත් කරන්න</Text>
+          <Pressable style={({ pressed }) => [styles.recordsRow, pressed && styles.pressed]} onPress={() => setSheet('vehicle')} accessibilityRole="button" accessibilityLabel="Vehicle details">
+            <View style={styles.menuIconTile}>
+              <Text style={styles.menuIcon}>📋</Text>
+            </View>
+            <View style={styles.flex1}>
+              <Text style={styles.menuLabel}>වාහන විස්තර</Text>
+              <Text style={styles.recordsSub}>{done === total ? '✓ සියලු තොරතුරු ඇතුළත් කර ඇත' : `තොරතුරු ${total} න් ${done} ක් ඇතුළත් කර ඇත`}</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
           </Pressable>
           {archivedVehicles.length > 0 && (
             <Pressable style={styles.removeLink} onPress={() => setShowRemoved(true)} hitSlop={6} accessibilityLabel="Removed vehicles">
@@ -230,7 +240,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
 
         {/* Settings and help: one card of list rows */}
         <View style={styles.gCard}>
-          {row(isDark ? '🌙' : '☀️', isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />, true)}
+          <Pressable style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]} onPress={() => setSheet('pay')} accessibilityRole="button" accessibilityLabel="Open payment record">
+            <View style={styles.menuIconTile}>
+              <Text style={styles.menuIcon}>{pay.icon}</Text>
+            </View>
+            <View style={styles.flex1}>
+              <Text style={styles.rowTitle}>ගෙවීම් වාර්තාව</Text>
+              <Text style={styles.recordsSub}>{[pay.label, ratedCount ? `ගරාජ ${ratedCount}ක් ඔබ ගැන ලියා\u00a0ඇත` : ''].filter(Boolean).join(' · ')}</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+          {row(isDark ? '🌙' : '☀️', isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />)}
           {row(
             '🌐',
             'භාෂාව / Language',
@@ -253,6 +273,33 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         <Text style={styles.version}>OnGarage · v1.0.0</Text>
       </ScrollView>
 
+      <Sheet visible={sheet === 'pay'} title="ගෙවීම් වාර්තාව" onClose={() => setSheet(null)}>
+        <PayReliabilityCard />
+      </Sheet>
+      <Sheet visible={sheet === 'vehicle'} title="වාහන විස්තර" subtitle={`${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}`} onClose={() => setSheet(null)}>
+        <View>
+          {VEHICLE_DETAIL_FIELDS.map((f) => {
+            const value = (vehicle[f.id] ?? '').toString().trim();
+            return (
+              <View key={f.id} style={styles.infoRow}>
+                <Text style={styles.infoLabel}>{f.label.split(' (')[0]}</Text>
+                <Text style={value ? styles.infoValue : styles.infoLabel}>{value || '—'}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <Pressable style={styles.editDetails} onPress={() => { setSheet(null); setDetailsFor(vehicle); }} accessibilityRole="button" accessibilityLabel="Edit vehicle details">
+          <Text style={styles.editDetailsText}>✎ වාහන තොරතුරු සංස්කරණය</Text>
+        </Pressable>
+        <View>
+          <Pressable style={styles.removeLink} onPress={() => { setSheet(null); setHandingOver(vehicle); }} accessibilityLabel="Hand over this vehicle's history">
+            <Text style={styles.removeLinkText}>විකුණා ඇත — ඉතිහාසය භාර දෙන්න</Text>
+          </Pressable>
+          <Pressable style={styles.removeLink} onPress={() => { setSheet(null); setRemoving(vehicle); }} accessibilityLabel="Remove this vehicle">
+            <Text style={styles.removeLinkText}>වාහනය ඉවත් කරන්න</Text>
+          </Pressable>
+        </View>
+      </Sheet>
       <EditProfileScreen visible={editing} onClose={() => setEditing(false)} />
       <VehicleDetailsSheet vehicle={detailsFor} onClose={() => setDetailsFor(null)} />
       <ServiceRecordsSheet vehicle={recordsFor} onClose={() => setRecordsFor(null)} />
@@ -320,20 +367,13 @@ const styles = themedStyles(() =>
     addVehiclePlus: { fontSize: 14, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     addVehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeadingInline: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    vehicleProgress: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8, gap: 6 },
-    progressTop2: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    progressSub2: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    progressTrack2: { height: 8, borderRadius: 4, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8eaed', overflow: 'hidden' },
     progressTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14 },
-    progressPercent: { fontSize: 20, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     progressTrack: { height: 8, borderRadius: 4, marginHorizontal: 16, marginTop: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8eaed', overflow: 'hidden' },
-    progressFill: { height: 8, borderRadius: 4, backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     progressSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, paddingHorizontal: 16, paddingTop: 8 },
     missingRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
     missingChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 32, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
     missingPlus: { fontSize: 13, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     missingText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    infoAdd: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     recordsRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     nextService: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     nextIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
@@ -346,14 +386,12 @@ const styles = themedStyles(() =>
     recordsSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     recordsCount: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.34)' : '#bfdbfe' },
     recordsCountText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    editDetails: { marginHorizontal: 16, marginBottom: 14, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: outline() },
-    removeLink: { alignSelf: 'center', minHeight: 40, justifyContent: 'center', marginBottom: 6 },
+    editDetails: { height: 48, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: outline() },
+    removeLink: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', marginBottom: 6 },
     removeLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     editDetailsText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14 },
     contactLine: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    manageBtn: { marginTop: 6, paddingHorizontal: 20, height: 40, borderRadius: 20, justifyContent: 'center', borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    manageText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     vehicleChips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
     vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
     vehicleChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
@@ -364,15 +402,22 @@ const styles = themedStyles(() =>
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     menuRowLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     container: { flex: 1, backgroundColor: pageBg() },
-    body: { paddingHorizontal: 6, paddingTop: 8, gap: 12, paddingBottom: 100 },
-    top: { alignItems: 'center', gap: 6, paddingTop: 8, paddingBottom: 6 },
-    avatar: { width: 96, height: 96, borderRadius: 48 },
+    body: { paddingHorizontal: 6, paddingTop: 12, gap: 12, paddingBottom: 100 },
+    who: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 },
+    avatar: { width: 56, height: 56, borderRadius: 28 },
     avatarEmpty: { backgroundColor: Colors.subtleFill, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 26, fontWeight: '900', color: Colors.textMuted, letterSpacing: 1 },
+    avatarText: { fontSize: 18, fontWeight: '900', color: Colors.textMuted, letterSpacing: 1 },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-    name: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 6, textAlign: 'center' },
+    name: { fontSize: 18, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    owed: { gap: 6, padding: 16, borderColor: '#f59e0b' },
+    owedAmount: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.errorText },
+    owedSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    mainBtn: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+    mainBtnText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    mainBtnSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#ffffff' },
+    bookBtn: { marginHorizontal: 16, marginBottom: 12 },
+    rowTitle: { fontSize: 15, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     nameArrow: { fontSize: 24, color: '#facc15', marginTop: -3 },
-    member: { paddingHorizontal: 12, height: 26, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     memberText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     // White text sits on the photo's dark shade.
     vehicleContainer: { flexDirection: 'row', gap: 12, marginBottom: 12 },
@@ -384,7 +429,6 @@ const styles = themedStyles(() =>
     vehicleName: { fontSize: 20, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     plate: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.bgDark },
     plateText: { fontSize: 11.5, fontWeight: '800', color: Colors.primary, letterSpacing: 0.5 },
-    vehicleInfoList: { paddingHorizontal: 16, paddingBottom: 12 },
     infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     infoLabel: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     infoValue: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, maxWidth: '60%', textAlign: 'right' },

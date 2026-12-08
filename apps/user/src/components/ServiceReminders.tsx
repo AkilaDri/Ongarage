@@ -8,15 +8,17 @@ import { nextServiceOf, type ServiceRecord } from './ServiceRecordsSheet';
 
 /**
  * Reminds the owner, once when the app opens, of every vehicle whose next service is near (within 14 days or 500 km), due or
- * overdue, from the record its garage wrote at the last service. Shows nothing itself.
+ * overdue, from the record its garage wrote at the last service. Shows nothing itself. `hold` waits while the page on screen
+ * already shows the next service (Account), so the pop-up never covers it.
  */
-export const ServiceReminders: React.FC = () => {
+export const ServiceReminders: React.FC<{ hold?: boolean }> = ({ hold }) => {
   const { vehicles } = useVehicles();
   const { workshops } = useWorkshops();
   const { notify } = useNotice();
   const told = useRef(new Set<string>());
 
   useEffect(() => {
+    if (hold) return;
     const timer = setTimeout(() => {
       for (const v of vehicles) {
         if (told.current.has(v.id)) continue;
@@ -37,7 +39,7 @@ export const ServiceReminders: React.FC = () => {
       }
     }, 5000);
     return () => clearTimeout(timer);
-  }, [vehicles, workshops, notify]);
+  }, [hold, vehicles, workshops, notify]);
 
   return null;
 };

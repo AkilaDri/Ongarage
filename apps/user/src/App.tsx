@@ -601,7 +601,7 @@ function AppShell() {
               onHeaderVisibilityChange={setMartHeaderVisible}
             />
           ) : (
-            <ProfileScreen activeVehicle={selectedVehicle} onVehicleChange={setSelectedVehicle} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} />
+            <ProfileScreen activeVehicle={selectedVehicle} onVehicleChange={setSelectedVehicle} onHeaderProgress={(p) => martHeaderCollapse.setValue(p)} onViewOwed={() => { focusActivity({ kind: 'done' }); setActiveTab('activity'); }} />
           )}
         </Animated.View>
 
@@ -624,7 +624,7 @@ function AppShell() {
         <FlyLayer />
         {/* Something in OnMart for the owner while they are elsewhere shows on the OnMart tab; the page being open counts it as seen. */}
         <MartSeenTracker active={activeTab === 'mart'} segment={martSegment} />
-        <ServiceReminders />
+        <ServiceReminders hold={activeTab === 'profile'} />
         <PaymentReminders />
         {/* The chat icon floats at the bottom right, just above the tab bar, in the same place on every tab. */}
         {(
