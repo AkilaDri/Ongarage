@@ -600,3 +600,4 @@ Entry format:
 - 2026-12-08 | owner Account, vehicle card | UPD 006 alignment, 092: photo and name+plate centred as one group with a wider gap
 - 2026-12-08 | owner Account, other-vehicles strip | C2, UPD 148: grey tiles and plate frames removed; name over a muted number, tighter spacing
 - 2026-12-08 | owner Account, other-vehicles strip | C1, UPD 005: a plus entry at the end of the strip opens Add vehicle
+- 2026-12-08 | owner vehicle details pop-up | C5, UPD 134: points on the vehicle removed; the vehicle drives in and stops (shared DrivingVehicle) before the rows appear
