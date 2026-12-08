@@ -1,9 +1,10 @@
-import { LkPlate, VehicleIcon3D } from '@ongarage/shared';
+import { LkPlate, VehicleIcon3D, pageHeaderBlue } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { PAGE_TITLE_H } from '../constants/layout';
 import React, { useRef, useState } from 'react';
 import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, Gradient, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
+import { OnGarageLogo } from '../components/home/OnGarageLogo';
 import { useLang } from '../context/LanguageContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useProfile } from '../context/ProfileContext';
@@ -21,7 +22,7 @@ import { GarageListSheet } from '../components/home/GarageListSheet';
 import { GarageReviewsSheet } from '../components/GarageReviewsSheet';
 import { useSavedGarages } from '../context/SavedGaragesContext';
 import { useUserLocation } from '../context/LocationContext';
-import { MOCK_GARAGES } from '../constants/mockData';
+import { MOCK_USER, MOCK_GARAGES } from '../constants/mockData';
 import { distanceKm, type Garage } from '@ongarage/shared';
 import { EditProfileScreen } from './EditProfileScreen';
 import { PayReliabilityCard } from '../components/PayStandingViews';
@@ -106,7 +107,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
     <View style={styles.container}>
       <ScrollView
         style={styles.flex1}
-        contentContainerStyle={styles.body}
+        contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={(e) => {
@@ -116,23 +117,31 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           onHeaderProgress?.(Math.min(1, Math.max(0, y / PAGE_TITLE_H)));
         }}
       >
-        {/* Who you are, in one row: the whole row opens the profile */}
-        <Pressable style={({ pressed }) => [styles.gCard, styles.who, pressed && styles.pressed]} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Edit profile">
-          {profile.photo ? (
-            <Image source={{ uri: profile.photo }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatar, styles.avatarEmpty]}>
-              <Text style={styles.avatarText}>{initials}</Text>
+        {/* Home's header pieces: the city and logo, then who you are on the navy; the first card overlaps the band's rounded edge */}
+        <View style={styles.band}>
+          <View style={styles.bandTop}>
+            <View style={styles.cityPill}>
+              <Text style={styles.cityText}>📍 {MOCK_USER.city}</Text>
             </View>
-          )}
-          <View style={styles.flex1}>
-            <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
-            {!!(profile.email || profile.phone) && <Text style={styles.contactLine} numberOfLines={1}>{profile.email || profile.phone}</Text>}
-            <Text style={styles.memberText}>OnGarage සාමාජික</Text>
+            <OnGarageLogo width={104} height={34} />
           </View>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-
+          <Pressable style={({ pressed }) => [styles.who, pressed && styles.pressed]} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Edit profile">
+            {profile.photo ? (
+              <Image source={{ uri: profile.photo }} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarEmpty]}>
+                <Text style={styles.avatarText}>{initials}</Text>
+              </View>
+            )}
+            <View style={styles.flex1}>
+              <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
+              {!!(profile.email || profile.phone) && <Text style={styles.contactLine} numberOfLines={1}>{profile.email || profile.phone}</Text>}
+              <Text style={styles.memberText}>OnGarage සාමාජික</Text>
+            </View>
+            <Text style={styles.whoChevron}>›</Text>
+          </Pressable>
+        </View>
+        <View style={styles.body}>
         {/* Money owed comes first, with who it is owed to and where to settle it */}
         {standing.owed > 0 && (
           <View style={[styles.gCard, styles.owed]} accessibilityLabel="Balance owed">
@@ -276,6 +285,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         </View>
 
         <Text style={styles.version}>OnGarage · v1.0.0</Text>
+        </View>
       </ScrollView>
 
       <Sheet visible={sheet === 'pay'} title="ගෙවීම් වාර්තාව" onClose={() => setSheet(null)}>
@@ -366,9 +376,9 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     // Google-account look: grey page, white 12px cards with an outline, a blue heading in each, rows split by hairlines.
-    gCard: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), overflow: 'hidden' },
+    gCard: { backgroundColor: Colors.bgCard, borderRadius: 20, borderWidth: 1, borderColor: outline(), ...elevation1(), overflow: 'hidden' },
     gHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12 },
-    addVehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 44, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    addVehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 44, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     addVehiclePlus: { fontSize: 14, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     addVehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeadingInline: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
@@ -396,34 +406,40 @@ const styles = themedStyles(() =>
     removeLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     editDetailsText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     gHeading: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14 },
-    contactLine: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    contactLine: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: 'rgba(219, 234, 254, 0.9)' },
     vehicleChips: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
-    vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 44, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    vehicleChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    vehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 44, borderRadius: 22, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
+    vehicleChipOn: { backgroundColor: '#1e3a8a', borderColor: '#1e3a8a' },
     vehicleChipEmoji: { fontSize: 16 },
     vehicleChipPlus: { fontSize: 16, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     vehicleChipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, maxWidth: 140 },
-    vehicleChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    vehicleChipTextOn: { color: '#ffffff' },
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     menuRowLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     container: { flex: 1, backgroundColor: pageBg() },
-    body: { paddingHorizontal: 6, paddingTop: 12, gap: 12, paddingBottom: 100 },
-    who: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 },
+    body: { marginTop: -36, paddingHorizontal: 10, paddingTop: 0, gap: 12, paddingBottom: 100 },
+    scroll: { flexGrow: 1 },
+    band: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, backgroundColor: pageHeaderBlue().from },
+    bandTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
+    cityPill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)' },
+    cityText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    whoChevron: { fontSize: 26, color: '#facc15' },
+    who: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64 },
     avatar: { width: 56, height: 56, borderRadius: 28 },
-    avatarEmpty: { backgroundColor: Colors.subtleFill, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 18, fontWeight: '900', color: Colors.textMuted, letterSpacing: 1 },
+    avatarEmpty: { backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+    avatarText: { fontSize: 18, fontFamily: FONTS.titleBold, color: '#1e3a8a' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-    name: { fontSize: 18, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    name: { fontSize: 22, lineHeight: 30, fontFamily: FONTS.titleBold, color: '#ffffff' },
     owed: { gap: 6, padding: 16, borderColor: '#f59e0b' },
     owedAmount: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.errorText },
     owedSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
-    mainBtn: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
-    mainBtnText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    mainBtnSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#ffffff' },
+    mainBtn: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
+    mainBtnText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    mainBtnSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     bookBtn: { marginHorizontal: 16, marginBottom: 12 },
     rowTitle: { fontSize: 15, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     nameArrow: { fontSize: 24, color: '#facc15', marginTop: -3 },
-    memberText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    memberText: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#facc15' },
     // White text sits on the photo's dark shade.
     vehicleContainer: { flexDirection: 'row', gap: 12, marginBottom: 12 },
     vehicleInfoPanel: { flex: 1, gap: 12, paddingVertical: 14, paddingHorizontal: 16, backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1() },

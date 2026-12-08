@@ -483,7 +483,7 @@ function AppShell() {
     <ChatProvider inboxReturn={activeTab === 'home'}>
     <SafeAreaProvider>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <SafeAreaView style={[styles.container, styles.containerFull, { paddingBottom: NAV_BAR_INSET }, (activeTab === 'activity' || activeTab === 'mart' || activeTab === 'bids') && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
+      <SafeAreaView style={[styles.container, styles.containerFull, { paddingBottom: NAV_BAR_INSET }, (activeTab !== 'home') && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
         {/* Every other tab starts with its title; it folds away with the page scroll like the old header did. */}
         {activeTab !== 'home' && activeTab !== 'activity' && activeTab !== 'bids' && activeTab !== 'mart' && !!TAB_TITLES[activeTab] && (
           <Animated.View style={{ height: martHeaderCollapse.interpolate({ inputRange: [0, 1], outputRange: [PAGE_TITLE_H, 0] }), overflow: 'hidden', backgroundColor: pageHeaderBlue().from, marginBottom: -2 }}>

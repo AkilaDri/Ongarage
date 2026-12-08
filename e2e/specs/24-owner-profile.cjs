@@ -63,7 +63,7 @@ module.exports = spec('Owner · profile and edit details', 'user', async (t) => 
   await t.type('Field firstName', 'Kasun');
   await t.clickText('සුරකින්න');
   await t.clickLabel('Close profile');
-  t.check('the Account tab has no header band', !(await t.has('Hi Kasun Drishan,')));
+  t.check('the Account tab has its own band, not the Home greeting', !(await t.has('Hi Kasun Drishan,')));
   await t.clickText('Home');
   t.check('the new name appears in the Home header', await t.has('Hi Kasun Drishan,'));
   await t.clickText('Account');
