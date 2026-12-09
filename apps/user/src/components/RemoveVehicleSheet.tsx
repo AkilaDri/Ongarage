@@ -60,7 +60,7 @@ export const RemoveVehicleSheet: React.FC<{ vehicle: Vehicle | null; onClose: ()
             </>
           ) : (
             <Text style={styles.body}>
-              මෙම වාහනය ලැයිස්තුවලින් ඉවත් වේ. එහි අතීත රැකියා, බිල්පත් සහ සේවා වාර්තා ඔබට තවමත් බලාගත හැක. පසුව “ඉවත් කළ වාහන” වලින් නැවත එක් කළ හැක.
+              මෙම වාහනය ලැයිස්තුවලින් ඉවත් වේ. එහි අතීත රැකියා, බිල්පත් සහ සේවා වාර්තා ඔබට තවමත් බලාගත හැක. පසුව Account හි “ඉවත් කළ වාහන” වලින් නැවත එක් කළ හැක.
             </Text>
           )}
           <View style={styles.actions}>
@@ -89,7 +89,7 @@ export const RemovedVehiclesSheet: React.FC<{ visible: boolean; onClose: () => v
   const { archivedVehicles, restoreVehicle } = useVehicles();
   return (
     <Sheet visible={visible} title="ඉවත් කළ වාහන" onClose={onClose}>
-      {archivedVehicles.length === 0 && <Text style={styles.body}>ඉවත් කළ වාහන නැත.</Text>}
+      {archivedVehicles.length === 0 && <Text style={styles.body}>ඉවත් කළ වාහන නැත. වාහනයක් ඉවත් කළ විට එය මෙහි පෙන්වයි, නැවත එක් කිරීමට.</Text>}
       {archivedVehicles.map((v) => (
         <View key={v.id} style={styles.removedRow}>
           <View style={styles.flex1}>

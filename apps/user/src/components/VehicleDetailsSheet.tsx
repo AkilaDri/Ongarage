@@ -38,29 +38,55 @@ export const VehicleDetailsSheet: React.FC<{ vehicle: Vehicle | null; onClose: (
     onClose();
   };
 
+  const done = VEHICLE_DETAIL_FIELDS.filter((f) => !!(values[f.id] ?? '').trim()).length;
+  const changed = VEHICLE_DETAIL_FIELDS.some((f) => (values[f.id] ?? '').trim() !== (vehicle[f.id] ?? '').toString().trim());
+  const field = (id: (typeof VEHICLE_DETAIL_FIELDS)[number]['id']) => {
+    const f = VEHICLE_DETAIL_FIELDS.find((x) => x.id === id)!;
+    return (
+      <View key={f.id} style={styles.field}>
+        <Text style={styles.label}>{f.label}</Text>
+        <TextInput
+          style={styles.input}
+          value={values[f.id] ?? ''}
+          onChangeText={(t) => setValues((v) => ({ ...v, [f.id]: t }))}
+          placeholder={f.placeholder}
+          placeholderTextColor={Colors.textMuted}
+          autoCapitalize={f.id === 'make' || f.id === 'model' || f.id === 'color' ? 'words' : 'characters'}
+          accessibilityLabel={f.label}
+        />
+      </View>
+    );
+  };
+  const groups: { title: string; hint?: string; ids: (typeof VEHICLE_DETAIL_FIELDS)[number]['id'][] }[] = [
+    { title: 'හඳුනාගැනීම', hint: 'ලියාපදිංචි සහතිකයේ (රෙවනිව් ලයිසන්) හෝ වාහන ලියාපදිංචි පොතේ ඇත.', ids: ['registrationNo', 'chassisNo', 'engineNo'] },
+    { title: 'වාහනය', ids: ['make', 'model', 'color'] },
+    { title: 'රක්ෂණය', hint: 'රක්ෂණ සහතිකයේ ඇති අංකය.', ids: ['insuranceNo'] },
+  ];
+
   return (
-    <Sheet visible={!!vehicle} title="වාහන තොරතුරු" subtitle={`${vehicle.name} · ${vehicle.plate}`} onClose={onClose}>
-      {VEHICLE_DETAIL_FIELDS.map((f) => (
-        <View key={f.id} style={styles.field}>
-          <Text style={styles.label}>{f.label}</Text>
-          <TextInput
-            style={styles.input}
-            value={values[f.id] ?? ''}
-            onChangeText={(t) => setValues((v) => ({ ...v, [f.id]: t }))}
-            placeholder={f.placeholder}
-            placeholderTextColor={Colors.textMuted}
-            autoCapitalize={f.id === 'make' || f.id === 'model' || f.id === 'color' ? 'words' : 'characters'}
-            accessibilityLabel={f.label}
-          />
+    <Sheet
+      visible={!!vehicle}
+      title="වාහන තොරතුරු"
+      subtitle={`${vehicle.name} · ${vehicle.plate} · ${done} / ${VEHICLE_DETAIL_FIELDS.length}`}
+      onClose={onClose}
+      footer={<ActionButton label="සුරකින්න" icon="✓" variant="success" disabled={!changed} onPress={save} />}
+    >
+      {groups.map((gr) => (
+        <View key={gr.title} style={styles.group}>
+          <Text style={styles.groupTitle}>{gr.title}</Text>
+          {!!gr.hint && <Text style={styles.hint}>{gr.hint}</Text>}
+          {gr.ids.map(field)}
         </View>
       ))}
-      <ActionButton label="සුරකින්න" icon="✓" variant="success" onPress={save} />
     </Sheet>
   );
 };
 
 const styles = themedStyles(() =>
   StyleSheet.create({
+    group: { gap: 8, marginBottom: 14 },
+    groupTitle: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    hint: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     field: { gap: 6 },
     label: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     input: { height: 48, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },

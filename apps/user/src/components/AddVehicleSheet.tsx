@@ -14,7 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Colors, themedStyles } from '@ongarage/shared';
+import { Colors, getThemeMode, themedStyles } from '@ongarage/shared';
 import { FONTS } from '@ongarage/shared';
 import { ActionButton, glassStyle } from '@ongarage/shared';
 import { VehicleTypeWheel } from './VehicleTypeWheel';
@@ -65,13 +65,12 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
   const [name, setName] = useState('');
   const [plate, setPlate] = useState('');
   const [type, setType] = useState<string>('Sedan');
-  const [registrationNo, setRegistrationNo] = useState('');
   const [chassisNo, setChassisNo] = useState('');
   const [engineNo, setEngineNo] = useState('');
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [color, setColor] = useState('');
-  const [insuranceNo, setInsuranceNo] = useState('');
+  const [more, setMore] = useState(false);
   const [touched, setTouched] = useState(false);
   const [saved, setSaved] = useState<Vehicle | null>(null);
   const slide = useRef(new Animated.Value(0)).current;
@@ -85,13 +84,12 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
       setName('');
       setPlate('');
       setType('Sedan');
-      setRegistrationNo('');
       setChassisNo('');
       setEngineNo('');
       setMake('');
       setModel('');
       setColor('');
-      setInsuranceNo('');
+      setMore(false);
       setTouched(false);
       setSaved(null);
       success.setValue(0);
@@ -129,7 +127,7 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
   const save = () => {
     setTouched(true);
     if (!valid) return;
-    const vehicle = addVehicle({ name: name.trim(), plate: cleanPlate, type, registrationNo, chassisNo, engineNo, make, model, color, insuranceNo });
+    const vehicle = addVehicle({ name: name.trim(), plate: cleanPlate, type, registrationNo: cleanPlate, chassisNo, engineNo, make, model, color });
     setSaved(vehicle);
     // The new vehicle becomes the active one, so the quick booking follows its type straight away.
     setActiveVehicleId(vehicle.id);
@@ -199,14 +197,24 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
             />
             {plateError ? <Text style={styles.error}>{plateError}</Text> : <Text style={styles.hint}>CAB-1234 · KV-4412 · 250-1234 · WP-CAB-1234</Text>}
 
-            <Text style={styles.label}>වාහනයේ විස්තරයන්</Text>
-            <TextInput style={styles.input} placeholder="ලියාපදිංචි අංකය" placeholderTextColor={Colors.textMuted} value={registrationNo} onChangeText={setRegistrationNo} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Chassis අංකය" placeholderTextColor={Colors.textMuted} value={chassisNo} onChangeText={setChassisNo} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Engine අංකය" placeholderTextColor={Colors.textMuted} value={engineNo} onChangeText={setEngineNo} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Make" placeholderTextColor={Colors.textMuted} value={make} onChangeText={setMake} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Model" placeholderTextColor={Colors.textMuted} value={model} onChangeText={setModel} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Color" placeholderTextColor={Colors.textMuted} value={color} onChangeText={setColor} maxLength={32} />
-            <TextInput style={styles.input} placeholder="Insurance Number" placeholderTextColor={Colors.textMuted} value={insuranceNo} onChangeText={setInsuranceNo} maxLength={32} />
+            {/* The rest is optional and can be filled later in the vehicle's details (Account), so adding a vehicle stays three questions. */}
+            <Pressable style={styles.moreRow} onPress={() => setMore((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: more }} accessibilityLabel="More details">
+              <Text style={styles.moreRowText}>වැඩි විස්තර (අත්‍යවශ්‍ය නොවේ)</Text>
+              <Text style={styles.moreRowText}>{more ? '⌃' : '⌄'}</Text>
+            </Pressable>
+            {more &&
+              [
+                { label: 'චැසි අංකය (Chassis No)', value: chassisNo, set: setChassisNo },
+                { label: 'එන්ජින් අංකය (Engine No)', value: engineNo, set: setEngineNo },
+                { label: 'නිෂ්පාදකයා (Make)', value: make, set: setMake },
+                { label: 'මාදිලිය (Model)', value: model, set: setModel },
+                { label: 'වර්ණය (Color)', value: color, set: setColor },
+              ].map((f) => (
+                <View key={f.label} style={styles.moreField}>
+                  <Text style={styles.label}>{f.label}</Text>
+                  <TextInput style={styles.input} placeholderTextColor={Colors.textMuted} value={f.value} onChangeText={f.set} maxLength={32} accessibilityLabel={f.label} />
+                </View>
+              ))}
           </ScrollView>
 
           <View style={styles.footer}>
@@ -255,6 +263,9 @@ const styles = themedStyles(() =>
     nameCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: '#facc15' },
     sideBlock: { gap: 6, alignItems: 'flex-start' },
     live: { alignItems: 'center', gap: 6, marginTop: 10 },
+    moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingHorizontal: 6, marginTop: 6 },
+    moreRowText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    moreField: { gap: 4 },
     hint: { fontSize: 12, color: Colors.textMuted, fontFamily: FONTS.bodyRegular, marginTop: -4, paddingHorizontal: 6 },
     livePlate: { alignSelf: 'center' },
     liveEmpty: { opacity: 0.45 },
