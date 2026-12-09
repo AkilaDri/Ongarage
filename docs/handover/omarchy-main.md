@@ -100,3 +100,5 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 - The usage log has no entry for OnChat step 3.
 - Chat filter chips are 36px high (Activity's size), under the 44px tap target.
 - Browser tests, 2026-12-04: `20-owner-workshop` and `35-owner-basket` pass. `32-owner-mart` has two stale checks from text this session renamed ("OnMart ඉල්ලීම" is now "OnMart කොටස් ඉල්ලීම", "ඔබේ ඉල්ලීම" is now "ඔබේ කොටස් ඉල්ලීම"), lines 51 and 54. The spec is the OnMart machine's: please update those two. Its wall checks and `36-owner-job-parts` (first step) also fail, cause not found.
+
+**Owner decision, 2026-12-09 (Bids received price box):** keep the earlier spacing in the "මුළු ගාස්තුව" box in `BidsScreen.tsx` (`sumBox` gap 6, `priceNotes` marginTop -2). Commit `e753323` had tightened it (gap 3, marginTop 3) and the owner asked for the earlier spacing back because the card reads more comfortably. Please do not tighten it again unless the owner asks.
