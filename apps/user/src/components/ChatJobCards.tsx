@@ -388,7 +388,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
       )}
 
       <ProblemSheet workshop={sheet === 'problem' ? w : null} onClose={() => setSheet(null)} />
-      <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={() => setSheet(null)} />
+      <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={() => setSheet(null)} onClaim={() => setSheet('warranty')} />
       <WarrantySheet workshop={sheet === 'warranty' ? w : null} onClose={() => setSheet(null)} />
       <CancelJobSheet workshop={sheet === 'cancel' ? w : null} onClose={() => setSheet(null)} />
     </View>

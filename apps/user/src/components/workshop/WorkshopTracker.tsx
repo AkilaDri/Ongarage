@@ -443,7 +443,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
           acknowledgeClosed(id);
         }}
       />
-      <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={close} />
+      <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={close} onClaim={() => setSheet('warranty')} />
       <GuaranteeSheet workshop={sheet === 'guarantee' ? w : null} onClose={close} />
       <ProblemSheet workshop={sheet === 'problem' ? w : null} onClose={close} />
       <WarrantySheet workshop={sheet === 'warranty' ? w : null} onClose={close} />

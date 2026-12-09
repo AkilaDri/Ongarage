@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { approvedLines, categoryInfo, Colors, dayText, FONTS, getThemeMode, themedStyles, workshopBill, MoneyText } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import type { OwnerWorkshop } from '../../context/WorkshopContext';
@@ -11,7 +11,7 @@ import { ProfileName } from '../ProfileName';
  * The receipt of a job closed with the owner's code: labour and parts billed separately,
  * line by line, with the warranty it carries. (A backend would issue and store it.)
  */
-export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: () => void }> = ({ workshop, onClose }) => {
+export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: () => void; /** Start a warranty claim for this job (offered while the warranty is valid and no claim is open). */ onClaim?: () => void }> = ({ workshop, onClose, onClaim }) => {
   const { findVehicle } = useVehicles();
   const [shown, setShown] = useState(workshop);
   useEffect(() => {
@@ -82,6 +82,11 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
             🛡️ මාස {w.warrantyMonths} වගකීම · {formatDate(p.warrantyUntil)} දක්වා{p.warrantyUntil < Date.now() ? ' (අවසන්)' : ''}
           </Text>
         )}
+        {!!onClaim && !!p.warrantyUntil && p.warrantyUntil >= Date.now() && p.warrantyClaim?.status !== 'open' && (
+          <Pressable style={styles.claimLink} onPress={onClaim} accessibilityRole="button" accessibilityLabel="Start a warranty claim">
+            <Text style={styles.claimText}>වගකීම් ඉල්ලීමක් කරන්න ›</Text>
+          </Pressable>
+        )}
         {(p.recon ?? []).some((r) => r.status === 'approved') && <Text style={styles.sub}>♻️ ඔබගේ අවසරයෙන් Recon කොටස් යෙදුවා.</Text>}
       </View>
     </Sheet>
@@ -112,6 +117,8 @@ const styles = themedStyles(() =>
     owedLabel: { flex: 1, fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     owedValue: { fontSize: 16, fontFamily: FONTS.titleBold, color: '#b45309' },
     total: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
+    claimLink: { minHeight: 44, justifyContent: 'center' },
+    claimText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     ok: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.successText },
   })
 );

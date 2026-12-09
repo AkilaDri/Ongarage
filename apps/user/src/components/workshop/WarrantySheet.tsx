@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { pickPhotos } from '@ongarage/shared';
-import { StyleSheet, Text, TextInput } from 'react-native';
-import { ActionButton, Colors, FONTS, PhotoStrip, themedStyles } from '@ongarage/shared';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Colors, FONTS, getThemeMode, PhotoStrip, themedStyles } from '@ongarage/shared';
+import { FlowButton } from '../FlowButton';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate } from '../../utils/format';
 import { Sheet } from '../Sheet';
@@ -26,9 +27,8 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
       subtitle={workshop && until ? `${workshop.garageName} · ${formatDate(until)} දක්වා වලංගුයි` : undefined}
       onClose={onClose}
       footer={
-        <ActionButton
-          label="ගරාජයට යවන්න"
-          icon="🛡️"
+        <FlowButton
+          label={text.trim().length < 5 ? 'විස්තරය ලියන්න' : 'ගරාජයට යවන්න'}
           variant="primary"
           disabled={text.trim().length < 5}
           onPress={() => {
@@ -38,17 +38,23 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
         />
       }
     >
+      {/* What a warranty covers, and what happens if the garage says no, before anything is typed. */}
+      <View style={styles.rules} accessibilityLabel="Warranty rules">
+        <Text style={styles.rule}>වගකීම ආවරණය කරන්නේ එම රැකියාවේ කළ වැඩ සහ සවි කළ කොටස් පමණි.</Text>
+        <Text style={styles.rule}>ගරාජය ප්‍රතික්ෂේප කළොත් OnGarage කණ්ඩායම සලකා බලයි.</Text>
+      </View>
+      <Text style={styles.label}>නැවත ආපු ගැටලුව</Text>
       <TextInput
         style={styles.input}
         value={text}
         onChangeText={setText}
-        placeholder="නැවත ආපු ගැටලුව කියන්න (උදා: බ්‍රේක් සද්දය ආයෙත් එනවා)"
+        placeholder="උදා: බ්‍රේක් සද්දය ආයෙත් එනවා"
         placeholderTextColor={Colors.textMuted}
         multiline
         accessibilityLabel="Warranty claim description"
       />
+      <Text style={styles.label}>ඡායාරූප (අවශ්‍ය නැත)</Text>
       <PhotoStrip photos={photos} height={70} onAdd={photos.length < 4 ? () => void pickPhotos(4 - photos.length).then((ph) => ph.length && setPhotos((p) => [...p, ...ph])) : undefined} />
-      <Text style={styles.hint}>වගකීම ආවරණය කරන්නේ එම රැකියාවේ කළ වැඩ සහ සවි කළ කොටස් පමණි. ගරාජය ප්‍රතික්ෂේප කළොත් OnGarage කණ්ඩායම සලකා බලයි.</Text>
     </Sheet>
   );
 };
@@ -57,16 +63,18 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     input: {
       minHeight: 84,
-      padding: 12,
-      borderRadius: 14,
+      padding: 14,
+      borderRadius: 22,
       backgroundColor: Colors.bgCard,
       borderWidth: 1,
       borderColor: Colors.borderColor,
       color: Colors.textMain,
-      fontSize: 12.5,
+      fontSize: 14,
       fontFamily: FONTS.bodyRegular,
       textAlignVertical: 'top',
     },
-    hint: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 16 },
+    rules: { padding: 14, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f1f2', gap: 4 },
+    rule: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, lineHeight: 22 },
+    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   })
 );
