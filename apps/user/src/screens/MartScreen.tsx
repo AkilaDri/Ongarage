@@ -172,7 +172,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [reqBandH, setReqBandH] = useState(156);
   const [listH, setListH] = useState(0);
   // The scroll that folds the header: its logo row, and on On Feed its vehicle row less the space that opens above (Requests and Orders have none).
-  const reqFoldBy = MART_LOGO_ROW + (segment === 'wall' ? (reqTitleH || 48) - MART_FOLD_GAP : 0);
   // The request whose window is open: it stays on this tab until the window closes, even if its place has changed meanwhile.
   // Orders, laid out as Activity: its tab, and the chip under it.
   const [orderTab, setOrderTab] = useState<OrderTab>('current');
@@ -316,6 +315,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     const key = g.batchId ?? g.items[0].enquiry.id;
     return { ...g, key, tab: key === heldRequest ? reqTab : requestTabOf(g.items, g.items.flatMap((m) => offersFor(m.enquiry.id)), now) };
   });
+  // The chips fold too: the scroll that folds the band grows by what they lose.
+  const [reqChipsH, setReqChipsH] = useState(0);
+  const chipsShown = segment === 'mine' ? reqTab === 'received' && requests.some((r) => r.tab === 'received') : segment === 'orders' ? orderTab !== 'done' : segment === 'wall';
+  const reqFoldBy = MART_LOGO_ROW + (segment === 'wall' ? (reqTitleH || 48) - MART_FOLD_GAP : 0) + (chipsShown ? reqChipsH : 0);
   const reqCounts: Record<RequestTab, number> = { received: 0, pending: 0, expired: 0 };
   for (const r of requests) if (r.tab !== 'orders') reqCounts[r.tab] += 1;
   // Coming to Requests or Orders from another page opens the first tab that has something in it (not the one last used), unless the move itself chose a tab
@@ -627,6 +630,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             noVehicle
             sections={sections}
             fold={reqFold}
+            onChipsHeight={setReqChipsH}
             titleH={0}
             onTitleHeight={() => {}}
             tabs={[
@@ -673,6 +677,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <RequestsHeader
             sections={sections}
             fold={reqFold}
+            onChipsHeight={setReqChipsH}
             tab={reqTab}
             counts={reqCounts}
             onTabChange={(t) => {
@@ -699,6 +704,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <MartBandHeader
             sections={sections}
             fold={reqFold}
+            onChipsHeight={setReqChipsH}
             titleH={reqTitleH}
             onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
             icons={

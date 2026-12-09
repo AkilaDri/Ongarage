@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Sheet } from './Sheet';
 import { ServiceDueAlert } from './ServiceDueAlert';
 import { Colors, FONTS, getThemeMode, themedStyles, VehicleIcon3D } from '@ongarage/shared';
@@ -16,6 +16,11 @@ import { ProfileName } from './ProfileName';
 const DAY = 24 * 60 * 60 * 1000;
 const TONE = { overdue: '#dc2626', due: '#dc2626', soon: '#d97706', ok: '#059669', booked: '#1e3a8a' };
 const ORDER = { overdue: 0, due: 1, soon: 2, ok: 3 };
+const STAGGER = 0.22; // seconds between one vehicle and the next popping in
+const POP = 0.4; // seconds one vehicle takes to pop in
+const HOLD = 3; // seconds the late ones stay in focus
+const EASE_IN = [0, 0.25, 0.5, 0.75, 1];
+const EASE_OUT = EASE_IN.map((x) => 1 - (1 - x) ** 3);
 const BOOKING_TEXT = { requested: '⏳ යවා ඇත', proposed: '⚠️ නව වෙලාවක්', confirmed: '✓ වෙන් කළා' } as const;
 
 /** The vehicle with a bar under it: the share of the time between two services that has gone by, in the colour of its state. */
@@ -61,6 +66,36 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
     if (r.booking) return r.booking.status === 'proposed' ? -1 : 2.5;
     return r.next ? ORDER[r.next.reminder.state] : 4;
   }
+  // On first showing: the vehicles pop in one after another, then the late ones stay in focus (the others dim) for a few seconds, with a small nudge.
+  const count = rows.length;
+  const enter = useRef(new Animated.Value(0)).current;
+  const focus = useRef(new Animated.Value(0)).current;
+  const nudge = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!count) return;
+    const total = (count - 1) * STAGGER + POP;
+    const hasLate = rows.some((r) => !r.booking && (r.next?.reminder.state === 'overdue' || r.next?.reminder.state === 'due'));
+    const run = Animated.sequence([
+      Animated.timing(enter, { toValue: total, duration: total * 1000, easing: Easing.linear, useNativeDriver: true }),
+      ...(hasLate && count > 1
+        ? [
+            Animated.parallel([
+              Animated.timing(focus, { toValue: 1, duration: 300, useNativeDriver: true }),
+              Animated.sequence([
+                Animated.timing(nudge, { toValue: 1, duration: 140, useNativeDriver: true }),
+                Animated.timing(nudge, { toValue: -1, duration: 140, useNativeDriver: true }),
+                Animated.timing(nudge, { toValue: 0, duration: 140, useNativeDriver: true }),
+              ]),
+            ]),
+            Animated.delay(HOLD * 1000),
+            Animated.timing(focus, { toValue: 0, duration: 400, useNativeDriver: true }),
+          ]
+        : []),
+    ]);
+    run.start();
+    return () => run.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count > 0]);
   if (!rows.length) return null;
   const urgent = rows.filter((r) => !r.booking && r.next && r.next.reminder.state !== 'ok').length;
 
@@ -110,14 +145,24 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
     <View style={styles.card} accessibilityLabel="Upcoming services">
       <Text style={styles.heading}>{urgent ? `ඊළඟ සේවා · ${urgent}ක් ඉක්මනින්` : 'ඊළඟ සේවා'}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dials}>
-        {rows.map((r) => {
+        {rows.map((r, i) => {
           const d = view(r);
+          const late = !d.booking && (d.state === 'overdue' || d.state === 'due');
+          const range = [i * STAGGER, i * STAGGER + POP];
+          // Ease-out written as points, because the native driver does not take an easing function on an interpolation.
+          const pop = enter.interpolate({ inputRange: EASE_IN.map((x) => range[0] + x * POP), outputRange: EASE_OUT, extrapolate: 'clamp' });
+          const dim = focus.interpolate({ inputRange: [0, 1], outputRange: [1, late ? 1 : 0.4] });
           return (
-            <Pressable key={d.v.id} style={({ pressed }) => [styles.dial, pressed && styles.pressed]} onPress={() => openFor(d.v.id)} accessibilityRole="button" accessibilityLabel={`Service of ${d.v.name}`}>
-              <Due type={d.v.type} size={68} share={d.share} color={d.color} />
-              <Text style={styles.name} numberOfLines={1}>{d.v.name}</Text>
-              <Text style={[styles.short, { color: d.color }]} numberOfLines={1}>{d.short}</Text>
-            </Pressable>
+            <Animated.View
+              key={d.v.id}
+              style={{ opacity: Animated.multiply(pop, dim), transform: [{ translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }, { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }, { translateX: late ? Animated.multiply(nudge, 6) : 0 }] }}
+            >
+              <Pressable style={({ pressed }) => [styles.dial, pressed && styles.pressed]} onPress={() => openFor(d.v.id)} accessibilityRole="button" accessibilityLabel={`Service of ${d.v.name}`}>
+                <Due type={d.v.type} size={68} share={d.share} color={d.color} />
+                <Text style={styles.name} numberOfLines={1}>{d.v.name}</Text>
+                <Text style={[styles.short, { color: d.color }]} numberOfLines={1}>{d.short}</Text>
+              </Pressable>
+            </Animated.View>
           );
         })}
       </ScrollView>

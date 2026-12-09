@@ -2,7 +2,7 @@ import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SegmentTabs, pageHeaderBlue, themedStyles } from '@ongarage/shared';
 import { VehicleChip } from '../VehicleChip';
-import { pageBg } from '../../utils/material';
+import { FoldingChips } from '../FoldingChips';
 
 /** Space that opens above the page's tabs as the vehicle row folds, so the pinned tabs do not touch the sections' line. */
 export const MART_FOLD_GAP = 8;
@@ -14,7 +14,7 @@ export const MART_LOGO_ROW = 48;
  * The header of OnMart's Requests, Orders and On Feed: the OnMart logo, OnMart's sections under it, then the vehicle and icons, then the page's own tabs in the white bar
  * on the line where Bids has its tabs, with its chips under them. As the list scrolls (`fold` 0 to 1) the logo and vehicle rows fold away; the rest stays pinned.
  */
-export function MartBandHeader<T extends string>({ noVehicle, sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children }: {
+export function MartBandHeader<T extends string>({ noVehicle, sections, fold, titleH, onTitleHeight, tabs, tab, onTabChange, icons, children, onChipsHeight }: {
   /** The page has no vehicle selector, so no vehicle row. */
   noVehicle?: boolean;
   /** OnMart's section tabs. */
@@ -31,6 +31,7 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
   icons?: React.ReactNode;
   /** The page's chip row, under the tabs. */
   children?: React.ReactNode;
+  onChipsHeight?: (h: number) => void;
 }) {
   return (
     <>
@@ -51,7 +52,7 @@ export function MartBandHeader<T extends string>({ noVehicle, sections, fold, ti
       </Animated.View>
     </View>
     {/* The page's chips sit on the page itself, under the blue band, as pills. */}
-    {!!children && <View style={styles.chipStrip}>{children}</View>}
+    {!!children && <FoldingChips progress={fold} onHeight={onChipsHeight}>{children}</FoldingChips>}
     </>
   );
 }
@@ -65,6 +66,5 @@ const styles = themedStyles(() =>
     logoRow: { height: MART_LOGO_ROW, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 14 },
     icons: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     nav: { marginBottom: 10 },
-    chipStrip: { backgroundColor: pageBg(), paddingBottom: 8 },
   })
 );

@@ -17,4 +17,5 @@ export const RequestsHeader: React.FC<{
   counts: Record<RequestTab, number>;
   onTabChange: (tab: RequestTab) => void;
   children?: React.ReactNode;
+  onChipsHeight?: (h: number) => void;
 }> = ({ counts, ...rest }) => <MartBandHeader<RequestTab> {...rest} noVehicle titleH={0} onTitleHeight={() => {}} tabs={TABS.map((t) => ({ ...t, count: counts[t.id] }))} />;

@@ -611,3 +611,5 @@ Entry format:
 - 2026-12-09 Account top cards (next services, vehicle hero): smaller photos, more air between items — C2, C13, UPD 092 horror vacui, UPD 067
 - 2026-12-09 Add vehicle sheet: smaller type icons, looser grid, no ✕ (swipe) — C2, UPD 092
 - 2026-12-09 Add vehicle sheet: arc wheel type selector replaces the 3x3 grid (gets ~300px back) — C2, C3 recognition, UPD 092, UPD 073 feedback
+- 2026-12-09 Next services row: staggered pop-in, then late vehicles in focus (others dim 3 s) — UPD 194 von Restorff, UX 13 feedback, UPD 087 (plays once)
+- 2026-12-09 Activity and OnMart Requests/Orders/On Feed: chip rows fold away on scroll, chips disappear completely (no link left), Bids included — C2, UPD 148, UPD 067, UX 50

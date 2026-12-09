@@ -16,6 +16,7 @@ import { FONTS } from '@ongarage/shared';
 import { categoryInfo, SERVICE_CATEGORIES } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { FilterChips, GridRow, SwipeCard, SegmentTabs, CalendarGridIcon } from '@ongarage/shared';
+import { FoldingChips } from '../components/FoldingChips';
 import { PinnedEdge } from '../components/PinnedEdge';
 import { CategoryPhoto } from '../components/home/CategoryPhoto';
 import { PopCount } from '../components/PopCount';
@@ -146,7 +147,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const foldAt = useRef(0);
   const [bandFull, setBandFull] = useState(190);
   // The scrolling that folds the band equals what the band loses (the title row and 34px of top space), so the first card stays right under it all the way.
-  const foldBy = (titleH || 58) + 34;
+  // The chips fold too, completely: the scroll that folds the band grows by what they lose.
+  const [chipsH, setChipsH] = useState(0);
+  const foldBy = (titleH || 58) + 34 + chipsH;
   const listRef = useRef<ScrollView>(null);
   const [listH, setListH] = useState(0);
   // A scroll that stops part way is carried to the nearer end: the header is never left half folded.
@@ -417,7 +420,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       </View>
       </Animated.View>
         {/* The kinds of record sit on the page itself, under the blue band, as pills. */}
-        <View style={styles.chipStrip}>
+        <FoldingChips progress={edge} onHeight={setChipsH}>
           <FilterChips
             pill
             items={
@@ -428,7 +431,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             value={martOn ? 'mart' : tab === 'current' ? currentKind : tab === 'done' ? doneKind : endedKind}
             onChange={(id) => pickKind(id as 'bids' | 'direct' | 'sos' | 'mart' | null, tab === 'current' ? setCurrentKind : tab === 'done' ? setDoneKind : setEndedKind)}
           />
-        </View>
+        </FoldingChips>
         <PinnedEdge progress={edge} />
       </View>
       <ScrollView

@@ -22,6 +22,7 @@ import { useVehicles } from '../context/VehiclesContext';
 import { VehicleChip } from '../components/VehicleChip';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bookingStatusText } from '../components/BidBookingStatus';
+import { FoldingChips } from '../components/FoldingChips';
 import { FilterChips, Icon, ClipboardLineIcon, ReceiptLineIcon, ScheduleLineIcon, SegmentTabs } from '@ongarage/shared';
 import { GoogleMap, zoomToFit } from '@ongarage/shared';
 import { ActionButton, GlassIcon, ModalCard, SwipeCard } from '@ongarage/shared';
@@ -147,6 +148,8 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
   const insets = useSafeAreaInsets();
   // The height of the header's title row (it folds away as the list scrolls).
   const [titleH, setTitleH] = useState(0);
+  // The sort chips fold away with the band, so the sheet rises by their height too.
+  const [chipsH, setChipsH] = useState(0);
   // The tab's height with the page header showing: the sheet is sized from this, so folding the header (which makes the tab taller) does not re-size it; its top edge rides up with the header through `boost` instead.
   const [stableArea, setStableArea] = useState(0);
   const [boost, setBoost] = useState<Animated.AnimatedNode | null>(null);
@@ -262,9 +265,9 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
     // The band folds in step with the list's own scroll (listFold), not on a switch: it comes back as the list scrolls back.
     const collapse = listFold;
     onHeaderCollapse?.(collapse);
-    setBoost(Animated.multiply(collapse, (titleH || 42) + 34));
+    setBoost(Animated.multiply(collapse, (titleH || 42) + 34 + chipsH));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheetH, tab, stableArea, titleH]);
+  }, [sheetH, tab, stableArea, titleH, chipsH]);
 
 
   const lastListY = useRef(0);
@@ -819,7 +822,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           </Animated.View>
           {/* The sort chips sit on the page under the blue band, as pills, pinned with it (as on Activity). */}
           {tab === 'received' && received.some((j) => j.bids.length > 0) && (
-            <View style={styles.sortStrip}>
+            <FoldingChips progress={listFold} onHeight={setChipsH}>
               <FilterChips
                 items={SORTS.map((x) => ({ id: x.id, label: x.label, tone: 'blue' as const, icon: (on: boolean, color?: string) => <SortChipIcon id={x.id} on={on} color={color} /> }))}
                 pill
@@ -828,7 +831,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                 onChange={(id) => id && setBidSort(id as typeof bidSort)}
               />
               {renderTools()}
-            </View>
+            </FoldingChips>
           )}
           <PinnedEdge progress={listFold} />
         </Animated.View>
