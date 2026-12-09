@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles, VEHICLE_TYPES, VehicleIcon3D } from '@ongarage/shared';
+import { visualScale } from './VehicleArrival';
 
 const STEP = 92;
 const BIG = 100;
@@ -14,9 +15,8 @@ const ARC_Y = ANGLE.map((a) => R * (1 - Math.cos(a)));
 const curve = (f: (d: number) => number) => IDX.map(f);
 // The chosen vehicle is clearly the largest (1.25x); the rest fall away to about a third.
 const focus = (d: number) => { const a = Math.min(3, Math.abs(d)); return a <= 1 ? 0.52 + 0.73 * Math.pow(1 - a, 2) : 0.52 - 0.18 * ((a - 1) / 2); };
-// Visual weight: a motorbike or three-wheeler fills its picture, a bus or sedan is long and low, so each is scaled to look as heavy as the rest.
-const FILL: Record<string, number> = { Sedan: 0.462, Hatchback: 0.533, SUV: 0.554, Van: 0.597, Pickup: 0.46, Motorbike: 0.873, 'Three-wheeler': 0.872, Bus: 0.434, Lorry: 0.521 };
-const weightOf = (type: string) => Math.min(1.2, Math.max(0.78, Math.pow(0.55 / (FILL[type] ?? 0.55), 0.5)));
+// Visual weight: each type is drawn at the size that gives it the same weight (measured on the photos).
+const weightOf = (type: string) => visualScale(type);
 
 /**
  * The vehicle types on an arc: the chosen one large in the middle, the others smaller and fading along the curve at each side.

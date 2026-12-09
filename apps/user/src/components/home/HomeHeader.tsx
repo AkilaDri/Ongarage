@@ -88,10 +88,9 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
   );
 
   return (
-    <View style={[hh.wrap, !!top && hh.wrapTop, { backgroundColor: getAppTone().header?.bg ?? '#1e3a8a' }]}>
+    <View style={[hh.wrap, !!top && hh.wrapTop, !top && !!vehicleId && hh.wrapVehicle, { backgroundColor: getAppTone().header?.bg ?? '#1e3a8a' }]}>
       {/* A page with its own sections (OnMart) shows its vehicle and actions here, as OnMart's other sections do; Home shows the city and the OnGarage logo. */}
       {/* A page with its own sections (OnMart): its logo at the top right, as Home's, with the sections under it. */}
-      {!top && !!vehicleId && <View style={hh.mark} pointerEvents="none"><OnGarageMark height={230} /></View>}
       {!!top && !!logo && <View style={hh.topLogo}>{logo}</View>}
       {!!top && <View style={hh.top}>{top}</View>}
       <View style={[hh.topRow, !!top && hh.topRowTop, !top && !!vehicleId && hh.topRowTight]}>
@@ -135,20 +134,23 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 const hh = StyleSheet.create({
   wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
   wrapTop: { paddingTop: 8 },
+  // Home with a vehicle: the vehicle stands beside the city pill's row, so the band needs less above and below.
+  wrapVehicle: { paddingTop: 14, paddingBottom: 66 },
   // OnMart's vehicle row: the sentence starts and the map ends where Home's text does.
   topRowTop: { minHeight: 48, paddingBottom: 4, marginBottom: 0, justifyContent: 'flex-start', gap: 8 },
   // In the row with the map: it takes the room left, and wraps onto a second line on a narrow phone.
   vehicleRowTop: { flex: 1, marginTop: 0 },
   // The row reaches nearly to the screen's edges, past the band's own padding.
   top: { marginHorizontal: -14 },
-  mark: { position: 'absolute', right: -14, bottom: 36 },
+  mark: { position: 'absolute', right: 56, top: 0 },
   topLogo: { height: 48, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   // Home with the vehicle stage: the greeting sits close under the city row.
-  topRowTight: { marginBottom: 8 },
-  cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
-  cityPin: { fontSize: 13.5, color: '#facc15' },
-  cityText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, letterSpacing: 0.3, color: '#ffffff' },
+  topRowTight: { marginBottom: 4 },
+  // Quiet: no chip, just a small pin and the city in soft white, level with the greeting below it.
+  cityPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 },
+  cityPin: { fontSize: 11, opacity: 0.7 },
+  cityText: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, letterSpacing: 0.3, color: 'rgba(255, 255, 255, 0.7)' },
   vehiclePill: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 10, paddingLeft: 12, paddingRight: 8, paddingVertical: 5, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.2)' },
   vehicleIcon: { fontSize: 13.5 },
   plate: { paddingHorizontal: 2, paddingVertical: 1 },

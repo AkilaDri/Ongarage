@@ -4,10 +4,10 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { VEHICLE_PHOTOS } from '@ongarage/shared';
 
 /*
- * A newly chosen vehicle arriving in its own card: it drives in from the right, brakes (nose dip, a blink of the headlight), stops at
+ * A newly chosen vehicle arriving in its own card: it drives in from the right, brakes (a nose dip), stops at
  * the left, and only then do its name and plate appear. "1 · Drive in & stop" from the OnGarage Animation Lab, with the owner's settings.
  */
-const ENTER = 1.5;
+const ENTER = 1.4;
 const DIP = 2.2;
 const LINES = 0.7;
 const SHADOW = 0.5;
@@ -16,6 +16,23 @@ const TEXT_FROM = ENTER * 1.05;
 const END = ENTER * 1.7;
 /** Seconds until a driven-in vehicle is standing: what comes with it can start then. */
 export const ARRIVED = TEXT_FROM;
+
+/*
+ * Visual weight. The photos are 4:3 canvases whose vehicles all span the full width and stand on one ground line, so a bike or a three-wheeler
+ * is tall and airy and a bus or a sedan is long and flat. Measured on the files: the opaque area and the height of each picture's outline
+ * (both in pixels of the 768 x 576 canvas). The width a type should be drawn at blends two things: the same filled area for all (60%) and
+ * the same outline height ratio (40%), so no type looks much smaller or bigger than the rest.
+ */
+const PHOTO_AREA: Record<string, number> = { Sedan: 143247, Hatchback: 163508, SUV: 172876, Van: 201147, Pickup: 130179, Motorbike: 188080, 'Three-wheeler': 214918, Bus: 173881, Lorry: 144994 };
+const PHOTO_HEIGHT: Record<string, number> = { Sedan: 266, Hatchback: 307, SUV: 319, Van: 344, Pickup: 265, Motorbike: 503, 'Three-wheeler': 502, Bus: 250, Lorry: 300 };
+const REF_AREA = 165000;
+const REF_HEIGHT = 300;
+/** The factor to draw a vehicle of this type at, against a reference width (1 = unchanged). */
+export const visualScale = (type: string): number => {
+  const area = PHOTO_AREA[type] ?? REF_AREA;
+  const height = PHOTO_HEIGHT[type] ?? REF_HEIGHT;
+  return Math.pow(Math.sqrt(REF_AREA / area), 0.6) * Math.pow(Math.sqrt(REF_HEIGHT / height), 0.4);
+};
 export const DRIVE_END = END;
 
 // The vehicle's width in its place on the Account card (the photos are 4:3).
@@ -115,24 +132,6 @@ export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated
       <Animated.View style={{ transform: [{ translateX: x }, { rotate: dip }] }}>
         <Image source={photo} style={[size, ink]} resizeMode="contain" />
       </Animated.View>
-      {play && (
-        <>
-          {/* A blink of the headlight as it stops. */}
-          {from > 0 && (
-            <Animated.View style={[styles.bloom, { top: h * 0.42, opacity: at([ENTER * 0.95, ENTER * 1.32, ENTER * 1.7], [0, 0.9, 0]) }]}>
-              <Svg width={44} height={44}>
-                <Defs>
-                  <RadialGradient id="arrive-lamp" cx="0.5" cy="0.5" r="0.5">
-                    <Stop offset="0" stopColor="#fef08a" stopOpacity={1} />
-                    <Stop offset="1" stopColor="#fef08a" stopOpacity={0} />
-                  </RadialGradient>
-                </Defs>
-                <Ellipse cx={22} cy={22} rx={22} ry={22} fill="url(#arrive-lamp)" />
-              </Svg>
-            </Animated.View>
-          )}
-        </>
-      )}
     </View>
   );
 };
@@ -158,6 +157,5 @@ const styles = StyleSheet.create({
   car: { position: 'absolute', left: 0, top: 0 },
   shadow: { position: 'absolute', left: 0, bottom: 4 },
   line: { position: 'absolute', left: 0, height: 3, borderRadius: 2, backgroundColor: 'rgba(100, 116, 139, 0.45)' },
-  bloom: { position: 'absolute', left: -14 },
   info: { flexShrink: 1 },
 });

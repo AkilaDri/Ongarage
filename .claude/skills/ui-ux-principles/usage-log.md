@@ -627,3 +627,5 @@ Entry format:
 - 2026-12-09 | Add-vehicle sheet | sticky compact wheel + name card that settles in (spring 60/12, yellow edge), swipe hint in the step dots | UPD 064, 135, 067, C4 | none
 - 2026-12-09 | Add-vehicle sheet | letters pop in as typed (Latin only, Sinhala whole), details fade while the type wheel turns, right-hand neighbours give way | UPD 064, 065, Typography 96 | none
 - 2026-12-09 | Add-vehicle sheet | plate field only accepts Sri Lankan shapes (auto dash, letters/digits not mixed, 4 digits), formats shown as a hint | UX 90, 91, 35, UPD 074 | none
+- 2026-12-09 | Home header | carousel exit + enter (old vehicle drives off with its text, new one arrives), logo mark lowered so the G's top touches the header's top edge | UPD 064, 113, 067 | none
+- 2026-12-09 | Home header vehicles | headlight glow removed; every type drawn at a width from measured photo area (60%) and outline height (40%) so all weigh the same | UPD 067, 194, Typography 53 | none
