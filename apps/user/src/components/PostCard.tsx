@@ -158,7 +158,7 @@ const styles = themedStyles(() =>
     priceCol: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     dotsBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingLeft: 6 },
     dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: Colors.textMuted },
-    price: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    price: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.success },
     priceLabel: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     rightStack: { alignItems: 'flex-end', gap: 6 },
     stoppedTag: { backgroundColor: 'rgba(100, 116, 139, 0.14)', borderColor: 'rgba(100, 116, 139, 0.35)' },

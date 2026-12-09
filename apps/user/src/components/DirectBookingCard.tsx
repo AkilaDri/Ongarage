@@ -24,7 +24,7 @@ const ENDED = { declined: 'ප්‍රතික්ෂේප විය', expired
 
 /** A direct booking as the owner follows it: waiting, a proposed time, confirmed, or ended. */
 export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: (b: DirectBooking) => void; onOpen?: () => void }> = ({ booking: b, onBookAgain, onOpen }) => {
-  const { acceptProposal, declineProposal, cancelBooking } = useBookings();
+  const { acceptProposal, declineProposal } = useBookings();
   const { findVehicle } = useVehicles();
   const { workshops } = useWorkshops();
   const needOf = useOwnerNeed();
@@ -58,7 +58,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
   const media = [b.photos.length && `📷 ${b.photos.length}`, b.voiceNotes.length && `🎙️ ${b.voiceNotes.length}`].filter(Boolean).join('  ');
 
   return (
-    <View style={[styles.card, { borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6' }, b.status === 'confirmed' && styles.confirmed, b.status === 'proposed' && styles.proposed, (ended || cancelledJob) && styles.ended, finishedJob && !cancelledJob && styles.done]}>
+    <View style={[styles.card, { borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6' }, b.status === 'confirmed' && styles.confirmed, (b.status === 'proposed' || (!cancelledJob && !finishedJob && !!needOf(w))) && styles.proposed, (ended || cancelledJob) && styles.ended, finishedJob && !cancelledJob && styles.done]}>
       {/* Laid out like a Facebook post (the same as the garage app's cards): the picture, the garage and its tag, the date, the price with three dots; the vehicle line and the subject under. */}
       <PostHead
         bleed={13}
@@ -82,7 +82,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
                   {'☆'.repeat(5 - Math.round(workshops[b.id]!.review!.rating))} {workshops[b.id]!.review!.rating.toFixed(1)}
                 </Text>
               ) : w ? (
-                <Pressable style={styles.rateChip} onPress={() => setRating(true)} hitSlop={6} accessibilityLabel="Rate this job">
+                <Pressable style={styles.rateChip} onPress={() => setRating(true)} hitSlop={8} accessibilityLabel="Rate this job">
                   <Text style={styles.rateChipText}>☆ Rate</Text>
                 </Pressable>
               ) : null
@@ -99,9 +99,6 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
             <WaitingDots color={b.respondBy - now < 3600000 ? '#b91c1c' : '#b45309'} />
             <Text style={[styles.timeChipText, b.respondBy - now < 3600000 && styles.timeChipTextRed]} numberOfLines={1}>පිළිතුරු බලයි · {countdown(b.respondBy - now)}</Text>
           </View>
-          <Pressable onPress={() => cancelBooking(b.id)} hitSlop={6}>
-            <Text style={styles.cancel}>අවලංගු කරන්න</Text>
-          </Pressable>
         </View>
       )}
 
@@ -194,8 +191,8 @@ const styles = themedStyles(() =>
     detailsCorner: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 22 },
     // A finished job's heading row (beside the icon in the corner), with a full-width line under it.
     rating: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.warning, lineHeight: 18 },
-    rateChip: { alignSelf: 'flex-start', marginTop: 3, paddingHorizontal: 8, height: 20, borderRadius: 10, justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    rateChipText: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    rateChip: { alignSelf: 'flex-start', marginTop: 3, paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: Colors.subtleFill },
+    rateChipText: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     headRow: { minHeight: 52, justifyContent: 'center', paddingRight: 68 },
     divider: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     actions: { flexDirection: 'row', gap: 8 },

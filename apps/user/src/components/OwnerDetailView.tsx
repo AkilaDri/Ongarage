@@ -3,6 +3,7 @@ import { useBidPrice } from './useBidPrice';
 import { INSPECTION_FEE, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
+import { Sheet } from './Sheet';
 import { garageForBid } from './GarageReviewsSheet';
 import { GARAGE_COVERS } from '../constants/home';
 import { useChat } from '../context/chatApi';
@@ -89,6 +90,7 @@ export const OwnerDetailView: React.FC<{
   const { mounted, fade } = useDetailFade(targetKey);
 
   const [showOthers, setShowOthers] = useState(false);
+  const [cancelAsk, setCancelAsk] = useState(false);
   const [rowsView, setRowsView] = useState(false);
   // Each time the view opens, the other bids start folded.
   useEffect(() => {
@@ -352,7 +354,7 @@ export const OwnerDetailView: React.FC<{
           </View>
         </View>
       );
-    if (b.status === 'requested') return <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => cancelBooking(b.id)} />;
+    if (b.status === 'requested') return <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => setCancelAsk(true)} />;
     if (b.status === 'confirmed')
       return (
         <View style={styles.actions}>
@@ -374,6 +376,7 @@ export const OwnerDetailView: React.FC<{
   const footer = actions();
 
   return (
+    <>
     <DetailFrame
       fade={fade}
       title={job ? 'රැකියා විස්තර' : 'වෙන්කිරීම් විස්තර'}
@@ -446,6 +449,32 @@ export const OwnerDetailView: React.FC<{
               </>
             )}
     </DetailFrame>
+    <Sheet
+      visible={cancelAsk}
+      title="ඉල්ලීම අවලංගු කරන්නද?"
+      subtitle="ගරාජයට දැනුම් දෙයි. මේ සඳහා ගාස්තුවක් නැත. ඔබට වෙනත් ගරාජයකට නැවත ඉල්ලිය හැක."
+      onClose={() => setCancelAsk(false)}
+      footer={
+        <View style={styles.actions}>
+          <View style={styles.flex1}>
+            <FlowButton label="නැහැ, තබා ගන්න" variant="ghost" onPress={() => setCancelAsk(false)} />
+          </View>
+          <View style={styles.flex1}>
+            <FlowButton
+              label="ඔව්, අවලංගු කරන්න"
+              variant="danger"
+              onPress={() => {
+                setCancelAsk(false);
+                if (booking) cancelBooking(booking.id);
+              }}
+            />
+          </View>
+        </View>
+      }
+    >
+      <View />
+    </Sheet>
+    </>
   );
 };
 
