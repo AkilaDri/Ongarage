@@ -477,7 +477,7 @@ const styles = themedStyles(() =>
     reviewBox: { padding: 10, borderRadius: 12, backgroundColor: Colors.subtleFill, gap: 3 },
     replyLabel: { fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
-    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.4 },
+    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     sub: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },
     struck: { textDecorationLine: 'line-through', opacity: 0.7 },
     box: { padding: 12, borderRadius: 14, backgroundColor: Colors.subtleFill, gap: 5 },

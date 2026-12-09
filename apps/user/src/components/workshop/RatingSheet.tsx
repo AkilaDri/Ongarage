@@ -1,9 +1,10 @@
 import { FlowButton } from '../FlowButton';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, getAi, getThemeMode, RATING_DIMENSIONS, SUGGEST_MIN_CONFIDENCE, themedStyles, type DimensionRating, type RatingDimension } from '@ongarage/shared';
+import { Animated, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { categoryInfo, Colors, FONTS, getAi, getThemeMode, RATING_DIMENSIONS, SUGGEST_MIN_CONFIDENCE, themedStyles, type DimensionRating, type RatingDimension } from '@ongarage/shared';
 import { overallFrom, useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
-import { outline } from '../../utils/material';
+import { GARAGE_COVERS } from '../../constants/home';
+import { formatDate, money } from '../../utils/format';
 import { Sheet } from '../Sheet';
 import { ProfileName } from '../ProfileName';
 
@@ -80,19 +81,22 @@ export const RatingSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: ()
       visible={!!workshop}
       noDividers
       title="ශ්‍රේණිගත කරන්න"
-      subtitle="ඔබගේ කේතයෙන් අවසන් කළ රැකියාවක් පමණක් ශ්‍රේණිගත කළ හැක"
       onClose={onClose}
-      footer={<FlowButton label={complete ? `යවන්න · ★${overallFrom(dims)}` : 'තරු තෝරන්න'} icon="⭐" variant="primary" disabled={!complete} onPress={submit} />}
+      footer={<FlowButton label={complete ? `යවන්න · ★${overallFrom(dims)}` : 'තරු තෝරන්න'} variant="primary" disabled={!complete} onPress={submit} />}
     >
       <View style={styles.hero}>
         <View style={styles.avatarRing}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarEmoji}>🛠️</Text>
+            {w.garageId && GARAGE_COVERS[w.garageId] ? <Image source={GARAGE_COVERS[w.garageId]} style={styles.avatarImg} resizeMode="cover" /> : <Text style={styles.avatarEmoji}>🛠️</Text>}
           </View>
         </View>
         <ProfileName garage={w.garageName}  style={styles.name} numberOfLines={1}>
           {w.garageName}
         </ProfileName>
+        {/* Which job this is: the service, the day it closed and what it came to. */}
+        <Text style={styles.sub} numberOfLines={2}>
+          {[w.subService ?? categoryInfo(w.categoryId).name, w.progress.closedAt ? formatDate(w.progress.closedAt) : '', w.progress.handover ? money(w.progress.handover.bill.total) : ''].filter(Boolean).join(' · ')}
+        </Text>
         {!!w.technician && <Text style={styles.sub}>{w.technician}</Text>}
         <Text style={styles.question}>සේවාව කෙසේද?</Text>
         <View style={styles.starsRow}>
@@ -138,6 +142,7 @@ export const RatingSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: ()
         accessibilityLabel="Review text"
       />
       {!!problem && <Text style={styles.warn}>⚠️ {problem}</Text>}
+      <Text style={styles.note}>ඔබගේ සමාලෝචනය ගරාජයේ පිටුවේ පෙනේ; ගරාජයට එයට ප්‍රසිද්ධියේ පිළිතුරු දිය හැක.</Text>
 
       <Pressable style={styles.moreRow} onPress={() => setDetail((d) => !d)} accessibilityLabel="Rate by detail">
         <Text style={styles.moreText}>කරුණු අනුව ශ්‍රේණිගත කරන්න {detail ? '▴' : '▾'}</Text>
@@ -149,7 +154,6 @@ export const RatingSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: ()
           ))}
         </View>
       )}
-      <Text style={styles.note}>ඔබගේ සමාලෝචනය ගරාජයේ පිටුවේ පෙනේ; ගරාජයට එයට ප්‍රසිද්ධියේ පිළිතුරු දිය හැක.</Text>
     </Sheet>
   );
 };
@@ -175,9 +179,10 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     hero: { alignItems: 'center', gap: 6, paddingVertical: 8 },
     // The picture ringed in blue, as on the SOS rating.
-    avatarRing: { padding: 4, borderRadius: 44, borderWidth: 2, borderColor: Colors.primary },
-    avatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: Colors.subtleFill, justifyContent: 'center', alignItems: 'center' },
+    avatarRing: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center', borderRadius: 44, borderWidth: 2, borderColor: Colors.primary },
+    avatar: { width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: Colors.subtleFill, justifyContent: 'center', alignItems: 'center' },
     avatarEmoji: { fontSize: 36 },
+    avatarImg: { width: 76, height: 76 },
     name: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
     sub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: -2 },
     question: { marginTop: 10, fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -186,16 +191,16 @@ const styles = themedStyles(() =>
     starOn: { color: Colors.warning },
     word: { fontSize: 14, fontFamily: FONTS.bodySemiBold },
     tagWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 10 },
-    tag: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
+    tag: { paddingHorizontal: 16, height: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: dark() ? 'rgba(255, 255, 255, 0.14)' : '#e2e8f0', backgroundColor: Colors.bgCard },
     tagOn: { borderColor: dark() ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     tagText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     tagTextOn: { color: dark() ? '#8db1ff' : '#1e3a8a' },
-    soft: { padding: 14, borderRadius: 14, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f1f4f9', gap: 10 },
+    soft: { padding: 14, borderRadius: 22, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f1f4f9', gap: 10 },
     dimRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     dimLabel: { flex: 1, fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMain },
     smallStars: { flexDirection: 'row', gap: 4 },
     smallStar: { fontSize: 24, color: Colors.subtleBorder },
-    input: { minHeight: 70, padding: 14, borderRadius: 14, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f1f4f9', color: Colors.textMain, fontSize: 13, fontFamily: FONTS.bodyRegular, textAlignVertical: 'top' },
+    input: { minHeight: 70, padding: 14, borderRadius: 22, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f1f4f9', color: Colors.textMain, fontSize: 13, fontFamily: FONTS.bodyRegular, textAlignVertical: 'top' },
     warn: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.warning, lineHeight: 20 },
     moreRow: { alignSelf: 'center', paddingVertical: 4 },
     moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
