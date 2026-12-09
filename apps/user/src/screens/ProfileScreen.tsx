@@ -334,7 +334,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
       <Sheet visible={sheet === 'vehicle'} title="වාහන විස්තර" subtitle={`${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}`} noClose onClose={() => setSheet(null)}>
         <VehicleDetailsDiagram
           type={vehicle.type}
-          rows={VEHICLE_DETAIL_FIELDS.map((f) => ({ label: f.label.split(' (')[0], value: (vehicle[f.id] ?? '').toString().trim() || '—' }))}
+          rows={VEHICLE_DETAIL_FIELDS.filter((f) => f.id !== 'insuranceNo').map((f) => ({ label: f.label.split(' (')[0], value: (vehicle[f.id] ?? '').toString().trim() || '—' }))}
           actions={[
             { label: '✎ වාහන තොරතුරු සංස්කරණය', a11y: 'Edit vehicle details', tone: 'main', onPress: () => { setSheet(null); setDetailsFor(vehicle); } },
             { label: 'විකුණා ඇත — ඉතිහාසය භාර දෙන්න', a11y: "Hand over this vehicle's history", onPress: () => { setSheet(null); setHandingOver(vehicle); } },
