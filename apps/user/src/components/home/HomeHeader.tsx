@@ -7,7 +7,7 @@ import { useVehicles } from '../../context/VehiclesContext';
 import { VehicleIcon3D } from '@ongarage/shared';
 import { Gradient, GRADIENTS } from '@ongarage/shared';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { OnGarageLogo } from './OnGarageLogo';
+import { OnGarageLogo, OnGarageMark } from './OnGarageLogo';
 import { VehicleSwitch } from './VehicleSwitch';
 import { VehiclePicker } from '../Header';
 import WeatherAnimation, { periodOf, useHour } from '../WeatherAnimation';
@@ -91,6 +91,7 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
     <View style={[hh.wrap, !!top && hh.wrapTop, { backgroundColor: getAppTone().header?.bg ?? '#1e3a8a' }]}>
       {/* A page with its own sections (OnMart) shows its vehicle and actions here, as OnMart's other sections do; Home shows the city and the OnGarage logo. */}
       {/* A page with its own sections (OnMart): its logo at the top right, as Home's, with the sections under it. */}
+      {!top && !!vehicleId && <View style={hh.mark} pointerEvents="none"><OnGarageMark height={230} /></View>}
       {!!top && !!logo && <View style={hh.topLogo}>{logo}</View>}
       {!!top && <View style={hh.top}>{top}</View>}
       <View style={[hh.topRow, !!top && hh.topRowTop, !top && !!vehicleId && hh.topRowTight]}>
@@ -100,7 +101,8 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
             <Text style={hh.cityText}>{MOCK_USER.city}</Text>
           </View>
         )}
-        {!top && (logo ?? <OnGarageLogo width={104} height={34} />)}
+        {/* With a vehicle, the logo is the faint mark behind it (above), not a badge, so the row gives its room to the vehicle. */}
+        {!top && !vehicleId && (logo ?? <OnGarageLogo width={104} height={34} />)}
         {!!top && (
           <>
             {sentence}
@@ -139,6 +141,7 @@ const hh = StyleSheet.create({
   vehicleRowTop: { flex: 1, marginTop: 0 },
   // The row reaches nearly to the screen's edges, past the band's own padding.
   top: { marginHorizontal: -14 },
+  mark: { position: 'absolute', right: -14, bottom: 36 },
   topLogo: { height: 48, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   // Home with the vehicle stage: the greeting sits close under the city row.

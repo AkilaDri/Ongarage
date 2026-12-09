@@ -8,7 +8,7 @@ import { ARRIVED, DrivingVehicle, useDrive } from '../VehicleArrival';
 // What fills the eye is the area, so each type gets the width that gives every vehicle about the same footprint: flat ones wider, tall ones narrower.
 const HEIGHT_FILL: Record<string, number> = { Sedan: 0.462, Hatchback: 0.533, SUV: 0.554, Van: 0.597, Pickup: 0.46, Motorbike: 0.873, 'Three-wheeler': 0.872, Bus: 0.434, Lorry: 0.521 };
 const REF_FILL = 0.462;
-const REF_W = 138;
+const REF_W = 168;
 const widthFor = (type: string) => Math.round(REF_W * Math.sqrt(REF_FILL / (HEIGHT_FILL[type] ?? REF_FILL)));
 const IMG_W = widthFor('Bus'); // the widest a vehicle gets: the text keeps clear of it
 const STAGE_H = 96;
