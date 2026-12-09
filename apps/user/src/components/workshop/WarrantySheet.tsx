@@ -23,7 +23,7 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
   return (
     <Sheet
       visible={!!workshop}
-      title="වගකීම් ඉල්ලීම"
+      title="ගැටලුව නැවත ආවා"
       subtitle={workshop && until ? `${workshop.garageName} · ${formatDate(until)} දක්වා වලංගුයි` : undefined}
       onClose={onClose}
       footer={
@@ -41,7 +41,8 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
       {/* What a warranty covers, and what happens if the garage says no, before anything is typed. */}
       <View style={styles.rules} accessibilityLabel="Warranty rules">
         <Text style={styles.rule}>වගකීම ආවරණය කරන්නේ එම රැකියාවේ කළ වැඩ සහ සවි කළ කොටස් පමණි.</Text>
-        <Text style={styles.rule}>ගරාජය ප්‍රතික්ෂේප කළොත් OnGarage කණ්ඩායම සලකා බලයි.</Text>
+        <Text style={styles.rule}>ගරාජයට පිළිතුරු දීමට පැය 24ක් ඇත.</Text>
+        <Text style={styles.rule}>ගරාජය ප්‍රතික්ෂේප කළොත්, හෝ පිළිතුරු නොදුන්නොත්, OnGarage කණ්ඩායම සලකා බලයි (ආරක්ෂිත රැකියාවකට Guarantee ඉල්ලිය හැක).</Text>
       </View>
       <Text style={styles.label}>නැවත ආපු ගැටලුව</Text>
       <TextInput

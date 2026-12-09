@@ -1304,7 +1304,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const p = w?.progress;
       if (!w || !p || p.stage !== 'closed' || !p.warrantyUntil || p.warrantyUntil < Date.now() || p.warrantyClaim?.status === 'open') return;
       patch(id, { warrantyClaim: { id: `wc-${id}-${Date.now()}`, text, photos, raisedAt: Date.now(), status: 'open' } });
-      notify({ icon: '🛡️', title: 'වගකීම් ඉල්ලීම යැව්වා', body: `${w.garageName} පිළිතුරු දෙනු ඇත.`, tone: 'primary' });
+      notify({ icon: '🛡️', title: 'ඉල්ලීම යැව්වා', body: `${w.garageName} පැය 24ක් ඇතුළත පිළිතුරු දෙනු ඇත.`, tone: 'primary' });
       later(() => {
         const claim = live.current[id]?.progress.warrantyClaim;
         if (claim?.status !== 'open') return;

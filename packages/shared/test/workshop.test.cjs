@@ -84,6 +84,22 @@ test('owner unreachable: phone approval needs no code, waiting is free, deferrin
   assert.equal(w.ownerWaitMs(withExtra(x), 4000), 0);
 });
 
+test('the Guarantee is offered only after the garage has had its say, on a protected job', () => {
+  const raisedAt = 1_000_000;
+  const claim = (status) => ({ id: 'c', text: 'x', raisedAt, status });
+  const day = w.WARRANTY_REPLY_MS;
+  assert.equal(day, 24 * 60 * 60 * 1000);
+  assert.equal(w.warrantyReplyDue({ raisedAt }), raisedAt + day);
+  assert.equal(w.guaranteeOffered({ protected: true }, raisedAt), false, 'no claim yet');
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('open') }, raisedAt + day - 1), false, 'the garage still has time');
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('open') }, raisedAt + day), true, 'no answer in 24 hours');
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('rejected') }, raisedAt), true);
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('escalated') }, raisedAt), true);
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('accepted') }, raisedAt + day * 9), false, 'the garage is fixing it');
+  assert.equal(w.guaranteeOffered({ protected: false, warrantyClaim: claim('rejected') }, raisedAt), false, 'not a protected job');
+  assert.equal(w.guaranteeOffered({ protected: true, warrantyClaim: claim('rejected'), guaranteeClaim: { id: 'g' } }, raisedAt), false, 'already claimed');
+});
+
 test('warranty end clamps to the end of the month', () => {
   const end = new Date(w.warrantyEnd(new Date(2026, 0, 31).getTime(), 3));
   assert.deepEqual([end.getMonth(), end.getDate()], [3, 30]);

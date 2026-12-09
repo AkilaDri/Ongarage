@@ -233,7 +233,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
             </Pressable>
             {inWarranty && (
               <Pressable style={[styles.btn, styles.part]} onPress={() => setSheet('warranty')} accessibilityLabel="Warranty claim">
-                <Text style={styles.partText}>🛡️ වගකීම් ඉල්ලීමක්</Text>
+                <Text style={styles.partText}>ගැටලුව නැවත ආවා</Text>
               </Pressable>
             )}
           </View>

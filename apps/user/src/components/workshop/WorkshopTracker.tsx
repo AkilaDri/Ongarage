@@ -22,10 +22,10 @@ import {
   stayingStepIndex,
   STAYING_STEPS,
   type WorkshopStage,
-  getThemeMode, MoneyText } from '@ongarage/shared';
+  getThemeMode, guaranteeOffered, MoneyText, warrantyReplyDue } from '@ongarage/shared';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { waitingText } from '../../utils/ownerNeed';
-import { formatDate, formatTime, money } from '../../utils/format';
+import { countdown, formatDate, formatTime, money } from '../../utils/format';
 import { ReceiptDisputeBox, ReceiptReasonSheet } from './ReceiptDispute';
 import { InspectionBox } from './InspectionBox';
 import { ApprovalSheet } from './ApprovalSheet';
@@ -169,10 +169,22 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
             {(owes || detailed) && <PaymentStatus workshop={w} />}
             {!review && !payNow && <FlowButton label="ශ්‍රේණිගත කරන්න" icon="⭐" variant="primary" a11y="Rate this job" onPress={() => setSheet('rate')} />}
             {claim ? (
-              <Text style={styles.note}>{claim.status === 'accepted' ? '✅ ගරාජය වගකීම පිළිගත්තා — නොමිලේ හදයි.' : claim.status === 'open' ? '⏳ වගකීම් ඉල්ලීම ගරාජයට යවා ඇත.' : '⚖️ වගකීම් ඉල්ලීම OnGarage සලකා බලයි.'}</Text>
+              <Text style={styles.note}>
+                {claim.status === 'accepted'
+                  ? '✅ ගරාජය පිළිගත්තා — නොමිලේ හදයි.'
+                  : claim.status === 'open'
+                    ? warrantyReplyDue(claim) > Date.now()
+                      ? `⏳ ගරාජයට යවා ඇත · පැය 24 ඇතුළත පිළිතුරු දෙයි (${countdown(warrantyReplyDue(claim) - Date.now())} ඉතිරියි)`
+                      : '⏳ ගරාජය පැය 24 ඇතුළත පිළිතුරු දුන්නේ නැත.'
+                    : claim.status === 'rejected'
+                      ? '✕ ගරාජය ප්‍රතික්ෂේප කළා.'
+                      : '⚖️ OnGarage සලකා බලයි.'}
+              </Text>
             ) : (
-              inWarranty && <FlowButton label="වගකීම් ඉල්ලීමක්" icon="🛡️" variant="ghost" onPress={() => setSheet('warranty')} />
+              inWarranty && <FlowButton label="ගැටලුව නැවත ආවා" variant="ghost" a11y="Warranty claim" onPress={() => setSheet('warranty')} />
             )}
+            {/* Only after the garage has had its say (said no, sent it on, or did not answer in 24 hours): the OnGarage Guarantee, on a protected job. */}
+            {guaranteeOffered(p, Date.now()) && <FlowButton label="OnGarage Guarantee ඉල්ලන්න" variant="ghost" a11y="Guarantee claim" onPress={() => setSheet('guarantee')} />}
             {detailed && review && (
               <View style={styles.reviewBox}>
                 <Text style={styles.sub}>
@@ -397,14 +409,8 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
       )}
 
       {/* Rare or costly actions live in the details view only, as quiet links; cancelling is last and in red, away from the buttons that are used often. */}
-      {detailed && (canAskToFit(w) && !p.cancelRequest || canRequestCancel(p) && !p.cancelRequest || (p.protected && !gc && inWarranty)) && (
+      {detailed && (canAskToFit(w) && !p.cancelRequest || canRequestCancel(p) && !p.cancelRequest) && (
         <View style={styles.rare} accessibilityLabel="More actions">
-          {p.protected && !gc && inWarranty && (
-            <Pressable style={styles.rareRow} onPress={() => setSheet('guarantee')} accessibilityRole="button" accessibilityLabel="Guarantee claim">
-              <Text style={styles.rareText}>🛡️ Guarantee ඉල්ලීමක්</Text>
-              <Text style={styles.rareChevron}>›</Text>
-            </Pressable>
-          )}
           {canAskToFit(w) && !p.cancelRequest && (
             <Pressable style={styles.rareRow} onPress={() => setSheet('fit')} accessibilityRole="button" accessibilityLabel="Ask the garage to fit a new part">
               <Text style={styles.rareText}>🔩 අලුත් කොටසක් සවි කරන්න ගරාජයට දන්වන්න</Text>

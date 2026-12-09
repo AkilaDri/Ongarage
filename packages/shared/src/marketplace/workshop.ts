@@ -64,6 +64,22 @@ export const INSPECTION_FEE = 1500;
 /** Default warranty on direct bookings (bids carry their own). */
 export const DEFAULT_WARRANTY_MONTHS = 3;
 
+/** The garage has 24 hours to answer a warranty claim ("the same fault came back"). */
+export const WARRANTY_REPLY_MS = 24 * 60 * 60 * 1000;
+
+/** When the garage's answer to a warranty claim is due. */
+export const warrantyReplyDue = (claim: { raisedAt: number }) => claim.raisedAt + WARRANTY_REPLY_MS;
+
+/**
+ * The OnGarage Guarantee is offered only after the garage has had its say: the garage said no or sent it on, or it did not answer within 24 hours.
+ * Only on a protected job, and only once (a Guarantee claim already made ends the offer).
+ */
+export const guaranteeOffered = (p: Pick<WorkshopProgress, 'protected' | 'warrantyClaim' | 'guaranteeClaim'>, now: number): boolean => {
+  const c = p.warrantyClaim;
+  if (!p.protected || p.guaranteeClaim || !c) return false;
+  return c.status === 'rejected' || c.status === 'escalated' || (c.status === 'open' && now >= warrantyReplyDue(c));
+};
+
 /** Every-job handover checks, on top of one check per approved line. */
 export const STANDARD_HANDOVER_CHECKS = ['පරීක්ෂණ ධාවනය කළා', 'වාහනය පිරිසිදු කර භාරදීමට සූදානම්'];
 

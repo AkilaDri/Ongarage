@@ -84,7 +84,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
         )}
         {!!onClaim && !!p.warrantyUntil && p.warrantyUntil >= Date.now() && p.warrantyClaim?.status !== 'open' && (
           <Pressable style={styles.claimLink} onPress={onClaim} accessibilityRole="button" accessibilityLabel="Start a warranty claim">
-            <Text style={styles.claimText}>වගකීම් ඉල්ලීමක් කරන්න ›</Text>
+            <Text style={styles.claimText}>ගැටලුව නැවත ආවා ›</Text>
           </Pressable>
         )}
         {(p.recon ?? []).some((r) => r.status === 'approved') && <Text style={styles.sub}>♻️ ඔබගේ අවසරයෙන් Recon කොටස් යෙදුවා.</Text>}
