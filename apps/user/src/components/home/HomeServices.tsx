@@ -4,6 +4,8 @@ import Svg, { Path } from 'react-native-svg';
 import { CategoryPhoto } from './CategoryPhoto';
 import { categoriesForVehicle, Colors, FONTS, Gradient, SERVICE_CATEGORIES, themedStyles, type ServiceCategory } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
+import { useWorkshops } from '../../context/WorkshopContext';
+import { nextServiceFor } from '../../utils/serviceDue';
 
 /**
  * Home's service grid and the promo banner, written with plain styles (the theme does not reshape or rescale them) so they match the design exactly:
@@ -68,7 +70,14 @@ export const HomeServices: React.FC<{ onSelect: (c: ServiceCategory) => void; on
   // The services follow the active vehicle: a motorbike or three-wheeler, a bus or a lorry each get their own list.
   const { activeVehicle } = useVehicles();
   const allowed = categoriesForVehicle(activeVehicle.type);
-  const SERVICES = ALL_SERVICES.filter((s) => allowed.includes(s.id) && !HIDDEN_FROM_QUICK_BOOKING.includes(s.id));
+  const { workshops } = useWorkshops();
+  const base = ALL_SERVICES.filter((s) => allowed.includes(s.id) && !HIDDEN_FROM_QUICK_BOOKING.includes(s.id));
+  // For this vehicle: the service that is due comes first (and carries a dot), then what this vehicle has had done before, then the rest in their usual order.
+  const dueState = nextServiceFor(activeVehicle.id, workshops)?.reminder.state;
+  const dueId = dueState && dueState !== 'ok' ? base.find((s) => s.label === 'සේවාව' || s.label === 'සර්විස්')?.id : undefined;
+  const past = [...new Set(Object.values(workshops).filter((w) => w.vehicleId === activeVehicle.id && !!w.categoryId).map((w) => w.categoryId as string))];
+  const lead = [...(dueId ? [dueId] : []), ...past.filter((id) => id !== dueId)];
+  const SERVICES = [...lead.map((id) => base.find((s) => s.id === id)).filter((s): s is (typeof base)[number] => !!s), ...base.filter((s) => !lead.includes(s.id))];
   const HALF = Math.ceil(SERVICES.length / 2);
   const COLUMNS = SERVICES.slice(0, HALF).map((x, i) => [x, SERVICES[HALF + i]].filter(Boolean) as typeof SERVICES);
   const [width, setWidth] = useState(358);
@@ -137,6 +146,7 @@ export const HomeServices: React.FC<{ onSelect: (c: ServiceCategory) => void; on
                   {/* The picture sits alone in the card; its name is written under the card. */}
                   <View style={[st.card, { width: cell, height: cell }, on && st.cardOn]}>
                     <CategoryPhoto categoryId={id} size={Math.round(cell * 0.72)} />
+                    {id === dueId && <View style={[st.dueDot, { backgroundColor: dueState === 'soon' ? '#f59e0b' : '#dc2626' }]} accessibilityLabel="Service due" />}
                   </View>
                   <Text style={[st.label, /[A-Za-z]/.test(label) && st.labelLatin, on && st.labelOn]} numberOfLines={1}>
                     {label}
@@ -200,6 +210,7 @@ export const HomePromo: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
 
 const st = themedStyles(() =>
   StyleSheet.create({
+    dueDot: { position: 'absolute', top: 6, right: 6, width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#ffffff' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   title: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   seeAll: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: BLUE },

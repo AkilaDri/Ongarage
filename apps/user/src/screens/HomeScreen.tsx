@@ -20,6 +20,7 @@ import { GARAGE_INFO, NEW_GARAGE_DAYS, OFFERS, PROMO_BANNERS, SPONSORED_GARAGE_I
 import { AllServicesSheet } from '../components/AllServicesSheet';
 import { PinnedEdge } from '../components/PinnedEdge';
 import { HomeServices, HomePromo } from '../components/home/HomeServices';
+import { HomeVehicleCard } from '../components/home/HomeVehicleCard';
 import { PromoCarousel } from '../components/home/PromoCarousel';
 import { OfferTiles } from '../components/home/OfferTiles';
 import { offerFitsVehicle } from '../utils/vehicleOffers';
@@ -176,6 +177,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
         {sosReturn}
         {towReturn}
         <Animated.View style={[styles.contentInner, collapsePx > 0 && { transform: [{ translateY: scrollAnim.interpolate({ inputRange: [0, collapsePx], outputRange: [0, collapsePx], extrapolate: 'clamp' }) }] }]}>
+        {/* The vehicle card: the next service, the spend this year and the last service, with the booking that follows. */}
+        <HomeVehicleCard onBook={() => { const c = SERVICE_CATEGORIES.find((k) => k.id === '14'); if (c) onServicePress(c); }} />
         {/* The service grid (4 x 2) and the offer banner, as in the design. */}
         <HomeServices onSelect={onServicePress} onSeeAll={() => setAllServices(true)} />
         <HomePromo
@@ -187,18 +190,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
 
         {/* The first garage row comes right after the promo; the offers follow it, so the two promotions are not back to back. (No used garages: the nearby row is the first.) */}
         {savedGarages.length > 0 && savedSection}
-        {usedGarages.length > 0 ? (
-          <>
-            {usedSection}
-            {dealsSection}
-            {nearbySection}
-          </>
-        ) : (
-          <>
-            {nearbySection}
-            {dealsSection}
-          </>
-        )}
+        {/* The owner's garages come first (used, then nearby); the offers follow them, so the only promotion above the garages is the one banner. */}
+        {usedGarages.length > 0 && usedSection}
+        {nearbySection}
+        {dealsSection}
         {sponsoredSection}
         </Animated.View>
       </ScrollView>
