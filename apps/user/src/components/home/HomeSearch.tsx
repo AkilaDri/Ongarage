@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useVehicles } from '../../context/VehiclesContext';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TextStyle, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, distanceKm, FONTS, getThemeMode, Icon, POPULAR_SERVICES, SERVICE_CATEGORIES, searchServices, themedStyles, type Garage, type SearchEvent, type ServiceCategory } from '@ongarage/shared';
+import { categoriesForVehicle, Colors, distanceKm, FONTS, getThemeMode, Icon, POPULAR_SERVICES, SERVICE_CATEGORIES, searchServices, themedStyles, type Garage, type SearchEvent, type ServiceCategory } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../../constants/mockData';
 import { GARAGE_SUB_SERVICES } from '../../constants/garageSubServices';
 import { useUserLocation } from '../../context/LocationContext';
@@ -23,19 +24,27 @@ const MAX_GARAGES = 8;
 const HINT_MS = 2400;
 
 /** The bar's hint: the popular jobs (Oil Change, Wheel Alignment ...) one after another, each sliding up into the box as the last slides out, in its category's colour. */
-const AnimatedHint: React.FC = () => {
+const AnimatedHint: React.FC<{ vehicleType: string }> = ({ vehicleType }) => {
+  // Only jobs this kind of vehicle is worked on for; a motorbike or three-wheeler, which the popular list does not cover, gets the first sub-services of its own categories.
+  const list = useMemo(() => {
+    const allowed = categoriesForVehicle(vehicleType);
+    const popular = POPULAR_SERVICES.filter((p) => allowed.includes(p.categoryId));
+    if (popular.length >= 3) return popular;
+    return allowed.flatMap((id) => (SERVICE_CATEGORIES.find((c) => c.id === id)?.subcategories ?? []).slice(0, 1).map((sub) => ({ categoryId: id, sub, icon: '' }))).slice(0, 10);
+  }, [vehicleType]);
   const [i, setI] = useState(0);
   const t = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const id = setInterval(() => {
       t.setValue(0);
-      setI((n) => (n + 1) % POPULAR_SERVICES.length);
+      setI((n) => (n + 1) % list.length);
       Animated.timing(t, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     }, HINT_MS);
     return () => clearInterval(id);
-  }, [t]);
-  const prev = POPULAR_SERVICES[(i + POPULAR_SERVICES.length - 1) % POPULAR_SERVICES.length];
-  const now = POPULAR_SERVICES[i];
+  }, [t, list.length]);
+  const prev = list[(i + list.length - 1) % list.length] ?? list[0];
+  const now = list[i % list.length] ?? list[0];
+  if (!now || !prev) return null;
   // One colour for every example (the navy of the page's links): a colour that changed with each job read as a different state each time.
   const colorOf = (_id: string) => '#1e3a8a';
   return (
@@ -68,6 +77,7 @@ export const HomeSearch: React.FC<{
   /** The bar sits inside the blue card: a little shorter, no shadow. */
   inCard?: boolean;
 }> = ({ onService, onGarage, onPost, inCard }) => {
+  const { activeVehicle } = useVehicles();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -151,7 +161,7 @@ export const HomeSearch: React.FC<{
         <View style={styles.barBtn}>
           <Icon name="search" size={22} color="#1a73e8" />
         </View>
-        {inCard ? <Text style={styles.staticHint} numberOfLines={1}>උදා: බ්‍රේක් පෑඩ්</Text> : <AnimatedHint />}
+        {inCard ? <Text style={styles.staticHint} numberOfLines={1}>උදා: බ්‍රේක් පෑඩ්</Text> : <AnimatedHint vehicleType={activeVehicle.type} />}
       </Pressable>
 
       <Modal visible={open} animationType="none" statusBarTranslucent onRequestClose={close}>
