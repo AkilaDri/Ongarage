@@ -84,7 +84,7 @@ import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
-import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
+import { WallFeed, WallFilters, type FeedPost, type WallTask } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
 import { PinnedCart } from '../components/mart/PinnedCart';
 import { SPARE_PARTS } from '../constants/labels';
@@ -208,6 +208,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [ring, setRing] = useState<SearchRing>('nearby');
   const [query, setQuery] = useState(searchSeed ?? '');
   const [wallCategory, setWallCategory] = useState('');
+  const [wallTask, setWallTask] = useState<WallTask>('');
   const [partType, setPartType] = useState<PartType>('GarageChoice');
   const [category, setCategory] = useState<PartCategoryOption | null>(null);
   const [shop, setShop] = useState<ShopListing | null>(null);
@@ -713,7 +714,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               </Pressable>
             }
           >
-            <WallFilters category={wallCategory} onChange={setWallCategory} />
+            <WallFilters task={wallTask} onTask={setWallTask} category={wallCategory} onCategory={setWallCategory} />
           </MartBandHeader>
         </View>
       )}
@@ -968,7 +969,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} category={wallCategory} now={now} onCompose={() => open({ audience: 'wall' })} />
+            <WallFeed myPosts={myWallPosts} category={wallCategory} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} />
           </>
         )}
         {segment === 'orders' && (

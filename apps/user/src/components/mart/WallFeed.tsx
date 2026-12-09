@@ -6,6 +6,8 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platfo
 import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
+import { useVehicles } from '../../context/VehiclesContext';
+import { Sheet } from '../Sheet';
 import { useNotice } from '../../context/NoticeContext';
 import { useChat } from '../../context/chatApi';
 import { martInk, martSwap } from '../../utils/martInk';
@@ -28,6 +30,7 @@ const ICON_PATHS = {
   send: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
   bookmark: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
   share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98',
+  metoo: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8',
   inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
 };
 const ActionIcon: React.FC<{ name: keyof typeof ICON_PATHS; color: string; filled?: boolean }> = ({ name, color, filled }) => (
@@ -42,12 +45,15 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
   </View>
 );
 
-const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
+const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }> = ({ post, now, forMyVehicle }) => {
   const wall = useWall();
+  const status = wall.statusFor(post.id);
   const { notify } = useNotice();
   const chat = useChat();
   const { count, liked } = wall.likes(post.id, post.baseLikes);
-  const comments = wall.commentsFor(post.id);
+  const allComments = wall.commentsFor(post.id);
+  // The answer the poster marked as the one that helped leads the replies.
+  const comments = [...allComments].sort((a, b) => Number(b.id === status.bestId) - Number(a.id === status.bestId));
   const sent = wall.replyFor(post.id);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState('');
@@ -77,6 +83,23 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
     }
   };
 
+  // One reply: the answer that helped is marked; the poster can mark a reply from someone else as the one that helped.
+  const bubbleFor = (c: { id: string; author: string; text: string }, lines?: number) => {
+    const best = status.found && c.id === status.bestId;
+    const mine = c.author === 'ඔබ';
+    return (
+      <View style={[styles.bubble, best && styles.bubbleBest]}>
+        <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
+        <Text style={styles.commentText} numberOfLines={lines}>{c.text}</Text>
+        {post.mine && !mine && !best && (
+          <Pressable onPress={() => wall.markFound(post.id, c.id)} hitSlop={8} accessibilityLabel="Mark as the answer that helped">
+            <Text style={styles.markBest}>✓ මෙය උදව් වුණා</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  };
+
   const submitComment = () => {
     const text = comment.trim();
     if (!text) return;
@@ -104,7 +127,10 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
-        {/* The bookmark sits at the head's right, as on a social post, which leaves the action row to the answers. */}
+        {/* Share and the bookmark sit at the head's right, as on a social post, which leaves the action row to the answers. */}
+        <Pressable style={styles.bookmark} onPress={sharePost} hitSlop={4} accessibilityLabel="Share post">
+          <ActionIcon name="share" color={Colors.textMuted} />
+        </Pressable>
         <Pressable
           style={styles.bookmark}
           onPress={() => {
@@ -155,11 +181,21 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
       <View style={styles.textBlock}>
         <Text style={styles.part}>🔧 {post.part}</Text>
-        {!!post.vehicle && (
-          <View style={styles.vehicleChip} accessibilityLabel={`Vehicle ${post.vehicle}`}>
-            <Text style={styles.vehicleChipText} numberOfLines={1}>🚗 {post.vehicle}</Text>
+        <View style={styles.chipRow}>
+          {!!post.vehicle && (
+            <View style={styles.vehicleChip} accessibilityLabel={`Vehicle ${post.vehicle}`}>
+              <Text style={styles.vehicleChipText} numberOfLines={1}>🚗 {post.vehicle}</Text>
+            </View>
+          )}
+          {forMyVehicle && (
+            <View style={[styles.vehicleChip, styles.mineChip]} accessibilityLabel="For your vehicle">
+              <Text style={[styles.vehicleChipText, styles.mineChipText]}>ඔබේ වාහනයට</Text>
+            </View>
+          )}
+          <View style={[styles.vehicleChip, status.found ? styles.foundChip : styles.lookingChip]} accessibilityLabel={status.found ? 'Found' : 'Still looking'}>
+            <Text style={[styles.vehicleChipText, status.found ? styles.foundChipText : styles.lookingChipText]}>{status.found ? '✓ හමුවුණා' : 'හොයනවා'}</Text>
           </View>
-        )}
+        </View>
         {!!post.description && (
           <Pressable onPress={() => setMore((m) => !m)} accessibilityLabel={more ? 'Show less of the post' : 'Show all of the post'}>
             <Text style={styles.body} numberOfLines={more ? undefined : 3}>{post.description}</Text>
@@ -172,24 +208,32 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
       <View style={styles.actions}>
         {/* Each icon carries its own count; the answer button is the one labelled, filled action. */}
-        <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Like post">
-          <ActionIcon name="like" color={liked ? Colors.primary : Colors.textMuted} filled={liked} />
-          <Text style={[styles.countText, liked && styles.actionOn]}>{count}</Text>
+        {/* A need is not liked, it is shared: "me too" tells the poster and the shops how many people want this part. */}
+        <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Me too" accessibilityState={{ selected: liked }}>
+          <ActionIcon name="metoo" color={liked ? Colors.primary : Colors.textMuted} filled={false} />
+          <Text style={[styles.countText, liked && styles.actionOn]}>මටත් ඕනේ · {count}</Text>
         </Pressable>
         <Pressable style={styles.action} onPress={() => setShowComments((s) => !s)} accessibilityLabel="Comment on post">
           <ActionIcon name="comment" color={showComments ? Colors.primary : Colors.textMuted} />
           <Text style={[styles.countText, showComments && styles.actionOn]}>{comments.length}</Text>
         </Pressable>
-        <Pressable style={styles.action} onPress={sharePost} accessibilityLabel="Share post">
-          <ActionIcon name="share" color={Colors.textMuted} />
-        </Pressable>
         <View style={styles.flex1} />
         {post.mine ? (
-          post.details ? (
-            <Pressable style={styles.action} onPress={() => setShowDetails((s) => !s)} accessibilityLabel="Show answers">
-              <ActionIcon name="inbox" color={showDetails ? Colors.primary : Colors.textMuted} />
+          <>
+            {post.details ? (
+              <Pressable style={styles.action} onPress={() => setShowDetails((s) => !s)} accessibilityLabel="Show answers">
+                <ActionIcon name="inbox" color={showDetails ? Colors.primary : Colors.textMuted} />
+              </Pressable>
+            ) : null}
+            {/* Only the poster says the part was found. */}
+            <Pressable style={[styles.haveBtn, status.found && styles.haveBtnSent]} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
+              <Text style={[styles.haveText, status.found && styles.haveTextSent]} numberOfLines={1}>{status.found ? '↺ නැවත හොයන්න' : '✓ හමුවුණා'}</Text>
             </Pressable>
-          ) : null
+          </>
+        ) : status.found ? (
+          <View style={[styles.haveBtn, styles.haveBtnSent]} accessibilityLabel="Found already">
+            <Text style={[styles.haveText, styles.haveTextSent]}>හමුවුණා ✓</Text>
+          </View>
         ) : (
           <Pressable style={[styles.haveBtn, sent && styles.haveBtnSent]} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
             <Text style={[styles.haveText, sent && styles.haveTextSent]} numberOfLines={1}>{sent ? '✓ දැනුම් දුන්නා' : 'මා ළඟ තියෙනවා'}</Text>
@@ -223,10 +267,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
         <Pressable style={styles.comments} onPress={() => setShowComments(true)} accessibilityLabel="Show all comments">
           <View style={styles.commentRow}>
             <Avatar name={comments[0].author} mine={comments[0].author === 'ඔබ'} />
-            <View style={styles.bubble}>
-              <Text style={styles.commentAuthor}>{comments[0].author}</Text>
-              <Text style={styles.commentText} numberOfLines={2}>{comments[0].text}</Text>
-            </View>
+            {bubbleFor(comments[0], 2)}
           </View>
           {comments.length > 1 && <Text style={styles.moreComments}>සියලුම පිළිතුරු {comments.length} බලන්න</Text>}
         </Pressable>
@@ -237,10 +278,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
           {comments.map((c) => (
             <View key={c.id} style={styles.commentRow}>
               <Avatar name={c.author} mine={c.author === 'ඔබ'} />
-              <View style={styles.bubble}>
-                <Text style={styles.commentAuthor}>{c.author}</Text>
-                <Text style={styles.commentText}>{c.text}</Text>
-              </View>
+              {bubbleFor(c)}
             </View>
           ))}
           <View style={styles.commentInputRow}>
@@ -264,29 +302,60 @@ const bandChip = StyleSheet.create({
   text: { fontSize: 12, fontFamily: FONTS.bodySemiBold },
 });
 
-export const WallFilters: React.FC<{ category: string; onChange: (id: string) => void }> = ({ category, onChange }) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={bandChip.row}>
-    {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
-      const on = category === c.id;
-      return (
-        <Pressable key={c.id || 'all'} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => onChange(on ? '' : c.id)} accessibilityLabel={`Filter ${c.name}`} accessibilityState={{ selected: on }}>
-          <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>
-            {c.icon} {c.name}
-          </Text>
-        </Pressable>
-      );
-    })}
-  </ScrollView>
-);
+/** What the owner is hunting for on the wall: everything, what fits their vehicle, what nobody has answered yet, or what is still being looked for. */
+export type WallTask = '' | 'vehicle' | 'unanswered' | 'open';
+const TASKS: { id: WallTask; label: string }[] = [
+  { id: '', label: '🗂️ සියල්ල' },
+  { id: 'vehicle', label: '🚗 මගේ වාහනයට' },
+  { id: 'unanswered', label: '💬 පිළිතුරු නැති' },
+  { id: 'open', label: '🔎 හොයන ඒවා' },
+];
+
+export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; category: string; onCategory: (id: string) => void }> = ({ task, onTask, category, onCategory }) => {
+  const [sheet, setSheet] = useState(false);
+  const cat = SERVICE_CATEGORIES.find((c) => c.id === category);
+  const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string) => (
+    <Pressable key={key} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
+      <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={bandChip.row}>
+        {TASKS.map((t) => chip(t.id || 'all', t.label, t.id === '' ? task === '' && !category : task === t.id, () => (t.id === '' ? (onTask(''), onCategory('')) : onTask(task === t.id ? '' : t.id)), `Filter ${t.label}`))}
+        {chip('cat', `${cat ? `${cat.icon} ${cat.name}` : '⚙️ අංශය'} ▾`, !!cat, () => setSheet(true), 'Filter by category')}
+      </ScrollView>
+      <Sheet visible={sheet} title="කොටසේ අංශය" onClose={() => setSheet(false)}>
+        <View style={styles.catGrid}>
+          {SERVICE_CATEGORIES.map((c) => {
+            const on = category === c.id;
+            return (
+              <Pressable key={c.id} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => { onCategory(on ? '' : c.id); setSheet(false); }} accessibilityLabel={`Category ${c.name}`} accessibilityState={{ selected: on }}>
+                <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>{c.icon} {c.name}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Sheet>
+    </>
+  );
+};
 
 /** The open wall, laid out like a social feed: a "what part do you need?" box, then everyone's posts, newest first. */
-export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: number; onCompose: () => void }> = ({ myPosts, category, now, onCompose }) => {
-  const { posts } = useWall();
+export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: WallTask; now: number; onCompose: () => void }> = ({ myPosts, category, task, now, onCompose }) => {
+  const wall = useWall();
+  const { posts } = wall;
+  // A post is for the owner's vehicle when it names its model ("Premio", "Alto"): the make alone says little about a part.
+  const { activeVehicleId, findVehicle } = useVehicles();
+  const mine = findVehicle(activeVehicleId);
+  const key = (mine?.model || mine?.name || '').toLowerCase().split(' ')[0];
+  const fits = (p: FeedPost) => !!key && p.vehicle.toLowerCase().includes(key);
   const [scope, setScope] = useState<'all' | 'mine'>('all');
   const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => b.at - a.at);
   const shown = all
     .filter((p) => scope === 'all' || p.mine)
-    .filter((p) => !category || p.categoryId === category);
+    .filter((p) => !category || p.categoryId === category)
+    .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 : !wall.statusFor(p.id).found));
 
   return (
     <>
@@ -322,7 +391,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
       {shown.length === 0 ? (
         <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
-        shown.map((p) => <PostCard key={p.id} post={p} now={now} />)
+        shown.map((p) => <PostCard key={p.id} post={p} now={now} forMyVehicle={!p.mine && fits(p)} />)
       )}
     </>
   );
@@ -371,7 +440,8 @@ const styles = themedStyles(() =>
     photo: { width: '100%', height: 200, backgroundColor: softFill() },
     countGroup: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     counts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 10 },
-    bookmark: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+    catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 16 },
+    bookmark: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
     vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
     vehicleChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     haveBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
@@ -379,7 +449,7 @@ const styles = themedStyles(() =>
     haveText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     haveTextSent: { color: Colors.success },
     moreComments: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
-    countText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
+    countText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
     // The icons sit together at the left (no longer spread over the whole width), with a small space between them.
     // The word sits in the middle of the bubble's body (the part above its tail).
@@ -400,6 +470,15 @@ const styles = themedStyles(() =>
     comments: { gap: 8, paddingTop: 4, marginHorizontal: 16 },
     commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     bubble: { flex: 1, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4' },
+    bubbleBest: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
+    markBest: { marginTop: 4, fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.success },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    mineChip: { backgroundColor: martSwap('#eaf1fc') },
+    mineChipText: { color: martInk() },
+    foundChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
+    foundChipText: { color: Colors.success },
+    lookingChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fff4d6' },
+    lookingChipText: { color: getThemeMode() === 'dark' ? '#fcd535' : '#8a5a00' },
     commentAuthor: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     commentText: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     commentInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

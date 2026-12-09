@@ -51,7 +51,20 @@ const SEED: WallPost[] = [
     description: 'L200 (4D56) turbo charger එක ගිහින්. Used හොඳ තත්වයේ එකක් හෝ rebuilt එකක් ඕනේ.',
     vehicle: 'Mitsubishi L200 2008', photos: [SAMPLE_UPLOAD_PHOTOS[1]], baseLikes: 3,
   },
+  {
+    id: 'w6', author: 'රුවන් ප්‍රේමසිරි', place: 'ගාල්ල', at: T0 - 3 * H, categoryId: '2', part: 'Premio side mirror (දකුණ)',
+    description: 'දකුණු පැත්තේ wing mirror එක කැඩිලා. Electric folding, සුදු පාට Premio එකට ගැලපෙන used එකක් ඕනේ.',
+    vehicle: 'Toyota Premio 2010', photos: [], baseLikes: 4,
+  },
+  {
+    id: 'w7', author: 'නදීෂා රණසිංහ', place: 'මාතර', at: T0 - 30 * H, categoryId: '1', part: 'Alto K6A radiator fan',
+    description: 'Radiator fan motor එක අවුල්. Alto K6A (2019) එකට ගැලපෙන එකක් කාටහරි තියෙනවද?',
+    vehicle: 'Suzuki Alto K6A 2019', photos: [], baseLikes: 2,
+  },
 ];
+
+/** Posts the poster has already got an answer to (the seed's demo of a post marked "found", with the answer that helped). */
+const SEED_FOUND: Record<string, { bestId?: string }> = { w3: { bestId: 'c2' } };
 
 const BASE_COMMENTS: Record<string, WallComment[]> = {
   w1: [{ id: 'c1', author: 'කසුන් ලියනගේ', text: 'Pettah පැත්තේ ඇහුවොත් තියෙන්න ඉඩ තියෙනවා.', at: T0 - 40 * 60000 }],
@@ -76,6 +89,10 @@ type WallState = {
   addComment: (id: string, text: string) => void;
   replyFor: (id: string) => WallReply | undefined;
   sendReply: (id: string, reply: Omit<WallReply, 'at'>) => void;
+  /** Whether the poster found the part, and which answer helped (if they marked one). Only the poster marks it. */
+  statusFor: (id: string) => { found: boolean; bestId?: string };
+  markFound: (id: string, bestId?: string) => void;
+  reopen: (id: string) => void;
 };
 
 const WallContext = createContext<WallState | null>(null);
@@ -86,6 +103,8 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [shared, setShared] = useState<Record<string, number>>({});
   const [comments, setComments] = useState<Record<string, WallComment[]>>({});
   const [replies, setReplies] = useState<Record<string, WallReply>>({});
+  // The posts the poster has marked found (null: reopened, so the seed's own mark no longer counts).
+  const [foundMarks, setFoundMarks] = useState<Record<string, { bestId?: string } | null>>({});
 
   const toggleLike = useCallback((id: string) => setLiked((l) => ({ ...l, [id]: !l[id] })), []);
   const markShared = useCallback((id: string) => setShared((m) => ({ ...m, [id]: Date.now() })), []);
@@ -94,6 +113,8 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (id: string, text: string) => setComments((c) => ({ ...c, [id]: [...(c[id] ?? []), { id: `${id}-${Date.now()}`, author: 'ඔබ', text, at: Date.now() }] })),
     []
   );
+  const markFound = useCallback((id: string, bestId?: string) => setFoundMarks((m) => ({ ...m, [id]: { bestId } })), []);
+  const reopen = useCallback((id: string) => setFoundMarks((m) => ({ ...m, [id]: null })), []);
   const sendReply = useCallback((id: string, reply: Omit<WallReply, 'at'>) => setReplies((r) => ({ ...r, [id]: { ...reply, at: Date.now() } })), []);
 
   const value = useMemo<WallState>(
@@ -116,8 +137,14 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       addComment,
       replyFor: (id) => replies[id],
       sendReply,
+      statusFor: (id) => {
+        const mark = id in foundMarks ? foundMarks[id] : SEED_FOUND[id];
+        return mark ? { found: true, bestId: mark.bestId } : { found: false };
+      },
+      markFound,
+      reopen,
     }),
-    [liked, saved, shared, comments, replies, toggleLike, toggleSave, markShared, addComment, sendReply]
+    [liked, saved, shared, comments, replies, foundMarks, toggleLike, toggleSave, markShared, addComment, sendReply, markFound, reopen]
   );
   return <WallContext.Provider value={value}>{children}</WallContext.Provider>;
 };
