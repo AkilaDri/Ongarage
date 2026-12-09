@@ -1,3 +1,4 @@
+import { MART_GREEN } from '../utils/martInk';
 import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
 import { StoppedPickup } from '../components/workshop/StoppedPickup';
 import { awaitingCollection } from '../utils/ownerNeed';
@@ -363,7 +364,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const spendRows = [
     { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length + collected.length, amount: jobsSpent + feesSpent, color: '#0e2a5c' },
     { icon: '🚨', label: 'SOS සේවා', count: sosRecords.length, amount: sosSpent, color: '#f43f5e' },
-    { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: '#fcd535' },
+    { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: MART_GREEN },
   ];
 
   return (

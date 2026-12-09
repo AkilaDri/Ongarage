@@ -58,6 +58,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A photo that cannot load (offline) is dropped rather than left as an empty grey box.
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [more, setMore] = useState(false);
 
   // Share: the phone's own share sheet (or the browser's); where there is none the post is copied, so it can be pasted into a message.
   const sharePost = async () => {
@@ -103,6 +104,18 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
+        {/* The bookmark sits at the head's right, as on a social post, which leaves the action row to the answers. */}
+        <Pressable
+          style={styles.bookmark}
+          onPress={() => {
+            wall.toggleSave(post.id);
+            notify({ icon: wall.isSaved(post.id) ? '🔖' : '🗑️', title: wall.isSaved(post.id) ? 'පෝස්ට් එක ඉවත් කළා' : 'පෝස්ට් එක සුරැකුවා', body: post.part, tone: 'primary' });
+          }}
+          hitSlop={8}
+          accessibilityLabel={wall.isSaved(post.id) ? 'Remove saved post' : 'Save post'}
+        >
+          <ActionIcon name="bookmark" color={wall.isSaved(post.id) ? Colors.primary : Colors.textMuted} filled={wall.isSaved(post.id)} />
+        </Pressable>
       </View>
         {post.mine && (post.onEdit || post.onDelete) && (
           <View style={styles.postBtns}>
@@ -142,33 +155,35 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
       <View style={styles.textBlock}>
         <Text style={styles.part}>🔧 {post.part}</Text>
-        {!!post.description && <Text style={styles.body}>{post.description}</Text>}
-        <Text style={styles.vehicleText}>🚗 {post.vehicle}</Text>
+        {!!post.vehicle && (
+          <View style={styles.vehicleChip} accessibilityLabel={`Vehicle ${post.vehicle}`}>
+            <Text style={styles.vehicleChipText} numberOfLines={1}>🚗 {post.vehicle}</Text>
+          </View>
+        )}
+        {!!post.description && (
+          <Pressable onPress={() => setMore((m) => !m)} accessibilityLabel={more ? 'Show less of the post' : 'Show all of the post'}>
+            <Text style={styles.body} numberOfLines={more ? undefined : 3}>{post.description}</Text>
+          </Pressable>
+        )}
       </View>
       {post.photos.length > 0 && !photoFailed && (
         <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
       )}
 
-      <View style={styles.counts}>
-        {/* the likes first, then the comments (touching the comments count opens the comments) */}
-        <View style={styles.countGroup}>
-          <Text style={styles.countText}>👍 {count}</Text>
-          <Pressable onPress={() => setShowComments((v) => !v)} hitSlop={8} accessibilityLabel="Comments">
-            <Text style={styles.countText}>💬 {comments.length}</Text>
-          </Pressable>
-        </View>
-      </View>
-
       <View style={styles.actions}>
+        {/* Each icon carries its own count; the answer button is the one labelled, filled action. */}
         <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Like post">
           <ActionIcon name="like" color={liked ? Colors.primary : Colors.textMuted} filled={liked} />
+          <Text style={[styles.countText, liked && styles.actionOn]}>{count}</Text>
         </Pressable>
         <Pressable style={styles.action} onPress={() => setShowComments((s) => !s)} accessibilityLabel="Comment on post">
           <ActionIcon name="comment" color={showComments ? Colors.primary : Colors.textMuted} />
+          <Text style={[styles.countText, showComments && styles.actionOn]}>{comments.length}</Text>
         </Pressable>
         <Pressable style={styles.action} onPress={sharePost} accessibilityLabel="Share post">
           <ActionIcon name="share" color={Colors.textMuted} />
         </Pressable>
+        <View style={styles.flex1} />
         {post.mine ? (
           post.details ? (
             <Pressable style={styles.action} onPress={() => setShowDetails((s) => !s)} accessibilityLabel="Show answers">
@@ -176,25 +191,10 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             </Pressable>
           ) : null
         ) : (
-          <Pressable style={styles.action} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
-            {/* The direct message to the poster is named for where it goes: OnChat, in the same type as the icons beside it. */}
-            {/* A line chat icon (a speech bubble with its tail) with ON inside it. */}
-            <OnChatIcon width={32} outline short color={sent ? Colors.success : replying ? Colors.primary : Colors.textMuted} />
+          <Pressable style={[styles.haveBtn, sent && styles.haveBtnSent]} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
+            <Text style={[styles.haveText, sent && styles.haveTextSent]} numberOfLines={1}>{sent ? '✓ දැනුම් දුන්නා' : 'මා ළඟ තියෙනවා'}</Text>
           </Pressable>
         )}
-        {/* the bookmark: at the right end of the same line as the other icons */}
-        <View style={styles.flex1} />
-        <Pressable
-          style={styles.action}
-          onPress={() => {
-            wall.toggleSave(post.id);
-            notify({ icon: wall.isSaved(post.id) ? '🔖' : '🗑️', title: wall.isSaved(post.id) ? 'පෝස්ට් එක ඉවත් කළා' : 'පෝස්ට් එක සුරැකුවා', body: post.part, tone: 'primary' });
-          }}
-          hitSlop={8}
-          accessibilityLabel={wall.isSaved(post.id) ? 'Remove saved post' : 'Save post'}
-        >
-          <ActionIcon name="bookmark" color={wall.isSaved(post.id) ? Colors.primary : Colors.textMuted} filled={wall.isSaved(post.id)} />
-        </Pressable>
       </View>
 
       {!!sent && (
@@ -218,6 +218,19 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
       )}
 
       {post.mine && showDetails && post.details}
+
+      {!showComments && comments.length > 0 && (
+        <Pressable style={styles.comments} onPress={() => setShowComments(true)} accessibilityLabel="Show all comments">
+          <View style={styles.commentRow}>
+            <Avatar name={comments[0].author} mine={comments[0].author === 'ඔබ'} />
+            <View style={styles.bubble}>
+              <Text style={styles.commentAuthor}>{comments[0].author}</Text>
+              <Text style={styles.commentText} numberOfLines={2}>{comments[0].text}</Text>
+            </View>
+          </View>
+          {comments.length > 1 && <Text style={styles.moreComments}>සියලුම පිළිතුරු {comments.length} බලන්න</Text>}
+        </Pressable>
+      )}
 
       {showComments && (
         <View style={styles.comments}>
@@ -278,9 +291,10 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
   return (
     <>
       <View style={styles.compose}>
+        <Avatar name="ඔබ" mine />
         <Pressable style={styles.composeBox} onPress={onCompose} accessibilityLabel="What part do you need?">
-          <Text style={styles.composeText} numberOfLines={1}>ඔබට අවශ්‍ය දුර්ලභ කොටස කුමක්ද?</Text>
-          <Text style={styles.composePhoto}>🖼️</Text>
+          <Text style={styles.composeText} numberOfLines={1}>මොන කොටසද ඔබට අවශ්‍ය?</Text>
+          <Text style={styles.composePhoto}>📷</Text>
         </Pressable>
       </View>
       <View style={styles.scope}>
@@ -317,12 +331,12 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    compose: { flexDirection: 'row', alignItems: 'center' },
+    compose: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc'), borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bcd3f4') },
     addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     scope: { flexDirection: 'row', borderRadius: 8, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    scopeTab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+    scopeTab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
     scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
@@ -354,16 +368,24 @@ const styles = themedStyles(() =>
     part: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     body: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    photo: { width: '100%', height: 280, backgroundColor: softFill() },
+    photo: { width: '100%', height: 200, backgroundColor: softFill() },
     countGroup: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     counts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 10 },
+    bookmark: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+    vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
+    vehicleChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
+    haveBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
+    haveBtnSent: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
+    haveText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    haveTextSent: { color: Colors.success },
+    moreComments: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
     countText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
     // The icons sit together at the left (no longer spread over the whole width), with a small space between them.
     // The word sits in the middle of the bubble's body (the part above its tail).
     onChatIcon: { width: 44, height: 26, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 5.5 },
     onChatWord: { fontSize: 7, lineHeight: 9, fontFamily: FONTS.bodyBold, letterSpacing: 0.1 },
-    action: { alignItems: 'center', justifyContent: 'center', height: 44, paddingHorizontal: 10, borderRadius: 8 },
+    action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, paddingHorizontal: 10, borderRadius: 8 },
     actionText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     actionOn: { color: Colors.primary },
     actionHave: { color: Colors.success },

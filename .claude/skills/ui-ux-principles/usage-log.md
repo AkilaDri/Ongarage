@@ -653,3 +653,4 @@ Entry format:
 - 2026-12-10 | owner app: 12 un-themed/inline files converted to the scale (radius, spacing, type) | principles: UPD 035 | core set: none missing
 - 2026-12-10 | OnMart: Find a garage (fit a part) job flow keeps OnGarage navy/yellow, not OnMart green; Quick Parts chevron as Quick Booking | principles: UPD 035 consistency, UX 22 | core set: none missing
 - 2026-12-10 | owner PostJob flow from an OnMart order (fit a part): known answers not asked, 3 steps, order's own vehicle | principles: UX 89, UX 35, UPD 148, C4, C10 | core set: none missing
+- 2026-12-10 | OnMart On Feed phase 1 (post card hierarchy, labelled I-have-it action, reply preview, capped photo, avatar composer) | principles: C1, C2, C6, C3, UPD 092, UPD 091 | core set: none missing
