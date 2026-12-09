@@ -71,14 +71,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const [handingOver, setHandingOver] = useState<typeof vehicle | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [switching, setSwitching] = useState(false);
-  const page = useRef<ScrollView>(null);
-  // Where the vehicle card stands on the page, to bring it up when its list opens.
-  const bodyY = useRef(0);
-  const cardY = useRef(0);
-  const toggleSwitch = () => {
-    if (!switching) page.current?.scrollTo({ y: bodyY.current + cardY.current - 8, animated: true });
-    setSwitching(!switching);
-  };
+  // The list unfolds inside the card; the page stays where it is.
+  const toggleSwitch = () => setSwitching(!switching);
   const switchTo = (id: string) => {
     setSwitching(false);
     onVehicleChange(id);
@@ -140,7 +134,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   return (
     <View style={styles.container}>
       <ScrollView
-        ref={page}
         style={styles.flex1}
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -181,7 +174,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>
           </Pressable>
         </View>
-        <View style={styles.body} onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }}>
+        <View style={styles.body}>
         {/* Money owed comes first, with who it is owed to and where to settle it */}
         {standing.owed > 0 && (
           <View style={[styles.gCard, styles.owed]} accessibilityLabel="Balance owed">
@@ -196,7 +189,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         <ServiceDueCard onViewBooking={() => onViewBooking?.()} onFindGarage={(id) => { onVehicleChange(id); onBookFirst?.(); }} />
 
         {/* My vehicles: one card with the chosen vehicle and its records */}
-        <View style={styles.gCard} onLayout={(e) => { cardY.current = e.nativeEvent.layout.y; }}>
+        <View style={styles.gCard}>
           <View style={styles.gHead}>
             <Text style={styles.gHeadingInline}>මගේ වාහන</Text>
             <Pressable style={styles.addVehicleChip} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
