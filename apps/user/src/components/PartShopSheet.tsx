@@ -4,6 +4,7 @@ import { Colors, FONTS, MART_SHOPS, availabilityAt, canonicalPartName, shopsNear
 import { Sheet } from './Sheet';
 import { money } from '../utils/format';
 import { useMart } from '../context/MartContext';
+import { ProfileName } from './ProfileName';
 
 /** What the owner ordered for the technician: enough for the SOS flow to carry on (the bill, the waiting time). */
 export type PartOrder = { shopId: string; shopName: string; mode: 'delivery' | 'pickup'; unit: number; fee: number; total: number; etaMin: number };
@@ -98,7 +99,7 @@ export const PartShopSheet: React.FC<{
           <View key={shop.id} style={styles.card}>
             <View style={styles.head}>
               <View style={styles.flex1}>
-                <Text style={styles.shopName} numberOfLines={1}>{shop.name}</Text>
+                <ProfileName shop={shop.name}  style={styles.shopName} numberOfLines={1}>{shop.name}</ProfileName>
                 <Text style={styles.shopSub} numberOfLines={1}>
                   ★ {shop.rating.toFixed(1)} · {shop.distanceKm} km · {line.lowStock ? 'අවසන් ඒවා' : 'තොගයේ ඇත'}
                 </Text>

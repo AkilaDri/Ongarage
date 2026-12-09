@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, GridRow, LkPlate, getThemeMode, themedStyles, type Vehicle, MoneyText } from '@ongarage/shared';
 import { GarageHistoryTag } from './GarageHistory';
+import { ProfileName } from './ProfileName';
 
 /**
  * The header of a job card, laid out like a Facebook post (the same as the garage app's job cards): a round picture, the garage's name in bold
@@ -32,9 +33,9 @@ export const PostHead: React.FC<{
     {photo}
     <View style={styles.flex1}>
       <View style={styles.nameRow}>
-        <Text style={[styles.name, styles.shrink]} numberOfLines={1}>
+        <ProfileName garage={name}  style={[styles.name, styles.shrink]} numberOfLines={1}>
           {name}
-        </Text>
+        </ProfileName>
         {!!garage && <GarageHistoryTag garage={garage} compact />}
       </View>
       <Text style={styles.meta} numberOfLines={1}>

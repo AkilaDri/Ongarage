@@ -7,6 +7,7 @@ import type { MartPurchase, PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { requestStyles } from './SingleRequestCard';
 import { martInk, martSwap } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 /** The shop's chat, drawn as a speech bubble so it is not taken for a phone call. */
 export const ChatBubbleButton: React.FC<{ onPress: () => void; label: string }> = ({ onPress, label }) => (
@@ -82,9 +83,9 @@ export const OrderPickupCard: React.FC<{
             <Text style={requestStyles.avatarText}>{shopInfo.name.charAt(0)}</Text>
           </View>
           <View style={requestStyles.flex1}>
-            <Text style={requestStyles.shopName} numberOfLines={2}>
+            <ProfileName shop={shopInfo.name}  style={requestStyles.shopName} numberOfLines={2}>
               {shopInfo.name}
-            </Text>
+            </ProfileName>
             <Text style={requestStyles.rating} numberOfLines={2}>
               <Text style={requestStyles.stars}>★</Text> {shopInfo.rating.toFixed(1)} · {delivery ? (first.delivery?.toGarage || first.delivery?.toPlace ? `${first.delivery.toGarage ?? first.delivery.toPlace} වෙත බෙදාහැරීම` : 'බෙදාහැරීම') : 'කවුන්ටරයෙන් ගැනීම'}
             </Text>

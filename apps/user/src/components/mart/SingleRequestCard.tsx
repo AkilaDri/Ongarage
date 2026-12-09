@@ -11,6 +11,7 @@ import { ShopSheet } from './ShopSheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
 import { martInk, martSwap } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 /** A request's own two icons: all its prices as rows, and the shops that sent them on the map. */
 export const OfferViewButtons: React.FC<{ rows?: boolean; onToggleRows: () => void; onOpenMap: () => void }> = ({ rows, onToggleRows, onOpenMap }) => {
@@ -189,9 +190,9 @@ export const SingleRequestCard: React.FC<{
             <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
           </View>
           <View style={requestStyles.flex1}>
-            <Text style={requestStyles.shopName} numberOfLines={2}>
+            <ProfileName shop={o.shop.id} onPress={() => setOfferId(o.id)}  style={requestStyles.shopName} numberOfLines={2}>
               {o.shop.name}
-            </Text>
+            </ProfileName>
             <Text style={requestStyles.rating} numberOfLines={1}>
               <Text style={requestStyles.stars}>{'★'.repeat(Math.round(o.shop.rating))}{'☆'.repeat(5 - Math.round(o.shop.rating))}</Text> {o.shop.rating.toFixed(1)}
             </Text>

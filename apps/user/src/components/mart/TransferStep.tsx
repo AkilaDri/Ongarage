@@ -6,6 +6,7 @@ import { useMart, type MartPurchase } from '../../context/MartContext';
 import { MOCK_GARAGES } from '../../constants/mockData';
 import { martInk } from '../../utils/martInk';
 import { outline } from '../../utils/material';
+import { ProfileName } from '../ProfileName';
 
 /** The shop sends only after the money arrives: the account, the amount and the owner's "I have transferred". Parts of one order are paid together. */
 export const TransferStep: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) =>
@@ -21,7 +22,7 @@ const Transfer: React.FC<{ purchase: MartPurchase }> = ({ purchase: p }) => {
       <Text style={styles.head}>🏦 {money(due)} transfer කරන්න</Text>
       <View style={styles.stop}>
         <Text style={styles.label}>Bank of Ceylon</Text>
-        <Text style={styles.name}>{p.offer.shop.name}</Text>
+        <ProfileName shop={p.offer.shop.id}  style={styles.name}>{p.offer.shop.name}</ProfileName>
         <View style={styles.chips}>
           <CopyChip value={account} label="ගිණුම" a11y="Copy the account number" />
           <CopyChip value={p.purchase.code} label="යොමුව" a11y="Copy the reference" />

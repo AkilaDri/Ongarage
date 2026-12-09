@@ -43,6 +43,7 @@ import { CompletedRecord } from './CompletedRecord';
 import { TxnTag } from './TxnTag';
 import { ago, countdown, formatDate, formatTime, money } from '../utils/format';
 import type { DirectBooking } from '../types';
+import { ProfileName } from './ProfileName';
 
 export type OwnerDetailTarget = { kind: 'job'; job: RepairJob } | { kind: 'booking'; booking: DirectBooking };
 
@@ -147,7 +148,7 @@ export const OwnerDetailView: React.FC<{
                 return (
                   <View key={b.id} style={[styles.bidRow, isLowest && styles.bidRowLowest]} accessibilityLabel={`${b.garageName} bid`}>
                     <View style={styles.flex1}>
-                      <Text style={styles.bidRowName} numberOfLines={2}>{b.garageName}</Text>
+                      <ProfileName garage={garageForBid(b)}  style={styles.bidRowName} numberOfLines={2}>{b.garageName}</ProfileName>
                       <Text style={styles.bidRowSub} numberOfLines={1}>★ {b.rating.toFixed(1)} ({b.reviews}) · {b.distanceKm} km{isLowest && j.bids.length > 1 ? ' · 💰 අඩුම' : ''}</Text>
                     </View>
                     {onAcceptBid && (
@@ -163,7 +164,7 @@ export const OwnerDetailView: React.FC<{
                   <View style={styles.bidHead}>
                     <Image source={GARAGE_COVERS[garage.id]} style={styles.avatar} accessibilityLabel={`${b.garageName} photo`} />
                     <View style={styles.flex1}>
-                      <Text style={styles.bidName}>{b.garageName}</Text>
+                      <ProfileName garage={garageForBid(b)}  style={styles.bidName}>{b.garageName}</ProfileName>
                       <Text style={styles.bidRating}>
                         <Text style={styles.stars}>{'★'.repeat(Math.round(b.rating))}{'☆'.repeat(5 - Math.round(b.rating))}</Text> {b.rating.toFixed(1)} ({b.reviews})
                       </Text>
@@ -280,7 +281,7 @@ export const OwnerDetailView: React.FC<{
               <GlassIcon emoji="🛠️" small />
             )}
             <View style={styles.flex1}>
-              <Text style={styles.bidName}>{b.garage.name}</Text>
+              <ProfileName garage={b.garage}  style={styles.bidName}>{b.garage.name}</ProfileName>
               <Text style={styles.bidRating}>
                 <Text style={styles.stars}>{'★'.repeat(Math.round(b.garage.rating))}{'☆'.repeat(5 - Math.round(b.garage.rating))}</Text> {b.garage.rating.toFixed(1)} ({b.garage.reviews})
               </Text>

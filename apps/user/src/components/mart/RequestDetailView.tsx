@@ -14,6 +14,7 @@ import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
 import { hasIt, kmText, OfferRow, requestStyles, rowTerms, timeLeft } from './SingleRequestCard';
 import { martInk } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 const MAP_H = 150;
 const rowsOf = (items: MartEnquiry[]) => [...items].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
@@ -201,7 +202,7 @@ export const RequestDetailView: React.FC<{
             <Text style={requestStyles.avatarText}>{c.shopName.charAt(0)}</Text>
           </View>
           <View style={requestStyles.flex1}>
-            <Text style={requestStyles.shopName} numberOfLines={2}>{c.shopName}</Text>
+            <ProfileName shop={c.shopName}  style={requestStyles.shopName} numberOfLines={2}>{c.shopName}</ProfileName>
             <Text style={requestStyles.rating} numberOfLines={1}>
               <Text style={requestStyles.stars}>{'★'.repeat(Math.round(shop.rating))}{'☆'.repeat(5 - Math.round(shop.rating))}</Text> {shop.rating.toFixed(1)}
             </Text>

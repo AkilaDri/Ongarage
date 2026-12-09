@@ -5,6 +5,7 @@ import type { MartPurchase } from '../../context/MartContext';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
 import { martInk } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 /** What happened to an order that ended without the part, in the owner's words, with what it means for their money. */
 const ENDED: Partial<Record<MartPurchase['stage'], { badge: string; text: (p: MartPurchase) => string }>> = {
@@ -42,9 +43,9 @@ export const OrderRecordCard: React.FC<{
             <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
           </View>
           <View style={requestStyles.flex1}>
-            <Text style={requestStyles.shopName} numberOfLines={2}>
+            <ProfileName shop={o.shop.id}  style={requestStyles.shopName} numberOfLines={2}>
               {o.shop.name}
-            </Text>
+            </ProfileName>
             <Text style={requestStyles.rating} numberOfLines={1}>
               {formatDate(bought ? p.purchase.boughtAt! : p.createdAt)}
             </Text>

@@ -9,6 +9,7 @@ import { formatDate, money } from '../utils/format';
 import { elevation1, outline } from '../utils/material';
 import { Sheet } from './Sheet';
 import { useHandover } from '../context/HandoverContext';
+import { ProfileName } from './ProfileName';
 
 /** One finished service of a vehicle, as the garage closed it. */
 export type ServiceRecord = {
@@ -117,7 +118,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
                 </View>
                 <View style={styles.flex1}>
                   <Text style={styles.title} numberOfLines={2}>{r.title}</Text>
-                  <Text style={styles.sub} numberOfLines={1}>{r.garage}</Text>
+                  <ProfileName garage={r.garage}  style={styles.sub} numberOfLines={1}>{r.garage}</ProfileName>
                 </View>
                 <View style={styles.right}>
                   <MoneyText icon iconSize={14} style={styles.amount}>{money(r.amount)}</MoneyText>
@@ -158,7 +159,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
                 </View>
                 <View style={styles.flex1}>
                   <Text style={styles.title} numberOfLines={2}>{r.title}</Text>
-                  <Text style={styles.sub} numberOfLines={1}>{r.garage}</Text>
+                  <ProfileName garage={r.garage}  style={styles.sub} numberOfLines={1}>{r.garage}</ProfileName>
                 </View>
                 <View style={styles.right}>
                   {r.amount !== undefined && <MoneyText icon iconSize={14} style={styles.amount}>{money(r.amount)}</MoneyText>}

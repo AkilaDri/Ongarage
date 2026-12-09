@@ -11,6 +11,7 @@ import { openBookingFor } from '../utils/bookingBridge';
 import { nextServiceFor, SERVICE_CATEGORY_ID, serviceBookingFor, serviceKindLabel } from '../utils/serviceDue';
 import { formatDate, money } from '../utils/format';
 import { elevation1, outline } from '../utils/material';
+import { ProfileName } from './ProfileName';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TONE = { overdue: '#dc2626', due: '#dc2626', soon: '#d97706', ok: '#059669', booked: '#1e3a8a' };
@@ -90,11 +91,11 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
   const warrantyUntil = last?.progress.warrantyUntil;
   const ago = detail?.next ? Math.max(0, Math.floor((Date.now() - detail.next.record.at) / DAY)) : 0;
   // Every vehicle shows the same rows, each of a fixed number of lines ("—" where there is nothing), so the pop-up is one size.
-  const fact = (label: string, value: string, more?: string, lines = 1) => (
+  const fact = (label: string, value: string, more?: string, lines = 1, garageName?: string) => (
     <View style={styles.factRow}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.flex1}>
-        <Text style={[styles.fact, lines > 1 && { height: 22 * lines }]} numberOfLines={lines}>{value}</Text>
+        <ProfileName garage={garageName} style={[styles.fact, lines > 1 && { height: 22 * lines }]} numberOfLines={lines}>{value}</ProfileName>
         {more !== undefined && <Text style={styles.sub} numberOfLines={1}>{more || '—'}</Text>}
       </View>
     </View>
@@ -147,7 +148,7 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
               <View style={styles.facts}>
                 <Text style={styles.factsTitle}>අවසන් වරට</Text>
                 {fact('දිනය', `${formatDate(detail.next.record.at)} · දින ${ago}කට පෙර`, km(detail.next.service.mileageKm))}
-                {fact('ගරාජය', detail.next.record.garage, garage ? `★ ${garage.rating} (${garage.reviews}) · ${garage.distance} km` : 'දැනට යෙදුමෙන් වෙන් කළ නොහැක')}
+                {fact('ගරාජය', detail.next.record.garage, garage ? `★ ${garage.rating} (${garage.reviews}) · ${garage.distance} km` : 'දැනට යෙදුමෙන් වෙන් කළ නොහැක', 1, detail.next.record.garage)}
                 {fact('ගෙවීම', paid ? money(paid) : '—', warrantyUntil ? (warrantyUntil > Date.now() ? `🛡️ වගකීම ${formatDate(warrantyUntil)} දක්වා` : 'වගකීම අවසන්') : 'වගකීමක් නැත')}
                 {fact('සටහන', detail.next.service.notes || '—', undefined, 2)}
               </View>

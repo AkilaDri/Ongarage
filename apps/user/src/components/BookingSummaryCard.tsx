@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, LkPlate, MoneyText, themedStyles, type Garage, type Vehicle } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { GarageHistoryTag } from './GarageHistory';
+import { ProfileName } from './ProfileName';
 
 export type SummaryLine = { icon: string; text: string; /** Opens the step where this was chosen. */ onChange?: () => void; label: string };
 
@@ -16,7 +17,7 @@ export const BookingSummaryCard: React.FC<{ garage: Garage; categoryId: string; 
       <CategoryPhoto categoryId={categoryId} size={36} />
       <View style={styles.flex1}>
         <View style={styles.nameRow}>
-          <Text style={[styles.name, styles.shrink]}>{garage.name}</Text>
+          <ProfileName garage={garage.name}  style={[styles.name, styles.shrink]}>{garage.name}</ProfileName>
           <GarageHistoryTag garage={garage} part="tag" />
         </View>
         {!!garage.address && <Text style={styles.sub}>{garage.address}</Text>}

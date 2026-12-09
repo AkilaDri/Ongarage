@@ -65,7 +65,7 @@ export const DetailFrame: React.FC<{
 export const SubjectCard: React.FC<{
   photo: React.ReactNode;
   name: string;
-  meta: string;
+  meta: React.ReactNode;
   trailing?: React.ReactNode;
   text?: string;
   vehicle: { plate: string; name: string };

@@ -14,6 +14,7 @@ import { useVehicles } from '../context/VehiclesContext';
 import { formatDate, money } from '../utils/format';
 import type { OwnerWorkshop } from '../context/WorkshopContext';
 import type { SOSRecord } from '../context/SOSRecordsContext';
+import { ProfileName } from './ProfileName';
 
 export type RecordTarget = { kind: 'history'; workshop: OwnerWorkshop } | { kind: 'sos'; record: SOSRecord };
 
@@ -51,7 +52,7 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
                 {w ? <CategoryPhoto categoryId={w.categoryId} size={44} /> : <GlassIcon emoji={r!.breakdown.icon} />}
                 <View style={styles.flex1}>
                   <View style={styles.nameRow}>
-                    <Text style={[styles.who, styles.shrink]}>{w ? w.garageName : r!.responder.name}</Text>
+                    <ProfileName garage={w?.garageName}  style={[styles.who, styles.shrink]}>{w ? w.garageName : r!.responder.name}</ProfileName>
                     {!!w && <GarageHistoryTag garage={{ id: w.garageId, name: w.garageName }} compact />}
                   </View>
                   <Text style={styles.meta}>{doneAt ? `${formatDate(doneAt)} සම්පූර්ණ කළා` : 'සම්පූර්ණයි'}</Text>

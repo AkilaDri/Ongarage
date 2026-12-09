@@ -16,6 +16,7 @@ import { kmText, OfferRow, OfferViewButtons, requestStyles, rowTerms } from '../
 import { FlowButton } from '../FlowButton';
 import { Sheet } from '../Sheet';
 import { partStatusText } from './partStatusText';
+import { ProfileName } from '../ProfileName';
 
 /**
  * One job part from offers to the garage's yes, over the job card, so the owner never has to find their way round OnMart. It reads the same request,
@@ -73,7 +74,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
             <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
           </View>
           <View style={requestStyles.flex1}>
-            <Text style={requestStyles.shopName} numberOfLines={2}>{o.shop.name}</Text>
+            <ProfileName shop={o.shop.id}  style={requestStyles.shopName} numberOfLines={2}>{o.shop.name}</ProfileName>
             <Text style={requestStyles.rating} numberOfLines={1}>
               <Text style={requestStyles.stars}>{'★'.repeat(Math.round(o.shop.rating))}{'☆'.repeat(5 - Math.round(o.shop.rating))}</Text> {o.shop.rating.toFixed(1)}
             </Text>

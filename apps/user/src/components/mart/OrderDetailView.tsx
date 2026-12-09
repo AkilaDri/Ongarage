@@ -12,6 +12,7 @@ import { BoughtOrderBody } from './BoughtOrderBody';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
 import { martInk } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 const PICKUP: { id: PurchaseStage; label: string }[] = [
   { id: 'reserved', label: 'වෙළඳසැල සූදානම් කරයි' },
@@ -79,7 +80,7 @@ export const OrderDetailView: React.FC<{
             </View>
           }
           name={`${p.brief.name} ×${o.qty}`}
-          meta={`${o.shop.name} · ${ago(now - p.createdAt)} ඇණවුම් කළා`}
+          meta={<><ProfileName shop={o.shop.id}>{o.shop.name}</ProfileName>{` · ${ago(now - p.createdAt)} ඇණවුම් කළා`}</>}
           trailing={<ChatBubbleButton onPress={() => onChat(p)} label={`Chat with ${o.shop.name}`} />}
           text={`${o.partType}${o.brand ? ` · ${o.brand}` : ''} · ${o.total ? money(o.total) : 'මිල කවුන්ටරයේදී'}${p.delivery?.fee ? ` · බෙදාහැරීම ${money(p.delivery.fee)}${o.total && !p.purchase.groupId ? ` · මුළු ${money(o.total + p.delivery.fee)}` : ''}` : ''}`}
           vehicle={{ plate: vehicle.plate, name: vehicle.name }}

@@ -10,6 +10,7 @@ import type { EnquiryPrefill } from './EnquirySheet';
 import { PartCategoryIcon } from './PartCategoryGrid';
 import { ReachPanel } from './ReachPanel';
 import { CartNote, hasIt, kmText, OfferRow, OfferViewButtons, requestStyles as styles, rowTerms, timeLeft, type OfferSort } from './SingleRequestCard';
+import { ProfileName } from '../ProfileName';
 
 const HELD = ['reserved', 'ready', 'dispatched', 'arrived', 'bought'];
 
@@ -194,9 +195,9 @@ export const BasketRequestCard: React.FC<{
               <Text style={styles.avatarText}>{c.shopName.charAt(0)}</Text>
             </View>
             <View style={styles.flex1}>
-              <Text style={styles.shopName} numberOfLines={2}>
+              <ProfileName shop={c.shopName}  style={styles.shopName} numberOfLines={2}>
                 {c.shopName}
-              </Text>
+              </ProfileName>
               <Text style={styles.rating} numberOfLines={1}>
                 <Text style={styles.stars}>{'★'.repeat(Math.round(shop.rating))}{'☆'.repeat(5 - Math.round(shop.rating))}</Text> {shop.rating.toFixed(1)}
               </Text>
@@ -374,7 +375,7 @@ export const BasketRequestCard: React.FC<{
           <Text style={styles.noneTitle}>🔒 වෙන් කළ වෙළඳසැල්</Text>
           {heldGroups.map((g) => (
             <View key={g.key} style={styles.heldRow}>
-              <Text style={styles.rowName}>{g.shop.name}</Text>
+              <ProfileName shop={g.shop.id}  style={styles.rowName}>{g.shop.name}</ProfileName>
               <Text style={styles.billSub}>{g.rows.map((p) => p.brief.name).join(', ')}</Text>
               <View style={styles.heldButtons}>
                 {!!g.code && (

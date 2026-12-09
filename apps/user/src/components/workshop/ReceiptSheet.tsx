@@ -5,6 +5,7 @@ import { useVehicles } from '../../context/VehiclesContext';
 import type { OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../../utils/format';
 import { Sheet } from '../Sheet';
+import { ProfileName } from '../ProfileName';
 
 /**
  * The receipt of a job closed with the owner's code: labour and parts billed separately,
@@ -30,7 +31,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
   return (
     <Sheet visible={!!workshop} title="රිසිට්පත" subtitle={w.receiptNo ?? ''} onClose={onClose}>
       <View style={styles.paper}>
-        <Text style={styles.garage}>{w.garageName}</Text>
+        <ProfileName garage={w.garageName}  style={styles.garage}>{w.garageName}</ProfileName>
         <Text style={styles.sub}>
           {title}
           {v ? ` · ${v.name} ${v.plate}` : ''}

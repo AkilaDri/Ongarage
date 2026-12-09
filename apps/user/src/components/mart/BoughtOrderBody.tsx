@@ -8,6 +8,7 @@ import { TxnTag } from '../TxnTag';
 import { ChatBubbleButton } from './OrderPickupCard';
 import { requestStyles } from './SingleRequestCard';
 import { martInk } from '../../utils/martInk';
+import { ProfileName } from '../ProfileName';
 
 /** A bought part as a finished record, with the completed job report's order and spacing: who and when, what and for how much, then the bill, the cover and the rating. */
 export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean; onChat: () => void }> = ({ order: p, canReturn, onChat }) => {
@@ -32,7 +33,7 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
             <Text style={requestStyles.avatarText}>{o.shop.name.charAt(0)}</Text>
           </View>
           <View style={styles.flex1}>
-            <Text style={styles.who}>{o.shop.name}</Text>
+            <ProfileName shop={o.shop.id}  style={styles.who}>{o.shop.name}</ProfileName>
             <Text style={styles.meta}>{`${formatDate(p.purchase.boughtAt!)} මිලදී ගත්තා`}</Text>
           </View>
           <View style={styles.contacts}>

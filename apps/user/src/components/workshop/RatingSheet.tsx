@@ -5,6 +5,7 @@ import { Colors, FONTS, getAi, getThemeMode, RATING_DIMENSIONS, SUGGEST_MIN_CONF
 import { overallFrom, useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { outline } from '../../utils/material';
 import { Sheet } from '../Sheet';
+import { ProfileName } from '../ProfileName';
 
 const EMPTY: DimensionRating = { quality: 0, pricing: 0, onTime: 0, communication: 0 };
 
@@ -89,9 +90,9 @@ export const RatingSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: ()
             <Text style={styles.avatarEmoji}>🛠️</Text>
           </View>
         </View>
-        <Text style={styles.name} numberOfLines={1}>
+        <ProfileName garage={w.garageName}  style={styles.name} numberOfLines={1}>
           {w.garageName}
-        </Text>
+        </ProfileName>
         {!!w.technician && <Text style={styles.sub}>{w.technician}</Text>}
         <Text style={styles.question}>සේවාව කෙසේද?</Text>
         <View style={styles.starsRow}>

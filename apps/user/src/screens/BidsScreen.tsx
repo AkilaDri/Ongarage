@@ -40,6 +40,7 @@ import { useWorkshops } from '../context/WorkshopContext';
 import { usePayStanding } from '../context/PayStanding';
 import { directionsUrl } from '@ongarage/shared';
 import type { Bid, JobDraft, RepairJob } from '@ongarage/shared';
+import { ProfileName } from '../components/ProfileName';
 
 export type BidsTab = 'received' | 'pending' | 'expired';
 
@@ -457,10 +458,10 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           <View style={styles.flex1}>
             {/* Like a profile name on a post: bold, with the level as a small badge after it (where a page shows its tick). */}
             <View style={styles.fbNameRow}>
-            <Text style={[styles.fbName, styles.fbNameText]} numberOfLines={1}>
+            <ProfileName garage={bid.garageName} onPress={() => setBidView({ job, bid })}  style={[styles.fbName, styles.fbNameText]} numberOfLines={1}>
               {bid.garageName}
               {bid.level ? <Text style={styles.fbBadge}>{` ${LEVELS.find((l) => l.id === bid.level)?.icon}`}</Text> : null}
-            </Text>
+            </ProfileName>
             {/* The New / returning tag stands right after the name. */}
             <GarageHistoryTag garage={garage} part="tag" />
             </View>

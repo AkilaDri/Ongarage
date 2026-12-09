@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, RATING_EXPIRY_MONTHS, tagLabel, themedStyles } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { Sheet } from '../Sheet';
+import { ProfileName } from '../ProfileName';
 
 type Mode = 'reply' | 'dispute' | null;
 
@@ -64,7 +65,7 @@ export const CustomerRatingView: React.FC<{ workshop: OwnerWorkshop; /** In a li
           <Text style={[styles.starsText, { color: r.stars >= 4 ? Colors.successText : Colors.warning }]}>★{r.stars}</Text>
         </View>
         <View style={styles.flex1}>
-          <Text style={styles.title}>{w.garageName}</Text>
+          <ProfileName garage={w.garageName}  style={styles.title}>{w.garageName}</ProfileName>
           {r.tags.length > 0 && <Text style={styles.tags}>{r.tags.map(tagLabel).join(' · ')}</Text>}
         </View>
       </View>

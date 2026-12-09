@@ -19,6 +19,7 @@ import { garageForBid } from './GarageReviewsSheet';
 import { GARAGE_COVERS } from '../constants/home';
 import { useBids } from '../context/BidsContext';
 import { formatDate, formatTime, money } from '../utils/format';
+import { ProfileName } from './ProfileName';
 
 const HOUR = 60 * 60 * 1000;
 // Three steps, as in the garage booking: the day and time together, how the job is followed, then a check; where the work is done was already decided when the job was posted, so it is not asked again.
@@ -192,10 +193,10 @@ export const BidBookingSheet: React.FC<{ jobId: string | null; onClose: () => vo
                       <Image source={GARAGE_COVERS[garageForBid(bid).id]} style={styles.avatar} accessibilityLabel={`${bid.garageName} photo`} />
                       <View style={styles.flex1}>
                         <View style={styles.nameRow}>
-                          <Text style={[styles.name, styles.nameText]}>
+                          <ProfileName garage={garageForBid(bid)}  style={[styles.name, styles.nameText]}>
                             {bid.garageName}
                             {bid.level ? <Text>{` ${LEVELS.find((l) => l.id === bid.level)?.icon}`}</Text> : null}
-                          </Text>
+                          </ProfileName>
                           <GarageHistoryTag garage={garageForBid(bid)} part="tag" />
                         </View>
                         <Text style={styles.rating} numberOfLines={1}>
