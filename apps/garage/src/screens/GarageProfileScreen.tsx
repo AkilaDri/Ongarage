@@ -1,7 +1,7 @@
 import { outline } from '../utils/material';
 import { pageBg } from '../utils/pageBg';
 import React, { useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Animated, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { HEADER_SCROLL } from '../utils/collapsingHeader';
 import { BusinessTag, Colors, dayStart, FONTS, GlassIcon, glassStyle, LevelBadge, levelProgress, nextLevel, SERVICE_CATEGORIES, ThemeToggle, themedStyles, useTheme, softEdge, softShadow, softFill, PinnedEdge, usePinnedEdge, getThemeMode } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
@@ -33,7 +33,9 @@ const RADIUS_MAX = 15;
 type SheetId = 'services' | 'reviews' | 'profile' | 'level' | 'fair' | null;
 
 export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: number) => void }> = ({ shift, onScrollY }) => {
-  const { profile, rating, reviews, setCoverage, setSellsParts, trust, level, levelStats, graceDaysLeft, limitFrom, intakeOn, subscription, recommendedPlan } = useGarage();
+  const { profile, rating, reviews, setCoverage, setSellsParts, notify, trust, level, levelStats, graceDaysLeft, limitFrom, intakeOn, subscription, recommendedPlan } = useGarage();
+  // The shop side of the business (stock, customers, orders) runs in the OnMart Shop app: this opens it.
+  const openShopApp = () => Linking.openURL('ongarageparts://').catch(() => notify({ icon: '📦', title: 'OnMart Shop යෙදුම නැත', body: 'තොගය සහ ඇණවුම් පාලනය කිරීමට එම යෙදුම ස්ථාපනය කරන්න.', tone: 'danger' }));
   const limited = limitFrom !== undefined && Date.now() >= limitFrom;
   const tomorrow = intakeOn(dayStart(Date.now()) + 24 * 60 * 60 * 1000);
   const next = nextLevel(level.id);
@@ -188,6 +190,11 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
                 : 'දැන් අලුත්වැඩියා පමණි. කොටස් විකුණන්නේ නම් මෙය ක්‍රියාත්මක කරන්න: පාරිභෝගිකයන්ට OnMart හි ඔබව සොයාගත හැක.'}
             </Text>
             <View style={styles.kindTag}><BusinessTag kind={profile.sellsParts ? 'garage-parts' : 'garage'} /></View>
+            {!!profile.sellsParts && (
+              <Pressable style={styles.shopLink} onPress={openShopApp} hitSlop={6} accessibilityRole="button" accessibilityLabel="Open the OnMart Shop app">
+                <Text style={styles.link}>තොගය සහ ඇණවුම් — OnMart Shop යෙදුම ›</Text>
+              </Pressable>
+            )}
           </View>
           <Switch
             value={!!profile.sellsParts}
@@ -298,6 +305,7 @@ const styles = themedStyles(() =>
     list: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 20, overflow: 'hidden', ...softShadow() },
     settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
     kindTag: { marginTop: 6 },
+    shopLink: { minHeight: 36, justifyContent: 'center' },
     divider: { borderTopWidth: 1, borderTopColor: Colors.borderColor },
     version: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', opacity: 0.6, marginTop: 4 },
   })

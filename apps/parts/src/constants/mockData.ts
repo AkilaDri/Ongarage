@@ -9,6 +9,7 @@ const DAY = 24 * HOUR;
 const ps1 = MART_SHOPS.find((s) => s.id === 'ps1')!;
 export const SHOP: ShopProfile = {
   id: ps1.id,
+  garageId: ps1.garageId,
   name: ps1.name,
   rating: ps1.rating,
   ratingCount: ps1.ratingCount,

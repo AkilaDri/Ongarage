@@ -70,6 +70,8 @@ export type StockItem = { id: string; name: string; categoryId: string; variants
 export type DeliveryStaff = { id: string; name: string; phone: string };
 
 export type ShopProfile = PartsShop & {
+  /** Set when this shop is also a garage that does repair jobs (a Garage · Parts business): the id of its garage listing. */
+  garageId?: string;
   coords: LatLng;
   openHours: string;
   /** Requests come only from garages within this distance. */
