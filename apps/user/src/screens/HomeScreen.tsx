@@ -268,7 +268,7 @@ const styles = themedStyles(() => StyleSheet.create({
   section: { gap: 14 },
   // The categories sit in their own soft rounded panel, header and four-column grid together.
   // The categories have no fill or side padding of their own: the icon boxes start at the same edge as the cards below (the page's 6px).
-  categoriesBlock: { gap: 14, paddingHorizontal: 0, paddingBottom: 0, paddingTop: 0, borderRadius: 24, backgroundColor: 'transparent' },
+  categoriesBlock: { gap: 14, paddingHorizontal: 0, paddingBottom: 0, paddingTop: 0, borderRadius: 26, backgroundColor: 'transparent' },
   // Opaque and full width (the negative margin cancels the content padding), so the lists scroll underneath it.
   adsPinned: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 0, paddingBottom: 4, backgroundColor: pageBg() },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

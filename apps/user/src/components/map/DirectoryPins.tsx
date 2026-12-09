@@ -57,7 +57,7 @@ const styles = themedStyles(() =>
     pinOn: { borderColor: '#0e2a5c', borderWidth: 2 },
     emoji: { fontSize: 11 },
     callout: { position: 'absolute', width: 0, height: 0 },
-    bubble: { position: 'absolute', left: -110, top: -150, width: 220, padding: 10, borderRadius: 14, backgroundColor: Colors.bgCard, gap: 3, elevation: 4 },
+    bubble: { position: 'absolute', left: -110, top: -150, width: 220, padding: 10, borderRadius: 16, backgroundColor: Colors.bgCard, gap: 3, elevation: 4 },
     name: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     note: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 2 },

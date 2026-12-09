@@ -93,7 +93,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     backdrop: { flex: 1, backgroundColor: Colors.overlay, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-    card: { width: '100%', maxWidth: 380, gap: 4, padding: 18, borderRadius: 24, backgroundColor: Colors.bgCard },
+    card: { width: '100%', maxWidth: 380, gap: 4, padding: 18, borderRadius: 26, backgroundColor: Colors.bgCard },
     who: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 34, marginBottom: 6 },
     name: { flexShrink: 1, fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 28 },

@@ -298,14 +298,14 @@ const styles = themedStyles(() => StyleSheet.create({
 
   // The pin (its dot sits on the map's centre)
   centerMarker: { alignItems: 'center', transform: [{ translateY: -30 }] },
-  pinBubble: { backgroundColor: '#dc2626', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 18, borderWidth: 2, borderColor: '#ffffff', shadowColor: '#dc2626', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 6 },
+  pinBubble: { backgroundColor: '#dc2626', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, borderWidth: 2, borderColor: '#ffffff', shadowColor: '#dc2626', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 6 },
   pinText: { fontSize: 12, lineHeight: 17, fontFamily: FONTS.bodyBold, color: '#fff' },
   pinStem: { width: 3, height: 16, backgroundColor: '#dc2626' },
   pinPoint: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#dc2626', borderWidth: 3, borderColor: '#fff', marginTop: -2 },
   pinShadow: { width: 18, height: 6, borderRadius: 9, backgroundColor: 'rgba(15, 23, 42, 0.22)', marginTop: 2 },
 
   // Bottom card, overlapping the map with rounded corners
-  bottomSheet: { marginTop: -24, backgroundColor: Colors.bgCard, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20, gap: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28, shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
+  bottomSheet: { marginTop: -24, backgroundColor: Colors.bgCard, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20, gap: 12, borderTopLeftRadius: 26, borderTopRightRadius: 26, shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginBottom: 4 },
   sheetTitle: { fontSize: 20, lineHeight: 30, fontFamily: FONTS.titleBold, color: Colors.textMain },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
@@ -313,6 +313,6 @@ const styles = themedStyles(() => StyleSheet.create({
   locationIcon: { fontSize: 18 },
   locationName: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
   locationStatus: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
-  confirmBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 28, overflow: 'hidden', borderWidth: 2, borderColor: '#fcd535' },
+  confirmBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 26, overflow: 'hidden', borderWidth: 2, borderColor: '#fcd535' },
   confirmBtnText: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#fff' },
 }));

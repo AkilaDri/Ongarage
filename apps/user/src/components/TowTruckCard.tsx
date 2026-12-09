@@ -49,7 +49,7 @@ export const TowTruckCard: React.FC<{ truck: TowTruck; body: string }> = ({ truc
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { borderRadius: 18, overflow: 'hidden', backgroundColor: Colors.bgCard },
+    card: { borderRadius: 16, overflow: 'hidden', backgroundColor: Colors.bgCard },
     photo: { height: 150, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     drawing: { zIndex: 1 },
     body: { padding: 14, gap: 6 },

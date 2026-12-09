@@ -23,7 +23,7 @@ const ReachCanvas: React.FC<{ coords: LatLng; status: Record<string, 'good' | 'b
     <GoogleMap
       center={coords}
       zoom={zoom}
-      style={{ height, borderRadius: 10 }}
+      style={{ height, borderRadius: 12 }}
       renderOverlay={(project) => {
           const me = project(coords);
           return (

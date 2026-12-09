@@ -247,7 +247,7 @@ const styles = themedStyles(() =>
     headTop: { marginTop: 12, marginBottom: 2 },
     calLink: { minHeight: 32, justifyContent: 'center' },
     calLinkText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
-    moreCard: { width: 96, height: 92, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#e8edf8', borderWidth: 1.5, borderColor: '#fcd535' },
+    moreCard: { width: 96, height: 92, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#e8edf8', borderWidth: 1.5, borderColor: '#fcd535' },
     moreIcon: { fontSize: 22 },
     moreText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c', textAlign: 'center' },
     timeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

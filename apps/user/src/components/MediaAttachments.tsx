@@ -113,7 +113,7 @@ const styles = themedStyles(() =>
     wrap: { gap: 10 },
     thumbs: { gap: 10, paddingTop: 8, paddingRight: 8 },
     thumbWrap: { width: 88, height: 72 },
-    thumb: { width: 88, height: 72, borderRadius: 14, backgroundColor: Colors.subtleFill },
+    thumb: { width: 88, height: 72, borderRadius: 16, backgroundColor: Colors.subtleFill },
     thumbX: { position: 'absolute', top: -8, right: -8, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#0e2a5c'), borderWidth: 2, borderColor: '#ffffff' },
     thumbXText: { fontSize: 11, lineHeight: 14, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     lightbox: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.9)' },

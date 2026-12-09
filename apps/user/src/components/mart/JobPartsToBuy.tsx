@@ -122,7 +122,7 @@ export const JobPartsToBuy: React.FC<{ onBuy?: (item: JobPartItem) => void; onOp
 const styles = themedStyles(() =>
   StyleSheet.create({
     // The same modern card as OnMart's "My requests" (the amber outline stays: it is a must-buy warning).
-    card: { gap: 8, padding: 12, borderRadius: 24, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: 'rgba(245, 158, 11, 0.7)', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 3 },
+    card: { gap: 8, padding: 12, borderRadius: 26, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: 'rgba(245, 158, 11, 0.7)', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 3 },
     title: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.warning, lineHeight: 20 },
     sub: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 16 },
     item: { gap: 6, padding: 12, borderRadius: 16, backgroundColor: softFill(), borderWidth: 1, borderColor: softEdge() },
@@ -130,7 +130,7 @@ const styles = themedStyles(() =>
     name: { flex: 1, fontSize: 12.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     shop: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     done: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.successText },
-    prompt: { padding: 14, borderRadius: 18, backgroundColor: 'rgba(245, 158, 11, 0.12)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.45)' },
+    prompt: { padding: 14, borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.12)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.45)' },
     promptText: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: Colors.warning, lineHeight: 18 },
   })
 );

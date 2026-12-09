@@ -363,7 +363,7 @@ const styles = themedStyles(() =>
     topPillRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
     topPillCount: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#0e2a5c', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: '#d6e4fa' },
     topPillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
-    postSheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
+    postSheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
     progressWrap: { gap: 6, paddingHorizontal: 8, marginTop: 14, marginBottom: 8 },
     progressRow: { flexDirection: 'row', gap: 6 },
     progressSeg: { flex: 1, paddingVertical: 6 },

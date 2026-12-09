@@ -275,7 +275,7 @@ const styles = themedStyles(() =>
     iconBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
     headerTitle: { flex: 1, fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     body: { paddingHorizontal: 6, paddingTop: 12, gap: 12, paddingBottom: 28 },
-    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 20, padding: 16, gap: 8, ...elevation1() },
+    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 22, padding: 16, gap: 8, ...elevation1() },
     partsPlain: { gap: 4, paddingHorizontal: 2 },
     partsNames: { fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     event: { flexDirection: 'row', gap: 12 },

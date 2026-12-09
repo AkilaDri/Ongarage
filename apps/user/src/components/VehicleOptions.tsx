@@ -29,7 +29,7 @@ const dark = () => getThemeMode() === 'dark';
 const styles = themedStyles(() =>
   StyleSheet.create({
     list: { gap: 10 },
-    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 14, borderRadius: 14, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f4f7fb', borderWidth: 1.5, borderColor: 'transparent' },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 14, borderRadius: 16, backgroundColor: dark() ? 'rgba(255, 255, 255, 0.06)' : '#f4f7fb', borderWidth: 1.5, borderColor: 'transparent' },
     rowOn: { borderColor: '#0e2a5c', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc' },
     // The vehicle's name leads each row in bold; its number plate sits under it (from VehicleLine).
     name: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },

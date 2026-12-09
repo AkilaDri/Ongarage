@@ -131,7 +131,7 @@ const styles = themedStyles(() =>
     when: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     text: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 20 },
     actions: { flexDirection: 'row' },
-    helpful: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#dadce0' },
+    helpful: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#dadce0' },
     helpfulOn: { backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc'), borderColor: 'transparent' },
     helpfulText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     helpfulTextOn: { color: martSwap('#0e2a5c') },

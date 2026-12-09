@@ -82,7 +82,7 @@ const styles = themedStyles(() =>
     pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
     top: { height: 78, backgroundColor: 'rgba(239, 68, 68, 0.08)', alignItems: 'center', justifyContent: 'center' },
     emoji: { fontSize: 40 },
-    badge: { position: 'absolute', top: 8, left: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9, backgroundColor: '#ef4444' },
+    badge: { position: 'absolute', top: 8, left: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: '#ef4444' },
     badgeText: { fontSize: 12, fontFamily: FONTS.titleBold, color: '#fff' },
     timer: { position: 'absolute', top: 8, right: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(15, 23, 42, 0.08)' },
     timerUrgent: { backgroundColor: '#f59e0b' },

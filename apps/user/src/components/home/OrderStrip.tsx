@@ -56,7 +56,7 @@ export const OrderStrip: React.FC<{ onPress: () => void }> = ({ onPress }) => {
 
 // Plain styles, as the rest of Home's top.
 const styles = StyleSheet.create({
-  card: { marginTop: 14, gap: 10, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: '#bcd3f4', backgroundColor: '#eaf1fc' },
+  card: { marginTop: 14, gap: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: '#bcd3f4', backgroundColor: '#eaf1fc' },
   yours: { borderWidth: 1.5, borderColor: '#fbbf24', backgroundColor: '#fffbeb' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },

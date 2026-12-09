@@ -38,7 +38,7 @@ const styles = themedStyles(() =>
     term: { fontFamily: FONTS.bodyBold },
     ask: { fontSize: 14, color: Colors.textMuted, fontFamily: FONTS.bodySemiBold },
     chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-    chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: Colors.primary },
+    chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 22, backgroundColor: Colors.primary },
     chipText: { fontSize: 14, color: '#fff', fontFamily: FONTS.bodySemiBold },
   })
 );

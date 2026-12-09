@@ -85,7 +85,7 @@ export const MartBannerCarousel: React.FC<{ banners: MartBanner[]; onOpen: (b: M
 const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 8 },
-    banner: { minHeight: 150, borderRadius: 20, padding: 20, overflow: 'hidden', justifyContent: 'center', backgroundColor: martInk() },
+    banner: { minHeight: 150, borderRadius: 22, padding: 20, overflow: 'hidden', justifyContent: 'center', backgroundColor: martInk() },
     emoji: { position: 'absolute', right: -8, bottom: -18, fontSize: 104, opacity: 0.12 },
     line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     copy: { flex: 1 },
@@ -93,7 +93,7 @@ const styles = themedStyles(() =>
     adText: { fontSize: 12, fontWeight: '800', color: '#111827' },
     title: { marginTop: 8, fontSize: 20, lineHeight: 27, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     subtitle: { marginTop: 4, fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: martSwap('#d6e4fa') },
-    cta: { flexShrink: 0, maxWidth: '40%', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, backgroundColor: '#ffffff' },
+    cta: { flexShrink: 0, maxWidth: '40%', paddingHorizontal: 14, paddingVertical: 11, borderRadius: 16, backgroundColor: '#ffffff' },
     ctaText: { fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: martInk(), textAlign: 'center' },
     dots: { flexDirection: 'row', justifyContent: 'center', gap: 5 },
     dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder },

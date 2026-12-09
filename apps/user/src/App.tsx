@@ -15,11 +15,13 @@ import {
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, CalendarGridIcon, pageHeaderBlue, Colors, FONTS, getThemeMode, Gradient, Pulse, themedStyles } from '@ongarage/shared';
-import { getAppTone, ThemeProvider, useTheme, setAppShape, setAppPalette, setAppTone, setCardCorner } from '@ongarage/shared';
+import { getAppTone, setDesignScale, ThemeProvider, useTheme, setAppShape, setAppPalette, setAppTone, setCardCorner } from '@ongarage/shared';
 
 // This app has PickMe's shapes too (big rounded cards, pill buttons and chips, light edges, soft shadows), like the garage app. Set before the first screen is drawn.
 setAppShape('pickme');
 setCardCorner(22);
+// The owner app is the reference for the design scale: radii on the scale (shared pieces follow it only here; the other apps keep their own values).
+setDesignScale({ radii: true });
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
 const HOME_TONE = { header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' };
 // OnMart is its own place: the same layout under a deep teal (nearly as dark as the navy), the logo's yellow as the small accent and the app's navy for controls.

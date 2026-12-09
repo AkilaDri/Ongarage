@@ -82,7 +82,7 @@ export const VehicleCard: React.FC<{ onOpenActivity: () => void; onOpenAccount: 
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { marginHorizontal: 6, borderRadius: 20, backgroundColor: Colors.bgCard, overflow: 'hidden' },
+    card: { marginHorizontal: 6, borderRadius: 22, backgroundColor: Colors.bgCard, overflow: 'hidden' },
     payRow: { padding: 10 },
     block: { paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
     headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

@@ -89,7 +89,7 @@ const styles = themedStyles(() =>
     row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
     scroll: { flex: 1 },
     chips: { flexDirection: 'row', gap: 8 },
-    chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 19, backgroundColor: Colors.bgCard },
+    chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: Colors.bgCard },
     pressed: { opacity: 0.7 },
     chipIcon: { fontSize: 15 },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

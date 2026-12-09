@@ -99,14 +99,14 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     footer: { gap: 8 },
     photoBox: { gap: 6, alignItems: 'center' },
-    photo: { width: '100%', height: 220, borderRadius: 20, backgroundColor: Colors.subtleFill },
+    photo: { width: '100%', height: 220, borderRadius: 22, backgroundColor: Colors.subtleFill },
     caption: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     facts: { flexDirection: 'row', gap: 10 },
     fact: { flexGrow: 1, gap: 2, padding: 14, borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     factLabel: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     factValue: { fontSize: 18, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    reason: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
+    reason: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     reasonText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   })
 );

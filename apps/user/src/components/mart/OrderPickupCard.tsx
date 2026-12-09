@@ -222,7 +222,7 @@ const styles = themedStyles(() => {
     inner: { gap: 12, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
-    attention: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    attention: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     attentionBad: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     attentionText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#b45309' },
     attentionTextBad: { color: Colors.errorText },

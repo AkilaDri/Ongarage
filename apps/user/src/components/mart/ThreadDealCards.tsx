@@ -234,7 +234,7 @@ const styles = themedStyles(() =>
     stars: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
     star: { fontSize: 24, color: '#f59e0b' },
     buttons: { flexDirection: 'row', gap: 8, marginTop: 4 },
-    priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: Colors.subtleFill },
+    priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: Colors.subtleFill },
     priceLabel: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     price: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
     fact: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },

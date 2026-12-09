@@ -486,7 +486,7 @@ const styles = themedStyles(() =>
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     sub: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },
     struck: { textDecorationLine: 'line-through', opacity: 0.7 },
-    box: { padding: 12, borderRadius: 14, backgroundColor: Colors.subtleFill, gap: 5 },
+    box: { padding: 12, borderRadius: 16, backgroundColor: Colors.subtleFill, gap: 5 },
     boxTitle: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, lineHeight: 20 },
     value: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     total: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.success },

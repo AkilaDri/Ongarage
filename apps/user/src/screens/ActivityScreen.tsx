@@ -617,7 +617,7 @@ const styles = themedStyles(() => StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 6,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: getThemeMode() === 'dark' ? 1 : 0,
     borderColor: Colors.borderColor,
     backgroundColor: Colors.bgCard,

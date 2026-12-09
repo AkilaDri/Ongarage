@@ -230,7 +230,7 @@ const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   const ink = dark ? '#8db1ff' : '#0e2a5c';
   return StyleSheet.create({
-    card: { backgroundColor: Colors.bgCard, borderRadius: 20, borderWidth: 1, borderColor: outline(), ...elevation1(), paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
+    card: { backgroundColor: Colors.bgCard, borderRadius: 22, borderWidth: 1, borderColor: outline(), ...elevation1(), paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
     heading: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 6 },
     dials: { gap: 14, paddingVertical: 8 },
     dial: { width: 84, alignItems: 'center', gap: 2 },

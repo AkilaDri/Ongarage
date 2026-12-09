@@ -215,7 +215,7 @@ const styles = themedStyles(() =>
     price: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textSoft },
     box: { padding: 12, borderRadius: 12, backgroundColor: Colors.subtleFill, gap: 2 },
     boxTitle: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    timeChip: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    timeChip: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     timeChipRed: { backgroundColor: 'rgba(239, 68, 68, 0.14)' },
     timeChipText: { flexShrink: 1, fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     timeChipTextRed: { color: '#b91c1c' },

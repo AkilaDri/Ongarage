@@ -5,6 +5,7 @@
 export * from './types';
 
 export * from './theme/colors';
+export * from './theme/designScale';
 export * from './theme/fonts';
 export * from './theme/ThemeContext';
 

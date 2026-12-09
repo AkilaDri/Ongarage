@@ -123,7 +123,7 @@ const styles = themedStyles(() =>
       top: 2,
       width: 50,
       height: 50,
-      borderRadius: 25,
+      borderRadius: 26,
       backgroundColor: 'rgba(56, 189, 248, 0.16)',
       shadowColor: Colors.primary,
       shadowOpacity: 0.6,

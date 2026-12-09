@@ -83,7 +83,7 @@ export const PinnedCart: React.FC<{ open: boolean; onOpen: () => void; onClose: 
 const styles = themedStyles(() =>
   StyleSheet.create({
     dock: { marginBottom: NAV_HEIGHT, paddingHorizontal: 8, paddingTop: 6, paddingBottom: 6, backgroundColor: pageBg() },
-    bar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: martInk(), borderWidth: 1, borderColor: Colors.subtleBorder },
+    bar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: martInk(), borderWidth: 1, borderColor: Colors.subtleBorder },
     flex1: { flex: 1, minWidth: 0 },
     title: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     sub: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: '#fde68a' },

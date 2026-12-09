@@ -476,7 +476,7 @@ const styles = themedStyles(() => {
     map: { borderRadius: 22, overflow: 'hidden' },
     me: { position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: '#ffffff', backgroundColor: martSwap('#1c69d4') },
     pinAnchor: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
-    pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
+    pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
     pricePinBest: { backgroundColor: Colors.success },
     pricePinText: { fontSize: 10.5, fontWeight: '800', color: '#fff' },
     card: { gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },

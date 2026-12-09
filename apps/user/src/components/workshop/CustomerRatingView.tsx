@@ -106,7 +106,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     row: { flexDirection: 'row', gap: 8 },
-    box: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor },
+    box: { gap: 8, padding: 12, borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor },
     boxCompact: { gap: 6, paddingHorizontal: 0, paddingVertical: 14, borderRadius: 0, borderWidth: 0, borderTopWidth: 1, backgroundColor: 'transparent' },
     links: { flexDirection: 'row', gap: 22, marginTop: -2 },
     link: { minHeight: 44, justifyContent: 'center', paddingRight: 8 },

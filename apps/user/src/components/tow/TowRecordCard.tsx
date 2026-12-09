@@ -37,13 +37,13 @@ export const TowRecordCard: React.FC<{ record: TowRecord }> = ({ record }) => (
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { ...softCard(), borderRadius: 20, padding: 14, gap: 6, marginBottom: 12 },
+    card: { ...softCard(), borderRadius: 22, padding: 14, gap: 6, marginBottom: 12 },
     top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     emoji: { fontSize: 22 },
     flex1: { flex: 1 },
     title: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, backgroundColor: '#d6e4fa' },
+    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: '#d6e4fa' },
     badgeText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     money: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   })

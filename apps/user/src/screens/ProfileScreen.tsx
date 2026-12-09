@@ -453,7 +453,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
 
 // The same city pill as Home's, in plain styles like Home's top (themed styles would round it into a capsule).
 const cityStyles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 12, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   pin: { fontSize: 13.5, color: '#fcd535' },
   text: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, letterSpacing: 0.3, color: '#ffffff' },
 });
@@ -491,7 +491,7 @@ const styles = themedStyles(() =>
     // Side by side like the upcoming services above; the cut-off one at the edge says there are more.
     pickList: { marginBottom: 8 },
     pickListRow: { gap: 4, paddingHorizontal: 12 },
-    pickItem: { alignItems: 'center', gap: 1, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14 },
+    pickItem: { alignItems: 'center', gap: 1, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16 },
     pickItemPressed: { backgroundColor: Colors.subtleFill },
     pickName: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     // Just the plus: it needs no words. A round soft disc the height of a name and a number, so it is easy to hit.
@@ -519,7 +519,7 @@ const styles = themedStyles(() =>
     memberRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
     groupTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
     fieldLabel: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 4 },
-    ruleBox: { padding: 14, borderRadius: 18, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#eaf1fc' },
+    ruleBox: { padding: 14, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#eaf1fc' },
     ruleText: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     form: { gap: 10 },
     input: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
@@ -565,8 +565,8 @@ const styles = themedStyles(() =>
     vehicleColumnThumbActive: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bcd3f4' },
     vehicleColumnEmoji: { fontSize: 24 },
     vehicleEmoji: { fontSize: 26 },
-    vehicleAddButton: { alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 10 },
-    vehicleAddIcon: { width: 44, height: 44, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
+    vehicleAddButton: { alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 12 },
+    vehicleAddIcon: { width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderStyle: 'dashed', borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
     vehicleColumnLabel: { fontSize: 10, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', maxWidth: 56 },
     vehicleColumnLabelActive: { color: Colors.primary, fontFamily: FONTS.bodySemiBold },
     vehicleAddLabel: { fontSize: 10, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', maxWidth: 56 },
@@ -575,7 +575,7 @@ const styles = themedStyles(() =>
     menuRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 },
     pressed: { backgroundColor: Colors.bgCardHover },
     menuIcon: { fontSize: 18, textAlign: 'center' },
-    langSwitch: { flexDirection: 'row', gap: 4, padding: 2, borderRadius: 24, backgroundColor: Colors.subtleFill },
+    langSwitch: { flexDirection: 'row', gap: 4, padding: 2, borderRadius: 26, backgroundColor: Colors.subtleFill },
   langChip: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   langChipOn: { backgroundColor: '#0e2a5c' },
   langText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.textMuted },

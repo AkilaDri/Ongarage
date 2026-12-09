@@ -125,7 +125,7 @@ const styles = themedStyles(() =>
     heroRoom: { paddingTop: 16 },
     photo: { width: 124, alignItems: 'center', justifyContent: 'center' },
     ripple: { position: 'absolute', width: 20, height: 20, borderRadius: 10, borderWidth: 1.5 },
-    pill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 14 },
+    pill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 2, borderRadius: 16 },
     pillText: { fontSize: 12, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     wordBox: { alignSelf: 'flex-start', transformOrigin: 'left center', marginTop: 4 },
     big: { fontSize: 23, lineHeight: 34, fontFamily: FONTS.titleBold },

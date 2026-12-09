@@ -141,7 +141,7 @@ const styles = themedStyles(() =>
     input: {
       height: 48,
       paddingHorizontal: 16,
-      borderRadius: 24,
+      borderRadius: 26,
       backgroundColor: Colors.bgCard,
       borderWidth: 1,
       borderColor: Colors.borderColor,

@@ -1236,7 +1236,7 @@ const styles = themedStyles(() =>
     chip: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     // One selected style for every chip row (the sort row's navy), so the range row no longer looks like a different kind of choice.
     chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-    mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 20, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
+    mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 22, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
     mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#d6e4fa'), borderWidth: 1.5, borderColor: martSwap('#fcd535') },
     mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: martInk() },
@@ -1257,7 +1257,7 @@ const styles = themedStyles(() =>
     partFocusClear: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.22)' },
     partFocusClearText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     partFocusTitle: { fontSize: 22, fontFamily: FONTS.titleBold, color: '#ffffff' },
-    focusChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+    focusChip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
     focusChipOn: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
     focusChipText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     focusChipTextOn: { color: martSwap('#3a68e0') },

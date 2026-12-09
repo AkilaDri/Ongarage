@@ -102,6 +102,6 @@ const styles = themedStyles(() =>
     name: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     price: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.success },
-    due: { fontSize: 13, lineHeight: 20, padding: 12, borderRadius: 14, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.14)' },
+    due: { fontSize: 13, lineHeight: 20, padding: 12, borderRadius: 16, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.14)' },
   })
 );

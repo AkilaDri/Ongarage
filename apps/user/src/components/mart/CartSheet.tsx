@@ -176,7 +176,7 @@ const styles = themedStyles(() =>
     mixHead: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     cardMix: { borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.4)' : '#81c995' },
     shop: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    timer: { alignSelf: 'flex-start', fontSize: 11.5, lineHeight: 17, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    timer: { alignSelf: 'flex-start', fontSize: 11.5, lineHeight: 17, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, overflow: 'hidden', fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309', backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     timerLate: { color: getThemeMode() === 'dark' ? '#f28b82' : '#b91c1c', backgroundColor: 'rgba(239, 68, 68, 0.14)' },
     pay: { fontSize: 13, lineHeight: 20, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     center: { textAlign: 'center' },

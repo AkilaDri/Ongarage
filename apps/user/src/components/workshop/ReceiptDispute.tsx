@@ -85,7 +85,7 @@ export const ReceiptDisputeBox: React.FC<{ workshop: OwnerWorkshop; onUpdate?: (
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    box: { gap: 10, padding: 12, borderRadius: 18, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.12)' : '#fef7e0' },
+    box: { gap: 10, padding: 12, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.12)' : '#fef7e0' },
     title: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     row: { flexDirection: 'row', gap: 10 },

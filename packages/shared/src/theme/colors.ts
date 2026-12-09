@@ -1,4 +1,5 @@
 import { fontWeightOf } from './fonts';
+import { applyDesignScale } from './designScale';
 export type ThemeMode = 'dark' | 'light';
 
 const dark = {
@@ -211,7 +212,7 @@ export function themedStyles<T extends object>(factory: () => T): T {
   const cache: Record<string, T> = {};
   return new Proxy({} as T, {
     get: (_, key) => {
-      const sheet = (cache[`${current}|${appTone.header?.bg ?? ''}`] ??= shape === 'pickme' ? reshapePickMe(scaleFonts(factory())) : scaleFonts(factory()));
+      const sheet = (cache[`${current}|${appTone.header?.bg ?? ''}`] ??= applyDesignScale(shape === 'pickme' ? reshapePickMe(scaleFonts(factory())) : scaleFonts(factory())));
       return sheet[key as keyof T];
     },
   });

@@ -132,7 +132,7 @@ export const riderText = (p: MartPurchase, now: number) => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     // Amber edge, as on the job card: this one is the owner's to do.
-    box: { gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(245, 158, 11, 0.6)', backgroundColor: Colors.bgCard },
+    box: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(245, 158, 11, 0.6)', backgroundColor: Colors.bgCard },
     head: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     flex1: { flex: 1 },
@@ -152,7 +152,7 @@ const styles = themedStyles(() =>
     chipValue: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipAction: { fontSize: 15, color: Colors.textMuted },
     chipActionDone: { color: Colors.successText },
-    code: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: Colors.subtleFill },
+    code: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, backgroundColor: Colors.subtleFill },
     codeValue: { fontSize: 22, lineHeight: 30, fontFamily: FONTS.titleBold, letterSpacing: 1, color: Colors.textMain },
     add: { minHeight: 44, justifyContent: 'center' },
     addText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },

@@ -168,12 +168,12 @@ const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c');
 const styles = themedStyles(() =>
   StyleSheet.create({
     backdrop: { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'flex-end' },
-    sheet: { width: '100%', maxWidth: 460, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 26, backgroundColor: Colors.bgCard },
+    sheet: { width: '100%', maxWidth: 460, alignSelf: 'center', borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 26, backgroundColor: Colors.bgCard },
     grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 14, backgroundColor: Colors.subtleBorder },
     kicker: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.6, textTransform: 'uppercase' },
     chosen: { fontSize: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2, marginBottom: 16 },
     // On the page: the day written out, the quick pills, then the grid in a soft panel.
-    inline: { padding: 10, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#f4f7fb' },
+    inline: { padding: 10, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#f4f7fb' },
     chosenInline: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 8 },
     quickInline: { flexDirection: 'row', gap: 6, marginBottom: 8 },
     monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
@@ -203,7 +203,7 @@ const styles = themedStyles(() =>
     todayDot: { position: 'absolute', bottom: 5, width: 4, height: 4, borderRadius: 2, backgroundColor: BLUE() },
     todayDotOn: { backgroundColor: getThemeMode() === 'dark' ? '#0b1220' : '#ffffff' },
     quick: { flexDirection: 'row', gap: 8, marginTop: 14 },
-    pill: { flex: 1, paddingVertical: 8, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
+    pill: { flex: 1, paddingVertical: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
     pillOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#eaf1fc' },
     pillText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     pillTextOn: { color: BLUE() },

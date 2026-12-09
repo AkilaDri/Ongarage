@@ -172,7 +172,7 @@ export const OrderDetailView: React.FC<{
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
   return StyleSheet.create({
-    badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14 },
+    badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 16 },
     badgeEnded: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     badgeText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold },
     bars: { flexDirection: 'row', gap: 4, marginBottom: 6 },

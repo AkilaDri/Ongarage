@@ -132,7 +132,7 @@ const styles = themedStyles(() => {
     price: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     paid: { fontSize: 18, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.success },
     vehicle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14 },
+    badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 16 },
     badgeDone: { backgroundColor: 'rgba(16, 185, 129, 0.16)' },
     badgeEnded: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     badgeText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold },

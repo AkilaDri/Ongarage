@@ -33,7 +33,7 @@ export const VehicleInfoCard: React.FC<{ vehicle: Vehicle }> = ({ vehicle }) => 
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: softEdge(), borderRadius: 20, padding: 16, gap: 12, ...softShadow() },
+    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: softEdge(), borderRadius: 22, padding: 16, gap: 12, ...softShadow() },
     title: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     grid: { gap: 10 },
     row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: softEdge() },

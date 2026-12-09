@@ -33,7 +33,7 @@ const styles = themedStyles(() =>
       borderColor: 'rgba(56, 189, 248, 0.6)',
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 10,
+      borderRadius: 12,
     },
     pinPicked: { backgroundColor: '#1c69d4', borderColor: '#1c69d4', zIndex: 5, elevation: 5 },
     label: { fontSize: 10, fontWeight: '800', color: Colors.textMain },

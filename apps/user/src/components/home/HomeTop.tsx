@@ -61,7 +61,7 @@ export const homeTopStyles = StyleSheet.create({
   // The cards start 56px above the header's bottom edge, so the white card overlaps the blue band.
   below: { paddingHorizontal: 16, marginTop: -56 },
   // One white card holds the two actions, which are separate cards inside it with a small gap between them.
-  card: { flexDirection: 'column', gap: 8, paddingHorizontal: 10, paddingVertical: 12, backgroundColor: '#ffffff', borderRadius: 24, borderWidth: 1, borderColor: '#f3f4f6', shadowColor: martSwap('#1c69d4'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 22, elevation: 6 },
+  card: { flexDirection: 'column', gap: 8, paddingHorizontal: 10, paddingVertical: 12, backgroundColor: '#ffffff', borderRadius: 26, borderWidth: 1, borderColor: '#f3f4f6', shadowColor: martSwap('#1c69d4'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 22, elevation: 6 },
   search: { marginTop: 20 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   sosBtn: { height: BTN_H, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(254, 226, 226, 0.8)', backgroundColor: '#fef2f2' },

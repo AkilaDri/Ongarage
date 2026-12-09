@@ -153,7 +153,7 @@ export const TowOperatorSheet: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    panel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: Colors.sheetBg, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
+    panel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: Colors.sheetBg, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden' },
     scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 },
     hero: { height: 150, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
     heroEmoji: { fontSize: 64 },

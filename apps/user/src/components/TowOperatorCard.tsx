@@ -76,7 +76,7 @@ export const TowOperatorCard: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden', ...(cardGlow() as object) },
+    card: { borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden', ...(cardGlow() as object) },
     cardOn: { borderColor: '#1c69d4' },
     badge: { position: 'absolute', top: 8, left: 8, paddingHorizontal: 9, height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.92)' },
     badgeText: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#16a34a' },

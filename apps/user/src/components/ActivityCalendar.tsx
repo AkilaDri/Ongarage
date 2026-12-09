@@ -162,7 +162,7 @@ const blue = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c');
 const styles = themedStyles(() =>
   StyleSheet.create({
     overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
-    popup: { width: '100%', maxWidth: 380, borderRadius: 24, backgroundColor: Colors.bgCard, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.3, shadowRadius: 28, elevation: 16, overflow: 'hidden' },
+    popup: { width: '100%', maxWidth: 380, borderRadius: 26, backgroundColor: Colors.bgCard, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.3, shadowRadius: 28, elevation: 16, overflow: 'hidden' },
     popupHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6 },
     popupHeadText: { flex: 1 },
     popupTitle: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textSoft },

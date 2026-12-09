@@ -528,7 +528,7 @@ const styles = themedStyles(() =>
     stars: { color: '#f5a623', letterSpacing: 1 },
     priceLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     bidPrice: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
-    lowTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: 'rgba(16, 185, 129, 0.14)' },
+    lowTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, backgroundColor: 'rgba(16, 185, 129, 0.14)' },
     lowTagText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#15803d' },
     facts: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     meta: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
@@ -549,10 +549,10 @@ const styles = themedStyles(() =>
     factLabel: { fontSize: 11.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted, width: 92 },
     factValue: { flex: 1, fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     pinAnchor: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
-    pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
+    pricePin: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: Colors.primary, borderWidth: 2, borderColor: '#fff' },
     pricePinBest: { backgroundColor: Colors.success },
     pricePinText: { fontSize: 10.5, fontWeight: '800', color: '#fff' },
-    garagePin: { width: 32, height: 32, borderRadius: 10, backgroundColor: Colors.success, borderWidth: 2, borderColor: '#fff', justifyContent: 'center', alignItems: 'center' },
+    garagePin: { width: 32, height: 32, borderRadius: 12, backgroundColor: Colors.success, borderWidth: 2, borderColor: '#fff', justifyContent: 'center', alignItems: 'center' },
     pinEmoji: { fontSize: 15 },
   })
 );
