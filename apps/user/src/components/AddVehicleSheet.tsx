@@ -125,15 +125,12 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
           <View style={styles.handle} />
           <View style={styles.headerRow}>
             <Text style={styles.title}>නව වාහනයක් එක් කරන්න</Text>
-            <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={8}>
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
           </View>
 
           <ScrollView onScroll={swipe.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
             <View style={styles.preview}>
               <Animated.View style={[styles.previewIcon, { transform: [{ scale: iconPop }] }]}>
-                <VehicleIcon3D type={typeInfo.id} size={120} />
+                <VehicleIcon3D type={typeInfo.id} size={96} />
               </Animated.View>
               <View style={styles.flex1}>
                 <Text style={styles.previewName} numberOfLines={1}>
@@ -150,7 +147,7 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
                 const active = t.id === type;
                 return (
                   <Pressable key={t.id} style={styles.typeItem} onPress={() => pickType(t.id)}>
-                    <VehicleIcon3D type={t.id} size={104} />
+                    <VehicleIcon3D type={t.id} size={72} />
                     <Text style={[styles.typeLabel, active && { color: Colors.primary }]} numberOfLines={1}>
                       {t.label}
                     </Text>
@@ -253,8 +250,8 @@ const styles = themedStyles(() =>
     },
     plateText: { fontSize: 12, fontWeight: '800', color: Colors.primary, letterSpacing: 1 },
     label: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.4, marginTop: 6 },
-    types: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
-    typeItem: { width: '33.33%', alignItems: 'center', gap: 2 },
+    types: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 26 },
+    typeItem: { width: '33.33%', alignItems: 'center', gap: 6 },
     // The photo stands on its own; the chosen type is named in blue with a bar under it.
     typeMark: { width: 28, height: 3, borderRadius: 2 },
     typeMarkOn: { backgroundColor: Colors.primary },
