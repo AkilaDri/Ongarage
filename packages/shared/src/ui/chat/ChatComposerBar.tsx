@@ -174,7 +174,7 @@ const styles = themedStyles(() =>
     recSend: { width: 64, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: BLUE() },
 
     menu: { alignSelf: 'flex-end', minWidth: 210, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? '#202124' : '#ffffff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', shadowColor: '#3c4043', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 8, overflow: 'hidden' },
-    menuItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 52 },
+    menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 22, minHeight: 52 },
     menuItemLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f1f3f4' },
     menuIcon: { fontSize: 20 },
     menuText: { fontSize: 15, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

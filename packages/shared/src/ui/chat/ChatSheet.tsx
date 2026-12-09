@@ -364,7 +364,7 @@ export const ChatSheet: React.FC<{
         <View style={st.composerInner}>
         {/* The app's own chips (the owner's "fit a new part") sit in a row of their own, above the ready-made replies. */}
         {!!tagBarExtra && <View style={st.tagBar}>{tagBarExtra}</View>}
-        <SlideFromRight show={boxFocused}>
+        <SlideFromRight show={boxFocused || !!quickReplies?.length}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={st.quick}>
           {/* The @ chip (tag a parts shop) leads the ready-made replies, just above the typing box. */}
           {shopTagging && (
@@ -494,7 +494,7 @@ export const ChatSheet: React.FC<{
             {/* What the chat waits on (the same line the bottom bar used to carry): one amber chip, a tap brings the card into view. */}
             {owner && !!replyBar && (
               <Pressable style={st.statusChip} onPress={showPending} accessibilityRole="button" accessibilityLabel="Show what needs your reply">
-                <Text style={st.statusChipText} numberOfLines={1}>{replyBar.detail} ›</Text>
+                <Text style={st.statusChipText} numberOfLines={2}>{replyBar.detail} ›</Text>
               </Pressable>
             )}
             {vehicleAction}
@@ -756,7 +756,7 @@ const styles = themedStyles(() =>
     sendRec: { backgroundColor: '#dc2626' },
     emojiRow: { gap: 6, paddingHorizontal: 6, paddingVertical: 2 },
     tagBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    tagBtn: { alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
+    tagBtn: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     tagBtnIcon: { fontSize: 15 },
     tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
     mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
@@ -854,14 +854,14 @@ const styles = themedStyles(() =>
     vehicleBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 4 },
     vehicleMain: { flex: 1 },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    statusChip: { flexShrink: 1, maxWidth: '64%', height: 32, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    statusChip: { flexShrink: 1, maxWidth: '58%', minHeight: 32, paddingHorizontal: 12, paddingVertical: 5, justifyContent: 'center', borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     statusChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
     sysLine: { alignSelf: 'center', maxWidth: '92%', marginVertical: 4, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
     sysText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     photo: { width: 84, height: 60, borderRadius: 8 },
     quick: { gap: 8, paddingVertical: 2 },
-    chip: { paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
+    chip: { paddingHorizontal: 14, height: 40, justifyContent: 'center', borderRadius: 20, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     error: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 18 },
     inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -915,7 +915,7 @@ const waSheet = (owner: boolean) => {
     sendRec: { backgroundColor: '#dc2626' },
     emojiRow: { gap: 6, paddingHorizontal: 6, paddingVertical: 2 },
     tagBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    tagBtn: { alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
+    tagBtn: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     tagBtnIcon: { fontSize: 15 },
     tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
     mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
@@ -1002,14 +1002,14 @@ const waSheet = (owner: boolean) => {
     deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: '#d93025', backgroundColor: c.field },
     deleteText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: '#d93025' },
     // Owner chat: the pinned status chip (Bids' amber chip), and a step of the job as a thin centred line.
-    statusChip: { flexShrink: 1, maxWidth: '64%', height: 32, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.16)' },
+    statusChip: { flexShrink: 1, maxWidth: '58%', minHeight: 32, paddingHorizontal: 12, paddingVertical: 5, justifyContent: 'center', borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.16)' },
     statusChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
     sysLine: { alignSelf: 'center', maxWidth: '92%', marginVertical: 4, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
     sysText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: c.sub, textAlign: 'center' },
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     photo: { width: 84, height: 60, borderRadius: 8 },
     quick: { gap: 6, paddingVertical: 2 },
-    chip: o({ paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field }, { height: 36, borderRadius: 12, borderColor: '#1e3a8a', backgroundColor: '#1e3a8a' }),
+    chip: o({ paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field }, { height: 40, borderRadius: 20, borderColor: '#1e3a8a', backgroundColor: '#1e3a8a' }),
     chipText: o({ fontSize: 13, fontFamily: FONTS.bodySemiBold, color: c.green }, { color: '#ffffff' }),
     error: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 18 },
     inputRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
