@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-09 (owner asked this machine to take omarchy-left's proposed split, Activity card work): item 6 is done (see Done). Next, the garage profile sheet (`GarageReviewsSheet` and the garage profile in `components/`), once the owner says what to change. omarchy-left keeps items 4, 7, 8, 9 (`DirectBookingCard.tsx`, `PostCard.tsx`, `OwnerDetailView.tsx`), which are committed (88ee08f).
+
 Nothing. 2026-12-07 (owner): this machine is off. **omarchy-left may work on everything, with no restrictions**: any area, any file. This replaces every earlier claim and limit.
 
 **Latest, committed and pushed from here:** a garage's offer is now applied when a bid is accepted, and every bid price shows the discounted figure; the bid card holds the offer and market note inside the price box. Typecheck passes; browser specs not run; map pins and the warranty-offer case not seen on screen. Open: Apex Motors shows 1.2 km in its profile and 3.5 km on the bid; the garage app does not know about the discount yet. Pull before committing the held OpenBot round 2 fixes.
@@ -37,6 +39,8 @@ Activity tab: a five-persona pass by Claude Code, all seven fixes applied (973a3
 The owner says it is refining the **OnMart home page**. Its commits today touched `apps/user/src/screens/MartScreen.tsx`, `apps/user/src/components/mart/ShopSheet.tsx`, `ShopRow.tsx`, `MartWaiting.tsx`, `e2e/specs/32-owner-mart.cjs`, `docs/marketplace.md` and `apps/user/CLAUDE.md`. This session leaves those alone.
 
 ## Done
+
+- 2026-12-09 (uncommitted): Activity item 6, a plain count label above each list (`TurnCount` in `ActivityScreen.tsx`): පවතින / Booking and පවතින / ලංසු show "ඔබ තීරණය කළ යුතු N ක් · ඉතිරි M ක් ගරාජය සමඟ" (N = a proposed time or a workshop step waiting for the owner, the same test as the card's amber edge); අවලංගු lists show "අවලංගු N ක්". 13px semi-bold muted, as Bids. Not on සම්පූර්ණ (it has the spend card), SOS or OnMart. Typecheck passes; seen at 412 × 915, light (Booking list: "1 ක්"). Not seen: the "ඉතිරි M ක්" part, the ලංසු list and අවලංගු lists with items. Left open: the garage profile sheet, waiting for the owner's list (the review items are not written anywhere in the repo).
 
 - 2026-12-07 (uncommitted): OnMart part request flow, from left's recommendation, owner's answers (new part defaults to "Any"; one vehicle per request; type before quantity). `EnquirySheet.tsx` is now three steps (vehicle and parts / where and when / summary): "My vehicle" or "Another vehicle" (type, brand, model, optional year, plate, chassis, engine), one card per part (category, name, part number, photo or voice, details, type Original / OEM / Reconditioned / Any, quantity last; folded to a line when another is open), each with its own type. `FlowSummary`, `ActionButton` primary follow OnMart's violet. `32-owner-mart` follows the new steps (its map step was already stale; not run to the end). Typecheck passes; walked in the browser to a sent two-part request. Left open: English labels for the new Sinhala lines, a doc line in `docs/marketplace.md`.
 

@@ -472,7 +472,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 
         {/* Every booking that is on, together: the ones waiting for the garage first, then the confirmed ones. */}
         {/* Each kind of ongoing work has its own empty message: a card saying what shows here and when. */}
+        {showCurrent('direct') && liveBookings.length > 0 && <TurnCount need={liveBookings.filter((b) => b.status === 'proposed' || !!needOf(workshops[b.id])).length} total={liveBookings.length} />}
         {showCurrent('direct') && (liveBookings.length > 0 ? [...pendingBookings, ...activeBookings].map(bookingCard) : <EmptyPage icon="📅" title="සක්‍රීය වෙන් කිරීම් නැත" text="ඔබ ගරාජයකට වෙන්කිරීමක් යැවූ විට එය මෙහි පෙන්වනු ඇත." link={onOpenHome ? { label: 'ගරාජයක් සොයන්න ›', onPress: onOpenHome } : undefined} {...otherVehicles} />)}
+        {showCurrent('bids') && ongoing.length > 0 && <TurnCount need={ongoing.filter(({ job }) => !!needOf(workshops[job.id])).length} total={ongoing.length} />}
         {showCurrent('bids') && (ongoing.length > 0 ? ongoing.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="සක්‍රීය ලංසු නැත" text="ඔබ ලංසුවක් පිළිගත් විට එම රැකියාව මෙහි පෙන්වනු ඇත." link={{ label: 'Bids බලන්න ›', onPress: onOpenBids }} {...otherVehicles} />)}
         {showCurrent('sos') && (
           <EmptyPage icon="🚨" title="සක්‍රීය SOS නැත" text="SOS ඉල්ලීමක් පිළිගත් විට එය මෙහි පෙන්වනු ඇත; අවසන් වූ විට ‘සම්පූර්ණ’ යටතට යයි." />
@@ -481,7 +483,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           </>
         )}
 
+        {show('ended') && endedKind === 'direct' && endedBookings.length > 0 && <TurnCount ended total={endedBookings.length} />}
         {show('ended') && endedKind === 'direct' && (endedBookings.length > 0 ? endedBookings.map(bookingCard) : <EmptyPage icon="📅" title="අවලංගු වෙන්කිරීම් නැත" text="අවලංගු වූ හෝ ප්‍රතික්ෂේප වූ වෙන්කිරීම් මෙහි පෙන්වනු ඇත." />)}
+        {show('ended') && endedKind === 'bids' && cancelledJobs.length > 0 && <TurnCount ended total={cancelledJobs.length} />}
         {show('ended') && endedKind === 'bids' && (cancelledJobs.length > 0 ? cancelledJobs.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="අවලංගු ලංසු නැත" text="අවලංගු වූ ලංසු රැකියා මෙහි පෙන්වනු ඇත." />)}
         {show('ended') && endedKind === 'sos' && <EmptyPage icon="🚨" title="අවලංගු SOS නැත" text="අවලංගු වූ SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත." />}
 
@@ -570,6 +574,13 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   );
 };
 
+/** A plain count above a list, as Bids has one: what waits for the owner and what the garage is doing, or how many ended. */
+const TurnCount: React.FC<{ need?: number; total: number; ended?: boolean }> = ({ need = 0, total, ended }) => {
+  const rest = total - need;
+  const text = ended ? `අවලංගු ${total} ක්` : need > 0 ? `ඔබ තීරණය කළ යුතු ${need} ක්${rest > 0 ? ` · ඉතිරි ${rest} ක් ගරාජය සමඟ` : ''}` : `${total} ක් ගරාජය සමඟ · ඔබට කළ යුත්තක් නැත`;
+  return <Text style={styles.turnCount} accessibilityRole="header">{text}</Text>;
+};
+
 const Stat: React.FC<{ value: string; label: string; color: string }> = ({ value, label, color }) => (
   <View style={styles.stat}>
     <Text style={[styles.statValue, { color }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -618,6 +629,8 @@ const styles = themedStyles(() => StyleSheet.create({
   },
   statValue: { fontSize: 15, fontFamily: FONTS.titleBold },
   statLabel: { fontSize: 10, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
+  // The plain count above a list: the same 13px semi-bold muted line as Bids' "ලංසු N ක් ලැබී ඇත".
+  turnCount: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 12, paddingTop: 4 },
   // Same heading style as the Home screen's sections.
   sectionLabel: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, letterSpacing: 0.2, marginTop: 10 },
   // Soft shadow instead of an outline (an outline only on dark, where a shadow would not show), like Home and Bids.
