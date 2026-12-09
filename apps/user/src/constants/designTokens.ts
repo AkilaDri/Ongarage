@@ -7,10 +7,10 @@
  */
 export const RADIUS = { sm: 8, md: 12, lg: 16, xl: 22, xxl: 26, pill: 999 } as const;
 
-/** Spacing (step 2, not applied yet): padding, margin and gap. The hairlines 1 to 3 stay as they are. */
+/** Spacing (step 2, applied at run time by the owner app switch): padding, margin and gap. The hairlines 1 to 3 stay as they are. */
 export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 40, giant: 48 } as const;
 
-/** Type sizes (step 3, not applied yet), each with the line height Sinhala needs. */
+/** Type sizes (step 3, applied at run time by the owner app switch), each with the line height Sinhala needs. */
 export const TYPE = {
   caption: { size: 12, line: 18 },
   small: { size: 13, line: 20 },
