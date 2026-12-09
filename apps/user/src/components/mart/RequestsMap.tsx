@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FONTS, getThemeMode, GoogleMap, Icon, martShop, money, ReferralBadge, referralDisclosure, shopCoverage, themedStyles, type ShopCoverage } from '@ongarage/shared';
+import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FONTS, getThemeMode, GoogleMap, Icon, martShop, money, ReferralBadge, referralDisclosureOf, shopCoverage, themedStyles, type ShopCoverage } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { hasIt, kmText, requestStyles } from './SingleRequestCard';
@@ -168,7 +168,7 @@ export const RequestsMap: React.FC<{
           {!!referrer && (
             <>
               <ReferralBadge garageName={referrer} />
-              <Text style={requestStyles.billSub}>{referralDisclosure(referrer, martShop(picked.shopId)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+              <Text style={requestStyles.billSub}>{referralDisclosureOf(referrer, martShop(picked.shopId))}</Text>
             </>
           )}
           <View style={styles.actions}>

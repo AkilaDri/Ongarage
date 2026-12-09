@@ -23,6 +23,8 @@ export type Vehicle = {
 export type Garage = {
   id: string;
   name: string;
+  /** The same business also sells parts in OnMart: the id of its shop listing (`ShopListing.garageId` points back). Absent for a repair-only garage. */
+  partsShopId?: string;
   specialization: string;
   rating: number;
   reviews: number;
@@ -784,6 +786,8 @@ export type ShopStats = {
 
 /** A shop as buyers see it in OnMart. */
 export type ShopListing = PartsShop & {
+  /** The same business is also a garage that does repair jobs: the id of its garage listing (`Garage.partsShopId` points back). Absent for a dedicated parts shop. */
+  garageId?: string;
   coords: LatLng;
   district: string;
   openHours: string;

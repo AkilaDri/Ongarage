@@ -1,7 +1,7 @@
 import { elevation1, outline } from '../../utils/material';
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosure, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer, MoneyText } from '@ongarage/shared';
+import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosureOf, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer, MoneyText } from '@ongarage/shared';
 import type { MartEnquiry, MartPurchase } from '../../context/MartContext';
 import { useMart } from '../../context/MartContext';
 import { TxnTag } from '../TxnTag';
@@ -125,7 +125,7 @@ export const EnquiryCard: React.FC<{
             {!!e.jobRef && e.jobRef.recommendedShopIds.includes(o.shop.id) && (
               <>
                 <ReferralBadge garageName={e.jobRef.garage.name} />
-                <Text style={styles.sub}>{referralDisclosure(e.jobRef.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+                <Text style={styles.sub}>{referralDisclosureOf(e.jobRef.garage.name, martShop(o.shop.id))}</Text>
               </>
             )}
             <Pressable style={styles.call} onPress={() => Linking.openURL(`tel:${o.shop.phone.replace(/\s/g, '')}`)} accessibilityLabel={`Call ${o.shop.name}`}>

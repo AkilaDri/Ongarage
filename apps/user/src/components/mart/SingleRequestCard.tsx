@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { ActionButton, ago, hoursText, requestHours, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosure, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, checkWindowText, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, LkPlate, martShop, money, partCategoryOfBrief, PRICE_TAG_LABEL, priceTag, ReferralBadge, referralDisclosureOf, ringKm, SEARCH_RINGS, SwipeCard, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -223,7 +223,7 @@ export const SingleRequestCard: React.FC<{
           {referred && (
             <>
               <ReferralBadge garageName={e.jobRef!.garage.name} />
-              <Text style={requestStyles.muted}>{referralDisclosure(e.jobRef!.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+              <Text style={requestStyles.muted}>{referralDisclosureOf(e.jobRef!.garage.name, martShop(o.shop.id))}</Text>
             </>
           )}
           <Text style={requestStyles.muted}>📍 {kmText(o.shop.distanceKm)} km</Text>

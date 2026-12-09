@@ -26,6 +26,7 @@ export * from './utils/photos';
 export * from './utils/billShare';
 export * from './ui/VoiceNoteField';
 export * from './ui/PartTypeChip';
+export * from './ui/BusinessTag';
 
 // Business rules every app agrees on (trust, levels, fair share, guarantee, closing codes).
 export * from './marketplace/trust';
@@ -57,6 +58,7 @@ export * from './marketplace/inquiry';
 export * from './marketplace/partsBatch';
 export * from './marketplace/martAttention';
 export * from './marketplace/popularity';
+export * from './marketplace/businessKind';
 export * from './marketplace/jobUpdates';
 
 // AI decisions layer (rules today; Claude / Laya through the back end later).

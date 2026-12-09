@@ -72,6 +72,15 @@ export const referralPriceOk = (paidUnitPrice: number, listedUnitPrice: number) 
 export const referralDisclosure = (garageName: string, percent: number) =>
   `${garageName} මෙම වෙළඳසැල නිර්දේශ කිරීම වෙනුවෙන් වෙළඳසැලෙන් කොමිස් මුදලක් (${percent}%) ලැබිය හැක. ඔබ ගෙවන මිල වෙනස් නොවේ.`;
 
+/**
+ * The disclosure for a shop a garage recommended. When the shop is the garage's own parts business, there is no referral fee to disclose: the garage is
+ * the seller, and the owner is told so plainly, because a garage recommending its own stock is also a conflict of interest.
+ */
+export const referralDisclosureOf = (garageName: string, shop?: { name: string; garageId?: string; referralPercent?: number }) =>
+  shop?.garageId && shop.name === garageName
+    ? `${garageName} ම මෙම කොටස විකුණයි — ඔවුන්ගේම තොගයෙන්. වෙළඳසැල් කොමිස් මුදලක් නැත, මිල ඔබට පෙනෙන පරිදිමයි.`
+    : referralDisclosure(garageName, shop?.referralPercent ?? DEFAULT_COMMISSION_PERCENT);
+
 /** "2026-10" for a timestamp (local time). */
 export const monthKey = (ts: number) => {
   const d = new Date(ts);

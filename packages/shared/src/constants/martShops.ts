@@ -77,6 +77,13 @@ const shops: ShopInput[] = [
     openHours: 'පෙ.ව. 9:00 – ප.ව. 5:00', isOpen: true, types: ['Recon'], categories: ['1', '2', '5', '7'], liveStock: false, courier: true, ownDelivery: false, counterPickup: true,
     stats: stats(35, 0.88, 0.85, 0.05, 0.05, 88, 0.8),
   },
+  {
+    // A garage that also sells parts: the same business as the owner app's garage "4" (Speed Works Garage), listed in OnMart under its own name.
+    id: 'ps11', garageId: '4', name: 'Speed Works Garage', rating: 4.5, ratingCount: 64, phone: '091 223 4511', address: 'ගාල්ල', coords: { latitude: 6.0412, longitude: 80.2144 }, district: 'ගාල්ල',
+    openHours: 'පෙ.ව. 8:00 – ප.ව. 5:30', isOpen: true, types: ['OEM', 'Recon'], categories: ['1', '2', '7'], liveStock: false, courier: false, ownDelivery: false, counterPickup: true,
+    stats: stats(22, 0.9, 0.86, 0.05, 0.04, 64, 1.0), referralPercent: 0,
+  },
+
 ];
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

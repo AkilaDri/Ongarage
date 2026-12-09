@@ -125,6 +125,7 @@ export const MOCK_GARAGES: Garage[] = [
   },
   {
     id: '4',
+    partsShopId: 'ps11',
     name: 'Speed Works Garage',
     level: 'registered',
     dimensions: { quality: 4.6, pricing: 4.4, onTime: 4.3, communication: 4.5 },

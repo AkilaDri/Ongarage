@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_COMMISSION_PERCENT, FONTS, martShop, ReferralBadge, referralDisclosure, themedStyles, type JobPartsRef, type PartBrief, type ShopOffer } from '@ongarage/shared';
+import { Colors, DEFAULT_COMMISSION_PERCENT, FONTS, martShop, ReferralBadge, referralDisclosureOf, themedStyles, type JobPartsRef, type PartBrief, type ShopOffer } from '@ongarage/shared';
 import { useMart } from '../../context/MartContext';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { PartCheckout } from './PartCheckout';
@@ -28,7 +28,7 @@ export const ReserveSheet: React.FC<{ offer: ShopOffer | null; brief: PartBrief 
         referred && (
           <View style={styles.disclosure}>
             <ReferralBadge garageName={jobRef!.garage.name} />
-            <Text style={styles.sub}>{referralDisclosure(jobRef!.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+            <Text style={styles.sub}>{referralDisclosureOf(jobRef!.garage.name, martShop(o.shop.id))}</Text>
           </View>
         )
       }

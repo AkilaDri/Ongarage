@@ -4,7 +4,7 @@ import { useNotice } from '../../context/NoticeContext';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DotScroll } from '../home/DotScroll';
 import { GARAGE_COVERS } from '../../constants/home';
-import { Colors, etaMinutes, FONTS, themedStyles, type ShopListing } from '@ongarage/shared';
+import { BusinessTag, businessKindOfShop, Colors, etaMinutes, FONTS, themedStyles, type ShopListing } from '@ongarage/shared';
 import { martInk } from '../../utils/martInk';
 
 // Demo covers: the Home photos stand in until shops have their own; chosen from the shop's id so a shop keeps its picture.
@@ -57,6 +57,8 @@ export const ShopTile: React.FC<{ shop: ShopListing; width: number; ad?: boolean
         <Text style={styles.name} numberOfLines={1}>
           {shop.name}
         </Text>
+        {/* Every shop says what it is, in the same place: a dedicated parts shop or a garage that also sells parts. */}
+        <BusinessTag kind={businessKindOfShop(shop)} />
         <Text style={styles.meta} numberOfLines={1}>
           ★ {shop.rating.toFixed(1)} ({shop.ratingCount})
         </Text>

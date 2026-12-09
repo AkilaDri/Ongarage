@@ -1,4 +1,6 @@
 import { TIER_LABEL, type CoverageTier } from '../marketplace/partsCatalogue';
+import { BusinessTag } from './BusinessTag';
+import { businessKindOfShop } from '../marketplace/businessKind';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, getThemeMode, themedStyles } from '../theme/colors';
@@ -53,6 +55,7 @@ export const ShopCard: React.FC<{
           <Text style={[styles.name, material && styles.nameMaterial]} numberOfLines={1}>
             {shop.name}
           </Text>
+          <BusinessTag kind={businessKindOfShop(shop)} />
           <View style={styles.meta}>
             <Text style={styles.rating}>
               ★ {shop.rating.toFixed(1)} <Text style={styles.muted}>({shop.ratingCount})</Text>

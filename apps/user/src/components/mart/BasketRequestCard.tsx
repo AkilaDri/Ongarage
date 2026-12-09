@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { ActionButton, ago, hoursText, requestHours, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosure, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosureOf, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -250,7 +250,7 @@ export const BasketRequestCard: React.FC<{
             {!!referrer && (
               <>
                 <ReferralBadge garageName={referrer} />
-                <Text style={styles.muted}>{referralDisclosure(referrer, martShop(c.shopId)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+                <Text style={styles.muted}>{referralDisclosureOf(referrer, martShop(c.shopId))}</Text>
               </>
             )}
             {notAsked.length > 0 && (

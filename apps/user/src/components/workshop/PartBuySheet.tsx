@@ -3,7 +3,7 @@ import { PartCheckout } from '../mart/PartCheckout';
 import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
+import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosureOf, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { useChat } from '../../context/chatApi';
@@ -99,7 +99,7 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
           {recommends(o) && !!request?.jobRef && (
             <>
               <ReferralBadge garageName={request.jobRef.garage.name} />
-              <Text style={requestStyles.muted}>{referralDisclosure(request.jobRef.garage.name, martShop(o.shop.id)?.referralPercent ?? DEFAULT_COMMISSION_PERCENT)}</Text>
+              <Text style={requestStyles.muted}>{referralDisclosureOf(request.jobRef.garage.name, martShop(o.shop.id))}</Text>
             </>
           )}
           <Text style={requestStyles.muted}>📍 {kmText(o.shop.distanceKm)} km</Text>

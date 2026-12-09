@@ -76,7 +76,7 @@ test('ranking never depends on referral fees, with the real directory', () => {
 test('the open wall reaches only shops that sell that kind of part', () => {
   const brief = { partType: 'Recon', categoryId: '1' };
   const seen = d.MART_SHOPS.filter((s) => m.wallVisibleTo(s, brief)).map((s) => s.id).sort();
-  assert.deepEqual(seen, ['ps10', 'ps2', 'ps3', 'ps5', 'ps9']);
+  assert.deepEqual(seen, ['ps10', 'ps11', 'ps2', 'ps3', 'ps5', 'ps9']);
   assert.equal(d.MART_SHOPS.filter((s) => m.wallVisibleTo(s, { partType: 'GarageChoice', categoryId: '4' })).length > 3, true);
 });
 

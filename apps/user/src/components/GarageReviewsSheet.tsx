@@ -5,10 +5,12 @@ import { elevation1, outline } from '../utils/material';
 import { EmptyPage } from './EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Share, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, LevelBadge, LEVELS, RATING_DIMENSIONS, SERVICE_CATEGORIES, themedStyles, type Bid, type Garage, MoneyText } from '@ongarage/shared';
+import { ActionButton, businessKindOfGarage, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, LevelBadge, LEVELS, RATING_DIMENSIONS, SERVICE_CATEGORIES, themedStyles, type Bid, type Garage, MoneyText } from '@ongarage/shared';
 import { MakeLogoStrip } from './MakeLogo';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_COVERS, GARAGE_INFO } from '../constants/home';
+import { BusinessBlock } from './BusinessBlock';
+import { openShopFor } from '../utils/martBridge';
 import { garageProfileContent, type GarageOffer } from '../constants/garageProfile';
 import { useUserLocation } from '../context/LocationContext';
 import { useChat } from '../context/chatApi';
@@ -246,6 +248,10 @@ export const GarageReviewsSheet: React.FC<{
         <Text style={styles.placeType} numberOfLines={2}>
           {[g.specialization || 'වාහන අලුත්වැඩියා ගරාජය', `${g.distance} km`].filter(Boolean).join(' · ')}
         </Text>
+        <BusinessBlock
+          kind={businessKindOfGarage(g)}
+          other={g.partsShopId ? { label: 'OnMart හි මෙහි කොටස් බලන්න', onPress: () => { onClose(); openShopFor(g.partsShopId!); } } : undefined}
+        />
         {level?.id === 'premier' && (
           <View style={styles.guaranteeBadge} accessibilityLabel="OnGarage Guarantee">
             <Text style={styles.guaranteeText}>🛡️ OnGarage Guarantee · LKR 50,000 දක්වා</Text>

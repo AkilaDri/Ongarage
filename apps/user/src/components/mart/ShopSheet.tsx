@@ -1,8 +1,10 @@
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, martShopInfo, money, SERVICE_CATEGORIES, type ShopListing, type ShopOffer, MoneyText } from '@ongarage/shared';
+import { ActionButton, businessKindOfShop, directionsUrl, GoogleMap, martDeals, MART_STOCK, martShopInfo, money, SERVICE_CATEGORIES, type ShopListing, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
+import { BusinessBlock } from '../BusinessBlock';
+import { openBookingFor } from '../../utils/bookingBridge';
 import { shopReviews } from '../../constants/shopReviews';
 import { useUserLocation } from '../../context/LocationContext';
 import { useChat } from '../../context/chatApi';
@@ -161,6 +163,10 @@ export const ShopSheet: React.FC<{
         <Text style={styles.placeType} numberOfLines={2}>
           {[serviceNames.slice(0, 2).join(' · ') || 'OnMart වෙළඳසැල', `${s.distanceKm} km`].filter(Boolean).join(' · ')}
         </Text>
+        <BusinessBlock
+          kind={businessKindOfShop(s)}
+          other={s.garageId ? { label: 'ගරාජ සේවාවක් වෙන් කරන්න', onPress: () => { onClose(); openBookingFor(s.garageId!); } } : undefined}
+        />
         {!!freeOver && <Text style={styles.placeMuted}>{`🚚 ${money(freeOver)}ට\u00a0වැඩි ඇණවුම්\u00a0නොමිලේ\u00a0ගෙනැත්\u00a0දෙයි`}</Text>}
       </View>
     </View>
