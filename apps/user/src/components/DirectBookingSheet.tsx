@@ -27,6 +27,7 @@ import {
 import { elevation1, outline } from '../utils/material';
 import { BookingShell } from './BookingShell';
 import { FlowButton } from './FlowButton';
+import { Sheet } from './Sheet';
 import { FlowField } from './FlowField';
 import { FlowVehicleCard } from './FlowVehicleCard';
 import { BookingSummaryCard } from './BookingSummaryCard';
@@ -230,6 +231,10 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
     setSent(true);
   };
 
+  // Closing with ✕ after the owner has gone past the first step or typed something asks once; nothing is lost by closing an untouched form.
+  const [leaveAsk, setLeaveAsk] = useState(false);
+  const touched = !sent && (tab !== 'service' || description.trim().length > 0 || photos.length > 0 || voiceNotes.length > 0);
+  const requestClose = () => (touched ? setLeaveAsk(true) : onClose());
   return (
     <BookingShell
       visible={!!garage}
@@ -240,7 +245,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
       onStep={(i) => setTab(ORDER[i])}
       // While a summary line is being changed, back returns to the summary, as the step's button does.
       onBack={tabIndex === 0 ? undefined : editing ? backToSummary : () => setTab(ORDER[tabIndex - 1])}
-      onClose={onClose}
+      onClose={requestClose}
       footer={
         lastTab ? (
           <FlowButton label={slotPast ? 'වේලාවක් තෝරන්න' : 'වෙන්කිරීම ඉල්ලන්න'} icon={slotPast ? undefined : '📅'} variant="primary" disabled={!valid} onPress={submit} />
@@ -248,7 +253,29 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
           <FlowButton label={tabOk ? (editing ? 'සාරාංශයට ආපසු ›' : 'ඊළඟ ›') : missingLabel} variant="primary" disabled={!tabOk} onPress={next} />
         )
       }
-      overlay={<BookingSentBox visible={sent} garageName={shown.name} when={`${formatDate(preferredAt)} ${formatTime(preferredAt)}`} onViewActivity={() => { setSent(false); onViewActivity?.(); }} onClose={() => { setSent(false); onClose(); }} />}
+      overlay={
+        <>
+          <BookingSentBox visible={sent} garageName={shown.name} when={`${formatDate(preferredAt)} ${formatTime(preferredAt)}`} onViewActivity={() => { setSent(false); onViewActivity?.(); }} onClose={() => { setSent(false); onClose(); }} />
+          <Sheet
+            visible={leaveAsk}
+            title="වෙන්කිරීම නවත්වන්නද?"
+            subtitle="ඔබ ඇතුළත් කළ තොරතුරු මැකී යයි."
+            onClose={() => setLeaveAsk(false)}
+            footer={
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <FlowButton label="දිගටම කරන්න" variant="primary" onPress={() => setLeaveAsk(false)} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <FlowButton label="නවත්වන්න" variant="danger" onPress={() => { setLeaveAsk(false); onClose(); }} />
+                </View>
+              </View>
+            }
+          >
+            <View />
+          </Sheet>
+        </>
+      }
     >
       {/* The garage stays at the top whichever step is open (not on the summary step): the same card as the bid the owner accepted. */}
       {tab !== 'summary' && (

@@ -70,7 +70,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
         attentionBleed={8}
         attention={!cancelledJob && (b.status === 'proposed' || (!finishedJob && !!needOf(w)))}
       />
-      <PostBody bleed={8} price={priceText} swap={runningJob} vehicle={v} kind="direct" subject={`${cat.name}${b.service ? ` · ${b.service}` : ''}`} onPress={onOpen} status={w?.progress.workStartedAt && !doneOk ? <WorkTimer startedAt={w.progress.workStartedAt} endedAt={w.progress.handover?.readyAt} /> : undefined}>
+      <PostBody bleed={8} price={priceText === '—' ? undefined : priceText} swap={runningJob} vehicle={v} kind="direct" subject={`${cat.name}${b.service ? ` · ${b.service}` : ''}`} onPress={onOpen} status={w?.progress.workStartedAt && !doneOk ? <WorkTimer startedAt={w.progress.workStartedAt} endedAt={w.progress.handover?.readyAt} /> : undefined}>
         {doneOk && (
           <GridRow
             left={
