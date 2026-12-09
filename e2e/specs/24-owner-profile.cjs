@@ -35,7 +35,9 @@ module.exports = spec('Owner · profile and edit details', 'user', async (t) => 
 
   // Birthday, gender, emergency contact, photo
   await t.clickLabel('Edit birthday');
-  await t.type('Field birthday', '1995-08-21');
+  await t.type('Field birthday year', '1995');
+  await t.type('Field birthday month', '08');
+  await t.type('Field birthday day', '21');
   await t.clickText('සුරකින්න');
   await t.clickLabel('Edit gender');
   await t.clickLabel('Gender male');

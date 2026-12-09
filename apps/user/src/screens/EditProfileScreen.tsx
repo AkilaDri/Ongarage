@@ -19,6 +19,7 @@ const genderLabel = (g: OwnerProfile['gender']) => GENDERS.find((x) => x.id === 
 
 type Editor =
   | { kind: 'text'; title: string; /** A line under the title saying what the details are used for. */ note?: string; fields: { field: ProfileField; label: string; keyboard?: 'default' | 'phone-pad' | 'email-address'; placeholder?: string }[] }
+  | { kind: 'birthday' }
   | { kind: 'gender' };
 
 /**
@@ -31,15 +32,38 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
   const [editor, setEditor] = useState<Editor | null>(null);
   const [draft, setDraft] = useState<Partial<OwnerProfile>>({});
   const [error, setError] = useState('');
+  // The birthday is typed as three parts (year, month, day) and stored as YYYY-MM-DD.
+  const [bd, setBd] = useState({ y: '', m: '', d: '' });
   const [photoAsk, setPhotoAsk] = useState(false);
   const pickPhoto = () => void pickPhotos(1).then((ph) => ph[0] && update({ photo: ph[0] }));
 
   const open = (e: Editor) => {
     setDraft(e.kind === 'text' ? Object.fromEntries(e.fields.map((f) => [f.field, profile[f.field]])) : {});
+    if (e.kind === 'birthday') {
+      const [y = '', m = '', d = ''] = profile.birthday.split('-');
+      setBd({ y, m, d });
+    }
     setError('');
     setEditor(e);
   };
+  const saveBirthday = () => {
+    const { y, m, d } = bd;
+    if (!y && !m && !d) {
+      update({ birthday: '' });
+      notify({ icon: '✓', title: 'සුරැකුවා', body: 'උපන් දිනය', tone: 'success' });
+      return setEditor(null);
+    }
+    if (!y || !m || !d) return setError('වසර, මාසය සහ දිනය තුනම ඇතුළත් කරන්න.');
+    const yy = Number(y), mm = Number(m), dd = Number(d);
+    const real = new Date(yy, mm - 1, dd);
+    if (!/^\d{4}$/.test(y) || yy < 1900 || real.getFullYear() !== yy || real.getMonth() !== mm - 1 || real.getDate() !== dd) return setError('මෙය වලංගු දිනයක් නොවේ.');
+    if (real.getTime() > Date.now()) return setError('උපන් දිනය අනාගතයේ විය නොහැක.');
+    update({ birthday: `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}` });
+    notify({ icon: '✓', title: 'සුරැකුවා', body: 'උපන් දිනය', tone: 'success' });
+    setEditor(null);
+  };
   const save = () => {
+    if (editor?.kind === 'birthday') return saveBirthday();
     if (editor?.kind !== 'text') return;
     for (const f of editor.fields) {
       const msg = validateField(f.field, String(draft[f.field] ?? ''));
@@ -64,7 +88,7 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
     },
     { icon: '📱', label: 'ජංගම දුරකථන අංකය', value: profile.phone, empty: 'ඔබගේ අංකය එක් කරන්න', accessibility: 'Edit phone', editor: { kind: 'text', title: 'ජංගම දුරකථන අංකය', fields: [{ field: 'phone', label: 'දුරකථන අංකය', keyboard: 'phone-pad', placeholder: '0771234567' }] } },
     { icon: '✉️', label: 'ඊමේල් ලිපිනය', value: profile.email, empty: 'ඔබගේ ඊමේල් එක් කරන්න', accessibility: 'Edit email', editor: { kind: 'text', title: 'ඊමේල් ලිපිනය', fields: [{ field: 'email', label: 'ඊමේල්', keyboard: 'email-address', placeholder: 'name@example.com' }] } },
-    { icon: '🎂', label: 'උපන් දිනය', value: profile.birthday, empty: 'ඔබගේ උපන් දිනය එක් කරන්න', accessibility: 'Edit birthday', editor: { kind: 'text', title: 'උපන් දිනය', fields: [{ field: 'birthday', label: 'උපන් දිනය (YYYY-MM-DD)', placeholder: '1995-08-21' }] } },
+    { icon: '🎂', label: 'උපන් දිනය', value: profile.birthday, empty: 'ඔබගේ උපන් දිනය එක් කරන්න', accessibility: 'Edit birthday', editor: { kind: 'birthday' } },
     { icon: '🚻', label: 'ස්ත්‍රී පුරුෂ භාවය', value: genderLabel(profile.gender), empty: 'ඔබගේ ස්ත්‍රී පුරුෂ භාවය තෝරන්න', accessibility: 'Edit gender', editor: { kind: 'gender' } },
   ];
   const prefs: typeof rows = [
@@ -124,9 +148,9 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
 
         <Sheet
           visible={!!editor}
-          title={editor?.kind === 'text' ? editor.title : 'ස්ත්‍රී පුරුෂ භාවය'}
+          title={editor?.kind === 'text' ? editor.title : editor?.kind === 'birthday' ? 'උපන් දිනය' : 'ස්ත්‍රී පුරුෂ භාවය'}
           onClose={() => setEditor(null)}
-          footer={editor?.kind === 'text' ? <FlowButton label="සුරකින්න" a11y="Save" onPress={save} /> : undefined}
+          footer={editor?.kind === 'text' || editor?.kind === 'birthday' ? <FlowButton label="සුරකින්න" a11y="Save" onPress={save} /> : undefined}
         >
           {editor?.kind === 'text' && !!editor.note && <Text style={styles.editNote}>{editor.note}</Text>}
           {editor?.kind === 'text' &&
@@ -148,7 +172,29 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
                 />
               </View>
             ))}
-          {editor?.kind === 'text' && !!error && <Text style={styles.error}>{error}</Text>}
+          {editor?.kind === 'birthday' && (
+            <View style={styles.dateRow}>
+              {([{ k: 'y', label: 'වසර', ph: '1995', max: 4, flex: 1.6 }, { k: 'm', label: 'මාසය', ph: '08', max: 2, flex: 1 }, { k: 'd', label: 'දිනය', ph: '21', max: 2, flex: 1 }] as const).map((f) => (
+                <View key={f.k} style={[styles.fieldBox, { flex: f.flex }]}>
+                  <Text style={styles.fieldLabel}>{f.label}</Text>
+                  <TextInput
+                    style={[styles.input, styles.dateInput]}
+                    value={bd[f.k]}
+                    onChangeText={(t) => {
+                      setBd((b) => ({ ...b, [f.k]: t.replace(/\D/g, '').slice(0, f.max) }));
+                      setError('');
+                    }}
+                    keyboardType="number-pad"
+                    maxLength={f.max}
+                    placeholder={f.ph}
+                    placeholderTextColor={Colors.textMuted}
+                    accessibilityLabel={`Field birthday ${f.k === 'y' ? 'year' : f.k === 'm' ? 'month' : 'day'}`}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+          {(editor?.kind === 'text' || editor?.kind === 'birthday') && !!error && <Text style={styles.error}>{error}</Text>}
           {editor?.kind === 'gender' && (
             <View style={styles.chips}>
               {GENDERS.map((g) => (
@@ -202,6 +248,8 @@ const styles = themedStyles(() =>
     avatarText: { fontSize: 13, fontWeight: '800', color: Colors.textMuted },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.primary },
     fieldBox: { gap: 6 },
+    dateRow: { flexDirection: 'row', gap: 10 },
+    dateInput: { textAlign: 'center' },
     editNote: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     fieldLabel: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     input: { height: 52, paddingHorizontal: 16, borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyMedium },
