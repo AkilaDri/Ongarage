@@ -613,3 +613,4 @@ Entry format:
 - 2026-12-09 Add vehicle sheet: arc wheel type selector replaces the 3x3 grid (gets ~300px back) — C2, C3 recognition, UPD 092, UPD 073 feedback
 - 2026-12-09 Next services row: staggered pop-in, then late vehicles in focus (others dim 3 s) — UPD 194 von Restorff, UX 13 feedback, UPD 087 (plays once)
 - 2026-12-09 Activity and OnMart Requests/Orders/On Feed: chip rows fold away on scroll, chips disappear completely (no link left), Bids included — C2, UPD 148, UPD 067, UX 50
+- 2026-12-09 · owner Bids Pending and Expired built as Received jobs (job header, time chip, next-step line, one card with facts, links and one pill) · UPD 035, UPD 099, UPD 152; C2, C4, C5, C6, C7 · note: reshapePickMe lifts the gap of any box with radius >= 10 to 24

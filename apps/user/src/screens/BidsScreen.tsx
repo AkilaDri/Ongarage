@@ -318,13 +318,8 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
 
   /** The details link sits in the card's bottom right corner. */
   /** The details link at the end of a card; with `onDelete` a delete link stands in front of it. */
-  const detailsCorner = (job: RepairJob, onDelete?: () => void) => (
+  const detailsCorner = (job: RepairJob) => (
     <View style={styles.detailsCorner}>
-      {!!onDelete && (
-        <Pressable onPress={onDelete} hitSlop={8} accessibilityLabel="Delete this job">
-          <Text style={styles.deleteLink}>🗑️ මකන්න</Text>
-        </Pressable>
-      )}
       <Pressable onPress={() => setDetailId(job.id)} hitSlop={8} accessibilityLabel="Job details">
         <Text style={styles.detailsLink}>විස්තර ›</Text>
       </Pressable>
@@ -661,33 +656,48 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         <BidsEmpty icon="✅" title="කල් ඉකුත් වූ රැකියා නැත" text="ලංසු කාලය අවසන් වූ රැකියා නැවත පළ කිරීමට මෙහි පෙන්වනු ඇත." />
       )
     ) : (
-      list.map((job) => {
-        const left = biddingEndsAt(job) - now;
+      // Built as a Received job is: the job's header, the time chip, one line that says what next, then one card with the facts and the actions.
+      list.map((job, jIdx) => {
         const isPending = kind === 'pending';
+        const left = biddingEndsAt(job) - now;
+        const urgent = !isPending || left < 3600000;
+        const facts: [string, string][] = [
+          ['පළ කළේ', ago(now - job.submittedAt)],
+          ['කොටස්', sparePartLabel(job.sparePart)],
+          ['ස්ථානය', job.doorstep ? `ගරාජය ඔබ ළඟට එයි · ${job.address}` : job.address],
+          ['ලංසු කාලය', `පැය ${job.biddingHours}`],
+        ];
         return (
-          <View key={job.id} style={[styles.card, !isPending && styles.cardExpired]}>
-            {jobHeader(
-              job,
-              <View style={[styles.badge, styles.badgeRow, isPending ? styles.badgePrimary : styles.badgeDanger]}>
-                <Icon name={isPending ? 'clock' : 'alert-triangle'} size={12} color={isPending ? Colors.primary : Colors.errorText} />
-                <Text style={[styles.badgeText, { color: isPending ? Colors.primary : Colors.errorText }]}>{countdown(left)}</Text>
+          <View key={job.id} style={[styles.card, styles.jobBox, jIdx > 0 && styles.jobSep]}>
+            {jobHeader(job, null)}
+            <View style={[styles.countChip, urgent && styles.countChipUrgent]} accessibilityLabel={isPending ? 'Time left for bids' : 'Bidding time ended'}>
+              <Text style={[styles.countChipText, urgent && styles.countChipTextUrgent]}>{isPending ? `⏱️ ${remaining(left)} ඉතිරියි` : '⚠️ කල් ඉකුත් විය'}</Text>
+            </View>
+            <View style={styles.countRule} />
+            <Text style={styles.bidsCountLabel} accessibilityRole="header">{isPending ? 'තවම ලංසු නැත · ලංසු එනතෙක් රැඳී සිටින්න' : 'ලංසු කාලය අවසන් · නැවත පළ කරන්න'}</Text>
+            <View style={styles.bidCard}>
+              <Pressable style={[styles.fbContent, styles.waitContent]} onPress={() => setDetailId(job.id)} accessibilityLabel="Posted request details">
+                <View style={[styles.sumBox, styles.waitBox]}>
+                  {facts.map(([label, value]) => (
+                    <View key={label} style={styles.waitFact}>
+                      <Text style={styles.priceLabel}>{label}</Text>
+                      <Text style={styles.waitValue} numberOfLines={2}>{value}</Text>
+                    </View>
+                  ))}
+                </View>
+              </Pressable>
+              <View style={styles.fbActions}>
+                <Pressable style={styles.fbLink} onPress={() => setDetailId(job.id)} accessibilityLabel="Job details">
+                  <Text style={styles.fbLinkText}>විස්තර ›</Text>
+                </Pressable>
+                <Pressable style={styles.fbLink} onPress={() => setDeleting(job)} accessibilityLabel="Delete this job">
+                  <Text style={[styles.fbLinkText, styles.waitDelete]}>🗑️ මකන්න</Text>
+                </Pressable>
+                <Pressable style={[styles.fbAction, styles.fbActionAccept, styles.waitAction]} onPress={() => setRepub(job)} accessibilityRole="button" accessibilityLabel={isPending ? 'සාරාංශය බලන්න / සංස්කරණය' : 'නැවත පළ කරන්න'}>
+                  <Text style={[styles.fbActionText, styles.fbActionPrimary]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{isPending ? '📝 සංස්කරණය' : '🔁 නැවත පළ කරන්න'}</Text>
+                </Pressable>
               </View>
-            )}
-            {isPending && (
-              <View style={styles.waitRow}>
-                <View style={styles.waitDot} />
-                <Text style={styles.hint}>
-                  ලංසු එනතෙක් රැඳී සිටී · පළ කළේ {ago(now - job.submittedAt)}
-                </Text>
-              </View>
-            )}
-            <ActionButton
-              label={isPending ? 'සාරාංශය බලන්න / සංස්කරණය' : 'නැවත පළ කරන්න'}
-              icon={isPending ? '📝' : '🔁'}
-              variant={isPending ? 'primary' : 'sos'}
-              onPress={() => setRepub(job)}
-            />
-            {detailsCorner(job, () => setDeleting(job))}
+            </View>
           </View>
         );
       })
@@ -999,7 +1009,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                 ref={api.scrollRef}
                 style={styles.flex1}
                 // With nothing to list, the content fills the sheet so the message can stand in its middle.
-                contentContainerStyle={[styles.body, { paddingTop: tab === 'received' ? 2 : 12 }, (tab === 'received' ? received : tab === 'pending' ? pending : expired).length === 0 && styles.bodyEmpty]}
+                contentContainerStyle={[styles.body, { paddingTop: 2 }, (tab === 'received' ? received : tab === 'pending' ? pending : expired).length === 0 && styles.bodyEmpty]}
                 showsVerticalScrollIndicator={false}
                 scrollEventThrottle={16}
                 // Like Home: scrolling the sheet leaves the "＋ නව ලංසුවක්" chip and the tabs pinned at the top, and the chat icon docked right under them.
@@ -1368,7 +1378,6 @@ const styles = themedStyles(() => StyleSheet.create({
   card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 2, gap: 12, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
   detailsCorner: { alignSelf: 'flex-end', marginRight: 8, flexDirection: 'row', alignItems: 'center', gap: 16 },
   deleteLink: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
-  cardExpired: { borderColor: 'rgba(239, 68, 68, 0.4)' },
   cardTitle: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
   travelNote: { marginTop: 6, gap: 2, padding: 8, borderRadius: 10, backgroundColor: 'rgba(245, 158, 11, 0.14)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.5)' },
   travelNoteTitle: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.warning },
@@ -1380,10 +1389,7 @@ const styles = themedStyles(() => StyleSheet.create({
   jobHeadRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   jobHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, borderWidth: 1 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  badgePrimary: { backgroundColor: 'rgba(56, 189, 248, 0.12)', borderColor: 'rgba(56, 189, 248, 0.45)' },
   badgeSuccess: { backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.45)' },
-  badgeDanger: { backgroundColor: 'rgba(239, 68, 68, 0.12)', borderColor: 'rgba(239, 68, 68, 0.45)' },
   badgeText: { fontSize: 10, fontFamily: FONTS.bodySemiBold },
   // Photo tile: the garage's cover with the price on it, then name and one line of details.
   jobBox: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
@@ -1467,8 +1473,13 @@ const styles = themedStyles(() => StyleSheet.create({
   lowestTag: { position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(255, 255, 255, 0.92)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
   lowestTagText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#047857' },
   star: { color: Colors.warning, fontFamily: FONTS.bodyBold },
-  waitRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  waitDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.warning },
+  waitContent: { paddingTop: 12 },
+  // Short label and value pairs read as one list: the app's wide card gap (applied to any rounded box) is not wanted between them.
+  waitBox: { gap: 3 },
+  waitAction: { flex: 2.1, paddingHorizontal: 6 },
+  waitFact: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  waitValue: { flex: 1, textAlign: 'right', fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+  waitDelete: { color: Colors.errorText },
   pinAnchor: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
   pricePin: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: '#1e40af', borderWidth: 1.5, borderColor: '#fff' },
   pricePinOn: { backgroundColor: '#7c3aed', transform: [{ scale: 1.15 }] },

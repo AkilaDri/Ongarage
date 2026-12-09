@@ -40,6 +40,8 @@ Order, top to bottom:
 5. **Actions** (changed 2026-12-04 at the user's request; OnMart Requests uses the same): one row, 44px high. "විස්තර ›" (a trailing chevron, no icon) and "🗺️ දිශාවන්" are blue links (13.5px semi-bold `Colors.primary`, no fill or edge); only "✓ පිළිගන්න" is a button, a slightly wider (flex 1.2) soft blue pill `#bfdbfe` with no edge (soft green `#bbf7d0` with green text for the lowest bid). Deleting a bid is **not** on the card; it is a quiet "ලංසුව ඉවත් කරන්න" link in the bid's detail sheet.
 - The lowest bid's card edge is green `rgba(16,185,129,.55)`.
 
+**Pending and Expired (2026-12-09)** use the same shape: job header, time chip (amber countdown, red when expired), rule, one next-step line, then one card holding the request's facts (label left, value right) and the actions row: "විස්තර ›", "🗑️ මකන්න" (red link) and one soft blue pill (edit, or post again).
+
 ## 4. Rows view (the ☰ switch)
 
 One compact row per bid: left, the garage name (14.5px bold, up to two lines) with "★ 4.9 (124) · 3.5 km" under it (and "💰 අඩුම" on the lowest); right, **the price itself is the accept button** (a 40px pill, min 104px wide, navy `#1e3a8a` white bold text, green for the lowest bid). No separate accept button; an accepted bid shows the price with ✓.
