@@ -83,6 +83,8 @@ export const ChatSheet: React.FC<{
   shopTagging?: boolean;
   /** More chips in a row of their own above the ready-made replies (the owner's "fit a new part"). */
   tagBarExtra?: React.ReactNode;
+  /** More entries for the attach menu (the owner's "fit a new part" lives here instead of in a chip row above the box). */
+  moreExtra?: { key: string; icon: string; label: string; run: () => void }[];
   /** A tagged shop was tapped (in the message or its chip): go to that shop. */
   onOpenShop?: (shopId: string) => void;
   /** Sample photos until the camera is wired. */
@@ -131,8 +133,9 @@ export const ChatSheet: React.FC<{
   hideEmpty?: boolean;
   /** Opt-in (owner app): the job card's heading, its terms row and the new-messages line in Sinhala. */
   sinhalaLabels?: boolean;
-}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction, replyBar, hideEmpty, sinhalaLabels }) => {
-  const st = whatsapp ? wa : styles;
+}> = ({ visible, onClose, overlay, me, title, subtitle, phone, messages, onSend, shopTagging, tagBarExtra, moreExtra, onOpenShop, whatsapp, vehicle, onDelete, onEdit, onEditReport, editFormFor, martPartOf, martMustBuy, onOpenMart, onCall, actions, cards, composerLocked, quickReplies, vehicleAction, newSince, onOpenReport, callRound, compactRecord, recordAction, replyBar, hideEmpty, sinhalaLabels }) => {
+  const owner = !!whatsapp && !!sinhalaLabels;
+  const st = whatsapp ? (owner ? waOwner : wa) : styles;
   // An update line the app wrote (a step of the job) is changed in the form it came from, never in the typing box; one with no form has no edit chip.
   const formEdit = (m: ChatMessage) => !m.deleted && !!onEditReport && !!m.update && (editFormFor ? editFormFor(m) : !!m.report && (m.report.kind === 'diagnosis' || m.report.kind === 'extra'));
   const [text, setText] = useState('');
@@ -250,6 +253,7 @@ export const ChatSheet: React.FC<{
       ? [{ key: 'loc', icon: '📍', label: 'මගේ ස්ථානය', run: () => (globalThis as { navigator: { geolocation: { getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void) => void } } }).navigator.geolocation.getCurrentPosition((p) => void send({ text: `📍 මගේ ස්ථානය: https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}` })) }]
       : []),
     ...(vehicle && me === 'owner' ? [{ key: 'veh', icon: '🚗', label: 'වාහන විස්තර යවන්න', run: () => void send({ text: vehicleDetailsText(vehicle) }) }] : []),
+    ...(moreExtra ?? []),
     ...(me === 'garage' ? [{ key: 'vehAsk', icon: '🚗', label: 'වාහන විස්තර ඉල්ලන්න', run: () => void send({ text: VEHICLE_ASK }) }] : []),
   ];
 
@@ -334,18 +338,19 @@ export const ChatSheet: React.FC<{
   // The cards, measured when a reply bar needs to find them.
   const pendingBlock = replyBar ? <View onLayout={(e) => { cardsY.current = e.nativeEvent.layout.y; }}>{pending}</View> : pending;
 
+  // The tap is the reader's own scroll: the list must not be pulled back to the foot.
+  const showPending = () => {
+    autoScrollAt.current = Date.now();
+    scroll.current?.scrollTo({ y: Math.max(0, cardsY.current - 8), animated: true });
+  };
   // Ready-made replies, the error and the input row: pinned under the messages in the full-screen look.
   const footer = (
     <View style={st.composer}>
         {actions}
-        {!!replyBar && (
+        {!!replyBar && !owner && (
           <Pressable
             style={styles.replyBar}
-            onPress={() => {
-              // The tap is the reader's own scroll: the list must not be pulled back to the foot.
-              autoScrollAt.current = Date.now();
-              scroll.current?.scrollTo({ y: Math.max(0, cardsY.current - 8), animated: true });
-            }}
+            onPress={showPending}
             accessibilityRole="button"
             accessibilityLabel="Show what needs your reply"
           >
@@ -483,8 +488,15 @@ export const ChatSheet: React.FC<{
         <Animated.View style={[{ overflow: 'hidden' }, vehH > 0 && { height: vehOpen.interpolate({ inputRange: [0, 1], outputRange: [0, vehH] }), opacity: vehOpen }]}>
           <View style={st.vehicleBar} onLayout={(e) => e.nativeEvent.layout.height > 0 && setVehH(Math.round(e.nativeEvent.layout.height))}>
             <View style={st.vehicleMain}>
-              <VehicleLine vehicle={vehicle} textStyle={st.vehicleText} />
+              {/* The owner's chat: the vehicle as plain text, not a plate box. */}
+              {owner ? <Text style={st.vehicleText} numberOfLines={1}>{vehicle.name} · {vehicle.plate}</Text> : <VehicleLine vehicle={vehicle} textStyle={st.vehicleText} />}
             </View>
+            {/* What the chat waits on (the same line the bottom bar used to carry): one amber chip, a tap brings the card into view. */}
+            {owner && !!replyBar && (
+              <Pressable style={st.statusChip} onPress={showPending} accessibilityRole="button" accessibilityLabel="Show what needs your reply">
+                <Text style={st.statusChipText} numberOfLines={1}>{replyBar.detail} ›</Text>
+              </Pressable>
+            )}
             {vehicleAction}
           </View>
         </Animated.View>
@@ -576,6 +588,14 @@ export const ChatSheet: React.FC<{
                 </>
                 )}
               </View>
+              </View>
+            );
+          }
+          // Owner chat: a short step of the job (vehicle received, answer sent…) is a thin centred line, not a bubble; a step that carries a report, photos or a part stays a card.
+          if (owner && m.update && !m.deleted && !!m.text && m.text.length <= 110 && !m.report && !m.photos?.length && !m.shops?.length && !m.voiceNotes?.length && !(martPartOf && martPartOf(m))) {
+            return (
+              <View key={m.id} style={st.sysLine} accessibilityLabel="Job update">
+                <Text style={st.sysText}>{m.text.split('\n').join(' · ')} · {formatTime(m.at)}</Text>
               </View>
             );
           }
@@ -834,6 +854,10 @@ const styles = themedStyles(() =>
     vehicleBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 4 },
     vehicleMain: { flex: 1 },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    statusChip: { flexShrink: 1, maxWidth: '64%', height: 32, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 16, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    statusChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
+    sysLine: { alignSelf: 'center', maxWidth: '92%', marginVertical: 4, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+    sysText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     photo: { width: 84, height: 60, borderRadius: 8 },
     quick: { gap: 8, paddingVertical: 2 },
@@ -874,8 +898,10 @@ const WA = () => {
   };
 };
 
-const wa = themedStyles(() => {
+const waSheet = (owner: boolean) => {
   const c = WA();
+  // The owner app's chat follows the Bids spacing (roomier bubbles and cards, type of at least 12px); the other apps keep the compact WhatsApp numbers.
+  const o = <T extends object>(base: T, mine: object): T => (owner ? ({ ...base, ...mine } as T) : base);
   return StyleSheet.create({
     call: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 16, backgroundColor: c.field, borderWidth: 1, borderColor: c.green },
     callText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: c.green },
@@ -910,22 +936,22 @@ const wa = themedStyles(() => {
     // The typing area is its own surface: a solid bar under the grey message area, cutting across the sheet's footer padding.
     composer: { gap: 8, marginHorizontal: -8, marginTop: -8, marginBottom: -10, paddingHorizontal: 10, paddingTop: 10, paddingBottom: 12, backgroundColor: getThemeMode() === 'dark' ? '#202124' : '#ffffff', borderTopWidth: 1, borderTopColor: c.line, shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 6 },
     vehicleMain: { flex: 1 },
-    vehicleBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: c.field, borderBottomWidth: 1, borderBottomColor: c.line },
+    vehicleBar: o({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: c.field, borderBottomWidth: 1, borderBottomColor: c.line }, { paddingHorizontal: 16, paddingVertical: 6, minHeight: 44 }),
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: c.text },
     headerCall: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.3)' : '#ceead6' },
     headerCallText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },
     headerCallIcon: { fontSize: 18 },
-    listBody: { padding: 8, gap: 2, flexGrow: 1, justifyContent: 'flex-start' },
+    listBody: o({ padding: 8, gap: 2, flexGrow: 1, justifyContent: 'flex-start' }, { paddingHorizontal: 14, paddingVertical: 10, gap: 3 }),
     empty: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: c.sub, lineHeight: 19, textAlign: 'center', paddingVertical: 24, paddingHorizontal: 12 },
     group: { maxWidth: '82%' },
     groupMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
     groupTheirs: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-    groupLast: { marginBottom: 6 },
-    bubble: { paddingHorizontal: 8, paddingTop: 4, paddingBottom: 3, borderRadius: 12, gap: 3, shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.13, shadowRadius: 0.5, elevation: 1 },
+    groupLast: o({ marginBottom: 6 }, { marginBottom: 10 }),
+    bubble: o({ paddingHorizontal: 8, paddingTop: 4, paddingBottom: 3, borderRadius: 12, gap: 3, shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.13, shadowRadius: 0.5, elevation: 1 }, { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, borderRadius: 18, gap: 4 }),
     mine: { backgroundColor: c.mine, borderBottomRightRadius: 4 },
     theirs: { backgroundColor: c.theirs, borderBottomLeftRadius: 4 },
-    msg: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: c.text, lineHeight: 19 },
-    event: { alignSelf: 'stretch', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0', backgroundColor: getThemeMode() === 'dark' ? '#202124' : '#ffffff', shadowColor: '#3c4043', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 6 },
+    msg: o({ fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: c.text, lineHeight: 19 }, { fontSize: 14.5, lineHeight: 21 }),
+    event: o({ alignSelf: 'stretch', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0', backgroundColor: getThemeMode() === 'dark' ? '#202124' : '#ffffff', shadowColor: '#3c4043', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 6 }, { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 22 }),
     eventLine: {},
     eventHead: {},
     eventMine: { backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? '#2f4b7c' : '#c6dafc' },
@@ -935,12 +961,12 @@ const wa = themedStyles(() => {
     eventTag: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 2, borderRadius: 8 },
     eventTagText: { fontSize: 10.5, fontFamily: FONTS.bodyBold, letterSpacing: 0.2 },
     msgMine: { color: c.text },
-    time: { alignSelf: 'flex-end', fontSize: 8.5, fontFamily: FONTS.bodyRegular, color: c.sub },
+    time: o({ alignSelf: 'flex-end', fontSize: 8.5, fontFamily: FONTS.bodyRegular, color: c.sub }, { fontSize: 12, marginTop: 2 }),
     tick: { color: '#1a73e8', fontWeight: '700' },
     update: { alignSelf: 'center', maxWidth: '90%', marginVertical: 3, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', alignItems: 'center', gap: 2 },
     updateText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#e9edef' : '#111b21', textAlign: 'center', lineHeight: 16 },
     updateTime: { fontSize: 9, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8696a0' : '#54656f' },
-    record: { alignSelf: 'center', width: '92%', marginBottom: 8, borderRadius: 10, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', shadowColor: '#0b141a', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 0.5, elevation: 1 },
+    record: o({ alignSelf: 'center', width: '92%', marginBottom: 8, borderRadius: 10, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', shadowColor: '#0b141a', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 0.5, elevation: 1 }, { borderRadius: 22 }),
     recordHead: { paddingHorizontal: 12, paddingTop: 10, alignItems: 'center' },
     recordHeadText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#ffd279' : '#54656f' },
     recordBody: { paddingHorizontal: 12, paddingVertical: 8, gap: 3, alignItems: 'center' },
@@ -955,7 +981,7 @@ const wa = themedStyles(() => {
     termsText: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8696a0' : '#54656f', lineHeight: 16, textAlign: 'center' },
     moreChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
     moreChipText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: c.green },
-    reportChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e8f0fe', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 },
+    reportChip: o({ alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e8f0fe', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 }, { borderRadius: 14, minHeight: 40 }),
     reportChipText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: c.green },
     newDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 8 },
     newLine: { flex: 1, height: 1, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.35)' : '#aecbfa' },
@@ -975,11 +1001,16 @@ const wa = themedStyles(() => {
     editBarText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8' },
     deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: '#d93025', backgroundColor: c.field },
     deleteText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: '#d93025' },
+    // Owner chat: the pinned status chip (Bids' amber chip), and a step of the job as a thin centred line.
+    statusChip: { flexShrink: 1, maxWidth: '64%', height: 32, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(245, 158, 11, 0.16)' },
+    statusChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
+    sysLine: { alignSelf: 'center', maxWidth: '92%', marginVertical: 4, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+    sysText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: c.sub, textAlign: 'center' },
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     photo: { width: 84, height: 60, borderRadius: 8 },
     quick: { gap: 6, paddingVertical: 2 },
-    chip: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field },
-    chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: c.green },
+    chip: o({ paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field }, { height: 36, borderRadius: 12, borderColor: '#1e3a8a', backgroundColor: '#1e3a8a' }),
+    chipText: o({ fontSize: 13, fontFamily: FONTS.bodySemiBold, color: c.green }, { color: '#ffffff' }),
     error: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 18 },
     inputRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     photoBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.field, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0', alignItems: 'center', justifyContent: 'center' },
@@ -989,7 +1020,9 @@ const wa = themedStyles(() => {
     sendOff: { opacity: 0.5 },
     sendIcon: { fontSize: 15, color: getThemeMode() === 'dark' ? '#0b1b3a' : '#ffffff' },
   });
-});
+};
+const wa = themedStyles(() => waSheet(false));
+const waOwner = themedStyles(() => waSheet(true));
 
 /** The 💬 button on a job card: opens the chat; the count of unread messages takes the place of "ON" inside the icon (with none, it says ON). */
 export const ChatIconButton: React.FC<{ onPress: () => void; unread?: number; /** Of the unread, how many are calls from the other side (the rest are messages). */ calls?: number; label?: string; /** The button's diameter (34 by default). */ size?: number; /** A tab on the card's top right corner instead of a round button. */ tag?: boolean; /** Just the icon, without the round tinted background. */ plain?: boolean }> = ({ onPress, unread = 0, calls = 0, label = 'Chat', size = 34, tag, plain }) => {

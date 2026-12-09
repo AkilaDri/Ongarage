@@ -65,6 +65,8 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
   // The other forms of the job, opened from the chat: a problem at handover, the receipt, a warranty claim, cancelling.
   const [sheet, setSheet] = useState<'problem' | 'receipt' | 'warranty' | 'cancel' | 'decide' | null>(null);
   const [quick, setQuick] = useState(0);
+  // The report's lines: folded to a summary until the owner opens them.
+  const [linesOpen, setLinesOpen] = useState(false);
   // The report's lines the owner has left unticked (all are approved unless some are untouched-off).
   const [off, setOff] = useState<string[]>([]);
   const statusesOf = useJobPartStatuses();
@@ -285,10 +287,21 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
         <View style={styles.card} accessibilityLabel="Approve diagnosis">
           <Text style={styles.head}>📋 පරීක්ෂා වාර්තාව — ඔබගේ අනුමැතිය</Text>
           {!!p.diagnosis!.photos?.length && <PhotoStrip photos={p.diagnosis!.photos} height={46} />}
-          <Text style={styles.text}>එක් එක් පේළිය ඔබට තෝරා අනුමත කළ හැක — ඉවත් කරන්නේ ඔබට අවශ්‍ය නැති ඒවා පමණයි.</Text>
-          <Section title="🔩 කොටස්" lines={p.diagnosis!.lines.filter((l) => l.kind === 'part')} picked={dxPicked} onToggle={toggleLine} />
-          <Section title="🔧 වැඩ" lines={p.diagnosis!.lines.filter((l) => l.kind === 'labour')} picked={dxPicked} onToggle={toggleLine} />
-          <Text style={styles.total}>{dxPicked.length === p.diagnosis!.lines.length ? `මුළු අගය ${money(p.diagnosis!.revisedTotal)}` : `තෝරපු අගය ${money(p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)).reduce((s, l) => s + l.price, 0))}`}</Text>
+          {/* Folded to a summary (the Bids card's shape): the total in green, the lines one tap away, the main action in its own row. */}
+          <Text style={styles.text}>පේළි {p.diagnosis!.lines.length} ක් · ඔබට අවශ්‍ය නැති ඒවා ඉවත් කළ හැක.</Text>
+          <Pressable onPress={() => setLinesOpen((v) => !v)} hitSlop={8} accessibilityRole="button" accessibilityLabel={linesOpen ? 'Hide report lines' : 'Show report lines'} style={styles.linesToggle}>
+            <Text style={styles.linesToggleText}>{linesOpen ? 'පේළි සඟවන්න ‹' : 'පේළි බලන්න ›'}</Text>
+          </Pressable>
+          {linesOpen && (
+            <>
+              <Section title="🔩 කොටස්" lines={p.diagnosis!.lines.filter((l) => l.kind === 'part')} picked={dxPicked} onToggle={toggleLine} />
+              <Section title="🔧 වැඩ" lines={p.diagnosis!.lines.filter((l) => l.kind === 'labour')} picked={dxPicked} onToggle={toggleLine} />
+            </>
+          )}
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>{dxPicked.length === p.diagnosis!.lines.length ? 'මුළු අගය' : 'තෝරපු අගය'}</Text>
+            <MoneyText icon style={styles.bigTotal}>{money(dxPicked.length === p.diagnosis!.lines.length ? p.diagnosis!.revisedTotal : p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)).reduce((sum, l) => sum + l.price, 0))}</MoneyText>
+          </View>
           {ownerBuys(p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)))}
           <View style={styles.buttons}>
             <Pressable style={[styles.btn, styles.yes, styles.wide, !dxPicked.length && { opacity: 0.5 }]} disabled={!dxPicked.length} onPress={() => approveDiagnosis(id, dxPicked)} accessibilityLabel="Approve ticked diagnosis lines">
@@ -387,8 +400,8 @@ const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a');
 const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 8, paddingVertical: 4 },
-    card: { alignSelf: 'center', width: '94%', gap: 6, padding: 14, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
-    head: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: BLUE() },
+    card: { alignSelf: 'center', width: '94%', gap: 3, padding: 16, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
+    head: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: BLUE(), marginBottom: 6 },
     text: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 18 },
     lineBlock: { gap: 4 },
     section: { gap: 4, padding: 10, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.08)' : '#f8fafd', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
@@ -404,6 +417,11 @@ const styles = themedStyles(() =>
     mustBuyBtnText: { fontSize: 14.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     line: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMain },
     lineOff: { color: Colors.textMuted, textDecorationLine: 'line-through' },
+    linesToggle: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center', marginTop: 4 },
+    linesToggleText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: BLUE() },
+    totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+    totalLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    bigTotal: { fontSize: 22, fontFamily: FONTS.titleBold, color: Colors.success },
     total: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2 },
     compare: { flexDirection: 'row', gap: 8 },
     compareCol: { flex: 1, padding: 10, borderRadius: 12, backgroundColor: Colors.subtleFill, gap: 2 },
@@ -415,8 +433,8 @@ const styles = themedStyles(() =>
     stars: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 4 },
     star: { fontSize: 34, color: Colors.textMuted },
     starOn: { color: '#f59e0b' },
-    buttons: { flexDirection: 'row', gap: 8, marginTop: 6 },
-    btn: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+    buttons: { flexDirection: 'row', gap: 8, marginTop: 10 },
+    btn: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
     // The main action of a pair is the wider one.
     wide: { flex: 2 },
     yes: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.3)' : '#ceead6' },

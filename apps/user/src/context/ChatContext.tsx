@@ -15,7 +15,11 @@ import { Toast } from '../components/Toast';
 import { EmptyPage } from '../components/EmptyPage';
 import { ChatJobCards } from '../components/ChatJobCards';
 import { ChatCancelAction } from '../components/ChatCancelAction';
-import { ChatFitAction } from '../components/ChatFitAction';
+import { canAskToFit, FitPartSheet } from '../components/ChatFitAction';
+
+// Ready-made owner replies that fit the stage of the job (the usual ones when nothing is specific).
+const ownerQuick = (stage?: string): string[] | undefined =>
+  stage === 'awaitingApproval' ? ['පේළි ගැන විස්තර කියන්න', 'කොපමණ වෙලාවක් යයිද?', 'මිල අඩු කළ හැකිද?'] : stage === 'repairing' ? ['වැඩේ කොහොමද?', 'කවදා වෙද්දී ඉවර වෙයිද?'] : stage === 'readyForHandover' ? ['වාහනය ගන්න එන්නද?', 'ස්තූතියි!'] : undefined;
 import { ChatAskShopChip } from '../components/mart/ChatAskShopChip';
 import { CancelJobSheet } from '../components/workshop/CancelJobSheet';
 import { ApprovalSheet } from '../components/workshop/ApprovalSheet';
@@ -102,6 +106,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const [editingCancel, setEditingCancel] = useState<string | null>(null);
   // An inquiry to a garage (chat opened from its card): the form, and what was last asked of each garage (a booking from the chat starts from it).
   const [composeInquiry, setComposeInquiry] = useState(false);
+  // The job whose "fit a new part" form is open (it opens from the chat's attach menu).
+  const [fitFor, setFitFor] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ target: ChatTarget; back?: () => void } | null>(null);
   // The parts basket of a job (opened from the tracker, the parts list, a report's chip in the chat).
   const [basketFor, setBasketFor] = useState<string | null>(null);
@@ -368,6 +374,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         }}
       />
       <ThreadSheet target={martTarget} onClose={() => closeConversation(() => setMartTarget(null))} />
+      {!!fitFor && <FitPartSheet id={fitFor} visible onClose={() => setFitFor(null)} />}
       <ChatSheet
         visible={!!target}
         onClose={() => closeConversation(() => setTarget(null))}
@@ -409,7 +416,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         }}
         onOpenMart={openMartFromChat}
         shopTagging
-        tagBarExtra={target ? target.profile === 'shop' ? <ChatAskShopChip onPress={() => { fromInbox.current = false; setTarget(null); openShopFor(target.id.slice(5), true); }} /> : target.profile === 'garage' ? <GarageInquiryActions onInquire={() => setComposeInquiry(true)} onBook={bookFromChat} /> : <ChatFitAction id={target.id} /> : undefined}
+        tagBarExtra={target ? target.profile === 'shop' ? <ChatAskShopChip onPress={() => { fromInbox.current = false; setTarget(null); openShopFor(target.id.slice(5), true); }} /> : target.profile === 'garage' ? <GarageInquiryActions onInquire={() => setComposeInquiry(true)} onBook={bookFromChat} /> : undefined : undefined}
+        moreExtra={target && target.profile !== 'shop' && target.profile !== 'garage' && canAskToFit(workshops[target.id]) ? [{ key: 'fit', icon: '🔩', label: 'අලුත් කොටසක් සවි කරන්න', run: () => setFitFor(target.id) }] : undefined}
+        quickReplies={target && target.profile !== 'shop' && target.profile !== 'garage' ? ownerQuick(workshops[target.id]?.progress.stage) : undefined}
         onOpenShop={(shopId) => {
           fromInbox.current = false;
           setTarget(null);
