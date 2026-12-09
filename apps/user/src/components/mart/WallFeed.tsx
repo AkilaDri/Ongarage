@@ -8,6 +8,7 @@ import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, 
 import { useWall, type WallPost } from '../../context/WallContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
+import { VehiclePicker } from '../Header';
 import { useNotice } from '../../context/NoticeContext';
 import { useChat } from '../../context/chatApi';
 import { martInk, martSwap } from '../../utils/martInk';
@@ -127,20 +128,9 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
             {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
-        {/* Share and the bookmark sit at the head's right, as on a social post, which leaves the action row to the answers. */}
+        {/* Share sits at the head's right, as on a social post, which leaves the action row to the answers. */}
         <Pressable style={styles.bookmark} onPress={sharePost} hitSlop={4} accessibilityLabel="Share post">
           <ActionIcon name="share" color={Colors.textMuted} />
-        </Pressable>
-        <Pressable
-          style={styles.bookmark}
-          onPress={() => {
-            wall.toggleSave(post.id);
-            notify({ icon: wall.isSaved(post.id) ? '🔖' : '🗑️', title: wall.isSaved(post.id) ? 'පෝස්ට් එක ඉවත් කළා' : 'පෝස්ට් එක සුරැකුවා', body: post.part, tone: 'primary' });
-          }}
-          hitSlop={8}
-          accessibilityLabel={wall.isSaved(post.id) ? 'Remove saved post' : 'Save post'}
-        >
-          <ActionIcon name="bookmark" color={wall.isSaved(post.id) ? Colors.primary : Colors.textMuted} filled={wall.isSaved(post.id)} />
         </Pressable>
       </View>
         {post.mine && (post.onEdit || post.onDelete) && (
@@ -303,28 +293,28 @@ const bandChip = StyleSheet.create({
 });
 
 /** What the owner is hunting for on the wall: everything, what fits their vehicle, what nobody has answered yet, or what is still being looked for. */
-export type WallTask = '' | 'vehicle' | 'unanswered' | 'open';
-const TASKS: { id: WallTask; label: string }[] = [
-  { id: '', label: '🗂️ සියල්ල' },
-  { id: 'vehicle', label: '🚗 මගේ වාහනයට' },
-  { id: 'unanswered', label: '💬 පිළිතුරු නැති' },
-  { id: 'open', label: '🔎 හොයන ඒවා' },
-];
-
+export type WallTask = '' | 'vehicle' | 'unanswered';
 export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; category: string; onCategory: (id: string) => void }> = ({ task, onTask, category, onCategory }) => {
   const [sheet, setSheet] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const { activeVehicle, vehicles, setActiveVehicleId } = useVehicles();
+  const anchor = React.useRef<View>(null);
   const cat = SERVICE_CATEGORIES.find((c) => c.id === category);
-  const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string) => (
-    <Pressable key={key} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
+  // Choosing nothing shows everything: the chosen chip is tapped again to clear it. The vehicle chip carries the vehicle's name; with more than one vehicle, a second tap changes it.
+  const many = vehicles.length > 1;
+  const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string, ref?: React.Ref<View>) => (
+    <Pressable key={key} ref={ref} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
       <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>{label}</Text>
     </Pressable>
   );
   return (
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={bandChip.row}>
-        {TASKS.map((t) => chip(t.id || 'all', t.label, t.id === '' ? task === '' && !category : task === t.id, () => (t.id === '' ? (onTask(''), onCategory('')) : onTask(task === t.id ? '' : t.id)), `Filter ${t.label}`))}
+        {chip('vehicle', `🚗 ${activeVehicle.name}${many ? ' ▾' : ''}`, task === 'vehicle', () => (many && task === 'vehicle' ? setPicker(true) : onTask(task === 'vehicle' ? '' : 'vehicle')), 'Posts for my vehicle', anchor)}
+        {chip('unanswered', '💬 පිළිතුරු නැති', task === 'unanswered', () => onTask(task === 'unanswered' ? '' : 'unanswered'), 'Posts nobody has answered')}
         {chip('cat', `${cat ? `${cat.icon} ${cat.name}` : '⚙️ අංශය'} ▾`, !!cat, () => setSheet(true), 'Filter by category')}
       </ScrollView>
+      <VehiclePicker visible={picker} activeVehicle={activeVehicle.id} anchorRef={anchor} withAll={false} onSelect={(id) => setActiveVehicleId(id)} onClose={() => setPicker(false)} />
       <Sheet visible={sheet} title="කොටසේ අංශය" onClose={() => setSheet(false)}>
         <View style={styles.catGrid}>
           {SERVICE_CATEGORIES.map((c) => {
@@ -350,10 +340,14 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: W
   const mine = findVehicle(activeVehicleId);
   const key = (mine?.model || mine?.name || '').toLowerCase().split(' ')[0];
   const fits = (p: FeedPost) => !!key && p.vehicle.toLowerCase().includes(key);
-  const [scope, setScope] = useState<'all' | 'mine'>('all');
-  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => b.at - a.at);
+  const [scope, setScope] = useState<'all' | 'mine' | 'following'>('all');
+  // The posts the owner wants to come back to: ones they said "me too" to, answered, wrote to the poster about, or saved. (Sharing is not following.)
+  const rec = wall.record();
+  const followed = new Set([...rec.liked, ...rec.commented, ...rec.messaged, ...rec.saved]);
+  // A found part sinks below the ones still being looked for (it keeps its green tag); the newest first within each.
+  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(wall.statusFor(a.id).found) - Number(wall.statusFor(b.id).found) || b.at - a.at);
   const shown = all
-    .filter((p) => scope === 'all' || p.mine)
+    .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
     .filter((p) => !category || p.categoryId === category)
     .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 : !wall.statusFor(p.id).found));
 
@@ -368,12 +362,13 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: W
       </View>
       <View style={styles.scope}>
         {[
-          { id: 'all', label: '🌐 සියලු පෝස්ට්' },
-          { id: 'mine', label: `👤 මගේ පෝස්ට් (${myPosts.length})` },
+          { id: 'all', label: '🌐 සියලු' },
+          { id: 'mine', label: `👤 මගේ (${myPosts.length})` },
+          { id: 'following', label: `🔔 අනුගමනය (${[...followed].filter((id) => posts.some((p) => p.id === id)).length})` },
         ].map((s) => {
-          const on = (scope === 'mine') === (s.id === 'mine');
+          const on = scope === s.id;
           return (
-            <Pressable key={s.id} style={[styles.scopeTab, on && styles.scopeTabOn]} onPress={() => setScope(s.id as 'all' | 'mine')} accessibilityLabel={s.label}>
+            <Pressable key={s.id} style={[styles.scopeTab, on && styles.scopeTabOn]} onPress={() => setScope(s.id as 'all' | 'mine' | 'following')} accessibilityLabel={s.label}>
               <Text style={[styles.scopeText, on && styles.scopeTextOn]} numberOfLines={1}>{s.label}</Text>
             </Pressable>
           );
@@ -389,7 +384,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: W
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
+        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
         shown.map((p) => <PostCard key={p.id} post={p} now={now} forMyVehicle={!p.mine && fits(p)} />)
       )}
@@ -405,7 +400,7 @@ const styles = themedStyles(() =>
     addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     scope: { flexDirection: 'row', borderRadius: 8, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    scopeTab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+    scopeTab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
     scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },

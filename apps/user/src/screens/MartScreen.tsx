@@ -73,12 +73,10 @@ import { RequestsHeader } from '../components/mart/RequestsHeader';
 import { MartSectionTabs } from '../components/mart/MartSectionTabs';
 import { SpendCard } from '../components/SpendCard';
 import { SpendVehiclePick } from '../components/SpendVehiclePick';
-import { openFeedRecord } from '../utils/feedRecord';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
 import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
 import { EditPostSheet } from '../components/mart/EditPostSheet';
-import { FeedRecordSheet } from '../components/mart/FeedRecordSheet';
 import { ClipboardLineIcon, FilterChips, ReceiptLineIcon, ScheduleLineIcon, groupByBatch, requestTabOf, type RequestTab } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
@@ -319,7 +317,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // The chips fold too: the scroll that folds the band grows by what they lose.
   const [reqChipsH, setReqChipsH] = useState(0);
   const chipsShown = segment === 'mine' ? reqTab === 'received' && requests.some((r) => r.tab === 'received') : segment === 'orders' ? orderTab !== 'done' : segment === 'wall';
-  const reqFoldBy = MART_LOGO_ROW + (segment === 'wall' ? (reqTitleH || 48) - MART_FOLD_GAP : 0) + (chipsShown ? reqChipsH : 0);
+  const reqFoldBy = MART_LOGO_ROW + (chipsShown ? reqChipsH : 0);
   const reqCounts: Record<RequestTab, number> = { received: 0, pending: 0, expired: 0 };
   for (const r of requests) if (r.tab !== 'orders') reqCounts[r.tab] += 1;
   // Coming to Requests or Orders from another page opens the first tab that has something in it (not the one last used), unless the move itself chose a tab
@@ -703,16 +701,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           }}
         >
           <MartBandHeader
+            noVehicle
             sections={sections}
             fold={reqFold}
             onChipsHeight={setReqChipsH}
-            titleH={reqTitleH}
-            onTitleHeight={(h) => reqFoldAt.current < 0.001 && setReqTitleH(h)}
-            icons={
-              <Pressable style={[styles.wallRecord, onYellowBand() && { backgroundColor: bandInk(0.1) }]} onPress={openFeedRecord} accessibilityRole="button" accessibilityLabel="Open my On Feed record">
-                <Text style={[styles.wallRecordText, onYellowBand() && { color: bandInk() }]}>☰ මගේ වාර්තාව</Text>
-              </Pressable>
-            }
+            titleH={0}
+            onTitleHeight={() => {}}
           >
             <WallFilters task={wallTask} onTask={setWallTask} category={wallCategory} onCategory={setWallCategory} />
           </MartBandHeader>
@@ -1160,7 +1154,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       </Modal>
       <ReserveSheet offer={reserving?.offer ?? null} brief={reserving?.brief ?? null} jobRef={reserving?.jobRef} onClose={() => setReserving(null)} onReserved={() => setSegment('orders')} />
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
-      <FeedRecordSheet />
       <KitSheet kit={kit} vehicleId={activeVehicle} onClose={() => setKit(null)} onSent={() => { forceTab(); setReqTab('pending'); setSegment('mine'); }} />
       <EnquirySheet
         visible={composer.open}

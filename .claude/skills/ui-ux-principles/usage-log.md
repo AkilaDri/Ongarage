@@ -655,3 +655,4 @@ Entry format:
 - 2026-12-10 | owner PostJob flow from an OnMart order (fit a part): known answers not asked, 3 steps, order's own vehicle | principles: UX 89, UX 35, UPD 148, C4, C10 | core set: none missing
 - 2026-12-10 | OnMart On Feed phase 1 (post card hierarchy, labelled I-have-it action, reply preview, capped photo, avatar composer) | principles: C1, C2, C6, C3, UPD 092, UPD 091 | core set: none missing
 - 2026-12-10 | OnMart On Feed phase 2 (me too, found status and best answer, task chips, for-my-vehicle tag) | principles: C1, C3, UX 24, UX 50, C14 | core set: none missing
+- 2026-12-10 | OnMart On Feed: band without vehicle row and record button, vehicle chip, 3 scope tabs (all, mine, following), found posts sink | principles: C2, UX 50, UX 24, UPD 155 | core set: none missing
