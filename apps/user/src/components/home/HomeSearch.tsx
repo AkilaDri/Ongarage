@@ -84,6 +84,8 @@ export const HomeSearch: React.FC<{
   const user = useUserLocation();
   const q = text.trim().toLowerCase();
 
+  // Only the services this kind of vehicle is worked on for.
+  const allowedCats = useMemo(() => categoriesForVehicle(activeVehicle.type), [activeVehicle.type]);
   const services = useMemo<ServiceHit[]>(() => {
     if (!q) {
       // Nothing typed: the popular categories lead, the rest keep their order (the sort is stable).
@@ -91,15 +93,15 @@ export const HomeSearch: React.FC<{
         const i = POPULAR_CATEGORY_ORDER.indexOf(id);
         return i === -1 ? Infinity : i;
       };
-      return SERVICE_CATEGORIES.map((c) => ({ key: c.id, category: c })).sort((a, b) => rank(a.category.id) - rank(b.category.id));
+      return SERVICE_CATEGORIES.filter((c) => allowedCats.includes(c.id)).map((c) => ({ key: c.id, category: c })).sort((a, b) => rank(a.category.id) - rank(b.category.id));
     }
     // Typed: the shared matcher finds categories, sub-services and part kinds, even with a spelling slip ("break pad").
     return searchServices(q).flatMap((h) => {
       const category = SERVICE_CATEGORIES.find((c) => c.id === h.categoryId);
-      if (!category) return [];
+      if (!category || !allowedCats.includes(category.id)) return [];
       return [{ key: `${h.categoryId}:${h.label}`, category, sub: h.kind === 'sub' ? h.sub : undefined, label: h.kind === 'part' ? h.label : undefined }];
     });
-  }, [q]);
+  }, [q, allowedCats]);
 
   const garages = useMemo(
     () =>
@@ -148,7 +150,7 @@ export const HomeSearch: React.FC<{
                   {g.name}
                 </Text>
                 <Text style={styles.rowSub} numberOfLines={2}>
-                  ★ {g.rating} · {g.distance} km · {g.specialization}
+                  {g.status === 'open' ? '● විවෘතයි · ' : ''}★ {g.rating} · {g.distance} km · {g.specialization}
                 </Text>
               </View>
               <Text style={styles.chev} accessibilityElementsHidden importantForAccessibility="no">›</Text>
@@ -198,23 +200,9 @@ export const HomeSearch: React.FC<{
                     {s.sub ?? s.label ?? catName(s.category)}
                   </Text>
                   <Text style={styles.rowSub} numberOfLines={2}>
-                    {s.sub ? catName(s.category) : `ළඟ ගරාජ ${nearbyOffering(s.category.id)} ක්\nමෙය කරයි`}
+                    {s.sub ? catName(s.category) : (nearbyOffering(s.category.id) ? `ළඟ ගරාජ ${nearbyOffering(s.category.id)}ක්` : 'ළඟ ගරාජ නැත')}
                   </Text>
                 </View>
-                {/* A category can go straight to bids: the posting opens with it chosen, and the typed text carried along. */}
-                {!s.sub && !!onPost && (
-                  <Pressable
-                    style={styles.bidChip}
-                    onPress={() => {
-                      close();
-                      onPost(s.category.id, text.trim());
-                    }}
-                    hitSlop={8}
-                    accessibilityLabel={`Get bids for ${catName(s.category)}`}
-                  >
-                    <Text style={styles.bidChipText}>ලංසු ලබාගන්න</Text>
-                  </Pressable>
-                )}
                 <Text style={styles.chev} accessibilityElementsHidden importantForAccessibility="no">›</Text>
               </Pressable>
             ))}
@@ -222,7 +210,12 @@ export const HomeSearch: React.FC<{
             {!!q && !!garages.length && <Text style={styles.section}>ගරාජ</Text>}
             {!!q && garages.map((g) => garageRow(g))}
 
-            {!services.length && !garages.length && <DidYouMean query={text.trim()} onPick={setText} />}
+            {!services.length && !garages.length && (
+              <>
+                <DidYouMean query={text.trim()} onPick={setText} />
+                <Text style={styles.empty}>සේවාවක නමක් (ටයර්, බ්‍රේක්) හෝ ගරාජයක නමක් උත්සාහ කරන්න.</Text>
+              </>
+            )}
           </ScrollView>
           </View>
           {/* Too many garages, or none that fits: every nearby garage can bid for the job instead. */}

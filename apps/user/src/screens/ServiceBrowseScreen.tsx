@@ -4,6 +4,8 @@ import { SearchBand } from '../components/home/SearchBand';
 import { View, Text, Pressable, StyleSheet, ScrollView, TextInput, Animated, Easing, Linking, Modal, PanResponder, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, FONTS, getThemeMode, searchServices, themedStyles, SwipeDownView } from '@ongarage/shared';
+import { EmptyPage } from '../components/EmptyPage';
+import { FlowButton } from '../components/FlowButton';
 import { DidYouMean } from '../components/home/DidYouMean';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GarageTile } from '../components/home/GarageTile';
@@ -363,12 +365,54 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
     listRef.current?.scrollTo({ y: 0, animated: true });
   };
 
+  const garageChips = (
+    [
+      ['all', `සියලු ගරාජ ${found.length}`, 'All garages', found.length],
+      ['offers', `දීමනා ඇති ${withOffers.length}`, 'Garages with offers', withOffers.length],
+      ['top', `Top Rated ${topRated.length}`, 'Top rated garages', topRated.length],
+    ] as const
+  ).filter(([id, , , n]) => id === listMode || (id !== 'all' && n > 0 && n < found.length) || (id === 'all' && (withOffers.length > 0 && withOffers.length < found.length || topRated.length > 0 && topRated.length < found.length))).map(([id, label, a11y]) => [id, label, a11y] as const);
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
         {/* The same top bar as the job form and the search screen: a solid blue band, a round back button on the left, and the search pill. It fades as the sheet rises. */}
         {/* Once faded out it must not take taps either: the open list's Minimize button lies under it. */}
         <Animated.View style={[styles.browseBand, { top: insets.top + 8, opacity: sheetHeight.interpolate({ inputRange: [collapsedHeight, collapsedHeight + 70], outputRange: [1, 0], extrapolate: 'clamp' }) }]} pointerEvents={sheet === 'expanded' ? 'none' : 'box-none'}>
           <SearchBand floating value={searchText} onChangeText={setSearchText} onClose={onClose} />
+        </Animated.View>
+
+        {/* The search centre sits on the map, under the sub-service chips (it left the sheet so the folded sheet stays short). It fades with the top band. */}
+        <Animated.View style={{ position: 'absolute', left: 12, top: insets.top + 128, zIndex: 6, opacity: sheetHeight.interpolate({ inputRange: [collapsedHeight, collapsedHeight + 70], outputRange: [1, 0], extrapolate: 'clamp' }) }} pointerEvents={sheet === 'expanded' ? 'none' : 'box-none'}>
+          <View style={styles.spotLine}>
+        <View style={styles.spotRow}>
+          <Pressable
+            style={[styles.spotChip, pickMode && styles.spotChipOn]}
+            onPress={() => {
+              originBeforePick.current = origin;
+              setPendingOrigin(null);
+              setPickMode((m) => !m);
+            }}
+            accessibilityLabel={pickMode ? 'Cancel choosing a place on the map' : origin ? 'Search centre: another place. Tap to choose on the map' : 'Search centre: my location. Tap to choose another place'}
+            accessibilityState={{ selected: pickMode }}
+          >
+            <Text style={[styles.spotChipText, pickMode && styles.spotChipTextOn]}>
+              {pickMode ? '🗺️ සිතියමේ ස්ථානයක් ඔබන්න' : origin ? '📍 වෙනත් ස්ථානයක්' : '📍 ඔබේ ස්ථානය'}
+            </Text>
+          </Pressable>
+          {(!!origin || pickMode) && (
+            <Pressable
+              style={styles.spotChip}
+              onPress={() => {
+                setOrigin(null);
+                setPickMode(false);
+              }}
+              accessibilityLabel="Back to my location"
+            >
+              <Text style={styles.spotChipText}>✕</Text>
+            </Pressable>
+          )}
+        </View>
+          </View>
         </Animated.View>
 
       <View style={styles.mapArea} pointerEvents="box-none" onLayout={(e) => {
@@ -550,7 +594,7 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
                 {/* The title names what the owner picked (Full Service, Oil Change ...); the category's own name is the fallback. */}
                 <Text style={styles.sheetTitle} numberOfLines={1}>{pickedSub ?? shortCategoryName(service.id) ?? service.name}</Text>
               </Pressable>
-              <Text style={styles.listCount}>{placeMode ? `මෙම සේවාව දෙන ස්ථාන ${placesList.length}` : `ගරාජ ${found.length} ක්\nමෙය කරයි`}</Text>
+              <Text style={styles.listCount}>{placeMode ? `මෙම සේවාව දෙන ස්ථාන ${placesList.length}` : (found.length ? `ගරාජ ${found.length}ක්` : 'ගරාජ නැත')}</Text>
             </View>
             <View style={styles.headerRight}>
               {/* Free quote: the same look as the Free Quotes banner on Home (the blue card with the white ＋), asking every nearby garage for bids on this service. */}
@@ -576,37 +620,6 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
             </View>
           </View>
 
-          {/* The location sits on its own line above the filters, so the title and the count keep their room. */}
-          <View style={styles.spotLine}>
-        <View style={styles.spotRow}>
-          <Pressable
-            style={[styles.spotChip, pickMode && styles.spotChipOn]}
-            onPress={() => {
-              originBeforePick.current = origin;
-              setPendingOrigin(null);
-              setPickMode((m) => !m);
-            }}
-            accessibilityLabel={pickMode ? 'Cancel choosing a place on the map' : origin ? 'Search centre: another place. Tap to choose on the map' : 'Search centre: my location. Tap to choose another place'}
-            accessibilityState={{ selected: pickMode }}
-          >
-            <Text style={[styles.spotChipText, pickMode && styles.spotChipTextOn]}>
-              {pickMode ? '🗺️ සිතියමේ ස්ථානයක් ඔබන්න' : origin ? '📍 වෙනත් ස්ථානයක්' : '📍 ඔබේ ස්ථානය'}
-            </Text>
-          </Pressable>
-          {(!!origin || pickMode) && (
-            <Pressable
-              style={styles.spotChip}
-              onPress={() => {
-                setOrigin(null);
-                setPickMode(false);
-              }}
-              accessibilityLabel="Back to my location"
-            >
-              <Text style={styles.spotChipText}>✕</Text>
-            </Pressable>
-          )}
-        </View>
-          </View>
           {/* Every garage, or only the ones that have an offer: above the sub-category filters. */}
           {placeMode ? (
             <>
@@ -654,15 +667,10 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
                 })()}
               </ScrollView>
             </>
-          ) : (
+          ) : garageChips.length > 1 ? (
+            // A filter with nothing behind it (0), or one that is the whole list, is not shown (the one in use always stays).
             <View style={styles.offerRow}>
-              {(
-                [
-                  ['all', `සියලු ගරාජ ${found.length}`, 'All garages'],
-                  ['offers', `දීමනා ඇති ${withOffers.length}`, 'Garages with offers'],
-                  ['top', `Top Rated ${topRated.length}`, 'Top rated garages'],
-                ] as const
-              ).map(([id, label, a11y]) => (
+              {garageChips.map(([id, label, a11y]) => (
                 <Pressable key={id} style={[styles.offerChip, listMode === id && styles.offerChipOn]} onPress={() => setListMode(id)} accessibilityLabel={a11y} accessibilityState={{ selected: listMode === id }}>
                   <Text style={[styles.offerChipText, listMode === id && styles.offerChipTextOn]} numberOfLines={1}>
                     {label}
@@ -670,7 +678,7 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
                 </Pressable>
               ))}
             </View>
-          )}
+          ) : null}
           {/* What the typed words were taken to mean, with a way back to the plain search. */}
           {!!matchedSub && !placeMode && (
             <View style={styles.tagRow}>
@@ -710,6 +718,12 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
               if (listY.current > 2 && sheetRef.current !== 'expanded' && Date.now() - lastSnap.current > 700) animateTo('expanded');
             }}
           >
+            {!placeMode && !shownGarages.length && !query && (
+              <View style={{ gap: 10, paddingTop: 8 }}>
+                <EmptyPage inline icon="🛠️" title="මෙම ප්‍රදේශයේ ගරාජ නැත" text="පරාසය වැඩි කරන්න, නැතහොත් ලංසු ඉල්ලන්න: ගරාජ ඔබට මිල යවයි." />
+                {!!onPostJob && canBid(service.id, activeSub) && <FlowButton label="ලංසු ඉල්ලන්න" onPress={() => onPostJob(service.id)} a11y="Ask all garages for bids" />}
+              </View>
+            )}
             {!placeMode && !shownGarages.length && !!query && <DidYouMean query={searchText.trim()} onPick={setSearchText} />}
             {placeMode
               ? shownPlaces.map((p) => <PlaceTile key={p.id} place={p} distance={p.distance} from={user.coords} picked={pickedId === p.id} onPress={() => setDetailPlace(p)} />)
