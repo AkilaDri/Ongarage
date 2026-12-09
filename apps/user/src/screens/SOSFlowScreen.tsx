@@ -939,15 +939,17 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       {step === 'consent' && (
         <>
           <View style={styles.card}>
-            <FactValue label="Call-out fee" value={money(BASE_FEE)} />
+            <FactValue label="Breakdown වර්ගය" value={breakdownInfo(breakdown ?? '').label} />
+            <FactValue label="පැමිණීමේ ගාස්තුව" value={money(BASE_FEE)} />
             <View style={styles.consentList}>
               <Text style={styles.consentLine}>{`✓  ඔබගේ ස්ථානයේ සිට ${INITIAL_RADIUS_KM} km ක් ඇතුළත ගරාජ වලට දැනුම් දෙයි.`}</Text>
               <Text style={styles.consentLine}>{`✓  කාර්මිකයා පිටත් වූ පසු පමණක් ${feeText()} ගාස්තුව අය කෙරේ.`}</Text>
               <Text style={styles.consentLine}>✓  කාර්මිකයෙක් පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.</Text>
+              <Text style={styles.consentLine}>{`!  සෙවුම් කලාපය වැඩි කළහොත් කිලෝමීටරයකට ${money(SURCHARGE_STEP)} බැගින් ගාස්තුව වැඩි වේ. වැඩි කිරීමට පෙර ඔබෙන් අසයි.`}</Text>
             </View>
           </View>
           <View style={styles.consentActions}>
-            <ActionButton label={`SOS යවන්න · ${feeText()} දක්වා`} variant="sos" onPress={startSearch} />
+            <ActionButton label={`SOS යවන්න · ${feeText()} සිට`} variant="sos" onPress={startSearch} />
             <Pressable style={styles.consentCancel} onPress={() => setStep('confirm')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel">
               <Text style={styles.consentCancelText}>අවලංගු</Text>
             </Pressable>
@@ -1023,7 +1025,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </View>
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{responders.length}</Text>
-          <Text style={styles.statLabel}>ළඟ ඇති</Text>
+          <Text style={styles.statLabel}>පිළිතුරු</Text>
         </View>
       </View>
 
@@ -1076,7 +1078,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               {c.name}
             </Text>
             <Text style={styles.cardSub}>
-              {c.kind === 'garage' ? 'ගරාජය' : 'කාර්මිකයා'} · 📍 {c.distanceKm} km · ⏱️ ~{c.eta} min
+              {c.kind === 'garage' ? 'ගරාජය' : 'කාර්මිකයා'}{baseStep === 'tracking' || baseStep === 'arrived' || baseStep === 'repairing' ? '' : ` · 📍 ${c.distanceKm} km · ⏱️ ~${c.eta} min`}
             </Text>
           </View>
           <View style={styles.ratingPill}>
@@ -1561,8 +1563,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       case 'confirm':
         return (
           <ActionButton
-            label={breakdown ? 'SOS ඉල්ලීම දැන් යවන්න' : 'වර්ගයක් තෝරන්න'}
-            icon="🚨"
+            label={breakdown ? 'ඊළඟ ›' : 'වර්ගයක් තෝරන්න'}
             variant="sos"
             disabled={!breakdown}
             onPress={() => setStep('consent')}
@@ -1853,14 +1854,14 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           tone="primary"
           title="සෙවුම් කලාපය පුළුල් කරමින්"
           rows={[
-            { label: 'Search radius', value: `${radius} km → ${radius + RADIUS_STEP_KM} km` },
-            { label: 'Call-out fee', value: `${money(calloutFeeFor(radius))} → ${money(calloutFeeFor(radius + RADIUS_STEP_KM))}` },
+            { label: 'සෙවුම් කලාපය', value: `${radius} km → ${radius + RADIUS_STEP_KM} km` },
+            { label: 'පැමිණීමේ ගාස්තුව', value: `${money(calloutFeeFor(radius))} → ${money(calloutFeeFor(radius + RADIUS_STEP_KM))}` },
           ]}
           body={`\nමෙම කලාපයේ ගරාජයක් හෝ කාර්මිකයෙක් නැත. ඒ නිසා සෙවුම් කලාපය වැඩි කරන්න ද ?`}
         >
           <ActionButton label="නැහැ, නැවත සොයන්න" variant="ghost" compact onPress={() => setExpansionPrompt(false)} />
           <ActionButton
-            label="ඔව්, වැඩි කරන්න"
+            label={`ඔව්, ${money(calloutFeeFor(radius + RADIUS_STEP_KM))} ට එකඟයි`}
             variant="primary"
             compact
             onPress={() => {
