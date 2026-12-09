@@ -14,21 +14,14 @@ export const MartActions: React.FC<{ onAsk: () => void; onWall: () => void }> = 
         <Text style={hs.btnSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>ළඟම වෙළඳසැල් වලින් විමසන්න</Text>
       </View>
     </Pressable>
-    {/* The wall is a light yellow, the part request a light blue; red stays for SOS only. */}
-    <Pressable style={({ pressed }) => [hs.jobBtn, s.wallBtn, pressed && hs.pressed]} onPress={onWall} accessibilityLabel="Open wall shortcut">
-      <View style={[hs.jobCircle, s.wallCircle]}>
-        <Text style={s.wallIcon}>📣</Text>
-      </View>
-      <View style={hs.rowText}>
-        <Text style={hs.btnTitle} numberOfLines={1}><Text style={hs.sinhala}>දුර්ලභ </Text>Part <Text style={hs.sinhala}>එකක්ද?</Text></Text>
-        <Text style={hs.btnSub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>ලංකාව පුරා විමසන්න</Text>
-      </View>
+    {/* The rare-part wall is a small link under the card, not a second card. */}
+    <Pressable style={({ pressed }) => [s.wallLink, pressed && hs.pressed]} onPress={onWall} accessibilityLabel="Open wall shortcut">
+      <Text style={s.wallText}><Text style={hs.sinhala}>දුර්ලභ </Text>Part <Text style={hs.sinhala}>එකක්ද? ලංකාව පුරා ›</Text></Text>
     </Pressable>
   </View>
 );
 
 const s = StyleSheet.create({
-  wallBtn: { borderColor: '#fef3c7', backgroundColor: '#fffbeb' },
-  wallCircle: { backgroundColor: '#fef3c7', borderColor: '#fde68a' },
-  wallIcon: { fontSize: 24 },
+  wallLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  wallText: { fontSize: 13, color: '#2563eb', textAlign: 'center' },
 });
