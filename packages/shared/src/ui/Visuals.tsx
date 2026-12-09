@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useRef } from 'react';
-import { Animated, Easing, StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Animated, Easing, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Pattern, Rect, Stop } from 'react-native-svg';
 
 /** A colour stop; opacity (0–1) lets a gradient fade to transparent, e.g. a shade over a photo. */
@@ -12,17 +12,32 @@ export const Gradient: React.FC<{ stops: GradientStop[]; vertical?: boolean }> =
   vertical,
 }) => {
   const id = `g${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  // The size is measured and given to the drawing in pixels: with "100%" an Android phone drew only the first part of a button that grew or slid in
+  // after the drawing was made (a red strip on a white button). Until it is measured the first colour fills in, so nothing flashes white.
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const solid = stops.every((s) => (s.opacity ?? 1) === 1) ? stops[0]?.color : undefined;
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2={vertical ? '0' : '1'} y2="1">
-          {stops.map((s) => (
-            <Stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity ?? 1} />
-          ))}
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <View
+      style={[StyleSheet.absoluteFill, size.w === 0 && solid ? { backgroundColor: solid } : null]}
+      pointerEvents="none"
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        setSize((was) => (was.w === width && was.h === height ? was : { w: width, h: height }));
+      }}
+    >
+      {size.w > 0 && size.h > 0 && (
+        <Svg width={size.w} height={size.h} preserveAspectRatio="none" pointerEvents="none">
+          <Defs>
+            <LinearGradient id={id} x1="0" y1="0" x2={vertical ? '0' : '1'} y2="1">
+              {stops.map((s) => (
+                <Stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity ?? 1} />
+              ))}
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.w} height={size.h} fill={`url(#${id})`} />
+        </Svg>
+      )}
+    </View>
   );
 };
 

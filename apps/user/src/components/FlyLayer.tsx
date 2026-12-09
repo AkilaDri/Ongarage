@@ -9,8 +9,8 @@ const LOOK: Record<FlyKind, { glyph: string; color: string; tab: number; top?: n
   bidReady: { glyph: '🤝', color: '#16a34a', tab: 1 },
   booked: { glyph: '📅', color: '#1e3a8a', tab: 3 },
   done: { glyph: '✓', color: '#16a34a', tab: 3 },
-  partAsked: { glyph: '📨', color: '#3b2d8f', tab: 1, top: 0.375 },
-  partPosted: { glyph: '📨', color: '#3b2d8f', tab: 3, top: 0.625 },
+  partAsked: { glyph: '📨', color: '#1e3a8a', tab: 1, top: 0.375 },
+  partPosted: { glyph: '📨', color: '#1e3a8a', tab: 3, top: 0.625 },
 };
 
 /**

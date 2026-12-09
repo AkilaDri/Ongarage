@@ -631,3 +631,5 @@ Entry format:
 - 2026-12-09 | Home header vehicles | headlight glow removed; every type drawn at a width from measured photo area (60%) and outline height (40%) so all weigh the same | UPD 067, 194, Typography 53 | none
 - 2026-12-09 | Vehicle arc chooser (Bids / Activity chip) | arc re-centred on the bottom-right corner for the thumb, details moved to the lower left | UPD 069 Fitts, 113, 127 | none
 - 2026-12-09 | Vehicle arc chooser | dial ticks turn with the wheel, drag anywhere (even on a vehicle) turns it, lab values step 24 / radius 0.62 / damping ratio 0.8 | UPD 064, 065, 069 | none
+- 2026-12-09 | OnMart band + accents | logo yellow deepened to gold #8c6a05 (white text 4.9:1, nearer the navy's lightness), violet accents replaced by the app navy | UPD 030, 107, 035, UX 18 | none
+- 2026-12-09 | OnMart band | applied deep teal #0f6b66 (white 6.3:1), logo yellow kept as the small accent (underline, badges), controls stay navy | UPD 029, 030, 035, 067 | none

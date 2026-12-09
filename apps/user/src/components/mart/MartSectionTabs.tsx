@@ -21,16 +21,16 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
         return (
           <Pressable key={id} style={styles.tab} onPress={() => onSection(id)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.accessibilityLabel}>
             <View style={styles.word}>
-              <Text style={[styles.label, on && styles.labelOn, onYellowBand() && { color: bandInk(on ? 1 : 0.62) }]} numberOfLines={1}>
+              <Text style={[styles.label, on && styles.labelOn, onYellowBand() && { color: bandInk(on ? 1 : 0.8) }]} numberOfLines={1}>
                 {t.label}
               </Text>
               {count > 0 && (
-                <View style={[styles.badge, onYellowBand() && { backgroundColor: '#1e3a8a' }]}>
-                  <Text style={[styles.badgeText, onYellowBand() && { color: '#ffffff' }]}>{count}</Text>
+                <View style={[styles.badge, onYellowBand() && { backgroundColor: '#facc15' }]}>
+                  <Text style={[styles.badgeText, onYellowBand() && { color: '#1e293b' }]}>{count}</Text>
                 </View>
               )}
             </View>
-            {on && <View style={[styles.line, onYellowBand() && { backgroundColor: '#1e3a8a' }]} />}
+            {on && <View style={[styles.line, onYellowBand() && { backgroundColor: '#facc15' }]} />}
           </Pressable>
         );
       })}
