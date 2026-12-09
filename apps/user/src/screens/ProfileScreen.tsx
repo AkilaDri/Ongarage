@@ -494,7 +494,7 @@ const styles = themedStyles(() =>
     moreChevron: { fontSize: 18, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevronOpen: { transform: [{ rotate: '180deg' }] },
     sideArrow: { position: 'absolute', top: '42%', zIndex: 5, paddingHorizontal: 4 },
-    countCorner: { position: 'absolute', right: 10, bottom: 2, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 8 },
+    countCorner: { position: 'absolute', right: 10, bottom: 8, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 8 },
     moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, width: 190 },
     moreArrow: { fontSize: 22, lineHeight: 24, opacity: 0.55, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreArrowOff: { opacity: 0.2 },

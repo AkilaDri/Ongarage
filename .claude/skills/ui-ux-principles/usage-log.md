@@ -636,3 +636,4 @@ Entry format:
 - 2026-12-09 | Account vehicle card | pager (‹ n / N › swipe) moved under the vehicle, as on Home; name and plate centred on the picture | UPD 035, 152 | none
 2026-12-09 | Owner garage profile (header, overview, footer) | C2 less is more (UX 11, UPD 148), C5 consistency, C1 affordance, C6 primary action | none missing
 2026-12-09 | Owner garage profile tabs + ShopSheet headings, empty states | C2 less is more, C14 five states, C5 consistency | none missing
+2026-12-09 | Owner Home: vehicle service card to switch pop-up | C8 interrupt only when needed (UX 33, UPD 087), C6 primary action, C2 less is more | none missing

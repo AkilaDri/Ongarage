@@ -61,10 +61,10 @@ Each fact has one home. Other screens link to it.
 
 | Fact | Home (owns it) | Also linked from |
 |---|---|---|
-| Next service (due by km or date) | Vehicle card on Home | Account → vehicle section |
-| Spend this year (one total) | Vehicle card on Home | Activity (full split) |
-| Spend split (garage jobs, SOS, parts) | Activity, filtered to the active vehicle | Vehicle card ("විස්තර") |
-| Service records | Account → vehicle → service records | Vehicle card (last service) |
+| Next service (due by km or date) | Pop-up when the vehicle is switched (Home) | Account → vehicle section |
+| Spend this year (one total) | Pop-up when the vehicle is switched (Home) | Activity (full split) |
+| Spend split (garage jobs, SOS, parts) | Activity, filtered to the active vehicle | Pop-up ("විස්තර") |
+| Service records | Account → vehicle → service records | Pop-up (last service) |
 | Garage search for a job | Home search | Bids (from a posted quote) |
 | Posted quotes and bids | Bids | Home (when a quote is open) |
 | Parts search | OnMart | Activity (job parts) |
@@ -80,7 +80,7 @@ Each block is justified by a principle from the `ui-ux-principles` skill.
 ### 6.1 Order, top to bottom
 
 1. **Header band.** Greeting (smaller), location, the **vehicle chip**, then **SOS** and **ONCHAT** at the right.
-2. **Vehicle card.** The first content block. Three facts only:
+2. **Next-service pop-up (2026-12-09; replaces the vehicle card on Home).** No card under the header any more. Switching vehicle on Home opens one pop-up when that vehicle's service is overdue, due or close, with "පසුව සිහිකරන්න" (quiet for 24 h, that vehicle) and "වෙන් කරන්න" (the booking). Nothing opens for a vehicle that is fine. The three facts below were the card's content; the pop-up keeps the next service and the last service, and the year's spend is in Activity:
    - **Next service:** "Full service in 1,200 km · by 15 Dec", with a status colour and a word (ok / due soon / due).
    - **Spent this year:** one total in tabular figures, with "විස්තර ›" to Activity.
    - **Last service:** one line, with "සේවා වාර්තා ›" to Account.
