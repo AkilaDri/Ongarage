@@ -23,6 +23,7 @@ import { nextServiceOf, ServiceRecordsSheet, useServiceRecords } from '../compon
 import { VEHICLE_DETAIL_FIELDS, VehicleDetailsSheet, vehicleDetailsDone } from '../components/VehicleDetailsSheet';
 import { AppSettingsSheet } from '../components/AppSettingsSheet';
 import { Sheet } from '../components/Sheet';
+import { FlowButton } from '../components/FlowButton';
 import { GarageListSheet } from '../components/home/GarageListSheet';
 import { GarageReviewsSheet } from '../components/GarageReviewsSheet';
 import { useSavedGarages } from '../context/SavedGaragesContext';
@@ -140,14 +141,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const { workshops } = useWorkshops();
   const serviceBooking = serviceBookingFor(vehicle.id, bookings, workshops);
   const owedTo = standing.owed > 0 ? [...new Set(Object.values(workshops).filter((w) => !!w.progress.payment && w.progress.payment.balance > 0 && w.progress.payment.confirm !== 'disputed').map((w) => w.garageName))] : [];
-  const ratedCount = Object.values(workshops).filter((w) => !!w.progress.customerRating).length;
   const pay = PAY_LEVEL_TEXT[record.level];
   // Progress of the chosen vehicle's details (the personal details have none).
   const done = vehicleDetailsDone(vehicle);
   const total = VEHICLE_DETAIL_FIELDS.length;
 
-  const row = (icon: string, label: string, onPress: () => void, accessibility: string, end?: React.ReactNode, sub?: string) => (
-    <Pressable key={label} style={({ pressed }) => [styles.menuRow, styles.menuRowLine, pressed && styles.pressed]} onPress={onPress} accessibilityLabel={accessibility}>
+  const row = (icon: string, label: string, onPress: (() => void) | undefined, accessibility: string | undefined, end?: React.ReactNode, sub?: string) => (
+    <Pressable key={label} style={({ pressed }) => [styles.menuRow, styles.menuRowLine, !!onPress && pressed && styles.pressed]} disabled={!onPress} onPress={onPress} accessibilityLabel={accessibility}>
       <View style={styles.menuIconTile}>
         <Text style={styles.menuIcon}>{icon}</Text>
       </View>
@@ -163,7 +163,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const arrows = (
     <>
       <View style={styles.countCorner}>
-        {!swiped && <Text style={styles.moreHint}>swipe</Text>}
+        {!swiped && <Text style={styles.moreHint}>ස්වයිප් කරන්න</Text>}
         <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
           <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
         </Pressable>
@@ -232,9 +232,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         <View style={styles.gCard}>
           <View style={styles.gHead}>
             <Text style={styles.gHeadingInline}>මගේ වාහන</Text>
-            <Pressable style={styles.addVehicleChip} onPress={() => setClaiming(true)} accessibilityLabel="Add a vehicle with a handover code">
-              <Text style={styles.addVehicleText}>🔑 කේතයකින්</Text>
-            </Pressable>
             <Pressable style={styles.addVehicleChip} onPress={() => setAdding(true)} accessibilityLabel="Add vehicle">
               <Text style={styles.addVehiclePlus}>＋</Text>
               <Text style={styles.addVehicleText}>වාහනයක්</Text>
@@ -328,7 +325,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>
             <View style={styles.flex1}>
               <Text style={styles.rowTitle}>ගෙවීම් වාර්තාව</Text>
-              <Text style={styles.recordsSub}>{[record.level === 'poor' || record.level === 'fair' ? 'ඉතිරි ගෙවීම බලන්න' : pay.label, ratedCount ? `ගරාජ ${ratedCount}ක් ඔබ ගැන ලියා\u00a0ඇත` : ''].filter(Boolean).join(' · ')}</Text>
+              <Text style={styles.recordsSub}>{record.level === 'poor' ? 'ගෙවීමක් ප්‍රමාදයි' : pay.label}</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>
@@ -337,13 +334,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         </View>
 
         <View style={styles.gCard}>
-          <Text style={styles.groupTitle}>App</Text>
-          {row(isDark ? '🌙' : '☀️', isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />)}
+          <Text style={styles.groupTitle}>යෙදුම</Text>
+          {row(isDark ? '🌙' : '☀️', 'තේමාව', toggle, 'Toggle theme', <ThemeToggle isDark={isDark} onToggle={toggle} />, isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය')}
           {row(
             '🌐',
             'භාෂාව / Language',
-            () => setLang(lang === 'si' ? 'en' : 'si'),
-            'Change language',
+            undefined,
+            undefined,
             <View style={styles.langSwitch}>
               {(['si', 'en'] as const).map((l) => (
                 <Pressable key={l} style={[styles.langChip, lang === l && styles.langChipOn]} onPress={() => setLang(l)} accessibilityLabel={l === 'si' ? 'Sinhala' : 'English'}>
@@ -358,7 +355,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           {row('ℹ️', 'OnGarage ගැන', () => setSheet('about'), 'Open about')}
         </View>
 
-        <Text style={styles.version}>OnGarage · v1.0.0</Text>
         </View>
       </ScrollView>
 
@@ -376,12 +372,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           ]}
         />
       </Sheet>
-      <Sheet visible={!!contact} title="හදිසි සම්බන්ධතාව" subtitle="SOS හිදී අමතන්න සහ තැන යවන්න" onClose={() => setContact(null)} footer={<ActionButton label="සුරකින්න" variant="primary" onPress={saveContact} />}>
+      <Sheet visible={!!contact} title="හදිසි සම්බන්ධතාව" subtitle="ඔබ බිඳවැටුණොත් අමතන්න කෙනෙක්" onClose={() => setContact(null)} footer={<FlowButton label="සුරකින්න" a11y="Save emergency contact" onPress={saveContact} />}>
         {contact && (
           <View style={styles.form}>
-            <TextInput style={styles.input} value={contact.emergencyName} onChangeText={(emergencyName) => setContact({ ...contact, emergencyName })} placeholder="නම" placeholderTextColor={Colors.textMuted} accessibilityLabel="Field emergencyName" />
+            <View style={styles.ruleBox}>
+              <Text style={styles.ruleText}>SOS එකකදී මෙම අංකය අමතන්න හෝ ඔබේ ස්ථානය යවන්න පුළුවන්. ඔබ බොත්තම ඔබන විට පමණක් යයි.</Text>
+            </View>
+            <Text style={styles.fieldLabel}>නම</Text>
+            <TextInput style={styles.input} value={contact.emergencyName} onChangeText={(emergencyName) => setContact({ ...contact, emergencyName })} placeholder="උදා: නිමල් පෙරේරා" placeholderTextColor={Colors.textMuted} accessibilityLabel="Field emergencyName" />
+            <Text style={styles.fieldLabel}>දුරකථන අංකය</Text>
             <TextInput style={styles.input} value={contact.emergencyPhone} onChangeText={(emergencyPhone) => setContact({ ...contact, emergencyPhone })} placeholder="0771234567" placeholderTextColor={Colors.textMuted} keyboardType="phone-pad" accessibilityLabel="Field emergencyPhone" />
             {!!contactError && <Text style={styles.formError}>{contactError}</Text>}
+            {!!profile.emergencyPhone && (
+              <Pressable style={styles.removeLink} onPress={() => { update({ emergencyName: '', emergencyPhone: '' }); setContact(null); }} accessibilityLabel="Remove emergency contact">
+                <Text style={styles.removeLinkText}>සම්බන්ධතාව ඉවත් කරන්න</Text>
+              </Pressable>
+            )}
           </View>
         )}
       </Sheet>
@@ -433,6 +439,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
       <AddVehicleSheet
         visible={adding}
         onClose={() => setAdding(false)}
+        onClaim={() => setClaiming(true)}
         onAdded={(v) => {
           onVehicleChange(v.id);
           setAtEnd(false);
@@ -457,12 +464,12 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     // Google-account look: grey page, white 12px cards with an outline, a blue heading in each, rows split by hairlines.
-    gCard: { backgroundColor: Colors.bgCard, borderRadius: 20, borderWidth: 1, borderColor: outline(), ...elevation1(), overflow: 'hidden' },
+    gCard: { backgroundColor: Colors.bgCard, borderRadius: 22, borderWidth: 1, borderColor: outline(), ...elevation1(), overflow: 'hidden' },
     gHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12 },
     addVehicleChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 44, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
     addVehiclePlus: { fontSize: 14, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     addVehicleText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    gHeadingInline: { fontSize: 14, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    gHeadingInline: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     progressTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 14 },
     progressTrack: { height: 8, borderRadius: 4, marginHorizontal: 16, marginTop: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8eaed', overflow: 'hidden' },
     progressSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, paddingHorizontal: 16, paddingTop: 8 },
@@ -509,7 +516,10 @@ const styles = themedStyles(() =>
     bandTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
     whoChevron: { fontSize: 22, lineHeight: 24, color: '#facc15' },
     memberRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 },
-    groupTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, paddingHorizontal: 16, paddingTop: 12 },
+    groupTitle: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+    fieldLabel: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 4 },
+    ruleBox: { padding: 14, borderRadius: 18, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#eff6ff' },
+    ruleText: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     form: { gap: 10 },
     input: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
     formError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.errorText },

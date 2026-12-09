@@ -57,9 +57,11 @@ interface AddVehicleSheetProps {
   visible: boolean;
   onClose: () => void;
   onAdded: (vehicle: Vehicle) => void;
+  /** Opens the "add with a handover code" sheet (the seller's code), so the Account card needs only one add button. */
+  onClaim?: () => void;
 }
 
-export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClose, onAdded }) => {
+export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClose, onAdded, onClaim }) => {
   const { vehicles, addVehicle, setActiveVehicleId } = useVehicles();
   const [mounted, setMounted] = useState(visible);
   const [name, setName] = useState('');
@@ -215,6 +217,11 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
                   <TextInput style={styles.input} placeholderTextColor={Colors.textMuted} value={f.value} onChangeText={f.set} maxLength={32} accessibilityLabel={f.label} />
                 </View>
               ))}
+            {!!onClaim && (
+              <Pressable style={styles.moreRow} onPress={() => { onClose(); onClaim(); }} accessibilityRole="button" accessibilityLabel="Add a vehicle with a handover code">
+                <Text style={styles.moreRowText}>කේතයක් තිබේද? කේතයෙන් එක් කරන්න ›</Text>
+              </Pressable>
+            )}
           </ScrollView>
 
           <View style={styles.footer}>

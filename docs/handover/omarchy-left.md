@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-09 (Account tab): omarchy-left changed `screens/ProfileScreen.tsx` and `components/AddVehicleSheet.tsx` (payment row wording, language row only changes by its chips, emergency-contact sheet with labels and a rule line, one add-vehicle chip with the code route inside the add sheet, headings 16 px). Not yet reviewed: `PayReliabilityCard`, `AppSettingsSheet`, `EditProfileScreen`, `ServiceRecordsSheet`, saved-garages sheet.
+
 2026-12-09 (latest): owner decided EV charging and fuel stations are not in the app for now. omarchy-left removed categories '13' and '16' from the car list in `packages/shared/src/constants/vehicles.ts` (the screens, `PlaceSheet`, `EvBookingSheet` and contexts stay in the code, unused by the menus). `ServiceBrowseScreen.tsx` (main's) was not touched; its place-mode code is now unreachable until they come back.
 
 2026-12-09 (late): omarchy-left works on the warranty claim and the "something came back" flow (`components/workshop/WarrantySheet.tsx`, `ReceiptSheet.tsx`, `GuaranteeSheet.tsx`, `WorkshopTracker.tsx`, `ChatJobCards.tsx`). Released to omarchy-main: SOS flow and search / category browse, see [tasks/main-02-sos-search-browse.md](tasks/main-02-sos-search-browse.md).
