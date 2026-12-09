@@ -14,7 +14,7 @@ export const useSwipeDownClose = (onClose: () => void) => {
 
   const pan = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.5 && scrollY.current <= 0,
+      onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 6 && g.dy > Math.abs(g.dx) * 1.2 && scrollY.current <= 0,
       onPanResponderMove: (_, g) => dragY.setValue(Math.max(0, g.dy)),
       onPanResponderTerminationRequest: () => false,
       onPanResponderRelease: (_, g) => {

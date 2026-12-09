@@ -18,12 +18,40 @@ import { Colors, themedStyles } from '@ongarage/shared';
 import { FONTS } from '@ongarage/shared';
 import { ActionButton, glassStyle } from '@ongarage/shared';
 import { VehicleTypeWheel } from './VehicleTypeWheel';
+import { PopText } from './PopText';
 import { useVehicles } from '../context/VehiclesContext';
-import { normalisePlate, VEHICLE_TYPES, VehicleIcon3D } from '@ongarage/shared';
+import { normalisePlate } from '@ongarage/shared';
 import type { Vehicle } from '@ongarage/shared';
 
 // Sri Lankan plates: optional province letters, 2–3 letters (or digits), dash, 4 digits.
 const PLATE_PATTERN = /^([A-Z]{2}-)?([A-Z]{2,3}|\d{2,3})-\d{4}$/;
+
+/**
+ * Keeps what is typed in the shapes a Sri Lankan plate can take: [province letters (2)] then 2-3 letters or 2-3 digits, a dash, and 4 digits
+ * (CAB-1234, KV-4412, 250-1234, WP-CAB-1234). Letters and digits cannot be mixed in one part, extra characters are dropped, and the dash
+ * goes in by itself where the letters turn into digits.
+ */
+export const formatPlate = (raw: string): string => {
+  const up = raw.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  const groups = up.split('-').flatMap((part) => part.match(/[A-Z]+|\d+/g) ?? []);
+  const isLetters = (g?: string) => !!g && /^[A-Z]/.test(g);
+  const out: string[] = [];
+  let i = 0;
+  if (isLetters(groups[0]) && isLetters(groups[1])) {
+    out.push(groups[0].slice(0, 2));
+    i = 1;
+  }
+  if (groups[i]) {
+    out.push(groups[i].slice(0, 3));
+    i += 1;
+  }
+  const rest = groups[i];
+  if (rest && !isLetters(rest)) out.push(rest.slice(0, 4));
+  let text = out.join('-');
+  // A dash typed by hand after a finished part stays, so the next part can start.
+  if (raw.endsWith('-') && out.length && out.length < 3 && !(out.length >= 2 && /^\d/.test(out[out.length - 1]))) text += '-';
+  return text;
+};
 
 interface AddVehicleSheetProps {
   visible: boolean;
@@ -47,8 +75,9 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
   const [touched, setTouched] = useState(false);
   const [saved, setSaved] = useState<Vehicle | null>(null);
   const slide = useRef(new Animated.Value(0)).current;
-  const iconPop = useRef(new Animated.Value(1)).current;
   const success = useRef(new Animated.Value(0)).current;
+  // The name card settles in (a soft spring) once something is typed, and relaxes if it is cleared.
+  const attach = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
@@ -76,12 +105,12 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
   }, [visible]);
 
   const swipe = useSwipeDownClose(onClose);
-
-  const pickType = (id: string) => {
-    setType(id);
-    iconPop.setValue(0.6);
-    Animated.spring(iconPop, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
-  };
+  const typed = !!name.trim() || !!plate.trim();
+  // While the type is being changed the details step aside; they return once another one is chosen.
+  const [turning, setTurning] = useState(false);
+  useEffect(() => {
+    Animated.spring(attach, { toValue: typed && !turning ? 1 : 0, stiffness: 60, damping: 12, mass: 1, useNativeDriver: true }).start();
+  }, [typed, turning, attach]);
 
   const cleanPlate = normalisePlate(plate);
   const duplicate = vehicles.some((v) => v.plate === cleanPlate);
@@ -96,7 +125,6 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
           ? 'මෙම අංකය සහිත වාහනයක් දැනටමත් ඇත'
           : null;
   const valid = !!name.trim() && PLATE_PATTERN.test(cleanPlate) && !duplicate;
-  const typeInfo = VEHICLE_TYPES.find((t) => t.id === type) ?? VEHICLE_TYPES[0];
 
   const save = () => {
     setTouched(true);
@@ -128,23 +156,25 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
             <Text style={styles.title}>නව වාහනයක් එක් කරන්න</Text>
           </View>
 
+          {/* Stays in place while the details below scroll past it. */}
+          <View style={styles.sticky}>
+            <VehicleTypeWheel
+              value={type}
+              onChange={setType}
+              compact
+              flat={typed}
+              showSide={typed && !turning}
+              onTurn={setTurning}
+              side={
+                <Animated.View style={[styles.sideBlock, { opacity: attach.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }), transform: [{ translateY: attach.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: attach.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
+                  <PopText text={name.trim()} placeholder="වාහනයේ නම" style={styles.previewName} />
+                  <LkPlate plate={cleanPlate || 'XXX-0000'} small />
+                </Animated.View>
+              }
+            />
+          </View>
+
           <ScrollView onScroll={swipe.onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
-            <View style={styles.preview}>
-              <Animated.View style={[styles.previewIcon, { transform: [{ scale: iconPop }] }]}>
-                <VehicleIcon3D type={typeInfo.id} size={96} />
-              </Animated.View>
-              <View style={styles.flex1}>
-                <Text style={styles.previewName} numberOfLines={1}>
-                  {name.trim() || 'වාහනයේ නම'}
-                </Text>
-                <Text style={styles.sub}>{typeInfo.label}</Text>
-                <LkPlate plate={cleanPlate || 'XXX-0000'} small />
-              </View>
-            </View>
-
-            <Text style={styles.label}>වාහන වර්ගය</Text>
-            <VehicleTypeWheel value={type} onChange={pickType} />
-
             <Text style={styles.label}>වාහනයේ නම / මාදිලිය</Text>
             <TextInput
               style={[styles.input, nameError && styles.inputError]}
@@ -164,10 +194,10 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
               autoCapitalize="characters"
               autoCorrect={false}
               value={plate}
-              onChangeText={setPlate}
+              onChangeText={(t) => setPlate(formatPlate(t))}
               maxLength={14}
             />
-            {plateError && <Text style={styles.error}>{plateError}</Text>}
+            {plateError ? <Text style={styles.error}>{plateError}</Text> : <Text style={styles.hint}>CAB-1234 · KV-4412 · 250-1234 · WP-CAB-1234</Text>}
 
             <Text style={styles.label}>වාහනයේ විස්තරයන්</Text>
             <TextInput style={styles.input} placeholder="ලියාපදිංචි අංකය" placeholderTextColor={Colors.textMuted} value={registrationNo} onChangeText={setRegistrationNo} maxLength={32} />
@@ -221,6 +251,13 @@ const styles = themedStyles(() =>
     },
     closeText: { fontSize: 12, color: Colors.textMain },
     body: { paddingHorizontal: 6, paddingVertical: 18, gap: 10 },
+    sticky: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.subtleBorder },
+    nameCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: '#facc15' },
+    sideBlock: { gap: 6, alignItems: 'flex-start' },
+    live: { alignItems: 'center', gap: 6, marginTop: 10 },
+    hint: { fontSize: 12, color: Colors.textMuted, fontFamily: FONTS.bodyRegular, marginTop: -4, paddingHorizontal: 6 },
+    livePlate: { alignSelf: 'center' },
+    liveEmpty: { opacity: 0.45 },
     preview: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), marginBottom: 4 },
     previewIcon: { alignItems: 'center', justifyContent: 'center' },
     previewEmoji: { fontSize: 38 },

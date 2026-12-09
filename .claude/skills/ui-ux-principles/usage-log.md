@@ -617,3 +617,13 @@ Entry format:
 - 2026-12-09 Business kind (parts shop / garage / garage + parts): tag on every shop card and profile, meaning line and link to the other storefront, own-stock disclosure — C5 consistency, C10 conflict of interest, UPD 094, UPD 152, UX 05
 - 2026-12-09 Garage app profile: 'sell parts in OnMart' switch with the business tag; own shop hidden from own OnMart search — C1 affordance, C3, C4 helper line, C5
 - 2026-12-09 Parts app profile: business tag and meaning line, link between the garage app and the shop app — C5, UPD 094, UX 22
+- 2026-12-09 Home header: vehicle drop-down replaced by swipe 'drive-through' (dots / count, arrows, swipe hint until first swipe) — C1 affordance (hint, arrows, dots), UPD 094, UX 13 feedback, UPD 064
+- 2026-12-09 Home vehicle stage: size compensated by type (equal footprint), ground line and shadow, tidier controls — UPD 067 figure-ground, UPD 092, Typography 52
+- 2026-12-09 Account vehicle card: swipe to change (drives in from the swipe side), ‹ n / N › controls, count opens the list — C1, C3, UPD 135 (less effort), C5 same as Home
+- 2026-12-09 | Account vehicle card | dropped the ⌄ (swipe replaces it), black silhouette 'add a vehicle' slot at the list end | UPD 155, UX 50, C1, C3 | none
+- 2026-12-09 | Add-vehicle type wheel | true circular arc (x, y, tilt, scale, fade follow R=340), easier horizontal grab on phones | UPD 113, 065 | none
+- 2026-12-09 | Add-vehicle type wheel | gentler arc (R=900), focused 1.25x vs ~0.4x, per-type visual-weight scaling | UPD 067, 194, 113 | none
+- 2026-12-09 | Add-vehicle sheet | preview card removed (the type wheel's centre vehicle is the preview), no pop animation on pick | UX 11, 45, UPD 148, 067 | none
+- 2026-12-09 | Add-vehicle sheet | sticky compact wheel + name card that settles in (spring 60/12, yellow edge), swipe hint in the step dots | UPD 064, 135, 067, C4 | none
+- 2026-12-09 | Add-vehicle sheet | letters pop in as typed (Latin only, Sinhala whole), details fade while the type wheel turns, right-hand neighbours give way | UPD 064, 065, Typography 96 | none
+- 2026-12-09 | Add-vehicle sheet | plate field only accepts Sri Lankan shapes (auto dash, letters/digits not mixed, 4 digits), formats shown as a hint | UX 90, 91, 35, UPD 074 | none

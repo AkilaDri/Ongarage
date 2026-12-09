@@ -4,13 +4,12 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { VEHICLE_PHOTOS } from '@ongarage/shared';
 
 /*
- * A newly chosen vehicle arriving in its own card: it drives in from the right, brakes (nose dip, dust, a blink of the headlight), stops at
+ * A newly chosen vehicle arriving in its own card: it drives in from the right, brakes (nose dip, a blink of the headlight), stops at
  * the left, and only then do its name and plate appear. "1 · Drive in & stop" from the OnGarage Animation Lab, with the owner's settings.
  */
 const ENTER = 1.5;
 const DIP = 2.2;
 const LINES = 0.7;
-const DUST = 0.6;
 const SHADOW = 0.5;
 // The name and plate come once the vehicle has settled.
 const TEXT_FROM = ENTER * 1.05;
@@ -28,15 +27,20 @@ type Props = {
   /** The name, plate and switch button beside the vehicle. */
   children: React.ReactNode;
   onPressVehicle?: () => void;
+  /** The side the new vehicle drives in from: 1 from the right (the default), -1 from the left (a swipe to the right). */
+  from?: 1 | -1;
+  /** Shows the vehicle as a black silhouette: the empty place at the end of the list, for adding one. */
+  ghost?: boolean;
 };
 
 /** The vehicle with its details beside it. It stands still when the page opens; choosing another vehicle drives that one in. */
 export const VehicleArrival: React.FC<Props> = (props) => {
-  const [first] = useState(props.vehicleId);
+  const id = props.vehicleId + (props.ghost ? ':add' : '');
+  const [first] = useState(id);
   const [switched, setSwitched] = useState(false);
   // Set while rendering, so the new vehicle is never seen at rest before it drives in.
-  if (!switched && props.vehicleId !== first) setSwitched(true);
-  return <Row key={props.vehicleId} {...props} play={switched} />;
+  if (!switched && id !== first) setSwitched(true);
+  return <Row key={id} {...props} play={switched} />;
 };
 
 /** The animation's clock, in seconds, running once from the moment it is mounted with `play`. */
@@ -70,19 +74,18 @@ const glide = (t: Animated.Value, from: number, to: number, a: number, b: number
  * The vehicle itself, driving into a slot `width` wide. `from` 1 drives in nose first from the right; -1 comes from the left, backing in
  * (the photos all face left), so it has no headlight blink.
  */
-export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated.Value; play: boolean; from?: 1 | -1 }> = ({ type, width: w, t, play, from = 1 }) => {
+export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated.Value; play: boolean; from?: 1 | -1; ghost?: boolean }> = ({ type, width: w, t, play, from = 1, ghost }) => {
   const h = w * 0.75;
   // It starts beyond the screen's edge.
   const reach = useWindowDimensions().width;
   const at = (inputRange: number[], outputRange: number[]) => between(t, inputRange, outputRange);
   const photo = VEHICLE_PHOTOS[type] ?? VEHICLE_PHOTOS.Sedan;
   const size = { width: w, height: h };
+  const ink = ghost ? { tintColor: '#0f172a' } : null;
   const x = glide(t, from * reach, 0, 0, ENTER);
   const dip = at([ENTER * 0.9, ENTER * 1.12, ENTER * 1.35], [0, -DIP, 0]).interpolate({ inputRange: [-DIP, 0], outputRange: [`${-DIP * from}deg`, '0deg'] });
   // Fast: faded copies trail behind and read as motion blur.
   const trail = at([0, ENTER * 0.15, ENTER * 0.6], [0.35, 0.3, 0]);
-  /** A point behind the vehicle, measured from the slot's left edge. */
-  const behind = (offset: number) => (from > 0 ? w * 0.8 + offset : w * 0.2 - 18 - offset);
 
   return (
     <View style={size}>
@@ -106,24 +109,14 @@ export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated
       {play &&
         [28, 14].map((gap) => (
           <Animated.View key={gap} style={[styles.car, { opacity: trail, transform: [{ translateX: Animated.add(x, gap * from) }] }]}>
-            <Image source={photo} style={size} resizeMode="contain" />
+            <Image source={photo} style={[size, ink]} resizeMode="contain" />
           </Animated.View>
         ))}
       <Animated.View style={{ transform: [{ translateX: x }, { rotate: dip }] }}>
-        <Image source={photo} style={size} resizeMode="contain" />
+        <Image source={photo} style={[size, ink]} resizeMode="contain" />
       </Animated.View>
       {play && (
         <>
-          {[0, 1, 2, 3].map((i) => {
-            const a = ENTER * 0.85;
-            const b = ENTER * 1.5 + i * 0.08;
-            return (
-              <Animated.View
-                key={i}
-                style={[styles.dust, { opacity: at([a, a + 0.02, b], [0, DUST, 0]), transform: [{ translateX: at([a, b], [behind(i * 10), behind(36 + i * 10)]) }, { translateY: at([a, b], [0, -(16 + i * 6)]) }, { scale: at([a, b], [0.5, 1.9]) }] }]}
-              />
-            );
-          })}
           {/* A blink of the headlight as it stops. */}
           {from > 0 && (
             <Animated.View style={[styles.bloom, { top: h * 0.42, opacity: at([ENTER * 0.95, ENTER * 1.32, ENTER * 1.7], [0, 0.9, 0]) }]}>
@@ -144,12 +137,12 @@ export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated
   );
 };
 
-const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehicle, play }) => {
+const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehicle, play, from, ghost }) => {
   const t = useDrive(play);
   return (
     <View style={styles.row}>
       <Pressable style={styles.slot} onPress={onPressVehicle} disabled={!onPressVehicle} accessibilityLabel="Vehicle photo">
-        <DrivingVehicle type={type} width={W} t={t} play={play} />
+        <DrivingVehicle type={type} width={W} t={t} play={play} from={from} ghost={ghost} />
       </Pressable>
       <Animated.View style={[styles.info, { opacity: between(t, [TEXT_FROM, TEXT_FROM + 0.4], [0, 1]), transform: [{ translateY: between(t, [TEXT_FROM, TEXT_FROM + 0.4], [8, 0]) }] }]}>
         {children}
@@ -165,7 +158,6 @@ const styles = StyleSheet.create({
   car: { position: 'absolute', left: 0, top: 0 },
   shadow: { position: 'absolute', left: 0, bottom: 4 },
   line: { position: 'absolute', left: 0, height: 3, borderRadius: 2, backgroundColor: 'rgba(100, 116, 139, 0.45)' },
-  dust: { position: 'absolute', left: 0, bottom: 6, width: 18, height: 14, borderRadius: 9, backgroundColor: 'rgba(148, 163, 184, 0.55)' },
   bloom: { position: 'absolute', left: -14 },
   info: { flexShrink: 1 },
 });

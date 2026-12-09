@@ -8,6 +8,7 @@ import { VehicleIcon3D } from '@ongarage/shared';
 import { Gradient, GRADIENTS } from '@ongarage/shared';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { OnGarageLogo } from './OnGarageLogo';
+import { VehicleSwitch } from './VehicleSwitch';
 import { VehiclePicker } from '../Header';
 import WeatherAnimation, { periodOf, useHour } from '../WeatherAnimation';
 import { MOCK_USER } from '../../constants/mockData';
@@ -60,7 +61,7 @@ const Glow: React.FC<{ size: number; color: string; opacity: number; style: obje
 
 export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: string) => void; /** Another brand's logo (OnMart uses this header). */ logo?: React.ReactNode; /** A row above everything else (OnMart's sections). */ top?: React.ReactNode; /** With `top`: what follows the vehicle on the row under it (OnMart's map), in place of the vehicle sentence. */ actions?: React.ReactNode }> = ({ vehicleId, onSelectVehicle, logo, top, actions }) => {
   const { fullName } = useProfile();
-  const { findVehicle } = useVehicles();
+  const { findVehicle, vehicles } = useVehicles();
   const vehicle = vehicleId ? findVehicle(vehicleId) : undefined;
   const hour = useHour();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -92,7 +93,7 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
       {/* A page with its own sections (OnMart): its logo at the top right, as Home's, with the sections under it. */}
       {!!top && !!logo && <View style={hh.topLogo}>{logo}</View>}
       {!!top && <View style={hh.top}>{top}</View>}
-      <View style={[hh.topRow, !!top && hh.topRowTop]}>
+      <View style={[hh.topRow, !!top && hh.topRowTop, !top && !!vehicleId && hh.topRowTight]}>
         {!top && (
           <View style={hh.cityPill}>
             <Text style={hh.cityPin}>📍</Text>
@@ -108,12 +109,13 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
         )}
       </View>
       {/* A page with its own row on top (OnMart) is not greeted again: Home has done that. */}
-      {!top && (
+      {!top && !vehicleId && (
         <Text style={hh.hi} numberOfLines={1}>
           Hi {fullName},
         </Text>
       )}
-      {!top && sentence}
+      {/* Home: the vehicle stands in the band; swipe sideways to drive it out and the next one in (no drop-down). */}
+      {!top && !!vehicleId && <VehicleSwitch name={fullName} vehicles={vehicles} activeId={vehicleId} onSelect={(id) => onSelectVehicle?.(id)} />}
       {vehicleId && (
         <VehiclePicker
           visible={pickerOpen}
@@ -139,6 +141,8 @@ const hh = StyleSheet.create({
   top: { marginHorizontal: -14 },
   topLogo: { height: 48, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
+  // Home with the vehicle stage: the greeting sits close under the city row.
+  topRowTight: { marginBottom: 8 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
   cityPin: { fontSize: 13.5, color: '#facc15' },
   cityText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, letterSpacing: 0.3, color: '#ffffff' },

@@ -4,7 +4,7 @@ import { LkPlate, pageHeaderBlue } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { PAGE_TITLE_H } from '../constants/layout';
 import React, { useRef, useState } from 'react';
-import { Image, ImageBackground, Linking, Pressable, ScrollView, StyleSheet, Text, View, TextInput } from 'react-native';
+import { Image, ImageBackground, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, TextInput } from 'react-native';
 import { Colors, FONTS, getThemeMode, Gradient, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
 import { OnGarageLogo } from '../components/home/OnGarageLogo';
 import { ServiceDueCard } from '../components/ServiceDueCard';
@@ -75,9 +75,37 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
   const toggleSwitch = () => setSwitching(!switching);
   const switchTo = (id: string) => {
     setSwitching(false);
+    setAtEnd(false);
     onVehicleChange(id);
   };
   const vehicle = findVehicle(activeVehicle);
+  // A swipe sideways on the vehicle changes it: left for the next, right for the one before; the new one drives in from that side.
+  const [driveFrom, setDriveFrom] = useState<1 | -1>(1);
+  const [swiped, setSwiped] = useState(false);
+  const vehicleIndex = Math.max(0, vehicles.findIndex((v) => v.id === vehicle.id));
+  const stepVehicle = useRef<(by: number) => void>(() => {});
+  // One step past the last vehicle is an empty place, a black silhouette, that opens the add-vehicle sheet.
+  const [atEnd, setAtEnd] = useState(false);
+  stepVehicle.current = (by: number) => {
+    if (by === 0) return;
+    setDriveFrom(by > 0 ? 1 : -1);
+    setSwiped(true);
+    setSwitching(false);
+    if (atEnd) {
+      if (by < 0) setAtEnd(false);
+      return;
+    }
+    if (by > 0 && vehicleIndex === vehicles.length - 1) return setAtEnd(true);
+    const next = vehicles[vehicleIndex + by];
+    if (next) onVehicleChange(next.id);
+  };
+  const vehiclePan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => stepVehicle.current(g.dx < -50 || g.vx < -0.5 ? 1 : g.dx > 50 || g.vx > 0.5 ? -1 : 0),
+    })
+  ).current;
   const [sheet, setSheet] = useState<SheetId>(null);
   // Garages saved with the heart: a row here opens them as a list (the same row appears on Home).
   const saves = useSavedGarages();
@@ -201,21 +229,37 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </Pressable>
           </View>
           {/* The chosen vehicle; the button under it unfolds the others, and the list folds away once one is picked. */}
-          <VehicleArrival vehicleId={vehicle.id} type={vehicle.type} onPressVehicle={vehicles.length > 1 ? toggleSwitch : undefined}>
-            <View style={styles.vehicleInfo}>
-              <View style={styles.vehicleText}>
-                <Text style={styles.vehicleName} numberOfLines={1}>{vehicle.name}</Text>
-                <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
-              </View>
-            </View>
-          </VehicleArrival>
-          {/* Just above the divider, at the right: unfolds the other vehicles below. */}
-          {vehicles.length > 1 && (
-            <View style={styles.moreRow}>
-              <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="Other vehicles">
-                <Text style={styles.moreText} numberOfLines={1}>{`වෙනත් වාහන (${vehicles.length - 1})`}</Text>
-                <Text style={[styles.moreChevron, switching && styles.moreChevronOpen]}>›</Text>
+          <View {...vehiclePan.panHandlers} style={webSideways} accessibilityLabel="Vehicle, swipe sideways for another">
+          <VehicleArrival vehicleId={vehicle.id} type={atEnd ? 'Sedan' : vehicle.type} ghost={atEnd} from={driveFrom} onPressVehicle={atEnd ? () => setAdding(true) : undefined}>
+            {atEnd ? (
+              <Pressable style={styles.vehicleText} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a new vehicle">
+                <Text style={styles.vehicleName} numberOfLines={2}>අලුත් වාහනයක් එක් කරන්න</Text>
+                <Text style={styles.moreHint}>＋ ඇතුළු කරන්න</Text>
               </Pressable>
+            ) : (
+              <View style={styles.vehicleInfo}>
+                <View style={styles.vehicleText}>
+                  <Text style={styles.vehicleName} numberOfLines={1}>{vehicle.name}</Text>
+                  <LkPlate plate={vehicle.registrationNo || vehicle.plate} small />
+                </View>
+              </View>
+            )}
+          </VehicleArrival>
+          </View>
+          {/* Just above the divider, at the right: unfolds the other vehicles below. */}
+          {(
+            <View style={styles.moreRow}>
+              <Pressable onPress={() => stepVehicle.current(-1)} hitSlop={10} disabled={vehicleIndex === 0 && !atEnd} accessibilityRole="button" accessibilityLabel="Previous vehicle">
+                <Text style={[styles.moreArrow, vehicleIndex === 0 && !atEnd && styles.moreArrowOff]}>‹</Text>
+              </Pressable>
+              {/* The count also opens the whole list, to jump to one far away. */}
+              <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
+                <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
+              </Pressable>
+              <Pressable onPress={() => stepVehicle.current(1)} hitSlop={10} disabled={atEnd} accessibilityRole="button" accessibilityLabel="Next vehicle">
+                <Text style={[styles.moreArrow, atEnd && styles.moreArrowOff]}>›</Text>
+              </Pressable>
+              {!swiped && <Text style={styles.moreHint}>swipe</Text>}
             </View>
           )}
           {switching && (
@@ -394,6 +438,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
         onClose={() => setAdding(false)}
         onAdded={(v) => {
           onVehicleChange(v.id);
+          setAtEnd(false);
           setAdding(false);
         }}
       />
@@ -407,6 +452,9 @@ const cityStyles = StyleSheet.create({
   pin: { fontSize: 13.5, color: '#facc15' },
   text: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, letterSpacing: 0.3, color: '#ffffff' },
 });
+
+// On the web a sideways finger drag belongs to the vehicle, not to the browser.
+const webSideways = (Platform.OS === 'web' ? { touchAction: 'pan-y', userSelect: 'none' } : null) as object | null;
 
 const styles = themedStyles(() =>
   StyleSheet.create({
@@ -447,8 +495,11 @@ const styles = themedStyles(() =>
     moreBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingLeft: 8, paddingRight: 2 },
     moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevron: { fontSize: 18, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    moreChevronOpen: { transform: [{ rotate: '90deg' }] },
-    moreRow: { alignItems: 'flex-end', paddingHorizontal: 12, paddingBottom: 12, marginTop: -4 },
+    moreChevronOpen: { transform: [{ rotate: '180deg' }] },
+    moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, paddingHorizontal: 12, paddingBottom: 12, marginTop: -4 },
+    moreArrow: { fontSize: 24, lineHeight: 26, paddingHorizontal: 6, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    moreArrowOff: { opacity: 0.3 },
+    moreHint: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     vehicleText: { flexShrink: 0, gap: 6, alignItems: 'flex-start' },
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     menuRowLine: { borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
