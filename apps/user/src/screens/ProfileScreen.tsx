@@ -159,21 +159,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
     </Pressable>
   );
 
-  // Under the vehicle: the arrows and the position (the count also opens the whole list), and the swipe hint.
-  const pager = (
-    <View style={styles.moreRow}>
-      <Pressable onPress={() => stepVehicle.current(-1)} hitSlop={10} disabled={vehicleIndex === 0 && !atEnd} accessibilityRole="button" accessibilityLabel="Previous vehicle">
-        <Text style={[styles.moreArrow, vehicleIndex === 0 && !atEnd && styles.moreArrowOff]}>‹</Text>
-      </Pressable>
-      {/* The count also opens the whole list, to jump to one far away. */}
-      <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
-        <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
-      </Pressable>
-      <Pressable onPress={() => stepVehicle.current(1)} hitSlop={10} disabled={atEnd} accessibilityRole="button" accessibilityLabel="Next vehicle">
-        <Text style={[styles.moreArrow, atEnd && styles.moreArrowOff]}>›</Text>
-      </Pressable>
-      {!swiped && <Text style={styles.moreHint}>swipe</Text>}
-    </View>
+  // The position sits at the bottom right and also opens the whole list.
+  const arrows = (
+    <>
+      <View style={styles.countCorner}>
+        {!swiped && <Text style={styles.moreHint}>swipe</Text>}
+        <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
+          <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
+        </Pressable>
+      </View>
+    </>
   );
 
   return (
@@ -247,7 +242,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           </View>
           {/* The chosen vehicle; the button under it unfolds the others, and the list folds away once one is picked. */}
           <View {...vehiclePan.panHandlers} style={webSideways} accessibilityLabel="Vehicle, swipe sideways for another">
-          <VehicleArrival footer={pager} vehicleId={vehicle.id} type={atEnd ? 'Sedan' : vehicle.type} ghost={atEnd} from={driveFrom} onPressVehicle={atEnd ? () => setAdding(true) : undefined}>
+          {arrows}
+          <VehicleArrival vehicleId={vehicle.id} type={atEnd ? 'Sedan' : vehicle.type} ghost={atEnd} from={driveFrom} onPressVehicle={atEnd ? () => setAdding(true) : undefined}>
             {atEnd ? (
               <Pressable style={styles.vehicleText} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a new vehicle">
                 <Text style={styles.vehicleName} numberOfLines={2}>අලුත් වාහනයක් එක් කරන්න</Text>
@@ -497,9 +493,11 @@ const styles = themedStyles(() =>
     moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevron: { fontSize: 18, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevronOpen: { transform: [{ rotate: '180deg' }] },
+    sideArrow: { position: 'absolute', top: '42%', zIndex: 5, paddingHorizontal: 4 },
+    countCorner: { position: 'absolute', right: 10, bottom: 2, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 8 },
     moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, width: 190 },
-    moreArrow: { fontSize: 24, lineHeight: 26, paddingHorizontal: 6, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-    moreArrowOff: { opacity: 0.3 },
+    moreArrow: { fontSize: 22, lineHeight: 24, opacity: 0.55, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    moreArrowOff: { opacity: 0.2 },
     moreHint: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     vehicleText: { flexShrink: 0, gap: 6, alignItems: 'flex-start' },
     menuIconTile: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
