@@ -15,7 +15,7 @@ export type Tab = 'overview' | 'info' | 'media' | 'reviews';
 import type { ImageSourcePropType } from 'react-native';
 export type CoverItem = { id: string; kind: 'photo' | 'video'; source?: ImageSourcePropType; caption: string; length?: string };
 
-export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; onCall?: () => void; shareGarage: () => void; fit: { ok: boolean; text: string } | null; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, userCoords, saved, toggleSave, onCall, shareGarage, fit, coverW, setCoverW, slide, setSlide, onClose }) => {
+export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; openChat: () => void; onCall?: () => void; shareGarage: () => void; fit: { ok: boolean; text: string } | null; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, userCoords, saved, toggleSave, openChat, onCall, shareGarage, fit, coverW, setCoverW, slide, setSlide, onClose }) => {
   const stars = Math.round(g.rating);
   return (
     <View>
@@ -117,6 +117,7 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
           {[
             { id: 'dir', icon: '🧭', label: 'දිශාවන්', primary: true, onPress: () => Linking.openURL(directionsUrl(g.coords, userCoords)) },
             { id: 'call', icon: '📞', label: 'අමතන්න', onPress: () => (onCall ? onCall() : g.phone ? Linking.openURL(`tel:${g.phone.replace(/\s/g, '')}`) : undefined) },
+            { id: 'wa', icon: '💬', label: 'OnChat', onPress: openChat },
             { id: 'save', icon: saved ? '♥' : '♡', label: saved ? 'සුරැකිණි' : 'සුරකින්න', on: saved, onPress: () => toggleSave() },
           ].map((a) => (
             <Pressable key={a.id} style={styles.placeAction} onPress={a.onPress} accessibilityLabel={`Garage ${a.id}`}>

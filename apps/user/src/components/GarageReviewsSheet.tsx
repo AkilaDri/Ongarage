@@ -156,7 +156,7 @@ export const GarageReviewsSheet: React.FC<{
   // Does this garage work on the make of the vehicle chosen on Home? Said only when it can be said.
   const make = activeVehicle?.make ?? activeVehicle?.name.split(' ')[0];
   const fit = make ? (content.brands.some((b) => b.toLowerCase() === make.toLowerCase()) ? { ok: true, text: `ඔබේ ${activeVehicle.name} සඳහා සේවා ලබාදෙයි` } : { ok: false, text: `${make} ගැන ගරාජයෙන් විමසන්න` }) : null;
-  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} onCall={onCall} shareGarage={shareGarage} fit={fit} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
+  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} openChat={openChat} onCall={onCall} shareGarage={shareGarage} fit={fit} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
   const heroSticky = <ProfileSticky tab={tab} setTab={setTab} />;
 
   return (
