@@ -158,6 +158,8 @@ const MixedText: React.FC<{ text: string; style: any }> = ({ text, style }) => {
 // A few words under each part type, so the owner can tell them apart before choosing.
 const PART_ABOUT: Record<string, string> = { Genuine: 'නිෂ්පාදකයාගේ මුල්', OEM: 'සමාන ගුණය, මිල අඩුයි', Recon: 'භාවිත, නැවත සකසා ඇත', GarageChoice: 'ගරාජය තෝරයි' };
 const TAB_LABEL: Record<string, string> = { service: 'සේවාව සහ වාහනය', details: 'විස්තර', parts: 'කොටස්', timer: 'කාලය' };
+/** The second step of a job from an OnMart order has no part choice, only how the vehicle gets to the garage. */
+const ORDER_PARTS_LABEL = 'ස්ථානය';
 
 // An icon on a soft disc, as in the SOS and towing confirmation rows.
 const SoftIcon: React.FC<{ emoji: string }> = ({ emoji }) => (
@@ -176,8 +178,11 @@ const ReviewRow: React.FC<{ label: string; value: string }> = ({ label, value })
 
 type BuddyMode ='idle' | 'input' | 'analyzing' | 'questions' | 'result';
 
+/** A job started from an OnMart order ("find a garage to fit the part"): the part, the vehicle and the service are known, and the owner holds the part. */
+export type FittingOrigin = { shopName: string };
+
 interface PostJobScreenProps {
-  draft: JobDraft | null;
+  draft: (JobDraft & { fromOrder?: FittingOrigin }) | null;
   defaultVehicleId: string;
   onClose: () => void;
   onSubmitted: () => void;
@@ -200,7 +205,9 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
   const [biddingHours, setBiddingHours] = useState<number | null>(6);
   const [doorstep, setDoorstep] = useState(false);
   // The form is four tabs, filled in this order: the service and the vehicle, the details, the parts and the place, then how long bids may come in.
-  const [tab, setTab] = useState<'service' | 'details' | 'parts' | 'timer'>('service');
+  // From an OnMart order the service and the vehicle are already known, so the form opens on the details.
+  const fromOrder = draft?.fromOrder;
+  const [tab, setTab] = useState<'service' | 'details' | 'parts' | 'timer'>(fromOrder ? 'details' : 'service');
   const [showVehiclePicker, setShowVehiclePicker] = useState(false);
   const [catsExpanded, setCatsExpanded] = useState(false);
   const vehicleRef = useRef<View>(null);
@@ -240,12 +247,13 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
 
   const vehicle = findVehicle(vehicleId);
   const fitting = categoryId === PARTS_FITTING_CATEGORY_ID;
-  const ORDER = ['service', 'details', 'parts', 'timer'] as const;
+  const ORDER = (fromOrder ? ['details', 'parts', 'timer'] : ['service', 'details', 'parts', 'timer']) as readonly ('service' | 'details' | 'parts' | 'timer')[];
   const tabIndex = ORDER.indexOf(tab);
   const lastTab = tabIndex === ORDER.length - 1;
   const tabDone = {
     service: categoryId !== null,
-    details: problemTold(description, voiceNotes) && (!fitting || fitPart.trim().length > 0),
+    // A part from an order needs no description: the part is the job, and a note is optional.
+    details: fromOrder ? fitPart.trim().length > 0 : problemTold(description, voiceNotes) && (!fitting || fitPart.trim().length > 0),
     parts: sparePart !== null || (fitting && fitSupply === 'owner'),
     timer: biddingHours !== null,
   };
@@ -316,7 +324,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
     const fittingInfo: PartsFitting | undefined = fitting ? { partName: fitPart.trim(), supply: fitSupply } : undefined;
     postJob({
       categoryId,
-      description: withSub(fittingInfo ? `${jobDescription(description)}\n🔩 සවි කළ යුතු කොටස: ${fittingInfo.partName} (${FITTING_SUPPLY.find((x) => x.id === fittingInfo.supply)?.short})` : jobDescription(description)),
+      description: withSub(fittingInfo ? `${fromOrder && !description.trim() ? `${fitPart.trim()} සවි කරන්න.` : jobDescription(description)}\n🔩 සවි කළ යුතු කොටස: ${fittingInfo.partName} (${FITTING_SUPPLY.find((x) => x.id === fittingInfo.supply)?.short})` : jobDescription(description)),
       fitting: fittingInfo,
       vehicleId,
       sparePart: sparePart ?? 'GarageChoice',
@@ -567,7 +575,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
       <FlowHeader
         title={draft?.replacesJobId ? 'Ongarage රැකියාව නැවත පළ කරන්න' : 'Ongarage රැකියාව'}
         icon="🔨"
-        steps={ORDER.map((id) => TAB_LABEL[id])}
+        steps={ORDER.map((id) => (fromOrder && id === 'parts' ? ORDER_PARTS_LABEL : TAB_LABEL[id]))}
         step={tabIndex}
         onBack={tabIndex > 0 ? () => setTab(ORDER[tabIndex - 1]) : undefined}
         onClose={onClose}
@@ -653,7 +661,36 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
         )}
         {tab === 'details' && (
           <>
-        <FlowStepCard step={2} title="ගැටලුව විස්තර කරන්න" done={problemTold(description, voiceNotes)}>
+        {fromOrder && (
+          <>
+            {/* The vehicle of the order, with a way to change it. */}
+            <View style={[styles.stepCard, styles.vehCard]}>
+              <Pressable ref={vehicleRef} style={styles.vehRow} onPress={() => setShowVehiclePicker(true)} accessibilityLabel="Change job vehicle">
+                <View style={styles.flex1}>
+                  <Text style={styles.vehLabel}>වාහනය</Text>
+                  {vehicle && <VehicleLine vehicle={vehicle} textStyle={styles.vehTitle} />}
+                </View>
+                <View style={styles.vehBtn}>
+                  <Text style={styles.vehLink}>වෙනස් කරන්න</Text>
+                </View>
+              </Pressable>
+            </View>
+            {/* The part is the job: shown, not asked. The owner has it; the garage only fits it. */}
+            <FlowStepCard step={2} title="සවි කළ යුතු කොටස" done>
+              <View style={{ gap: 6 }} accessibilityLabel="Part to fit">
+                <Text style={styles.vehTitle}>🔩 {fitPart}</Text>
+                <Text style={styles.hint}>{fromOrder.shopName} වෙතින් ඔබ මිලදී ගත් කොටස</Text>
+                <Text style={styles.hint}>කොටස ඔබ ළඟ ඇත — ගරාජය සවි කිරීම පමණක් කරයි.</Text>
+              </View>
+            </FlowStepCard>
+            <FlowStepCard step={3} title="අමතර සටහනක්" done optional>
+              <TextInput style={[styles.textArea, { height: descriptionH }]} multiline placeholder="උදා: ගරාජයට කියන්න ඕනෑ දෙයක්" placeholderTextColor={Colors.textMuted} value={description} onChangeText={setDescription} accessibilityLabel="Optional note" />
+              <Text style={styles.eyebrow}>හෝ ඡායාරූප / හඬ සටහනක් එක් කරන්න</Text>
+              <MediaAttachments photos={photos} voiceNotes={voiceNotes} onPhotos={setPhotos} onVoiceNotes={setVoiceNotes} />
+            </FlowStepCard>
+          </>
+        )}
+        {!fromOrder && <FlowStepCard step={2} title="ගැටලුව විස්තර කරන්න" done={problemTold(description, voiceNotes)}>
           <TextInput
             style={[styles.textArea, { height: descriptionH }]}
             multiline
@@ -681,13 +718,14 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
           )}
           <Text style={styles.eyebrow}>හෝ ඡායාරූප / හඬ සටහනක් එක් කරන්න</Text>
           <MediaAttachments photos={photos} voiceNotes={voiceNotes} onPhotos={setPhotos} onVoiceNotes={setVoiceNotes} />
-        </FlowStepCard>
+        </FlowStepCard>}
 
           </>
         )}
         {tab === 'parts' && (
           <>
-        <FlowStepCard step={3} title="කැමති අමතර කොටස් වර්ගය" done={sparePart !== null} hint="එක් වර්ගයක් තෝරන්න">
+        {/* The owner holds the part: nothing to ask about which kind of part the garage should use. */}
+        {!fromOrder && <FlowStepCard step={3} title="කැමති අමතර කොටස් වර්ගය" done={sparePart !== null} hint="එක් වර්ගයක් තෝරන්න">
           <View style={styles.choiceGrid}>
             {SPARE_PARTS.map((p) => {
               const active = sparePart === p.id;
@@ -703,7 +741,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
           <Text style={styles.partHelp}>
             {sparePart ? SPARE_PARTS.find((p) => p.id === sparePart)?.help : 'කොටසේ වර්ගය අනුව මිලත්, වගකීමත් වෙනස් වේ.'}
           </Text>
-        </FlowStepCard>
+        </FlowStepCard>}
 
         <FlowStepCard step={4} title="පැමිණෙන ආකාරය" done optional>
           {/* Two answers, both always shown: the owner takes the vehicle to the garage (the default), or the garage collects it and brings it back. */}
@@ -750,7 +788,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
           rows={[
             { label: 'සේවාව', value: (categoryId && shortCategoryName(categoryId)) || '—' },
             { label: 'වාහනය', value: vehicle ? `${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}` : '—' },
-            { label: 'කොටස', value: sparePart ? SPARE_PARTS.find((p) => p.id === sparePart)?.label ?? '—' : fitting ? 'සවි කිරීම' : '—' },
+            { label: 'කොටස', value: fromOrder ? fitPart : sparePart ? SPARE_PARTS.find((p) => p.id === sparePart)?.label ?? '—' : fitting ? 'සවි කිරීම' : '—' },
             { label: 'ලංසු කාලය', value: biddingHours === null ? '—' : `පැය ${biddingHours}` },
             { label: 'පැමිණෙන ආකාරය', value: doorstep ? 'ගරාජය නිවසට පැමිණේ' : 'මම ගරාජයට යනවා' },
           ]}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Colors, FONTS, themedStyles, type PartCategoryOption } from '@ongarage/shared';
 import { PartCategoryIcon } from './PartCategoryGrid';
@@ -36,15 +36,30 @@ export const PartTiles: React.FC<{ /** The active vehicle's part categories. */ 
     scroller.current?.scrollTo({ x: 0, animated: false });
     setX(0);
   }, [vehicleType]);
+  // The sideways hint, as Home's Quick Booking: the arrow sits halfway down the two rows and nudges the way they slide.
+  const nudge = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(nudge, { toValue: 1, duration: 620, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(nudge, { toValue: 0, duration: 620, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [nudge]);
   const content = columns.length * (cell + 14);
   const step = (cell + 14) * 2;
   const arrow = (dir: -1 | 1) => (
-    <Pressable style={[st.arrow, dir === 1 ? st.arrowRight : st.arrowLeft, { top: cell - 12 }]} onPress={() => scroller.current?.scrollTo({ x: Math.max(0, x + dir * step), animated: true })} hitSlop={8} accessibilityLabel={dir === 1 ? 'More parts' : 'Earlier parts'}>
-      <Svg width={26} height={26} viewBox="0 0 24 24">
-        <Path d={dir === 1 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} stroke={BLUE()} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      </Svg>
-    </Pressable>
+    <Animated.View style={[st.arrowWrap, dir === 1 ? st.arrowRight : st.arrowLeft, { opacity: nudge.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }), transform: [{ translateX: nudge.interpolate({ inputRange: [0, 1], outputRange: [0, dir * 5] }) }] }]}>
+      <Pressable style={st.arrow} onPress={() => scroller.current?.scrollTo({ x: Math.max(0, x + dir * step), animated: true })} hitSlop={8} accessibilityLabel={dir === 1 ? 'More parts' : 'Earlier parts'}>
+        <Svg width={26} height={26} viewBox="0 0 24 24">
+          <Path d={dir === 1 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} stroke={BLUE()} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Svg>
+      </Pressable>
+    </Animated.View>
   );
+
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <View style={st.head}>
@@ -99,7 +114,8 @@ const st = themedStyles(() =>
     column: { gap: 14 },
     card: { alignItems: 'center', justifyContent: 'center', padding: 4, borderRadius: 16, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#f3f4f6', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 6, elevation: 2 },
     label: { marginTop: 6, height: 36, fontSize: 11.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center' },
-    arrow: { position: 'absolute', width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+    arrowWrap: { position: 'absolute', top: '46%', marginTop: -22 },
+    arrow: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
     arrowRight: { right: -4 },
     arrowLeft: { left: -4 },
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },

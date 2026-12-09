@@ -237,8 +237,6 @@ function AppShell() {
   });
 
   const [activeTab, setActiveTab] = useState<TabId>('home');
-  // Set before the tree draws, so every colour read below already sees this area's tone.
-  setAppTone(activeTab === 'mart' ? MART_TONE : HOME_TONE);
   // Changing tab brings the new page in: the sheet fades up and rises a little.
   // Swiping the page sideways changes the tab, in the order of the bottom bar (left = the next tab, right = the one before). OnMart keeps its own sideways
   // gestures (swipe a request to the wall, its own bar), and anything that scrolls sideways or can be swiped open (SwipeCard) takes its own drags first.
@@ -338,7 +336,7 @@ function AppShell() {
     if (sosStatus.needsAction) setSosHidden(false);
   }, [sosStatus.needsAction]);
   // The active vehicle is the shared one (the Home header, Bids, Activity and the quick booking all follow it).
-  const { activeVehicleId: selectedVehicle, setActiveVehicleId: setSelectedVehicle } = useVehicles();
+  const { activeVehicleId: selectedVehicle, setActiveVehicleId: setSelectedVehicle, vehicles: vehicleList } = useVehicles();
   const [selectedService, setSelectedService] = useState<ServiceCategory | null>(null);
   // A suggested job from Home ("Oil Change") opens its category with that sub-service picked.
   const [selectedSubName, setSelectedSubName] = useState<string | undefined>(undefined);
@@ -393,10 +391,14 @@ function AppShell() {
   }, []);
   // A part bought in OnMart can start a "fit this part" job: the post-a-job form opens with the part filled in.
   useEffect(() => {
-    setFittingOpener((fitting) => openPost({ categoryId: '15', description: `${fitting.partName} සවි කරන්න.`, vehicleId: selectedVehicle, fitting }));
+    setFittingOpener((fitting, origin) => {
+      // The part's own vehicle (by plate), not whichever vehicle is active.
+      const own = origin ? vehicleList.find((v) => v.plate === origin.plate) : undefined;
+      openPost({ categoryId: '15', description: '', vehicleId: own?.id ?? selectedVehicle, fitting, fromOrder: origin ? { shopName: origin.shopName } : undefined } as JobDraft);
+    });
     return () => setFittingOpener(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVehicle, standing.limited]);
+  }, [selectedVehicle, vehicleList, standing.limited]);
   const [bidsTab, setBidsTab] = useState<BidsTab>('received');
   // Booking a garage directly (from Home, a service list, or "book again").
   // `back` brings the garage's profile back when the form is closed without booking (the profile was open when "book" was tapped).
@@ -406,6 +408,9 @@ function AppShell() {
   const [bookedGarage, setBookedGarage] = useState<string | null>(null);
   // A garage picked in Home's search: its profile opens over Home.
   const [searchGarage, setSearchGarage] = useState<Garage | null>(null);
+  // Set before the tree draws, so every colour read below already sees this area's tone. A OnGarage flow opened from OnMart (fit a part: the job form, a booking, a garage's page)
+  // is OnGarage's own, so it keeps the navy and yellow of OnGarage, not OnMart's green.
+  setAppTone(activeTab === 'mart' && postJob === null && booking === null && searchGarage === null && selectedService === null ? MART_TONE : HOME_TONE);
   // A garage's chat (opened from its card) can start a direct booking of it, with what the owner already asked.
   useEffect(() => {
     setBookingOpener((garageId, categoryId, initial) => {

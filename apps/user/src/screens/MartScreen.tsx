@@ -1208,7 +1208,7 @@ const styles = themedStyles(() =>
     clear: { width: 28, aspectRatio: 1, borderRadius: 8, backgroundColor: '#eef1f6', alignItems: 'center', justifyContent: 'center' },
     shopPage: { backgroundColor: pageBg() },
     // Full width inside the padded list.
-    topWrap: { marginHorizontal: -6, marginTop: -6 },
+    topWrap: { marginHorizontal: -8, marginTop: -8 },
     below: { paddingHorizontal: 16, marginTop: -56, gap: 14 },
     belowSearching: { marginTop: 0, paddingTop: 12, paddingHorizontal: 6 },
     countRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

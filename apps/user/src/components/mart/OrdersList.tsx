@@ -81,7 +81,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
               onDetails={() => setOpen(p.purchase.id)}
               onChat={() => setThread({ enquiryId: p.purchase.enquiryId ?? p.offer.enquiryId, shop: p.offer.shop })}
               onRate={() => setRatingId(p.purchase.id)}
-              onFit={() => openFittingJob(p.brief.name)}
+              onFit={() => openFittingJob(p.brief.name, { plate: p.brief.vehicle.plate, shopName: p.offer.shop.name })}
               onChooseShop={openAgain ? () => (onChooseShop ? onChooseShop(p.purchase.enquiryId!) : openMartSegment('mine')) : undefined}
             />
           );
@@ -115,7 +115,7 @@ export const OrdersList: React.FC<{ compact?: boolean; /** Only these orders are
           setCancelling(x);
         }}
         onReturn={setReturning}
-        onFit={(x) => openFittingJob(x.brief.name)}
+        onFit={(x) => openFittingJob(x.brief.name, { plate: x.brief.vehicle.plate, shopName: x.offer.shop.name })}
       />
       {(() => {
         // (The list holds the newest first; the parts read in the order they were reserved, as on the card.)
