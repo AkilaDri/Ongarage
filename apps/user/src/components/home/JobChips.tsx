@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, POPULAR_SERVICES, SERVICE_CATEGORIES, serviceReminder, themedStyles, type ServiceCategory } from '@ongarage/shared';
+import { categoriesForVehicle, Colors, FONTS, POPULAR_SERVICES, SERVICE_CATEGORIES, serviceReminder, themedStyles, type ServiceCategory } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { nextServiceOf, useServiceRecords } from '../ServiceRecordsSheet';
@@ -25,8 +25,11 @@ export const JobChips: React.FC<{ onService: (c: ServiceCategory, sub?: string) 
 
   const chips = useMemo<Chip[]>(() => {
     const out: Chip[] = [];
+    // Only the jobs this kind of vehicle is worked on for (a motorbike is not offered brake-fluid for cars, a lorry no car-wash).
+    const allowed = categoriesForVehicle(activeVehicle.type);
     const seen = new Set<string>();
     const add = (label: string, icon: string, cat: ServiceCategory, sub?: string) => {
+      if (!allowed.includes(cat.id)) return;
       const k = `${cat.id}:${sub ?? ''}`;
       if (seen.has(k) || out.length >= MAX_CHIPS) return;
       seen.add(k);
@@ -58,8 +61,11 @@ export const JobChips: React.FC<{ onService: (c: ServiceCategory, sub?: string) 
       if (cat) add(p.sub, p.icon, cat, p.sub);
     }
 
+    // Nothing popular fits this kind of vehicle: offer its own first categories.
+    if (out.length === 0) for (const id of allowed) { const cat = SERVICE_CATEGORIES.find((c) => c.id === id); if (cat) add(cat.name, cat.icon ?? '🔧', cat); }
+
     return out;
-  }, [records, workshops, activeVehicle.id]);
+  }, [records, workshops, activeVehicle.id, activeVehicle.type]);
 
   return (
     <View style={styles.row}>

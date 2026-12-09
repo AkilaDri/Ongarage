@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SOSMapPickerScreen } from '../screens/SOSMapPickerScreen';
 import {
+  categoriesForVehicle,
   categoryInfo,
   Colors,
   FONTS,
@@ -185,7 +186,10 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
   const cat = categoryInfo(categoryId);
   // Only what this garage offers: the categories it ticked, and in each one the sub-services it ticked.
   const offered = garageCategoryIds(shown);
-  const offers = (id: string) => garageSubServices(id).length > 0 && (offered === null || offered.includes(id));
+  // ...and only what the chosen vehicle is worked on for (its kind: car, motorbike, three-wheeler, heavy).
+  const forVehicle = vehicles.find((v) => v.id === vehicleId);
+  const fits = (id: string) => !forVehicle || categoriesForVehicle(forVehicle.type).includes(id);
+  const offers = (id: string) => fits(id) && garageSubServices(id).length > 0 && (offered === null || offered.includes(id));
   const ticked = garageTickedSubs(shown, categoryId);
   const subList = garageSubServices(categoryId).filter((x) => ticked === null || ticked.includes(x));
   const preferredAt = slotTime(day ?? 1, hour ?? 10);
@@ -308,7 +312,18 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
       {tab === 'service' && (
         <>
         {/* The vehicle comes first (an owner with several says which one it is for), then the service. */}
-        <FlowVehicleCard vehicleId={vehicleId} onChange={setVehicleId} />
+        <FlowVehicleCard
+          vehicleId={vehicleId}
+          onChange={(id) => {
+            setVehicleId(id);
+            // A category this kind of vehicle is not worked on for must be chosen again.
+            const t = vehicles.find((v) => v.id === id)?.type;
+            if (t && !categoriesForVehicle(t).includes(categoryId)) {
+              setPicked(false);
+              setService(undefined);
+            }
+          }}
+        />
         <View style={styles.stepCard}>
           {/* The same card as the quote request's service step: a tick, the title with its count, then the tiles in four columns with "+N more". */}
           <View style={styles.stepHead}>

@@ -1,5 +1,5 @@
 import { CategoryStrip, shortCategoryName } from '../components/home/CategoryStrip';
-import { VehicleLine } from '@ongarage/shared';
+import { VehicleLine, categoriesForVehicle } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { FlowButton } from '../components/FlowButton';
 import { FlowSummary } from '../components/FlowSummary';
@@ -601,7 +601,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
         </View>
         {renderBuddy()}
 
-        <FlowStepCard step={1} title={`සේවා අංශය · ${SERVICE_CATEGORIES.length}`} done={categoryId !== null} requiredNote="පහළින් තෝරන්න">
+        <FlowStepCard step={1} title={`සේවා අංශය · ${SERVICE_CATEGORIES.filter((c) => !vehicle || categoriesForVehicle(vehicle.type).includes(c.id)).length}`} done={categoryId !== null} requiredNote="පහළින් තෝරන්න">
           {/* The same tiles as the Home screen's categories. */}
           {/* Only what can be bid for: not fuel stations, not towing (those are found and booked, see the service mode). */}
           {catsExpanded && (
@@ -616,7 +616,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
             expanded={catsExpanded}
             onExpandedChange={setCatsExpanded}
             suggestedId={profile?.categoryId ?? null}
-            include={(id) => bidSubServices(id).length > 0}
+            include={(id) => bidSubServices(id).length > 0 && (!vehicle || categoriesForVehicle(vehicle.type).includes(id))}
             onSelect={(c) => {
               setCategoryId(c.id);
               setSubService(null);
@@ -812,7 +812,15 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
         visible={showVehiclePicker}
         activeVehicle={vehicleId}
         anchorRef={vehicleRef}
-        onSelect={setVehicleId}
+        onSelect={(id) => {
+          setVehicleId(id);
+          // A category this kind of vehicle is not worked on for must be chosen again.
+          const t = findVehicle(id)?.type;
+          if (t && categoryId && !categoriesForVehicle(t).includes(categoryId)) {
+            setCategoryId(null);
+            setSubService(null);
+          }
+        }}
         onClose={() => setShowVehiclePicker(false)}
       />
     </SafeAreaView>
