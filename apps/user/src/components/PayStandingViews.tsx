@@ -5,6 +5,7 @@ import { usePayStanding } from '../context/PayStanding';
 import { useCustomerRecord } from '../context/CustomerRecord';
 import { useWorkshops } from '../context/WorkshopContext';
 import { CustomerRatingView } from './workshop/CustomerRatingView';
+import { FlowButton } from './FlowButton';
 import { money } from '../utils/format';
 import { elevation1, outline } from '../utils/material';
 import { Sheet } from './Sheet';
@@ -13,7 +14,7 @@ import { Sheet } from './Sheet';
  * The owner's payment record on the Account tab: the badge (new / good / sometimes late / a problem), what it is made of, and what the limits are, so a customer who
  * has fallen behind knows exactly how to put it right (pay the balance: the limit lifts the moment it is paid).
  */
-export const PayReliabilityCard: React.FC = () => {
+export const PayReliabilityCard: React.FC<{ /** Opens Activity on the job whose balance is owed (offered while something is owed). */ onViewOwed?: () => void }> = ({ onViewOwed }) => {
   const s = usePayStanding();
   const rec = useCustomerRecord();
   const { workshops } = useWorkshops();
@@ -53,6 +54,7 @@ export const PayReliabilityCard: React.FC = () => {
           </View>
         </View>
       )}
+      {s.owed > 0 && !!onViewOwed && <FlowButton label="ගෙවන හැටි බලන්න" a11y="See how to pay" onPress={onViewOwed} />}
       {s.limited ? (
         <View style={styles.limit}>
           <Text style={styles.limitTitle}>⛔ නව වැඩ නවතා ඇත</Text>

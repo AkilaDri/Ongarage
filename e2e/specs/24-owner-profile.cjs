@@ -12,7 +12,7 @@ module.exports = spec('Owner · profile and edit details', 'user', async (t) => 
 
   await t.clickText('Account');
   t.check('profile shows the name and member pill, and no completion card', (await t.has('Akila Drishan')) && (await t.has('OnGarage සාමාජික')) && !(await t.has('දැන් සම්පූර්ණ කරන්න')));
-  t.check('rows: theme, settings, help, about', (await t.has('යෙදුම් සැකසුම්')) && (await t.has('උදව් සහ සහාය')) && (await t.has('OnGarage ගැන')));
+  t.check('rows: theme, settings, help, about', (await t.has('දැනුම්දීම් සහ පෞද්ගලිකත්වය')) && (await t.has('උදව් සහ සහාය')) && (await t.has('OnGarage ගැන')));
 
   await t.clickLabel('Edit profile');
   t.check('edit page lists the details', (await t.has('ඔබගේ පැතිකඩ')) && (await t.has('ජංගම දුරකථන අංකය')) && (await t.has('හදිසි සම්බන්ධතාව')));

@@ -350,7 +350,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             </View>,
             'EN තවම අසම්පූර්ණයි'
           )}
-          {row('⚙️', 'යෙදුම් සැකසුම්', () => setSheet('settings'), 'Open app settings')}
+          {row('⚙️', 'දැනුම්දීම් සහ පෞද්ගලිකත්වය', () => setSheet('settings'), 'Open app settings')}
           {row('❓', 'උදව් සහ සහාය', () => setSheet('help'), 'Open help')}
           {row('ℹ️', 'OnGarage ගැන', () => setSheet('about'), 'Open about')}
         </View>
@@ -359,7 +359,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
       </ScrollView>
 
       <Sheet visible={sheet === 'pay'} title="ගෙවීම් වාර්තාව" onClose={() => setSheet(null)}>
-        <PayReliabilityCard />
+        <PayReliabilityCard onViewOwed={() => { setSheet(null); onViewOwed?.(); }} />
       </Sheet>
       <Sheet visible={sheet === 'vehicle'} title="වාහන විස්තර" subtitle={`${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}`} noClose onClose={() => setSheet(null)}>
         <VehicleDetailsDiagram
@@ -402,6 +402,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           setOpenSaved(g);
         }}
         onSaveChange={() => {}}
+        onFind={() => { setSheet(null); onBookFirst?.(); }}
       />
       <GarageReviewsSheet garage={openSaved} onClose={() => setOpenSaved(null)} onReopen={setOpenSaved} onCall={openSaved ? () => Linking.openURL(`tel:${openSaved.phone.replace(/\s/g, '')}`) : undefined} />
       <AppSettingsSheet visible={sheet === 'settings'} onClose={() => setSheet(null)} />

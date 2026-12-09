@@ -1,6 +1,6 @@
 import { EmptyPage } from './EmptyPage';
-import React, { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { categoryInfo, Colors, FONTS, getThemeMode, SERVICE_FLUIDS, SERVICE_KINDS, serviceReminder, themedStyles, vehicleIcon, type ServiceDetails, type Vehicle, MoneyText } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { useSOSRecords } from '../context/SOSRecordsContext';
@@ -8,6 +8,8 @@ import { pendingRepairsOf, usePendingRepairs } from '../context/PendingRepairsCo
 import { formatDate, money } from '../utils/format';
 import { elevation1, outline } from '../utils/material';
 import { Sheet } from './Sheet';
+import { ReceiptSheet } from './workshop/ReceiptSheet';
+import { WarrantySheet } from './workshop/WarrantySheet';
 import { useHandover } from '../context/HandoverContext';
 import { ProfileName } from './ProfileName';
 
@@ -74,12 +76,16 @@ export const ServiceRecordsSheet: React.FC<{ vehicle: Vehicle | null; onClose: (
 
 const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, onClose }) => {
   const list = useServiceRecords(vehicle);
+  const { workshops } = useWorkshops();
+  const [receiptOf, setReceiptOf] = useState<string | null>(null);
+  const [claimOf, setClaimOf] = useState<string | null>(null);
   const { repairs } = usePendingRepairs();
   const pending = pendingRepairsOf(repairs, vehicle.id);
   const spent = list.reduce((s, r) => s + r.amount, 0);
   // The history the previous owner handed over with the vehicle: read-only, shown apart from this owner's own records.
   const inherited = useHandover().inheritedOf(vehicle.id);
   return (
+    <>
     <Sheet visible title="සේවා වාර්තා" subtitle={`${vehicle.name} · ${vehicle.plate}`} noClose onClose={onClose}>
       {pending.length > 0 && (
         <View style={styles.pendingBox} accessibilityLabel="Parts this vehicle still needs">
@@ -111,7 +117,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
             </View>
           </View>
           {list.map((r) => (
-            <View key={r.id} style={styles.record} accessibilityLabel={`Service record ${r.title}`}>
+            <Pressable key={r.id} style={({ pressed }) => [styles.record, pressed && r.kind === 'job' && { opacity: 0.85 }]} disabled={r.kind !== 'job'} onPress={() => setReceiptOf(r.id)} accessibilityRole={r.kind === 'job' ? 'button' : undefined} accessibilityLabel={`Service record ${r.title}`}>
               <View style={styles.recordTop}>
                 <View style={styles.iconTile}>
                   <Text style={styles.icon}>{r.icon}</Text>
@@ -137,13 +143,14 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
                 </View>
               )}
               <View style={styles.chips}>
-                <View style={styles.chip}><Text style={styles.chipText}>{r.kind === 'sos' ? '🚨 SOS' : '🔧 ගරාජ රැකියාව'}</Text></View>
+                {r.kind === 'sos' && <View style={styles.chip}><Text style={styles.chipText}>🚨 SOS</Text></View>}
                 {!!r.receiptNo && <View style={styles.chip}><Text style={styles.chipText}>🧾 {r.receiptNo}</Text></View>}
                 {!!r.warrantyUntil && <View style={styles.chip}><Text style={styles.chipText}>🛡️ වගකීම {formatDate(r.warrantyUntil)} දක්වා</Text></View>}
                 {!!r.technician && <View style={styles.chip}><Text style={styles.chipText}>👷 {r.technician}</Text></View>}
                 {!!r.rating && <View style={styles.chip}><Text style={styles.chipText}>★ {r.rating}</Text></View>}
               </View>
-            </View>
+              {r.kind === 'job' && <Text style={styles.openLink}>රිසිට්පත සහ වගකීම බලන්න ›</Text>}
+            </Pressable>
           ))}
         </>
       )}
@@ -176,6 +183,9 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
         </>
       )}
     </Sheet>
+    <ReceiptSheet workshop={receiptOf ? workshops[receiptOf] ?? null : null} onClose={() => setReceiptOf(null)} onClaim={() => { setClaimOf(receiptOf); setReceiptOf(null); }} />
+    <WarrantySheet workshop={claimOf ? workshops[claimOf] ?? null : null} onClose={() => setClaimOf(null)} />
+    </>
   );
 };
 
@@ -191,7 +201,8 @@ const styles = themedStyles(() =>
     sumDivider: { width: 1, height: 30, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#bfdbfe' },
     sumValue: { fontSize: 18, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     sumLabel: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    record: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), padding: 14, gap: 10, ...elevation1() },
+    openLink: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    record: { backgroundColor: Colors.bgCard, borderRadius: 22, borderWidth: 1, borderColor: outline(), padding: 14, gap: 10, ...elevation1() },
     recordTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     iconTile: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
     icon: { fontSize: 20 },

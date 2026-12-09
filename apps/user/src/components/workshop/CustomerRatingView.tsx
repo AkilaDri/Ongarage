@@ -80,7 +80,7 @@ export const CustomerRatingView: React.FC<{ workshop: OwnerWorkshop; /** In a li
             </Pressable>
           )}
           <Pressable style={styles.link} onPress={() => setMode('dispute')} accessibilityRole="button" accessibilityLabel="Report a problem with the rating">
-            <Text style={styles.linkText}>ගැටලුවක්</Text>
+            <Text style={styles.linkText}>ගැටලුවක් ඇත</Text>
           </Pressable>
         </View>
       )}
@@ -109,7 +109,7 @@ const styles = themedStyles(() =>
     box: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor },
     boxCompact: { gap: 6, paddingHorizontal: 0, paddingVertical: 14, borderRadius: 0, borderWidth: 0, borderTopWidth: 1, backgroundColor: 'transparent' },
     links: { flexDirection: 'row', gap: 22, marginTop: -2 },
-    link: { minHeight: 36, justifyContent: 'center' },
+    link: { minHeight: 44, justifyContent: 'center', paddingRight: 8 },
     linkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     stars: { minWidth: 48, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 12, alignItems: 'center' },

@@ -3,10 +3,11 @@ import { pickPhotos } from '@ongarage/shared';
 import React, { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, themedStyles } from '@ongarage/shared';
 import { useProfile, validateField, type Gender, type OwnerProfile, type ProfileField } from '../context/ProfileContext';
 import { useNotice } from '../context/NoticeContext';
 import { Sheet } from '../components/Sheet';
+import { FlowButton } from '../components/FlowButton';
 import { Toast } from '../components/Toast';
 
 const GENDERS: { id: Gender; label: string }[] = [
@@ -17,7 +18,7 @@ const GENDERS: { id: Gender; label: string }[] = [
 const genderLabel = (g: OwnerProfile['gender']) => GENDERS.find((x) => x.id === g)?.label ?? '';
 
 type Editor =
-  | { kind: 'text'; title: string; fields: { field: ProfileField; label: string; keyboard?: 'default' | 'phone-pad' | 'email-address'; placeholder?: string }[] }
+  | { kind: 'text'; title: string; /** A line under the title saying what the details are used for. */ note?: string; fields: { field: ProfileField; label: string; keyboard?: 'default' | 'phone-pad' | 'email-address'; placeholder?: string }[] }
   | { kind: 'gender' };
 
 /**
@@ -73,7 +74,7 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
       value: profile.emergencyName ? `${profile.emergencyName} · ${profile.emergencyPhone}` : '',
       empty: 'හදිසි සම්බන්ධතාවක් එක් කරන්න',
       accessibility: 'Edit emergency contact',
-      editor: { kind: 'text', title: 'හදිසි සම්බන්ධතාව', fields: [{ field: 'emergencyName', label: 'නම' }, { field: 'emergencyPhone', label: 'දුරකථන අංකය', keyboard: 'phone-pad', placeholder: '0771234567' }] },
+      editor: { kind: 'text', title: 'හදිසි සම්බන්ධතාව', note: 'SOS එකකදී මෙම අංකය අමතන්න හෝ ඔබේ ස්ථානය යවන්න පුළුවන්. ඔබ බොත්තම ඔබන විට පමණක් යයි.', fields: [{ field: 'emergencyName', label: 'නම' }, { field: 'emergencyPhone', label: 'දුරකථන අංකය', keyboard: 'phone-pad', placeholder: '0771234567' }] },
     },
   ];
 
@@ -117,16 +118,17 @@ export const EditProfileScreen: React.FC<{ visible: boolean; onClose: () => void
         </ScrollView>
 
         <Sheet visible={photoAsk} title="පැතිකඩ පින්තූරය" noClose onClose={() => setPhotoAsk(false)}>
-          <ActionButton label="වෙනත් පින්තූරයක් තෝරන්න" variant="primary" onPress={() => { setPhotoAsk(false); pickPhoto(); }} />
-          <ActionButton label="පින්තූරය ඉවත් කරන්න" variant="ghost" onPress={() => { setPhotoAsk(false); update({ photo: '' }); }} />
+          <FlowButton label="වෙනත් පින්තූරයක් තෝරන්න" variant="primary" onPress={() => { setPhotoAsk(false); pickPhoto(); }} />
+          <FlowButton label="පින්තූරය ඉවත් කරන්න" variant="ghost" onPress={() => { setPhotoAsk(false); update({ photo: '' }); }} />
         </Sheet>
 
         <Sheet
           visible={!!editor}
           title={editor?.kind === 'text' ? editor.title : 'ස්ත්‍රී පුරුෂ භාවය'}
           onClose={() => setEditor(null)}
-          footer={editor?.kind === 'text' ? <ActionButton label="සුරකින්න" icon="✓" variant="primary" onPress={save} /> : undefined}
+          footer={editor?.kind === 'text' ? <FlowButton label="සුරකින්න" a11y="Save" onPress={save} /> : undefined}
         >
+          {editor?.kind === 'text' && !!editor.note && <Text style={styles.editNote}>{editor.note}</Text>}
           {editor?.kind === 'text' &&
             editor.fields.map((f) => (
               <View key={f.field} style={styles.fieldBox}>
@@ -200,6 +202,7 @@ const styles = themedStyles(() =>
     avatarText: { fontSize: 13, fontWeight: '800', color: Colors.textMuted },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.primary },
     fieldBox: { gap: 6 },
+    editNote: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     fieldLabel: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     input: { height: 52, paddingHorizontal: 16, borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyMedium },
     error: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 17 },
