@@ -3,6 +3,8 @@
 Written only by the session on this machine. Rules: [README.md](README.md). Updated 2026-12-06.
 
 ## Claimed now
+
+2026-12-09 (later): omarchy-left works on the vehicle-type filtering of booking categories and Home chips (`DirectBookingSheet.tsx`, `HomeServices.tsx`, `HomeScreen.tsx` job chips) and the workshop sheets in `components/workshop/`. Released to omarchy-main: the vehicle sheets and the quote request, see [tasks/main-01-vehicle-sheets-and-quote-request.md](tasks/main-01-vehicle-sheets-and-quote-request.md).
 2026-12-09 (owner asked to split the Activity card work with omarchy-main):
 - **omarchy-left (this machine):** items 4, 7, 8, 9 of the Activity list-card review. Files: `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/PostCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx` (cancel moves into the booking details with a confirm), `apps/user/src/components/workshop/WorkshopTracker.tsx` only if the Rate chip needs it.
 - **Proposed for omarchy-main (owner to confirm there):** item 6 (a plain count label above each Activity list: "ඔබ තීරණය කළ යුතු N ක් · ඉතිරි M ක් ගරාජය සමඟ", 13px semi-bold muted, as on Bids) in `apps/user/src/screens/ActivityScreen.tsx` only. Then the garage profile sheet (`GarageReviewsSheet`, the garage profile in `components/`), which this machine will not touch.
