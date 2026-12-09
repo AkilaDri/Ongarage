@@ -577,7 +577,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
 /** A plain count above a list, as Bids has one: what waits for the owner and what the garage is doing, or how many ended. */
 const TurnCount: React.FC<{ need?: number; total: number; ended?: boolean }> = ({ need = 0, total, ended }) => {
   const rest = total - need;
-  const text = ended ? `අවලංගු ${total} ක්` : need > 0 ? `ඔබ තීරණය කළ යුතු ${need} ක්${rest > 0 ? ` · ඉතිරි ${rest} ක් ගරාජය සමඟ` : ''}` : `${total} ක් ගරාජය සමඟ · ඔබට කළ යුත්තක් නැත`;
+  const text = ended ? `අවලංගු ${total} ක්` : need > 0 ? `ඔබ තීරණය කළ යුතු ${need} ක්${rest > 0 ? ` · ගරාජය සමඟ ${rest} ක්` : ''}` : `${total} ක් ගරාජය සමඟ · ඔබට කළ යුත්තක් නැත`;
   return <Text style={styles.turnCount} accessibilityRole="header">{text}</Text>;
 };
 
