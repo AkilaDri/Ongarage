@@ -19,7 +19,7 @@ export const KitCards: React.FC<{ kits: ServiceKit[]; best: Record<string, KitOf
         <Pressable key={k.id} style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={() => onOpen(k)} accessibilityLabel={`Kit ${k.id}`}>
           <Gradient stops={COVERS[i % COVERS.length]} />
           <Text style={styles.emoji}>{k.icon}</Text>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title} numberOfLines={2}>
             {k.name}
           </Text>
           <Text style={styles.lines} numberOfLines={2}>
@@ -38,11 +38,11 @@ export const KitCards: React.FC<{ kits: ServiceKit[]; best: Record<string, KitOf
 const styles = themedStyles(() =>
   StyleSheet.create({
     row: { gap: 10, paddingRight: 8 },
-    card: { width: 170, height: 132, borderRadius: 12, overflow: 'hidden', padding: 12, gap: 3 },
+    card: { width: 170, height: 150, borderRadius: 12, overflow: 'hidden', padding: 12, gap: 3 },
     pressed: { opacity: 0.88 },
     emoji: { position: 'absolute', right: 8, top: 6, fontSize: 40, opacity: 0.9 },
-    title: { fontSize: 14, fontFamily: FONTS.titleBold, color: '#fff', paddingRight: 44 },
-    lines: { fontSize: 10, fontFamily: FONTS.bodyMedium, color: 'rgba(255, 255, 255, 0.92)', lineHeight: 14 },
+    title: { fontSize: 14, lineHeight: 20, minHeight: 40, fontFamily: FONTS.titleBold, color: '#fff', paddingRight: 44 },
+    lines: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: 'rgba(255, 255, 255, 0.92)', lineHeight: 16 },
     price: { position: 'absolute', left: 12, bottom: 12, paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 6, backgroundColor: 'rgba(255, 255, 255, 0.9)' },
     priceText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#0f172a' },
   })

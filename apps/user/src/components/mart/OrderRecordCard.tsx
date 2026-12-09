@@ -100,7 +100,7 @@ export const OrderRecordCard: React.FC<{
             )}
             <Pressable style={[requestStyles.action, requestStyles.actionMain, styles.button, styles.wide]} onPress={onFit} accessibilityRole="button" accessibilityLabel="Find a garage to fit the part">
               <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
-                🔩 සවිකරන ගරාජයක්
+                🔩 ගරාජයක් සොයන්න
               </Text>
             </Pressable>
           </View>

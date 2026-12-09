@@ -65,7 +65,7 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   t.check('offers arrive with a price tag and a fitment note', (await t.has('Galle Auto Parts')) && (await t.has('වෙළඳපොළ මිල')) && (await t.has('ගැළපෙන බව වෙළඳසැල තහවුරු කළා')));
 
   // Reserve at Galle Auto Parts through the cart: confirmed there, collected at the shop with a code
-  await t.clickInCard('Galle Auto Parts', 'Add to cart');
+  await t.clickInCard('Galle Auto Parts', 'Cart එකට දමන්න');
   await t.wait(1500);
   await t.clickLabel('Open the cart');
   await t.wait(900);

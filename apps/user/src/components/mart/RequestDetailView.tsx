@@ -241,7 +241,7 @@ export const RequestDetailView: React.FC<{
               accessibilityState={{ selected: added }}
               accessibilityLabel={`Detail cart ${c.shopName}`}
             >
-              <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>{added ? '✓ Cart එකේ' : 'Add to cart'}</Text>
+              <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>{added ? '✓ Cart එකේ' : 'Cart එකට දමන්න'}</Text>
             </Pressable>
           )}
         </View>

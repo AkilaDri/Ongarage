@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { martSwap } from '../utils/martInk';
-import { Colors, FONTS, Gradient, money, MoneyIcon, themedStyles, MoneyText } from '@ongarage/shared';
+import { Colors, FONTS, Gradient, money, themedStyles, MoneyText } from '@ongarage/shared';
 
 const spendGradient = () => [
   { offset: '0', color: martSwap('#e0edff') },
@@ -22,10 +22,6 @@ export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the r
     </View>
     <View style={styles.spendTotalRow}>
       <MoneyText icon style={styles.spendTotal}>{money(total)}</MoneyText>
-      {/* The money icon sits a little further right of the total. */}
-      <View style={{ marginTop: -8 }}>
-        <MoneyIcon size={30} />
-      </View>
     </View>
     {owed !== undefined && total > 0 && (
       <Text style={styles.spendCaption}>{owed > 0 ? `ගෙවා ඇත ${money(total - owed)} · තවම ගෙවිය යුතු ${money(owed)}` : '✓ සියල්ල ගෙවා ඇත'}</Text>

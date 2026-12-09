@@ -231,9 +231,9 @@ export const ShopSheet: React.FC<{
         footer={
           offer ? (
             // The bid view's footer: one accept-style button with the price (here, into the cart).
-            <Pressable style={[styles.acceptBtn, lowest && styles.acceptBtnLowest, inCart && styles.acceptBtnLowest]} onPress={onCartToggle} accessibilityRole="button" accessibilityLabel={inCart ? 'Remove from cart' : 'Add to cart'} accessibilityState={{ selected: !!inCart }}>
+            <Pressable style={[styles.acceptBtn, lowest && styles.acceptBtnLowest, inCart && styles.acceptBtnLowest]} onPress={onCartToggle} accessibilityRole="button" accessibilityLabel={inCart ? 'Remove from cart' : 'Cart එකට දමන්න'} accessibilityState={{ selected: !!inCart }}>
               <Text style={[styles.acceptBtnText, (lowest || inCart) && styles.acceptBtnTextLowest]}>
-                {inCart ? '✓ Cart එකේ' : '🛒 Add to cart'} · {money(offer.total)}
+                {inCart ? '✓ Cart එකේ' : '🛒 Cart එකට දමන්න'} · {money(offer.total)}
               </Text>
             </Pressable>
           ) : (

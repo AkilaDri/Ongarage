@@ -276,7 +276,7 @@ export const BasketRequestCard: React.FC<{
               accessibilityLabel={all ? `Confirm from ${c.shopName}` : `Add ${c.shopName} parts to the cart`}
             >
               <Text style={[styles.actionText, styles.actionMainText]} numberOfLines={1}>
-                {all ? 'තහවුරු කරන්න ›' : 'Add to cart'}
+                {all ? 'තහවුරු කරන්න ›' : 'Cart එකට දමන්න'}
               </Text>
             </Pressable>
           </View>
@@ -428,7 +428,7 @@ export const BasketRequestCard: React.FC<{
             <Text style={[styles.priceLabel, styles.flex1]}>{mix.complete ? 'මුළු එකතුව' : `කොටස් ${mix.picks.length}ට පමණයි`}</Text>
             <Text style={styles.price}>{mix.total ? money(mix.total) : 'කවුන්ටරයේදී'}{mix.total && mixOffers.some((o) => !o.total) ? ' +' : ''}</Text>
           </View>
-          <ActionButton label="Add to cart" icon="🛒" variant="ghost" compact onPress={() => addToCart(mixOffers.map((o) => o.id), { cheapest: true, silent: true })} />
+          <ActionButton label="Cart එකට දමන්න" icon="🛒" variant="ghost" compact onPress={() => addToCart(mixOffers.map((o) => o.id), { cheapest: true, silent: true })} />
         </View>
       )}
 

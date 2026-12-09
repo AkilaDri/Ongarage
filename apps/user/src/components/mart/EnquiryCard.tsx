@@ -140,7 +140,7 @@ export const EnquiryCard: React.FC<{
                   {cart.some((l) => l.offerId === o.id) ? (
                     <ActionButton label="Cart එකේ ✓" icon="🛒" variant="success" compact onPress={() => removeFromCart(e.id)} />
                   ) : (
-                    <ActionButton label="Add to cart" icon="🛒" variant="primary" compact onPress={() => addToCart([o.id])} />
+                    <ActionButton label="Cart එකට දමන්න" icon="🛒" variant="primary" compact onPress={() => addToCart([o.id])} />
                   )}
                 </View>
               </View>

@@ -244,7 +244,7 @@ export const SingleRequestCard: React.FC<{
               accessibilityLabel={inCart ? `Confirm from ${o.shop.name}` : undefined}
             >
               <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
-                {inCart ? 'තහවුරු කරන්න ›' : 'Add to cart'}
+                {inCart ? 'තහවුරු කරන්න ›' : 'Cart එකට දමන්න'}
               </Text>
             </Pressable>
           )}

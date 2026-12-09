@@ -196,7 +196,7 @@ export const RequestsMap: React.FC<{
               accessibilityLabel={`Map cart ${picked.shopName}`}
             >
               <Text style={[requestStyles.actionText, requestStyles.actionMainText]} numberOfLines={1}>
-                {onPick ? 'තෝරන්න' : all ? '✓ Cart එකේ' : 'Add to cart'}
+                {onPick ? 'තෝරන්න' : all ? '✓ Cart එකේ' : 'Cart එකට දමන්න'}
               </Text>
             </Pressable>
           </View>
