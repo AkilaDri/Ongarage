@@ -113,7 +113,7 @@ export const ServiceDueCard: React.FC<{ onViewBooking: () => void; /** For a veh
           const d = view(r);
           return (
             <Pressable key={d.v.id} style={({ pressed }) => [styles.dial, pressed && styles.pressed]} onPress={() => openFor(d.v.id)} accessibilityRole="button" accessibilityLabel={`Service of ${d.v.name}`}>
-              <Due type={d.v.type} size={96} share={d.share} color={d.color} />
+              <Due type={d.v.type} size={68} share={d.share} color={d.color} />
               <Text style={styles.name} numberOfLines={1}>{d.v.name}</Text>
               <Text style={[styles.short, { color: d.color }]} numberOfLines={1}>{d.short}</Text>
             </Pressable>
@@ -185,11 +185,11 @@ const styles = themedStyles(() => {
   const ink = dark ? '#8db1ff' : '#1e3a8a';
   return StyleSheet.create({
     card: { backgroundColor: Colors.bgCard, borderRadius: 20, borderWidth: 1, borderColor: outline(), ...elevation1(), paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
-    heading: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 4 },
-    dials: { gap: 8, paddingVertical: 6 },
-    dial: { width: 100, alignItems: 'center', gap: 2 },
+    heading: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 6 },
+    dials: { gap: 14, paddingVertical: 8 },
+    dial: { width: 84, alignItems: 'center', gap: 2 },
     pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
-    name: { fontSize: 12, lineHeight: 18, marginTop: 4, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    name: { fontSize: 13, lineHeight: 19, marginTop: 6, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     short: { fontSize: 11.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold },
     flex1: { flex: 1 },
     // Which vehicle this is among those with a service, and that there are others to swipe to.

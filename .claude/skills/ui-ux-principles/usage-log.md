@@ -607,3 +607,5 @@ Entry format:
 - 2026-12-08 | owner Account, profile band | UPD 006, 092: photo stays left as a rounded rectangle; name larger, text uses the width, chevron moved to the end of the member line
 - 2026-12-08 | owner Account, profile band | UPD 006: the whole profile block nudged right (12px left, 6px right padding) to balance it
 - 2026-12-08 | owner Account, profile band | UPD 006: the city pill matches Home's; the profile block nudged further right (22px left padding)
+- 2026-12-08 | owner Account, payment record pop-up | C2, C13, C7, C10, UX 06, UPD 152, 099 inverted pyramid: verdict first, rule beside it, flat list of garage ratings with quiet text links, expiry note once; no italics on Sinhala quotes
+- 2026-12-09 Account top cards (next services, vehicle hero): smaller photos, more air between items — C2, C13, UPD 092 horror vacui, UPD 067

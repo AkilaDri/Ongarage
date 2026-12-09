@@ -20,7 +20,7 @@ export const ARRIVED = TEXT_FROM;
 export const DRIVE_END = END;
 
 // The vehicle's width in its place on the Account card (the photos are 4:3).
-const W = 140;
+const W = 118;
 
 type Props = {
   vehicleId: string;
