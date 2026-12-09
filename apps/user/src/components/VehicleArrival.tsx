@@ -48,6 +48,8 @@ type Props = {
   from?: 1 | -1;
   /** Shows the vehicle as a black silhouette: the empty place at the end of the list, for adding one. */
   ghost?: boolean;
+  /** Under the vehicle, centred on it (the pager: ‹ 3 / 10 › swipe). */
+  footer?: React.ReactNode;
 };
 
 /** The vehicle with its details beside it. It stands still when the page opens; choosing another vehicle drives that one in. */
@@ -136,13 +138,16 @@ export const DrivingVehicle: React.FC<{ type: string; width: number; t: Animated
   );
 };
 
-const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehicle, play, from, ghost }) => {
+const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehicle, play, from, ghost, footer }) => {
   const t = useDrive(play);
   return (
     <View style={styles.row}>
-      <Pressable style={styles.slot} onPress={onPressVehicle} disabled={!onPressVehicle} accessibilityLabel="Vehicle photo">
-        <DrivingVehicle type={type} width={W} t={t} play={play} from={from} ghost={ghost} />
-      </Pressable>
+      <View style={styles.column}>
+        <Pressable style={styles.slot} onPress={onPressVehicle} disabled={!onPressVehicle} accessibilityLabel="Vehicle photo">
+          <DrivingVehicle type={type} width={W} t={t} play={play} from={from} ghost={ghost} />
+        </Pressable>
+        {!!footer && <View style={styles.footer}>{footer}</View>}
+      </View>
       <Animated.View style={[styles.info, { opacity: between(t, [TEXT_FROM, TEXT_FROM + 0.4], [0, 1]), transform: [{ translateY: between(t, [TEXT_FROM, TEXT_FROM + 0.4], [8, 0]) }] }]}>
         {children}
       </Animated.View>
@@ -152,10 +157,14 @@ const Row: React.FC<Props & { play: boolean }> = ({ type, children, onPressVehic
 
 const styles = StyleSheet.create({
   // Clipped, so the vehicle comes in from the card's edge.
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 16, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 28, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 16, overflow: 'hidden' },
   slot: { width: W, zIndex: 1 },
   car: { position: 'absolute', left: 0, top: 0 },
   shadow: { position: 'absolute', left: 0, bottom: 4 },
   line: { position: 'absolute', left: 0, height: 3, borderRadius: 2, backgroundColor: 'rgba(100, 116, 139, 0.45)' },
-  info: { flexShrink: 1 },
+  column: { width: W, zIndex: 1 },
+  // As wide as the pager needs, centred on the vehicle.
+  footer: { alignItems: 'center', marginTop: 2 },
+  // The name and plate are centred against the vehicle's picture, not against the picture and the pager.
+  info: { flexShrink: 1, height: W * 0.75, justifyContent: 'center' },
 });

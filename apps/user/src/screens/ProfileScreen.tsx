@@ -159,6 +159,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
     </Pressable>
   );
 
+  // Under the vehicle: the arrows and the position (the count also opens the whole list), and the swipe hint.
+  const pager = (
+    <View style={styles.moreRow}>
+      <Pressable onPress={() => stepVehicle.current(-1)} hitSlop={10} disabled={vehicleIndex === 0 && !atEnd} accessibilityRole="button" accessibilityLabel="Previous vehicle">
+        <Text style={[styles.moreArrow, vehicleIndex === 0 && !atEnd && styles.moreArrowOff]}>‹</Text>
+      </Pressable>
+      {/* The count also opens the whole list, to jump to one far away. */}
+      <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
+        <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
+      </Pressable>
+      <Pressable onPress={() => stepVehicle.current(1)} hitSlop={10} disabled={atEnd} accessibilityRole="button" accessibilityLabel="Next vehicle">
+        <Text style={[styles.moreArrow, atEnd && styles.moreArrowOff]}>›</Text>
+      </Pressable>
+      {!swiped && <Text style={styles.moreHint}>swipe</Text>}
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -230,7 +247,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
           </View>
           {/* The chosen vehicle; the button under it unfolds the others, and the list folds away once one is picked. */}
           <View {...vehiclePan.panHandlers} style={webSideways} accessibilityLabel="Vehicle, swipe sideways for another">
-          <VehicleArrival vehicleId={vehicle.id} type={atEnd ? 'Sedan' : vehicle.type} ghost={atEnd} from={driveFrom} onPressVehicle={atEnd ? () => setAdding(true) : undefined}>
+          <VehicleArrival footer={pager} vehicleId={vehicle.id} type={atEnd ? 'Sedan' : vehicle.type} ghost={atEnd} from={driveFrom} onPressVehicle={atEnd ? () => setAdding(true) : undefined}>
             {atEnd ? (
               <Pressable style={styles.vehicleText} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a new vehicle">
                 <Text style={styles.vehicleName} numberOfLines={2}>අලුත් වාහනයක් එක් කරන්න</Text>
@@ -246,22 +263,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ activeVehicle, onV
             )}
           </VehicleArrival>
           </View>
-          {/* Just above the divider, at the right: unfolds the other vehicles below. */}
-          {(
-            <View style={styles.moreRow}>
-              <Pressable onPress={() => stepVehicle.current(-1)} hitSlop={10} disabled={vehicleIndex === 0 && !atEnd} accessibilityRole="button" accessibilityLabel="Previous vehicle">
-                <Text style={[styles.moreArrow, vehicleIndex === 0 && !atEnd && styles.moreArrowOff]}>‹</Text>
-              </Pressable>
-              {/* The count also opens the whole list, to jump to one far away. */}
-              <Pressable style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]} onPress={toggleSwitch} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: switching }} accessibilityLabel="All vehicles">
-                <Text style={styles.moreText} numberOfLines={1}>{`${atEnd ? vehicles.length + 1 : vehicleIndex + 1} / ${vehicles.length + 1}`}</Text>
-              </Pressable>
-              <Pressable onPress={() => stepVehicle.current(1)} hitSlop={10} disabled={atEnd} accessibilityRole="button" accessibilityLabel="Next vehicle">
-                <Text style={[styles.moreArrow, atEnd && styles.moreArrowOff]}>›</Text>
-              </Pressable>
-              {!swiped && <Text style={styles.moreHint}>swipe</Text>}
-            </View>
-          )}
           {switching && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickList} contentContainerStyle={styles.pickListRow} accessibilityLabel="Other vehicles list">
               {vehicles.filter((v) => v.id !== vehicle.id).map((v) => (
@@ -496,7 +497,7 @@ const styles = themedStyles(() =>
     moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevron: { fontSize: 18, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreChevronOpen: { transform: [{ rotate: '180deg' }] },
-    moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, paddingHorizontal: 12, paddingBottom: 12, marginTop: -4 },
+    moreRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, width: 190 },
     moreArrow: { fontSize: 24, lineHeight: 26, paddingHorizontal: 6, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
     moreArrowOff: { opacity: 0.3 },
     moreHint: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
