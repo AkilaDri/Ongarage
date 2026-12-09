@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DotScroll } from './DotScroll';
-import { Colors, etaMinutes, FONTS, themedStyles, type Garage } from '@ongarage/shared';
+import { Colors, FONTS, LEVELS, themedStyles, type Garage } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
 import { martInk } from '../../utils/martInk';
+
+const MAX_CARDS = 6;
 
 export type GridChip = { id: string; label: string };
 
@@ -25,7 +27,12 @@ export const GarageGridSection: React.FC<{
   onSaveChange: (g: Garage, saved: boolean) => void;
   /** The first card of the first garage row on Home shows the one-time hint that the heart saves a garage. */
   hint?: boolean;
-}> = ({ title, garages, ad, chips, activeChip, onChip, onSeeAll, onOpen, onSaveChange, hint }) => {
+  /** How many garages there are in all, when `garages` is only the first few (the end card says how many more). */
+  total?: number;
+}> = ({ title, garages: every, ad, chips, activeChip, onChip, onSeeAll, onOpen, onSaveChange, hint, total }) => {
+  // A row ends after six cards with one "see all N" card, so a long list never turns into an endless swipe.
+  const garages = every.slice(0, MAX_CARDS);
+  const count = Math.max(total ?? 0, every.length);
   const { width: screenW } = useWindowDimensions();
   // Two cards show in full and the third peeks in at the edge, so the row reads as scrollable (as the garage rows do).
   // A single garage (the owner has used only one) takes the full row; otherwise two show in full and the third peeks in.
@@ -60,6 +67,12 @@ export const GarageGridSection: React.FC<{
         {garages.map((g, i) => (
           <GridCard key={g.id} garage={g} ad={ad} width={cardW} hint={!!hint && i === 0} onOpen={() => onOpen(g)} onSaveChange={(s) => onSaveChange(g, s)} />
         ))}
+        {count > garages.length && (
+          <Pressable style={[styles.endCard, { width: Math.min(cardW, 168) }]} onPress={onSeeAll} accessibilityRole="button" accessibilityLabel={`See all ${count} garages`}>
+            <Text style={styles.endCount}>{count}</Text>
+            <Text style={styles.endText}>ගරාජ සියල්ල බලන්න ›</Text>
+          </Pressable>
+        )}
       </DotScroll>
     </View>
   );
@@ -75,7 +88,7 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
     const id = setTimeout(markHintSeen, 9000);
     return () => clearTimeout(id);
   }, [showHint, markHintSeen]);
-  const eta = etaMinutes(g.distance);
+  const level = g.level ? LEVELS.find((l) => l.id === g.level) : undefined;
   return (
     <Pressable style={({ pressed }) => [styles.card, { width }, ad && styles.cardAd, pressed && styles.pressed]} onPress={onOpen} accessibilityLabel={`Garage ${g.name}`}>
       <View>
@@ -103,14 +116,16 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
         )}
       </View>
       <View style={styles.body}>
-        <Text style={styles.name} numberOfLines={1}>
-          {g.name}
+        {/* Two lines reserved, so a long name wraps instead of being cut and the facts sit at the same height on every card. */}
+        <Text style={styles.name} numberOfLines={2}>
+          {level ? `${level.icon} ` : ''}{g.name}
         </Text>
         <Text style={styles.meta} numberOfLines={1}>
-          ★ {g.rating.toFixed(1)} ({g.reviews})
+          ★ {g.rating.toFixed(1)} ({g.reviews}) · {g.distance} km
         </Text>
+        {/* One quiet line of what decides a tap: is it open now (the reply speed is on the profile). */}
         <Text style={styles.meta} numberOfLines={1}>
-          {g.distance} km · විනාඩි {eta}
+          <Text style={g.status === 'open' ? styles.open : undefined}>{g.status === 'open' ? '● විවෘතයි' : 'වසා ඇත'}</Text>
         </Text>
       </View>
     </Pressable>
@@ -119,7 +134,7 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    section: { gap: 10 },
+    section: { gap: 14 },
     header: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 32 },
     title: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     seeAll: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },
@@ -141,7 +156,12 @@ const styles = themedStyles(() =>
     heartText: { fontSize: 18, color: Colors.textMuted },
     heartOn: { color: '#e5283c' },
     body: { padding: 12, gap: 4 },
-    name: { fontSize: 14.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    name: { fontSize: 14.5, lineHeight: 20, minHeight: 40, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    open: { fontFamily: FONTS.bodySemiBold, color: Colors.successText },
+    reply: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    endCard: { alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 16, backgroundColor: Colors.subtleFill, borderWidth: 1, borderColor: Colors.subtleBorder },
+    endCount: { fontSize: 28, lineHeight: 34, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    endText: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary, textAlign: 'center', paddingHorizontal: 10 },
     meta: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     eta: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   })

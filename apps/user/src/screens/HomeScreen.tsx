@@ -116,6 +116,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
       <GarageGridSection
         title="සුරැකි ගරාජ"
         garages={savedGarages.slice(0, 6)}
+        total={savedGarages.length}
         onOpen={setOpen}
         onSaveChange={save}
         onSeeAll={() => setList({ title: 'සුරැකි ගරාජ', garages: savedGarages })}
@@ -135,7 +136,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
       <GarageGridSection
         title="ඔබට ළඟම ගරාජ"
         hint={usedGarages.length === 0}
-        garages={nearbyList.slice(0, 4)}
+        garages={nearbyList.slice(0, 6)}
+        total={nearbyList.length}
         // The row is already the nearest garages, so there is no "nearest" chip: a chip re-orders within them, and touching it again goes back to nearest first.
         chips={[
           { id: 'rating', label: 'ඉහළ ශ්‍රේණිය' },
@@ -267,7 +269,7 @@ const styles = themedStyles(() => StyleSheet.create({
   contentInner: { gap: 24, paddingHorizontal: 16, paddingTop: 28 },
   // One rhythm for the whole page: 24px between sections; inside a section its title sits 10px above its own content (`section`).
   content: { paddingTop: 0, paddingHorizontal: 0, paddingBottom: 90, gap: 0 },
-  section: { gap: 10 },
+  section: { gap: 14 },
   // The categories sit in their own soft rounded panel, header and four-column grid together.
   // The categories have no fill or side padding of their own: the icon boxes start at the same edge as the cards below (the page's 6px).
   categoriesBlock: { gap: 14, paddingHorizontal: 0, paddingBottom: 0, paddingTop: 0, borderRadius: 24, backgroundColor: 'transparent' },
