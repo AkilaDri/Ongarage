@@ -4,10 +4,15 @@ import { FONTS, VehicleIcon3D } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 
 const ALL = '__all__';
-const STEP = 24; // degrees between neighbours
+const STEP = 24; // degrees between neighbours (the animation lab's "step")
 let R = 250; // the arc's radius from the chip (0.62 of the screen's width)
-const HOME = 135; // where the chosen vehicle rests: diagonally down-left of the chip
+// The dial is centred on the bottom-right corner, where the thumb pivots: the arc sweeps from the bottom (180°) to the right edge (270°), and the chosen vehicle rests
+// about two thirds of the way up it.
+const HOME = 235;
+// Dragging along the arc (towards the bottom-left, the later vehicles) as a direction.
+const TANGENT = { x: Math.sin((HOME * Math.PI) / 180), y: -Math.cos((HOME * Math.PI) / 180) };
 const BIG = 96;
+const TICK = STEP / 3; // degrees between the dial's ticks
 const PX = 100; // one step along the arc, in px (about)
 const IDX = Array.from({ length: 21 }, (_, i) => -2.5 + i * 0.25);
 const pt = (d: number) => { const a = ((HOME - d * STEP) * Math.PI) / 180; return { x: R * Math.cos(a), y: R * Math.sin(a) }; };
@@ -20,8 +25,8 @@ type Item = { id: string; label: string; plate: string; type?: string; all?: boo
  */
 export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void; anchorRef: React.RefObject<View | null>; /** One vehicle only, with no every-vehicle stop. */ single?: boolean }> = ({ visible, onClose, anchorRef, single }) => {
   const { vehicles, activeVehicle, showAllVehicles, setActiveVehicleId, setShowAllVehicles } = useVehicles();
-  const { width: screenW } = useWindowDimensions();
-  R = Math.min(290, Math.round(screenW * 0.62));
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  R = Math.min(290, Math.round(screenW * 0.62)); // the lab's "radius" 0.62 of the screen's width
   const items: Item[] = [
     ...(single || vehicles.length < 2 ? [] : [{ id: ALL, label: 'සියලු වාහන', plate: `ඔබගේ වාහන ${vehicles.length}ම`, type: vehicles[0]?.type, all: true }]),
     ...vehicles.map((v) => ({ id: v.id, label: v.name, plate: v.plate, type: v.type })),
@@ -47,8 +52,8 @@ export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void;
   useEffect(() => {
     if (!visible) { setOrigin(null); return; }
     at.current = current; pos.setValue(current); setLive(current);
-    const place = (x: number, y: number, w: number, h: number) => setOrigin({ x: Math.min(x + w - 26, screenW - 30), y: y + h * 0.5 });
-    if (anchorRef.current) anchorRef.current.measureInWindow(place); else place(screenW - 20, 60, 0, 0);
+    // The dial's centre: just past the bottom-right corner of the screen.
+    setOrigin({ x: screenW + 4, y: screenH - 40 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
   useEffect(() => {
@@ -58,7 +63,7 @@ export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void;
 
   const go = (to: number, velocity = 0) => {
     const next = Math.min(count - 1, Math.max(0, to));
-    Animated.spring(pos, { toValue: next, velocity, stiffness: 130, damping: 14, useNativeDriver: true }).start();
+    Animated.spring(pos, { toValue: next, velocity, stiffness: 130, damping: 18.2, useNativeDriver: true } /* damping ratio 0.8 of the lab */).start();
     if (next !== at.current) { at.current = next; pick.current(next); }
   };
   const goRef = useRef(go);
@@ -66,12 +71,13 @@ export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void;
   const pan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
+      // Any drag anywhere on the screen turns the dial, even one that begins on a vehicle; a tap still reaches the vehicle or the backdrop.
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => pos.stopAnimation((v) => (start.current = v)),
-      // Along the arc where the chosen vehicle rests, "forward" is up and to the left.
-      onPanResponderMove: (_, g) => pos.setValue(Math.min(count - 1, Math.max(0, start.current + ((g.dx + g.dy) * 0.707) / PX))),
-      onPanResponderRelease: (_, g) => goRef.current(Math.round(start.current + (((g.dx + g.dy) + (g.vx + g.vy) * 90) * 0.707) / PX)),
+      // Along the arc where the chosen vehicle rests, "forward" is down and to the left.
+      onPanResponderMove: (_, g) => pos.setValue(Math.min(count - 1, Math.max(0, start.current + (g.dx * TANGENT.x + g.dy * TANGENT.y) / PX))),
+      onPanResponderRelease: (_, g) => goRef.current(Math.round(start.current + ((g.dx + g.vx * 90) * TANGENT.x + (g.dy + g.vy * 90) * TANGENT.y) / PX)),
       onPanResponderTerminate: () => goRef.current(at.current),
     })
   ).current;
@@ -81,15 +87,15 @@ export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void;
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close vehicle chooser" />
       {origin && (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          {/* The drag area: a quarter disc under the chip, so a thumb anywhere on the fan turns it. */}
-          <View style={[styles.fan, { left: origin.x - R - 60, top: origin.y - 10, width: R + 110, height: R + 110 }, webTouch]} {...pan.panHandlers} />
-          {/* The dial's ticks, along the same arc. */}
-          {Array.from({ length: 16 }, (_, k) => {
-            const deg = 92 + k * 6;
-            const a = (deg * Math.PI) / 180;
-            return <View key={k} style={[styles.tick, { left: origin.x + R * Math.cos(a) - 7, top: origin.y + R * Math.sin(a) - 1.5, transform: [{ rotate: `${deg + 90}deg` }] }]} />;
-          })}
+        <View style={[StyleSheet.absoluteFill, webTouch]} pointerEvents="box-none" {...pan.panHandlers}>
+          {/* The dial: a ring of ticks that turns with the vehicles (only the quarter in the corner is on the screen). */}
+          <Animated.View pointerEvents="none" style={[styles.ring, { left: origin.x, top: origin.y, transform: [{ rotate: pos.interpolate({ inputRange: [0, Math.max(1, count - 1)], outputRange: ['0deg', `${Math.max(1, count - 1) * STEP}deg`] }) }] }]}>
+            {Array.from({ length: Math.round(360 / TICK) }, (_, k) => {
+              const deg = k * TICK;
+              const a = (deg * Math.PI) / 180;
+              return <View key={k} style={[styles.tick, { left: R * Math.cos(a) - 7, top: R * Math.sin(a) - 2, transform: [{ rotate: `${deg + 90}deg` }] }]} />;
+            })}
+          </Animated.View>
           {items.map((it, i) => {
             const d = Animated.subtract(i, pos);
             const x = d.interpolate({ inputRange: IDX, outputRange: IDX.map((v) => pt(v).x), extrapolate: 'clamp' });
@@ -116,7 +122,7 @@ export const VehicleArcPicker: React.FC<{ visible: boolean; onClose: () => void;
           })}
           {/* The chosen vehicle's name and plate, in the corner the arc curves around. */}
           {!!shown && (
-            <View style={[styles.label, { top: origin.y + R * 1.12, left: 24 }]} pointerEvents="none">
+            <View style={[styles.label, { top: Math.round(screenH * 0.73), left: 32 }]} pointerEvents="none">
               <Text style={styles.name} numberOfLines={1}>{shown.label}</Text>
               <Text style={styles.plate}>{shown.plate}</Text>
               <Text style={styles.hint}>{live + 1} / {count}</Text>
@@ -133,12 +139,12 @@ const webTouch = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'no
 
 const styles = StyleSheet.create({
   backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(14, 30, 86, 0.95)' },
-  fan: { position: 'absolute' },
+  ring: { position: 'absolute', width: 0, height: 0 },
   item: { position: 'absolute', width: BIG, height: BIG, alignItems: 'center', justifyContent: 'center' },
   stack: { width: 96, height: 90, alignItems: 'center', justifyContent: 'center' },
   stackItem: { position: 'absolute', top: 16 },
-  label: { position: 'absolute', alignItems: 'flex-start', maxWidth: 190 },
-  tick: { position: 'absolute', width: 14, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.3)' },
+  label: { position: 'absolute', alignItems: 'flex-start', maxWidth: 180 },
+  tick: { position: 'absolute', width: 14, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.38)' },
   name: { fontSize: 28, lineHeight: 34, fontFamily: FONTS.titleBold, color: '#ffffff' },
   plate: { fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, letterSpacing: 1.2, color: '#facc15' },
   hint: { marginTop: 2, fontSize: 12, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: 'rgba(255,255,255,0.75)' },

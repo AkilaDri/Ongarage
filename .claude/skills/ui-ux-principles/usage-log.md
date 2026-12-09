@@ -629,3 +629,5 @@ Entry format:
 - 2026-12-09 | Add-vehicle sheet | plate field only accepts Sri Lankan shapes (auto dash, letters/digits not mixed, 4 digits), formats shown as a hint | UX 90, 91, 35, UPD 074 | none
 - 2026-12-09 | Home header | carousel exit + enter (old vehicle drives off with its text, new one arrives), logo mark lowered so the G's top touches the header's top edge | UPD 064, 113, 067 | none
 - 2026-12-09 | Home header vehicles | headlight glow removed; every type drawn at a width from measured photo area (60%) and outline height (40%) so all weigh the same | UPD 067, 194, Typography 53 | none
+- 2026-12-09 | Vehicle arc chooser (Bids / Activity chip) | arc re-centred on the bottom-right corner for the thumb, details moved to the lower left | UPD 069 Fitts, 113, 127 | none
+- 2026-12-09 | Vehicle arc chooser | dial ticks turn with the wheel, drag anywhere (even on a vehicle) turns it, lab values step 24 / radius 0.62 / damping ratio 0.8 | UPD 064, 065, 069 | none
