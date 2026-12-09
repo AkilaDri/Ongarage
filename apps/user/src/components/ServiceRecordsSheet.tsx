@@ -79,7 +79,7 @@ const Body: React.FC<{ vehicle: Vehicle; onClose: () => void }> = ({ vehicle, on
   // The history the previous owner handed over with the vehicle: read-only, shown apart from this owner's own records.
   const inherited = useHandover().inheritedOf(vehicle.id);
   return (
-    <Sheet visible title="සේවා වාර්තා" subtitle={`${vehicle.name} · ${vehicle.plate}`} onClose={onClose}>
+    <Sheet visible title="සේවා වාර්තා" subtitle={`${vehicle.name} · ${vehicle.plate}`} noClose onClose={onClose}>
       {pending.length > 0 && (
         <View style={styles.pendingBox} accessibilityLabel="Parts this vehicle still needs">
           <Text style={styles.pendingTitle}>🕓 වාහනයට අවශ්‍ය, පසුවට දමා ඇති කොටස්</Text>
