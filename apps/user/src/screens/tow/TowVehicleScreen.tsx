@@ -20,7 +20,7 @@ const SoftIcon: React.FC<{ emoji: string }> = ({ emoji }) => (
 /** The vehicle as the owner picked it: a saved one, or a temporary one typed in for this job. */
 export type TowVehicleDraft =
   | { source: 'saved'; vehicleId: string }
-  | { source: 'temp'; plate: string; makeModel: string; friendPhone: string };
+  | { source: 'temp'; plate: string; makeModel: string; /** The kind of vehicle (Sedan, Motorbike ...), so only trucks that can carry it quote. */ vehicleType: string; friendPhone: string };
 
 /** The vehicle once its condition is known: this is what the route, bids and the rest of the flow carry. */
 export type TowVehicleFull = TowVehicleDraft & { condition: TowCondition };
@@ -69,7 +69,7 @@ export const TowVehicleScreen: React.FC<{
 
   const submit = () => {
     if (!ready || !condition) return;
-    if (jobVehicle) onNext({ source: 'temp', plate: jobVehicle.plate, makeModel: jobVehicle.name, friendPhone: friendPhone.trim(), condition });
+    if (jobVehicle) onNext({ source: 'temp', plate: jobVehicle.plate, makeModel: jobVehicle.name, vehicleType: jobVehicle.type, friendPhone: friendPhone.trim(), condition });
     else if (saved) onNext({ source: 'saved', vehicleId: saved.id, condition });
   };
 
@@ -102,14 +102,15 @@ export const TowVehicleScreen: React.FC<{
           <View style={styles.card}>
             <Pressable ref={vehicleRef} style={styles.selectRow} onPress={() => (jobVehicle && ownVehicle ? switchToOwn() : setShowPicker(true))} accessibilityLabel={jobVehicle && ownVehicle ? 'Use my own vehicle' : 'Change tow vehicle'}>
               {/* Someone else's car: a person badge on the icon, and the label says whose it is. */}
-              <View>
-                <SoftIcon emoji="🚗" />
-                {jobVehicle && (
+              {/* Your own vehicle shows its own picture below; the badge disc is only for someone else's. */}
+              {jobVehicle && (
+                <View>
+                  <SoftIcon emoji="🚗" />
                   <View style={styles.personBadge}>
                     <Text style={styles.personBadgeText}>👤</Text>
                   </View>
-                )}
-              </View>
+                </View>
+              )}
               <View style={styles.flex1}>
                 <Text style={styles.label}>{jobVehicle ? 'වෙනෙකුගේ වාහනයකි' : saved ? 'ඔබේ වාහනය' : 'වාහනය'}</Text>
                 {jobVehicle ? (

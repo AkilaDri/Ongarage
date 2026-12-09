@@ -432,7 +432,7 @@ export const TowRouteScreen: React.FC<{
           <TowButton label={!drop && active === 'pickup' ? 'ඊළඟ: ගෙනයන තැන' : 'මෙතැන තහවුරු කරන්න'} onPress={confirmPlace} accessibilityLabel="Confirm this place" />
         ) : (
           <TowButton
-            label={tooClose ? 'ස්ථාන දෙක වෙනස් කරන්න' : !timingReady ? 'දිනය සහ වේලාව තෝරන්න' : mode === 'now' ? 'ට්‍රක් සොයන්න' : 'ඉල්ලීම යවන්න'}
+            label={tooClose ? 'ගෙනයන තැන වෙනස් කරන්න' : !timingReady ? 'දිනය සහ වේලාව තෝරන්න' : mode === 'now' ? 'ට්‍රක් සොයන්න' : 'ඉල්ලීම යවන්න'}
             disabled={!ready}
             onPress={send}
             accessibilityLabel="Confirm the trip"

@@ -1,5 +1,6 @@
 import type { LatLng } from '../types';
 import { distanceKm } from '../utils/geo';
+import { vehicleGroup, type VehicleGroup } from '../constants/vehicles';
 
 /**
  * Towing (service mode 'dispatch', Phase 5): the owner asks for a tow truck and the nearest cheapest operator that can carry the vehicle comes, like an SOS call
@@ -47,6 +48,11 @@ export type TowOperator = {
   rating: number;
   reviews: number;
   trucks: TowTruckKind[];
+  /**
+   * The kinds of vehicle the truck can carry: bikes and three-wheelers (`twoThree`), cars, vans and pickups (`car`), buses and lorries (`heavy`). Left out, it carries any.
+   * A tow is matched on this as well as on the condition, so a bus is never quoted by a truck that cannot lift it.
+   */
+  carries?: VehicleGroup[];
   /** Has a winch to pull a vehicle out of mud, off rocks or up a slope. */
   winch: boolean;
   /** LKR. */
@@ -84,8 +90,12 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
 /** Minutes until the truck is at the pickup `km` road km away. */
 export const towEtaMin = (km: number) => Math.ceil((km / TOW_SPEED_KMH) * 60) + TOW_PREP_MIN;
 
-/** The trucks of an operator that can do this condition. */
-export const canTow = (op: TowOperator, condition: TowCondition) => op.available && op.trucks.some((t) => TOW_CONDITIONS[condition].trucks.includes(t));
+/** The kind of tow vehicle a saved vehicle's type (Sedan, Motorbike, Bus ...) needs. */
+export const towGroupOf = (vehicleType: string): VehicleGroup => vehicleGroup(vehicleType);
+
+/** Whether the operator is free, has a truck for this condition and, when the vehicle's kind is known, one that can carry it. */
+export const canTow = (op: TowOperator, condition: TowCondition, group?: VehicleGroup) =>
+  op.available && op.trucks.some((t) => TOW_CONDITIONS[condition].trucks.includes(t)) && (!group || !op.carries || op.carries.includes(group));
 
 /** The quote for one operator: the trip (pickup to destination), the truck's drive to the pickup, a recovery fee when the vehicle must be pulled out, a night surcharge. */
 export const towQuote = (op: TowOperator, pickupKm: number, tripKm: number, condition: TowCondition, now: number, sites: TowSite[] = []): TowQuote => {
@@ -110,10 +120,10 @@ export type TowOption = { op: TowOperator; quote: TowQuote; pickupKm: number; et
  * The operators that can do the job, cheapest first; a tie goes to the one that arrives sooner, then to the better rating. Operators that are busy or have no suitable
  * truck are left out. Nothing a operator pays can move it up.
  */
-export const rankTowOperators = (ops: TowOperator[], pickup: LatLng, dest: LatLng, condition: TowCondition, now: number, sites: TowSite[] = []): TowOption[] => {
+export const rankTowOperators = (ops: TowOperator[], pickup: LatLng, dest: LatLng, condition: TowCondition, now: number, sites: TowSite[] = [], group?: VehicleGroup): TowOption[] => {
   const tripKm = roadKm(pickup, dest);
   return ops
-    .filter((op) => canTow(op, condition) && canDoSites(op, sites))
+    .filter((op) => canTow(op, condition, group) && canDoSites(op, sites))
     .map((op) => {
       const pickupKm = roadKm(op.coords, pickup);
       return { op, quote: towQuote(op, pickupKm, tripKm, condition, now, sites), pickupKm, etaMin: towEtaMin(pickupKm) };

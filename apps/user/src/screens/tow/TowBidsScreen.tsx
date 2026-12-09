@@ -13,12 +13,14 @@ import {
   nextTowRadiusKm,
   Pulse,
   rankTowOperators,
+  towGroupOf,
   themedStyles,
   TOW_RADIUS_STEPS_KM,
   zoomToFit,
   type TowCondition,
   type TowQuote, MoneyText } from '@ongarage/shared';
 import { TowButton } from './TowButton';
+import { useVehicles } from '../../context/VehiclesContext';
 import { TOW_OPERATORS } from '../../constants/towOperators';
 import { TOW_SITE_TEXT } from '../../constants/towSites';
 import { TowOperatorSheet } from './TowOperatorSheet';
@@ -75,7 +77,11 @@ export const TowBidsScreen: React.FC<{
 }> = ({ vehicle, route, onClose, onMinimize, onNext, slotLabel, onChangeTime }) => {
   const { height: windowH } = useWindowDimensions();
   const mapH = Math.round(windowH * 0.36);
+  const { vehicles } = useVehicles();
   const condition: TowCondition = vehicle.condition;
+  // Only trucks that can carry this kind of vehicle quote (a bus or lorry needs a heavy truck).
+  const vehicleType = vehicle.source === 'saved' ? vehicles.find((v) => v.id === vehicle.vehicleId)?.type : vehicle.vehicleType;
+  const group = vehicleType ? towGroupOf(vehicleType) : undefined;
   const lat = route.pickup.coords.latitude;
   const [radius, setRadius] = useState<number>(TOW_RADIUS_STEPS_KM[0]);
   const [stopped, setStopped] = useState(false);
@@ -89,8 +95,8 @@ export const TowBidsScreen: React.FC<{
   // Trucks that can take the job within the radius, cheapest first. Busy operators and wrong trucks are left out by the shared rules.
   const bids = useMemo(() => {
     const inside = TOW_OPERATORS.filter((op) => distanceKm(route.pickup.coords, op.coords) <= radius);
-    return rankTowOperators(inside, route.pickup.coords, route.drop.coords, condition, Date.now(), route.sites ?? []);
-  }, [radius, route, condition]);
+    return rankTowOperators(inside, route.pickup.coords, route.drop.coords, condition, Date.now(), route.sites ?? [], group);
+  }, [radius, route, condition, group]);
 
   // Trucks around the vehicle, nearest first.
   const nearby = useMemo(
@@ -305,6 +311,7 @@ export const TowBidsScreen: React.FC<{
                     : `${slotLabel} · ${radius} km`
                   : `${radius} km${farther ? ' · දුරින් එන ට්‍රක් ද ඇත' : ''}${route.sites?.length ? ` · ${route.sites.map((s) => TOW_SITE_TEXT[s]).join(', ')}` : ''}`}
               </Text>
+              {group && group !== 'car' && <Text style={styles.cardSub}>{group === 'heavy' ? 'බස් / ලොරි ඔසවන්න පුළුවන් ට්‍රක් පමණක් පෙන්වයි' : 'යතුරුපැදි / ත්‍රීවීල් ඔසවන්න පුළුවන් ට්‍රක් පමණක් පෙන්වයි'}</Text>}
             </View>
           </View>
 

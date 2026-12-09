@@ -71,3 +71,18 @@ test('stages: cancel only until the vehicle is loaded, closed once nothing waits
   assert.strictEqual(m.towClosed({ ...base, stage: 'delivered', approval: 'pending' }), false);
   assert.strictEqual(m.towClosed({ ...base, stage: 'transporting' }), false);
 });
+
+test('the vehicle kind decides which trucks can carry it', () => {
+  const light = op({ carries: ['twoThree', 'car'] });
+  const heavy = op({ carries: ['car', 'heavy'] });
+  assert.strictEqual(m.canTow(light, 'rolls', 'heavy'), false);
+  assert.strictEqual(m.canTow(heavy, 'rolls', 'heavy'), true);
+  assert.strictEqual(m.canTow(heavy, 'rolls', 'twoThree'), false);
+  assert.strictEqual(m.canTow(op(), 'rolls', 'heavy'), true); // no `carries`: any vehicle
+  assert.strictEqual(m.canTow(light, 'rolls'), true); // kind unknown: not filtered
+  assert.strictEqual(m.towGroupOf('Lorry'), 'heavy');
+  assert.strictEqual(m.towGroupOf('Motorbike'), 'twoThree');
+  assert.strictEqual(m.towGroupOf('SUV'), 'car');
+  const ranked = m.rankTowOperators([op({ id: 'a', carries: ['car'] }), op({ id: 'b', carries: ['car', 'heavy'] })], pickup, dest, 'rolls', at(12), [], 'heavy');
+  assert.deepStrictEqual(ranked.map((o) => o.op.id), ['b']);
+});
