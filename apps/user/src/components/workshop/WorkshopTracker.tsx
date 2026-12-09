@@ -36,7 +36,7 @@ import { ReconSheet } from './ReconSheet';
 import { CancelJobSheet } from './CancelJobSheet';
 import { CancelRequestSheet } from './CancelRequestSheet';
 import { PaymentStatus } from './PaymentStatus';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { CustomerRatingView } from './CustomerRatingView';
 import { canAskToFit, FitPartSheet } from '../ChatFitAction';
 import { RatingSheet } from './RatingSheet';

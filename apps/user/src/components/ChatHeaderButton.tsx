@@ -1,7 +1,7 @@
 import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { OnChatPill } from '@ongarage/shared';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/chatApi';
 
 /**
  * The OnChat button at the top right: the ONCHAT pill (opens the list of every conversation, the number is the unread messages). `scrolled` is kept for the

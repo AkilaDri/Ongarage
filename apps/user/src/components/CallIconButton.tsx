@@ -1,7 +1,7 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { themedStyles } from '@ongarage/shared';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/chatApi';
 
 /** A round phone icon for the top of a repair card: one tap rings the garage. */
 export const CallIconButton: React.FC<{ phone?: string; name: string; /** The job's chat, where the call is written down. */ chatId?: string }> = ({ phone, name, chatId }) => {

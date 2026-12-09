@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
 import { useNotice } from '../../context/NoticeContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { martInk, martSwap } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */

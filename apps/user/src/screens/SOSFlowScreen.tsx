@@ -28,7 +28,7 @@ import { useNotice } from '../context/NoticeContext';
 import { MartIcon } from '../components/MartBagIcon';
 import { useSOSRecords } from '../context/SOSRecordsContext';
 import { usePendingRepairs } from '../context/PendingRepairsContext';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/chatApi';
 import { jobRecordText } from '@ongarage/shared';
 import { TxnTag } from '../components/TxnTag';
 import { PartShopSheet, type PartOrder } from '../components/PartShopSheet';

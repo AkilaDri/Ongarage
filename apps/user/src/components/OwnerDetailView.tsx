@@ -5,7 +5,7 @@ import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
 import { garageForBid } from './GarageReviewsSheet';
 import { GARAGE_COVERS } from '../constants/home';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/chatApi';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { getThemeMode } from '@ongarage/shared';
 import { elevation1, outline } from '../utils/material';

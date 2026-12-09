@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionButton, availabilityAt, Colors, FONTS, linesOwnerBuys, martShop, money, themedStyles, softEdge, softFill, softShadow, type DiagnosisLine } from '@ongarage/shared';
 import { useWorkshops } from '../../context/WorkshopContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { useJobPartStatuses } from '../../utils/jobParts';
 import { partStatusText } from '../workshop/partStatusText';
 import { PartBuySheet } from '../workshop/PartBuySheet';

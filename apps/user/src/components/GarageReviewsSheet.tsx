@@ -11,7 +11,7 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_COVERS, GARAGE_INFO } from '../constants/home';
 import { garageProfileContent, type GarageOffer } from '../constants/garageProfile';
 import { useUserLocation } from '../context/LocationContext';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/chatApi';
 import { ago, money } from '../utils/format';
 import { Sheet } from './Sheet';
 import { useUsedGarages } from './GarageHistory';

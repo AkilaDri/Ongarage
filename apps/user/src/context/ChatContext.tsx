@@ -1,11 +1,12 @@
 import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openMartFor, openMartSegment, openShopFor } from '../utils/martBridge';
 import { jobPartLines } from '../utils/jobParts';
 import { openBookingFor } from '../utils/bookingBridge';
 import { InquirySheet, type InquiryInput } from '../components/InquirySheet';
 import { BasketSheet } from '../components/mart/BasketSheet';
 import { GarageInquiryActions } from '../components/GarageInquiryActions';
+import { ChatApiContext, useChat } from './chatApi';
 import { inquiryText, decisionEdits, extraDecisionText, ownerEditKindOf, cancelRequestText, categoryInfo, ChatInboxSheet, Icon, OnMartIcon, ScheduleLineIcon, SosLineIcon, money, jobRecordText, ChatSheet, JobReportSheet, useChatStore, workshopUpdateTexts, type ReportKind, type ChatMessage, type ChatVehicle, type InboxFilter, type InboxSection, type InboxThread, type WorkshopProgress } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { useOwnerNeed } from '../utils/jobParts';
@@ -49,7 +50,7 @@ const OWNER_INBOX_SECTIONS: InboxSection[] = [
   { title: 'වෙළඳසැල්', match: () => true },
 ];
 
-type ChatApi = {
+export type ChatApi = {
   /** Opens the chat of a job with its garage. */
   open: (target: ChatTarget) => void;
   /** Opens a chat and sends a first message in it (a direct reply to a post on the On Feed): the message is read in OnChat from then on. */
@@ -73,7 +74,6 @@ type ChatApi = {
   say: (id: string, text: string) => void;
 };
 
-const ChatContext = createContext<ChatApi | null>(null);
 
 // The seeded brake job: the garage has already written.
 const seed = (): Record<string, ChatMessage[]> => ({
@@ -344,7 +344,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   }, [count, target, store.markRead]);
 
   return (
-    <ChatContext.Provider value={{ open, openWith, start, unread: store.unread, unreadCalls: store.unreadCalls, openInbox: () => setInbox(true), totalUnread, logCall, openBasket: setBasketFor, askInquiry: (t, back) => setDraft({ target: t, back }), say: (id, text) => store.postUpdate(id, text, 'owner') }}>
+    <ChatApiContext.Provider value={{ open, openWith, start, unread: store.unread, unreadCalls: store.unreadCalls, openInbox: () => setInbox(true), totalUnread, logCall, openBasket: setBasketFor, askInquiry: (t, back) => setDraft({ target: t, back }), say: (id, text) => store.postUpdate(id, text, 'owner') }}>
       {children}
       <ChatInboxSheet
         visible={inbox}
@@ -470,12 +470,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         progress={report ? workshops[report.id]?.progress : undefined}
         focus={report?.kind}
       />
-    </ChatContext.Provider>
+    </ChatApiContext.Provider>
   );
 };
 
-export const useChat = () => {
-  const ctx = useContext(ChatContext);
-  if (!ctx) throw new Error('useChat must be used inside ChatProvider');
-  return ctx;
-};
+export { useChat };

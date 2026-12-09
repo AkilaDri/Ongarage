@@ -5,7 +5,7 @@ import { ActionButton, directionsUrl, GoogleMap, martDeals, MART_STOCK, martShop
 import { GARAGE_COVERS } from '../../constants/home';
 import { shopReviews } from '../../constants/shopReviews';
 import { useUserLocation } from '../../context/LocationContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { toggleSavedShop, useSavedShops } from '../../utils/savedShops';
 import { Sheet } from '../Sheet';
 import { RatingSummary, ReviewCard, ReviewsSection, type ReviewView } from '../ReviewCard';

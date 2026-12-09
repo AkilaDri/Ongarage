@@ -4,7 +4,7 @@ import { Colors, FONTS, getThemeMode, INSPECTION_FEE, PhotoStrip, themedStyles }
 import { FlowButton } from '../FlowButton';
 import { MOCK_GARAGES } from '../../constants/mockData';
 import type { InspectionUpdateKind, OwnerWorkshop } from '../../context/WorkshopContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { formatDate, formatTime, money } from '../../utils/format';
 
 export const INSPECTION_UPDATE_TEXT: Record<InspectionUpdateKind, string> = {

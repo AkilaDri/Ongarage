@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, inPersonLines, themedStyles } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { neededByText, useJobPartStatuses, type JobPartStatus } from '../../utils/jobParts';
 import { PartBuySheet } from './PartBuySheet';
 import { partStatusText } from './partStatusText';

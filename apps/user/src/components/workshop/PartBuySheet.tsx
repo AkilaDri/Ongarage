@@ -6,7 +6,7 @@ import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, PurchaseCode, ReferralBadge, referralDisclosure, themedStyles, type ShopOffer, MoneyText } from '@ongarage/shared';
 import { useMart, type MartPurchase } from '../../context/MartContext';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
-import { useChat } from '../../context/ChatContext';
+import { useChat } from '../../context/chatApi';
 import { useJobPartStatuses } from '../../utils/jobParts';
 import { openMartSegment } from '../../utils/martBridge';
 import { useUserLocation } from '../../context/LocationContext';
