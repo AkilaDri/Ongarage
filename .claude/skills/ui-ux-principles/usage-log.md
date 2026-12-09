@@ -650,3 +650,4 @@ Entry format:
 - 2026-12-09 | owner app design scale step 2 (spacing on 4/8/12/16/20/24/32/40/48, owner-only switch, Bids price box kept) | principles: UPD 035 consistency, UPD 092 white space | core set: none missing
 - 2026-12-09 | owner app design scale step 3 (type scale 12/13/15/17/20/24 with line heights, owner-only switch) | principles: UX 107 legibility, Typography 20/21, UPD 035 | core set: none missing
 - 2026-12-09 | owner app design scale step 4 (design-check script, DESIGN.md) | principles: UPD 035 consistency | core set: none missing
+- 2026-12-10 | owner app: 12 un-themed/inline files converted to the scale (radius, spacing, type) | principles: UPD 035 | core set: none missing

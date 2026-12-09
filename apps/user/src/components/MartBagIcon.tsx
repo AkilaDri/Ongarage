@@ -172,7 +172,7 @@ const MartBag: React.FC<{ active: boolean; size: number }> = ({ active, size }) 
 };
 
 const styles = StyleSheet.create({
-  spark: { position: 'absolute', top: -5, right: -5, fontSize: 11 },
+  spark: { position: 'absolute', top: -5, right: -5, fontSize: 12 },
 });
 
 /** The OnMart icon is drawn at the same size as the other tab icons (raise this above 1 to make it grow upward). */

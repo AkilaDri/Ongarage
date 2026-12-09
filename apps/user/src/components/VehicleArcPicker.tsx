@@ -146,6 +146,6 @@ const styles = StyleSheet.create({
   label: { position: 'absolute', alignItems: 'flex-start', maxWidth: 180 },
   tick: { position: 'absolute', width: 14, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.38)' },
   name: { fontSize: 28, lineHeight: 34, fontFamily: FONTS.titleBold, color: '#ffffff' },
-  plate: { fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodySemiBold, letterSpacing: 1.2, color: '#fcd535' },
-  hint: { marginTop: 2, fontSize: 12, lineHeight: 17, fontFamily: FONTS.bodyRegular, color: 'rgba(255,255,255,0.75)' },
+  plate: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, letterSpacing: 1.2, color: '#fcd535' },
+  hint: { marginTop: 2, fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: 'rgba(255,255,255,0.75)' },
 });

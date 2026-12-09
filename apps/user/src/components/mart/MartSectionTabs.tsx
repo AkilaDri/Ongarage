@@ -40,12 +40,12 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
 
 // Always on the blue band, so the colours are fixed. One weight chosen or not, so no word moves.
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', marginHorizontal: 6, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.2)' },
+  row: { flexDirection: 'row', marginHorizontal: 8, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.2)' },
   tab: { flexGrow: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
   word: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  label: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.bodyBold, color: 'rgba(255, 255, 255, 0.72)' },
+  label: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: 'rgba(255, 255, 255, 0.72)' },
   labelOn: { color: '#ffffff' },
   line: { position: 'absolute', left: 8, right: 8, bottom: -1, height: 3, borderRadius: 2, backgroundColor: martSwap('#fcd535') },
   badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#fcd535') },
-  badgeText: { fontSize: 9, fontFamily: FONTS.bodyBold, color: '#111827' },
+  badgeText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#111827' },
 });

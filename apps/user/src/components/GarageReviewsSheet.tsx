@@ -184,7 +184,7 @@ export const GarageReviewsSheet: React.FC<{
             </Pressable>
             {!!onDecline && (
               <Pressable style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 }} onPress={onDecline} hitSlop={6} accessibilityRole="button" accessibilityLabel="Remove this bid">
-                <Text style={{ fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted }}>ලංසුව ඉවත් කරන්න</Text>
+                <Text style={{ fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted }}>ලංසුව ඉවත් කරන්න</Text>
               </Pressable>
             )}
           </View>
@@ -200,7 +200,7 @@ export const GarageReviewsSheet: React.FC<{
         ) : undefined
       }
     >
-      <View style={{ paddingHorizontal: 5 }}>
+      <View style={{ paddingHorizontal: 4 }}>
       {bid && (
         <View style={styles.bidHero} accessibilityLabel="Bid summary">
           <View style={styles.bidHeroTop}>

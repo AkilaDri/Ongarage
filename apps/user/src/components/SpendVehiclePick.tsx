@@ -39,5 +39,5 @@ export const SpendVehiclePick: React.FC<{ value: string; onChange: (vehicleId: s
 const styles = StyleSheet.create({
   pick: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
   text: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: martSwap('#0e2a5c') },
-  arrow: { fontSize: 11, color: martSwap('#0e2a5c') },
+  arrow: { fontSize: 12, color: martSwap('#0e2a5c') },
 });

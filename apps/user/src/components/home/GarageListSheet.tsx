@@ -32,7 +32,7 @@ export const GarageListSheet: React.FC<{
   return (
     <Sheet visible={!!list} title={l.title} subtitle={l.garages.length > 0 ? `ගරාජ ${l.garages.length}` : undefined} onClose={onClose}>
       {l.sortable && (
-        <View style={{ marginHorizontal: -10, marginBottom: 6 }}>
+        <View style={{ marginHorizontal: -10, marginBottom: 8 }}>
           <FilterChips pill scroll items={[{ id: 'rating', label: 'ඉහළ ශ්‍රේණිය' }, { id: 'response', label: 'ඉක්මන් පිළිතුරු' }]} value={sort} onChange={(id) => setSort(id)} />
         </View>
       )}

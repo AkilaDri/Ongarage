@@ -20,7 +20,9 @@ for (const f of walk(root)) {
   let r = 0, s = 0, t = 0;
   for (const m of src.matchAll(/\b(\w+):\s*(-?\d+(?:\.\d+)?)\b/g)) {
     const v = Number(m[2]);
-    if (/^border(Top|Bottom)?(Left|Right)?Radius$/.test(m[1])) { if (offRadius(v)) r++; }
+    const line = src.slice(src.lastIndexOf('\n', m.index) + 1, src.indexOf('\n', m.index));
+    const dim = Math.max(...[...line.matchAll(/\b(?:width|height|minHeight):\s*(\d+)/g)].map((x) => Number(x[1])), 0);
+    if (/^border(Top|Bottom)?(Left|Right)?Radius$/.test(m[1])) { if (offRadius(v) && !(dim && v >= dim / 2 - 1)) r++; } // a circle or pill (radius reaches half the size) is not a scale value
     else if (SPACE_KEYS.test(m[1])) { if (offSpace(v)) s++; }
     else if (m[1] === 'fontSize') { if (offSize(v)) t++; }
   }

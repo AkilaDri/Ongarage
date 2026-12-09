@@ -252,7 +252,7 @@ export const ShopSheet: React.FC<{
           )
         }
       >
-        <View style={{ paddingHorizontal: 5 }}>
+        <View style={{ paddingHorizontal: 4 }}>
           {/* The quotation on top, as the bid is on the garage profile opened from a bid: the price, the terms it carries and the fit. */}
           {offer && (
             <View style={styles.bidHero} accessibilityLabel="Offer summary">
