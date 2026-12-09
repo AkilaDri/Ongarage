@@ -200,7 +200,7 @@ export const HomeSearch: React.FC<{
                     {s.sub ?? s.label ?? catName(s.category)}
                   </Text>
                   <Text style={styles.rowSub} numberOfLines={2}>
-                    {s.sub ? catName(s.category) : (nearbyOffering(s.category.id) ? `ළඟ ගරාජ ${nearbyOffering(s.category.id)}ක්` : 'ළඟ ගරාජ නැත')}
+                    {s.sub ? catName(s.category) : (s.category.id === '12' ? 'ට්‍රක් රථ ඉල්ලීම' : nearbyOffering(s.category.id) ? `ළඟ ගරාජ ${nearbyOffering(s.category.id)}ක්` : 'ළඟ ගරාජ නැත')}
                   </Text>
                 </View>
                 <Text style={styles.chev} accessibilityElementsHidden importantForAccessibility="no">›</Text>

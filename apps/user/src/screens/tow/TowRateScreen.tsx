@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton, Colors, FONTS, Gradient, pointsForJob, themedStyles } from '@ongarage/shared';
 import { TowButton } from './TowButton';
 import { useVehicles } from '../../context/VehiclesContext';
-import type { TowPaidDraft } from './TowPayScreen';
+import type { TowPaidDraft } from './TowTrackingScreen';
 import type { TowSite } from '@ongarage/shared';
 
 /** The rating, as the SOS rating step: stars, then a tier's tags as chips. There is no text box. */

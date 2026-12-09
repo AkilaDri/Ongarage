@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton, CloseCode, Colors, FONTS, Gradient, makeCloseCode, themedStyles, MoneyText } from '@ongarage/shared';
 import { money } from '../../utils/format';
-import type { TowPaidDraft } from './TowPayScreen';
+import type { TowPaidDraft } from './TowTrackingScreen';
 import { TowButton } from './TowButton';
 
 const TOW_BAND = [

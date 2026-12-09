@@ -89,7 +89,6 @@ export const TowRouteScreen: React.FC<{
   const [hour, setHour] = useState<number | null>(start?.timing.mode === 'scheduled' ? start.timing.hour : null);
   const [showAllDays, setShowAllDays] = useState(false);
   // The confirm card before the request goes out.
-  const [askConfirm, setAskConfirm] = useState(false);
   const geocodeSeq = useRef(0);
 
   useEffect(() => {
@@ -164,10 +163,9 @@ export const TowRouteScreen: React.FC<{
         : dayOffset >= 1
           ? 'දින 1–2ක් ඇතිව අවලංගු කළොත් ගාස්තුවෙන් 5%ක් අයවේ.'
           : 'අදම අවලංගු කළොත් ගාස්තුවෙන් 10%ක් අයවේ.';
-  const nowRule = 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.';
+  const nowRule = 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක. ට්‍රක් පිටත් වූ පසු අවලංගු කළොත් එකඟ වූ ගාස්තුවෙන් 10%ක් අයවේ.';
   // Sent only after the owner has seen the summary and confirmed it.
   const send = () => {
-    setAskConfirm(false);
     if (drop && !tooClose && timingReady) onNext({ pickup, drop, timing });
   };
 
@@ -436,28 +434,12 @@ export const TowRouteScreen: React.FC<{
           <TowButton
             label={tooClose ? 'ස්ථාන දෙක වෙනස් කරන්න' : !timingReady ? 'දිනය සහ වේලාව තෝරන්න' : mode === 'now' ? 'ට්‍රක් සොයන්න' : 'ඉල්ලීම යවන්න'}
             disabled={!ready}
-            onPress={() => setAskConfirm(true)}
+            onPress={send}
             accessibilityLabel="Confirm the trip"
           />
         )}
       </View>
 
-      {/* The confirm card: the owner sees what goes out, and the cancellation rule, before the trucks are asked. */}
-      {askConfirm && drop && (
-        <ModalCard
-          icon="📨"
-          tone="primary"
-          title="ඉල්ලීම යවන්න ද?"
-          rows={[
-            { label: 'ගෙනයන තැන', value: placeTitle(drop) },
-            { label: 'වේලාව', value: mode === 'now' ? 'මේ මොහොතේ' : `${dayLabel(dayOffset ?? 0)} ${hour ?? HOUR_CHIPS[0]}:00` },
-          ]}
-          body={`\n${mode === 'now' ? nowRule : (scheduleRule ?? nowRule)}`}
-        >
-          <ActionButton label="නැහැ" variant="ghost" compact onPress={() => setAskConfirm(false)} />
-          <TowButton label="ඉල්ලීම යවන්න" onPress={send} />
-        </ModalCard>
-      )}
     </SafeAreaView>
   );
 };

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, Colors, distanceKm, FONTS, finalNeedsApproval, Gradient, ModalCard, Pulse, themedStyles, zoomToFit, MoneyText } from '@ongarage/shared';
+import { ActionButton, Colors, distanceKm, FONTS, finalNeedsApproval, Gradient, ModalCard, Pulse, themedStyles, zoomToFit, MoneyText, towEnrouteCancelFee } from '@ongarage/shared';
+
+/** A place that is only coordinates is not shown as text. */
+const isCoordsText = (t: string) => /^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(t.trim());
 import { TowButton } from './TowButton';
 import { TOW_OPERATORS } from '../../constants/towOperators';
 import { money } from '../../utils/format';
@@ -15,6 +18,8 @@ import { AppMap } from '../../components/map/AppMap';
  */
 /** The job once the vehicle is at the drop-off: the final price, and whether the owner approved a price above the quote's limit. */
 export type TowFinalDraft = TowBidsDraft & { finalAmount: number; finalReason: string | null; approval: 'none' | 'accepted' | 'declined' };
+/** The finished tow, handed to the QR step: the code the driver scans (the fare is settled outside the app). */
+export type TowPaidDraft = TowFinalDraft & { closeCode: string; paid: boolean };
 
 export type TowTrackingStage =
   | 'requested'
@@ -73,9 +78,9 @@ export const TowTrackingScreen: React.FC<{
   const [progress, setProgress] = useState(0);
   // The notices, newest first. A tick marks a confirmation, shown with the green check as on SOS.
   const [notices, setNotices] = useState<{ text: string; tick: boolean }[]>([]);
-  // The cancel card: free until the truck accepts; after that, a tenth of the truck's quote.
+  // The cancel card: free until the truck accepts; after that, 10% of the agreed fee (towEnrouteCancelFee).
   const [askCancel, setAskCancel] = useState(false);
-  const cancelFee = stage === 'enroute' ? Math.round(bid.quote.total * 0.1) : 0;
+  const cancelFee = stage === 'enroute' ? towEnrouteCancelFee(bid.quote.total) : 0;
   const notify = (text: string, tick = false) => setNotices((cur) => [{ text, tick }, ...cur].slice(0, MAX_NOTICES));
   const op = TOW_OPERATORS.find((o) => o.id === bid.operatorId) ?? null;
 
@@ -353,7 +358,7 @@ export const TowTrackingScreen: React.FC<{
                 {op && <Text style={styles.sub}>{`★ ${op.rating.toFixed(1)} · සමාලෝචන ${op.reviews}`}</Text>}
               </View>
             </View>
-            <Text style={styles.sub}>{`${vehicle.source === 'temp' ? vehicle.plate : 'ඔබේ වාහනය'} · ගමනාන්තය: ${route.drop.name}`}</Text>
+            <Text style={styles.sub}>{`${vehicle.source === 'temp' ? vehicle.plate : 'ඔබේ වාහනය'} · ගමනාන්තය: ${isCoordsText(route.drop.name) ? (isCoordsText(route.drop.address) ? 'සිතියමේ තෝරාගත් තැන' : route.drop.address) : route.drop.name}`}</Text>
             <View style={styles.phoneRow}>
               <Text style={styles.phoneText}>{bid.phone}</Text>
               <Pressable style={styles.callBtn} onPress={() => Linking.openURL(`tel:${bid.phone.replace(/\s/g, '')}`)} accessibilityLabel="Call the truck driver">
@@ -440,7 +445,7 @@ export const TowTrackingScreen: React.FC<{
           tone="danger"
           title="ඉල්ලීම අවලංගු කරන්න ද?"
           rows={[{ label: 'අවලංගු කිරීමේ ගාස්තුව', value: cancelFee > 0 ? money(cancelFee) : 'නොමිලේ' }]}
-          body={`\n${cancelFee > 0 ? 'ට්‍රක් ඉල්ලීම පිළිගත් පසු අවලංගු කළොත් ගාස්තුවෙන් 10%ක් අයවේ.' : 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.'}`}
+          body={`\n${cancelFee > 0 ? 'ට්‍රක් ඉල්ලීම පිළිගත් පසු අවලංගු කළොත් එකඟ වූ ගාස්තුවෙන් 10%ක් අයවේ.' : 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.'}`}
         >
           <ActionButton label="නැහැ" variant="ghost" compact onPress={() => setAskCancel(false)} />
           <TowButton label="අවලංගු කරන්න" onPress={() => onCancel?.(cancelFee)} />

@@ -355,6 +355,7 @@ export const TowBidsScreen: React.FC<{
                     <Text style={styles.cardSub}>{`★ ${b.op.rating.toFixed(1)} · ${b.etaMin} min · ${distanceKm(route.pickup.coords, b.op.coords).toFixed(1)} km${b.quote.siteFee > 0 ? ` · ඇදීමේ ගාස්තුව ${money(b.quote.siteFee)}` : ''}`}</Text>
                     </View>
                   </Pressable>
+                  <View style={styles.bidFoot}>
                   <MoneyText icon style={styles.bidTotal}>{money(b.quote.total)}</MoneyText>
                   {on ? (
                     <View style={styles.tickDisc}>
@@ -365,6 +366,7 @@ export const TowBidsScreen: React.FC<{
                       <Text style={[styles.pickText, cheapestOne ? styles.pickTextPrimary : styles.pickTextGhost]}>තෝරන්න</Text>
                     </View>
                   )}
+                  </View>
                 </Pressable>
               </QuoteIn>
             );
@@ -503,14 +505,15 @@ const styles = themedStyles(() =>
     radarEmoji: { fontSize: 16 },
     cardTitle: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     cardSub: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18 },
-    bid: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 2, borderColor: 'transparent' },
+    bid: { flexDirection: 'column', alignItems: 'stretch', gap: 12, padding: 14, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 2, borderColor: 'transparent' },
     bidOn: { borderColor: TOW_BLUE, backgroundColor: 'rgba(29, 54, 127, 0.06)' },
     bidTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     bidName: { flexShrink: 1, fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     cheapTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: '#dbeafe' },
     cheapText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#1d4ed8' },
-    bidTotal: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    profileRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+    bidFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    bidTotal: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    profileRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     truckDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.subtleFill, alignItems: 'center', justifyContent: 'center' },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     nameChevron: { fontSize: 20, color: TOW_BLUE, marginTop: -2 },

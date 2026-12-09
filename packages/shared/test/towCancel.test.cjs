@@ -2,10 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const c = require('../.test-build/marketplace/towCancel.js');
 
-test('a job needed now is free to cancel only while no truck has accepted', () => {
+test('a job needed now is free to cancel while no truck has accepted, costs a fee while the truck is on its way, then is locked', () => {
   assert.strictEqual(c.towNowCancelRule('searching'), 'free');
-  assert.strictEqual(c.towNowCancelRule('accepted'), 'locked');
-  assert.strictEqual(c.towNowCancelRule('enroute'), 'locked');
+  assert.strictEqual(c.towNowCancelRule('accepted'), 'fee');
+  assert.strictEqual(c.towNowCancelRule('enroute'), 'fee');
   assert.strictEqual(c.towNowCancelRule('arrived'), 'locked');
   assert.strictEqual(c.towNowCancelRule('transporting'), 'locked');
   assert.strictEqual(c.towNowCancelRule('delivered'), 'locked');
@@ -40,4 +40,9 @@ test('the search widens through the radius steps, one at a time', () => {
 test('the owner can stop the widening at any step', () => {
   assert.strictEqual(c.nextTowRadiusKm(3, true), null);
   assert.strictEqual(c.nextTowRadiusKm(10, true), null);
+});
+
+test('cancelling while the truck is on its way costs 10% of the agreed fee', () => {
+  assert.strictEqual(c.towEnrouteCancelFee(3000), 300);
+  assert.strictEqual(c.towEnrouteCancelFee(2940), 294);
 });

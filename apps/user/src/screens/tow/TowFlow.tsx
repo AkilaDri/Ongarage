@@ -5,8 +5,7 @@ import { useVehicles } from '../../context/VehiclesContext';
 import { TowVehicleScreen, type TowVehicleFull } from './TowVehicleScreen';
 import { TowRouteScreen, type TowRouteDraft } from './TowRouteScreen';
 import { TowBidsScreen, type TowBidsDraft } from './TowBidsScreen';
-import { TowTrackingScreen, type TowFinalDraft, type TowTrackingStage } from './TowTrackingScreen';
-import { TowPayScreen, type TowPaidDraft } from './TowPayScreen';
+import { TowTrackingScreen, type TowPaidDraft, type TowTrackingStage } from './TowTrackingScreen';
 import { TowRateScreen } from './TowRateScreen';
 import { TowHoldScreen, type TowHoldDraft } from './TowHoldScreen';
 import { TowQrScreen } from './TowQrScreen';
@@ -25,7 +24,6 @@ type Phase =
   | { name: 'bids'; vehicle: TowVehicleFull; route: TowRouteDraft }
   | { name: 'hold'; draft: TowBidsDraft }
   | { name: 'tracking'; draft: TowBidsDraft }
-  | { name: 'pay'; draft: TowFinalDraft }
   | { name: 'qr'; draft: TowPaidDraft }
   | { name: 'rate'; draft: TowPaidDraft };
 
@@ -68,7 +66,6 @@ export const TowFlow: React.FC<{
   useEffect(() => {
     if (phase.name === 'bids') onStatus?.({ running: true, label: 'ට්‍රක් සොයමින්', needsInput: false });
     else if (phase.name === 'tracking') onStatus?.({ running: true, ...TRACK_LABEL[trackStage] });
-    else if (phase.name === 'pay') onStatus?.({ running: true, label: 'ගෙවීම — ඔබේ ක්‍රියාව අවශ්‍යයි', needsInput: true });
     else if (phase.name === 'qr') onStatus?.({ running: true, label: 'QR ස්කෑන් කරන්න', needsInput: true });
     else if (phase.name === 'rate') onStatus?.({ running: true, label: 'ශ්‍රේණිගත කරන්න', needsInput: true });
     else onStatus?.(IDLE);
@@ -94,7 +91,6 @@ export const TowFlow: React.FC<{
           setPhase({ name: 'route', vehicle: phase.vehicle, start: phase.route });
           break;
         case 'tracking':
-        case 'pay':
         case 'qr':
         case 'rate':
           onMinimize?.();
@@ -181,8 +177,6 @@ export const TowFlow: React.FC<{
           }}
         />
       );
-    case 'pay':
-      return <TowPayScreen draft={phase.draft} onNext={(draft) => setPhase({ name: 'qr', draft })} onMinimize={onMinimize} />;
     case 'qr':
       return <TowQrScreen draft={phase.draft} onNext={(draft) => setPhase({ name: 'rate', draft })} />;
     case 'rate':

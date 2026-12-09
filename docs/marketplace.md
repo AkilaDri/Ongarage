@@ -94,6 +94,8 @@ Every owner flow has a garage counterpart: SOS request → accept/quote → assi
 
 **SOS money rule:** the SOS fee is the technician's *call-out fee* (OnGarage-approved travel compensation, LKR 500 + 250 per radius expansion). It is paid to the technician even when no repair is needed. It is never a platform fee. Final bill = call-out fee + repair charge settled after inspection (may be 0). Keep wording and maths consistent in both apps (`calloutFee` in the garage app, `BASE_FEE`/`SURCHARGE_STEP` in the owner app's `SOSFlowScreen`).
 
+**Tow cancellation (job needed now):** free while no truck has accepted; once a truck has accepted and is on its way, 10% of the agreed fee (`towEnrouteCancelFee`); locked from the truck's arrival. Scheduled jobs: by days before the slot (`scheduledCancelFee`). Rules in `marketplace/towCancel.ts`, tested in `towCancel.test.cjs`.
+
 **SOS capacity rule:** a garage may hold at most as many committed SOS jobs (stage past `quote`) as mechanics marked present today and not on a break, so it never takes a job another garage could serve. Attendance must be confirmed each day before any SOS can be opened. The check runs in `openDispatch` and again in `sendQuote` (`computeCrew` / `sosBlockReason` in `GarageContext`). A mechanic on a job can't be marked absent or removed, and present count can't drop below committed jobs. Jobs run in parallel; a mechanic can go on their own vehicle (`vanId: 'own'`) when the vans are out.
 
 
