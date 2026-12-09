@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, FONTS, Gradient, SCHEDULED_CANCEL_TIERS, scheduledCancelFee, themedStyles, MoneyText } from '@ongarage/shared';
+import { ActionButton, Colors, FONTS, Gradient, SCHEDULED_CANCEL_TIERS, scheduledCancelFee, themedStyles, MoneyText } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { TowBidsDraft } from './TowBidsScreen';
 import type { TowRouteDraft } from './TowRouteScreen';
@@ -57,7 +57,7 @@ export const TowHoldScreen: React.FC<{
         <View style={styles.handle} />
         <View style={styles.progressRow}>
           {[0, 1, 2, 3, 4].map((i) => (
-            <View key={i} style={[styles.progressBar, styles.progressBarOn]} />
+            <View key={i} style={[styles.progressBar, i < 4 && styles.progressBarOn]} />
           ))}
         </View>
         <ScrollView contentContainerStyle={styles.body}>
@@ -70,29 +70,26 @@ export const TowHoldScreen: React.FC<{
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>අවලංගු කිරීමේ ගාස්තු</Text>
+            <Text style={styles.feeNow}>{feeNow === 0 ? 'දැන් අවලංගු කළොත්: නොමිලේ' : `දැන් අවලංගු කළොත්: ${money(feeNow)}`}</Text>
             <Text style={styles.sub}>{`${SCHEDULED_CANCEL_TIERS.freeDays} දින හෝ ඊට වැඩි කලින් — නොමිලේ`}</Text>
             <Text style={styles.sub}>{`දින 1–2 කලින් — ගිවිසගත් මිලෙන් ${SCHEDULED_CANCEL_TIERS.lateSharePct}%`}</Text>
             <Text style={styles.sub}>{`ඇණවුම් දිනයේම — ගිවිසගත් මිලෙන් ${SCHEDULED_CANCEL_TIERS.sameDayPct}%`}</Text>
-            <Text style={styles.feeNow}>{feeNow === 0 ? 'දැන් අවලංගු කළොත්: නොමිලේ' : `දැන් අවලංගු කළොත්: ${money(feeNow)}`}</Text>
           </View>
 
-          {!confirmCancel ? (
-            <>
-              <TowButton label="ඇණවුම තහවුරුයි" onPress={keep} accessibilityLabel="Keep the booking" />
-              <Pressable style={styles.secondary} onPress={() => setConfirmCancel(true)} accessibilityLabel="Cancel the booking">
-                <Text style={styles.secondaryText}>අවලංගු කරන්න</Text>
-              </Pressable>
-            </>
-          ) : (
+          {confirmCancel && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{feeNow === 0 ? 'ඇණවුම අවලංගු කරන්නද?' : `${money(feeNow)} ගෙවා අවලංගු කරන්නද?`}</Text>
               <TowButton label="ඔව්, අවලංගු කරන්න" onPress={cancel} accessibilityLabel="Confirm cancelling" />
-              <Pressable style={styles.secondary} onPress={() => setConfirmCancel(false)} accessibilityLabel="Keep it">
-                <Text style={styles.secondaryText}>නැහැ, තබන්න</Text>
-              </Pressable>
+              <ActionButton label="නැහැ, තබන්න" variant="ghost" onPress={() => setConfirmCancel(false)} />
             </View>
           )}
         </ScrollView>
+        {!confirmCancel && (
+          <View style={styles.bottomBar}>
+            <TowButton label="ඇණවුම තහවුරුයි" onPress={keep} accessibilityLabel="Keep the booking" />
+            <ActionButton label="අවලංගු කරන්න" variant="ghost" onPress={() => setConfirmCancel(true)} />
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -115,16 +112,17 @@ const styles = themedStyles(() =>
     progressBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.subtleBorder },
     progressBarOn: { backgroundColor: '#1a73e8' },
     sheet: { flex: 1, marginTop: -24, backgroundColor: Colors.bgBody, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
-    body: { padding: 18, gap: 12, paddingBottom: 40 },
+    body: { padding: 18, gap: 12, paddingBottom: 24 },
     card: { padding: 16, borderRadius: 18, backgroundColor: Colors.bgCard, gap: 6 },
     cardTitle: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     total: { fontSize: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18 },
-    feeNow: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1d367f', marginTop: 4 },
+    feeNow: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#1d367f', marginBottom: 2 },
     action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1d367f' },
     actionTitle: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     secondary: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bgCard },
     secondaryText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1d367f' },
     flex1: { flex: 1 },
+    bottomBar: { padding: 16, paddingTop: 12, gap: 8, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: Colors.subtleBorder },
   })
 );

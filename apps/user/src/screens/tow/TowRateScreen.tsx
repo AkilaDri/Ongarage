@@ -162,7 +162,7 @@ export const TowRateScreen: React.FC<{
               <Text style={styles.cardTitle}>{`${vehicle.plate} ඔබේ වාහන ලැයිස්තුවට එකතු කරන්නද?`}</Text>
               <Text style={styles.cardSub}>ඊළඟ වතාවේ මේ වාහනය නැවත ඇතුළත් කරන්න ඕන නැහැ.</Text>
               <TowButton label="ඔව්, එකතු කරන්න" onPress={saveVehicle} />
-              <ActionButton label="නැහැ" variant="ghost" onPress={() => onDone({ stars: 0, comment: '' })} />
+              <ActionButton label="නැහැ" variant="ghost" onPress={() => onDone(review())} />
             </View>
           )}
         </ScrollView>

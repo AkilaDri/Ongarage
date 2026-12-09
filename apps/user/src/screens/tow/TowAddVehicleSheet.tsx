@@ -24,6 +24,9 @@ export const TowAddVehicleSheet: React.FC<{
   const [name, setName] = useState('');
   const [plate, setPlate] = useState('');
   const [phone, setPhone] = useState('');
+  // A field shows what is wrong only after the owner has left it.
+  const [seen, setSeen] = useState<string[]>([]);
+  const see = (k: string) => setSeen((s) => (s.includes(k) ? s : [...s, k]));
 
   const clean = normalisePlate(plate);
   const detailsOk = name.trim().length > 0 && PLATE_PATTERN.test(clean) && phone.replace(/\D/g, '').length >= 9;
@@ -37,6 +40,7 @@ export const TowAddVehicleSheet: React.FC<{
     setName('');
     setPlate('');
     setPhone('');
+    setSeen([]);
   };
   const close = () => {
     reset();
@@ -106,13 +110,13 @@ export const TowAddVehicleSheet: React.FC<{
             {step === 1 && (
               <View style={styles.card}>
                 <Text style={styles.label}>වාහනයේ නම / මාදිලිය *</Text>
-                <TextInput autoFocus style={styles.input} value={name} onChangeText={setName} placeholder="උදා: Toyota Aqua" placeholderTextColor={Colors.textSoft} maxLength={32} accessibilityLabel="Vehicle name" />
+                <TextInput autoFocus style={styles.input} value={name} onChangeText={setName} onBlur={() => see('name')} placeholder="උදා: Toyota Aqua" placeholderTextColor={Colors.textSoft} maxLength={32} accessibilityLabel="Vehicle name" />
                 <Text style={styles.label}>අංක තහඩුව *</Text>
-                <TextInput autoCapitalize="characters" autoCorrect={false} style={styles.input} value={plate} onChangeText={(t) => setPlate(t.toUpperCase())} placeholder="උදා: CAB-1234" placeholderTextColor={Colors.textSoft} maxLength={14} accessibilityLabel="Number plate" />
-                <Text style={styles.hint}>ශ්‍රී ලංකා ආකෘතිය: CAB-1234 හෝ WP-CAB-1234</Text>
+                <TextInput autoCapitalize="characters" autoCorrect={false} style={styles.input} value={plate} onChangeText={(t) => setPlate(t.toUpperCase())} onBlur={() => see('plate')} placeholder="උදා: CAB-1234" placeholderTextColor={Colors.textSoft} maxLength={14} accessibilityLabel="Number plate" />
+                <Text style={[styles.hint, seen.includes('plate') && !PLATE_PATTERN.test(clean) && styles.hintBad]}>ශ්‍රී ලංකා ආකෘතිය: CAB-1234 හෝ WP-CAB-1234</Text>
                 <Text style={styles.label}>වාහන හිමිකරුගේ දුරකථන අංකය *</Text>
-                <TextInput keyboardType="phone-pad" style={styles.input} value={phone} onChangeText={setPhone} placeholder="07X XXX XXXX" placeholderTextColor={Colors.textSoft} maxLength={15} accessibilityLabel="Vehicle owner phone" />
-                <Text style={styles.hint}>රියදුරා වාහනයේ හිමිකරුට කතා කරන්න මෙය ඕන. මේ වාහනය ඔබේ ලැයිස්තුවට ගන්නේ නැහැ.</Text>
+                <TextInput keyboardType="phone-pad" style={styles.input} value={phone} onChangeText={setPhone} onBlur={() => see('phone')} placeholder="07X XXX XXXX" placeholderTextColor={Colors.textSoft} maxLength={15} accessibilityLabel="Vehicle owner phone" />
+                <Text style={[styles.hint, seen.includes('phone') && phone.replace(/\D/g, '').length < 9 && styles.hintBad]}>රියදුරා වාහනයේ හිමිකරුට කතා කරන්න මෙය ඕන. මේ වාහනය ඔබේ ලැයිස්තුවට ගන්නේ නැහැ.</Text>
               </View>
             )}
           </ScrollView>
@@ -157,6 +161,7 @@ const styles = themedStyles(() =>
     label: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     input: { height: 50, borderRadius: 14, paddingHorizontal: 14, backgroundColor: Colors.subtleFill, color: Colors.textMain, fontFamily: FONTS.bodyRegular, fontSize: 16 },
     hint: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18 },
+    hintBad: { color: Colors.errorText },
     footer: { padding: 16, paddingTop: 12, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: Colors.subtleBorder },
     action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
     actionOff: { opacity: 0.4 },
