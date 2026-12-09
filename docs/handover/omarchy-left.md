@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-09 (late): omarchy-left works on the warranty claim and the "something came back" flow (`components/workshop/WarrantySheet.tsx`, `ReceiptSheet.tsx`, `GuaranteeSheet.tsx`, `WorkshopTracker.tsx`, `ChatJobCards.tsx`). Released to omarchy-main: SOS flow and search / category browse, see [tasks/main-02-sos-search-browse.md](tasks/main-02-sos-search-browse.md).
+
 2026-12-09 (later): omarchy-left works on the vehicle-type filtering of booking categories and Home chips (`DirectBookingSheet.tsx`, `HomeServices.tsx`, `HomeScreen.tsx` job chips) and the workshop sheets in `components/workshop/`. Released to omarchy-main: the vehicle sheets and the quote request, see [tasks/main-01-vehicle-sheets-and-quote-request.md](tasks/main-01-vehicle-sheets-and-quote-request.md).
 2026-12-09 (owner asked to split the Activity card work with omarchy-main):
 - **omarchy-left (this machine):** items 4, 7, 8, 9 of the Activity list-card review. Files: `apps/user/src/components/DirectBookingCard.tsx`, `apps/user/src/components/PostCard.tsx`, `apps/user/src/components/OwnerDetailView.tsx` (cancel moves into the booking details with a confirm), `apps/user/src/components/workshop/WorkshopTracker.tsx` only if the Rate chip needs it.
