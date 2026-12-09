@@ -3,14 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles } from '@ongarage/shared';
 import { bandInk, onYellowBand } from '../utils/martInk';
 import { useVehicles } from '../context/VehiclesContext';
-import { VehicleArcPicker } from './VehicleArcPicker';
+import { VehiclePicker } from './Header';
 
 /**
  * The owner's active vehicle, in every tab header: its name and plate, or "සියලු වාහන" when Bids and Activity show every vehicle.
- * Touching it opens the vehicle arc (`VehicleArcPicker`): the vehicles fanned on an arc from the chip, with an every-vehicle stop first.
+ * Touching it opens the same picker as the SOS flow, with a row for every vehicle at once. Choosing a vehicle leaves the all-vehicles view.
  */
 export const VehicleChip: React.FC<{ onBlue?: boolean; /** One vehicle only, with no every-vehicle view (OnMart searches for one). */ single?: boolean }> = ({ onBlue, single }) => {
-  const { activeVehicle, showAllVehicles: everyOne } = useVehicles();
+  const { activeVehicle, showAllVehicles: everyOne, setActiveVehicleId, setShowAllVehicles } = useVehicles();
   const showAllVehicles = !single && everyOne;
   const anchor = useRef<View>(null);
   const [open, setOpen] = useState(false);
@@ -28,7 +28,17 @@ export const VehicleChip: React.FC<{ onBlue?: boolean; /** One vehicle only, wit
         )}
         <Text style={[styles.caret, onBlue && styles.caretBlue, onBlue && onYellowBand() && { color: bandInk() }]}>▾</Text>
       </Pressable>
-      <VehicleArcPicker visible={open} onClose={() => setOpen(false)} anchorRef={anchor} single={single} />
+      <VehiclePicker
+        visible={open}
+        activeVehicle={showAllVehicles ? '' : activeVehicle.id}
+        anchorRef={anchor}
+        withAll={!single}
+        onSelect={(id) => {
+          setActiveVehicleId(id);
+          if (!single) setShowAllVehicles(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 };
