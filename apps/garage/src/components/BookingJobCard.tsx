@@ -87,7 +87,7 @@ export const BookingJobCard: React.FC<{ booking: Booking }> = ({ booking: b }) =
           {/* At the right end: the call icon, and the OnChat icon right after it. */}
           <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Pressable
-              style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' }}
+              style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' }}
               onPress={() => {
                 callCustomer(b.customer.phone);
                 logCall(b.id);
@@ -267,7 +267,7 @@ const styles = themedStyles(() =>
     },
     topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     cardLabel: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMuted, letterSpacing: 1 },
-    status: { paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 6, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe' },
+    status: { paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 6, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb' },
     statusText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     vehicle: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     rule: { height: 1, backgroundColor: hairline() },
@@ -278,7 +278,7 @@ const styles = themedStyles(() =>
     callText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.success },
     section: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, marginTop: 8, letterSpacing: 0.2 },
     desc: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 22 },
-    buddy: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe', borderLeftWidth: 3, borderLeftColor: Colors.primary },
+    buddy: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb', borderLeftWidth: 3, borderLeftColor: Colors.primary },
     buddyText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textSoft },
     voices: { gap: 8 },
     voiceLabel: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },

@@ -12,7 +12,7 @@ import { nextServiceFor } from '../../utils/serviceDue';
  * two rows of white cards that slide sideways (four columns show at a time), each with its blue and yellow service picture on a soft square, the chosen one in blue; then the blue "special offer" banner.
  */
 
-const BLUE = '#1e3a8a';
+const BLUE = '#0e2a5c';
 const GOLD = BLUE; // the chevrons sit on white, where yellow is too faint
 
 /** Every service, the design's eight first. The first half is the top row, the second half the bottom row; the two rows slide sideways together. */
@@ -188,7 +188,7 @@ export const HomePromo: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
   const z = (n: number) => Math.round(n * k * 10) / 10;
   return (
     <View style={[st.promo, { minHeight: z(150), padding: z(20), borderRadius: z(20) }]}>
-      <Gradient stops={[{ offset: '0', color: '#1e3a8a' }, { offset: '1', color: BLUE }]} />
+      <Gradient stops={[{ offset: '0', color: '#0e2a5c' }, { offset: '1', color: BLUE }]} />
       <Text style={st.bolt}>⚡</Text>
       <View style={[st.promoRow, { gap: z(10) }]}>
         <View style={st.promoText}>
@@ -225,7 +225,7 @@ const st = themedStyles(() =>
   card: { alignItems: 'center', justifyContent: 'center', padding: 4, borderRadius: 16, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#f3f4f6', shadowColor: '#0f172a', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 3 },
   cardOn: {},
   iconBox: { width: 54, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', marginBottom: 6 },
-  iconBoxOn: { backgroundColor: '#dbeafe' },
+  iconBoxOn: { backgroundColor: '#d6e4fa' },
   label: { marginTop: 6, fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#000000' },
   // Latin letters are small beside Sinhala at the same size and weight (a low x-height), so the English labels are bold and 2px larger to carry the same visual weight.
   labelLatin: { fontFamily: FONTS.bodyBold, fontSize: 14.5, lineHeight: 18 },
@@ -234,10 +234,10 @@ const st = themedStyles(() =>
   bolt: { position: 'absolute', right: -14, bottom: -26, fontSize: 120, opacity: 0.1 },
   promoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   promoText: { flex: 1 },
-  promoBadge: { alignSelf: 'flex-start', backgroundColor: '#facc15', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8 },
+  promoBadge: { alignSelf: 'flex-start', backgroundColor: '#fcd535', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8 },
   promoBadgeText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.4, color: '#111827' },
   promoTitle: { fontSize: 20, lineHeight: 27, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
-  promoSub: { fontSize: 13.5, lineHeight: 19, marginTop: 4, fontFamily: FONTS.bodyRegular, color: '#dbeafe' },
+  promoSub: { fontSize: 13.5, lineHeight: 19, marginTop: 4, fontFamily: FONTS.bodyRegular, color: '#d6e4fa' },
   promoBtn: { flexShrink: 0, backgroundColor: '#ffffff', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14, shadowColor: '#000000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 2, elevation: 1 },
   promoBtnText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: BLUE },
   promoBtnArrow: { color: GOLD, fontSize: 16 },

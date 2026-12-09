@@ -196,7 +196,7 @@ const styles = themedStyles(() =>
     headRow: { minHeight: 52, justifyContent: 'center', paddingRight: 68 },
     divider: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     actions: { flexDirection: 'row', gap: 8 },
-    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6', borderRadius: 26, padding: 16, gap: 12, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6', borderRadius: 26, padding: 16, gap: 12, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     // A state that needs the owner's eye keeps a coloured outline in either theme.
     confirmed: { borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6' },
     proposed: { borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.55)' },

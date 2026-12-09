@@ -120,7 +120,7 @@ const styles = themedStyles(() =>
     when: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     text: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 21 },
     // Material extended FAB: a pill with a plus and a label, floating over the job card at its bottom right.
-    more: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8', paddingTop: 8 },
+    more: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4', paddingTop: 8 },
     fab: {
       position: 'absolute',
       right: 16,
@@ -132,7 +132,7 @@ const styles = themedStyles(() =>
       height: 56,
       paddingHorizontal: 20,
       borderRadius: 16,
-      backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8',
+      backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4',
       shadowColor: '#3c4043',
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.3,

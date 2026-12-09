@@ -9,7 +9,7 @@ import { towReviewsOf } from '../../constants/towOperators';
 
 /** The towing blue band, the same as the rest of the flow. */
 const TOW_BAND = [
-  { offset: '0', color: '#1d367f' },
+  { offset: '0', color: '#0e2a5c' },
   { offset: '1', color: '#111f4d' },
 ];
 
@@ -177,9 +177,9 @@ const styles = themedStyles(() =>
     actionLabel: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     tabs: { flexDirection: 'row', marginTop: 4 },
     tabBtn: { flex: 1, paddingVertical: 10, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
-    tabBtnOn: { borderBottomColor: '#1d367f' },
+    tabBtnOn: { borderBottomColor: '#0e2a5c' },
     tabText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    tabTextOn: { color: '#1d367f', fontFamily: FONTS.bodyBold },
+    tabTextOn: { color: '#0e2a5c', fontFamily: FONTS.bodyBold },
     block: { gap: 8, paddingTop: 6 },
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 6 },
     line: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 20 },

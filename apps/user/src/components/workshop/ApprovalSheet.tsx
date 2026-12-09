@@ -212,7 +212,7 @@ const styles = themedStyles(() =>
     martTag: { paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(30, 58, 138, 0.1)' },
     martTagText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     priceOff: { color: Colors.textMuted, textDecorationLine: 'line-through' },
-    card: { gap: 8, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3 },
+    card: { gap: 8, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3 },
     rule: { height: 1.5, backgroundColor: Colors.textMuted, opacity: 0.35 },
     sumRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
     rowLabel: { flexShrink: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

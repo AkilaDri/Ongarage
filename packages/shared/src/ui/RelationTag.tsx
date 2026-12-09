@@ -12,7 +12,7 @@ const dark = () => getThemeMode() === 'dark';
 const LOOK = (level: RelationLevel) => {
   switch (level) {
     case 'old':
-      return { bg: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', border: dark() ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', ink: dark() ? '#8db1ff' : '#1a73e8' };
+      return { bg: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', border: dark() ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', ink: dark() ? '#8db1ff' : '#1c69d4' };
     default:
       return { bg: Colors.subtleFill, border: dark() ? Colors.borderColor : '#dadce0', ink: Colors.textMuted };
   }

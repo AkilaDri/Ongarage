@@ -43,7 +43,7 @@ const styles = themedStyles(() =>
     track: { flexDirection: 'row', padding: 3, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dbe3ef', backgroundColor: Colors.bgCard },
     // Both halves are the same width and weight, so nothing shifts when the choice moves.
     pill: { marginHorizontal: 2, flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 22, borderWidth: 1.5, borderColor: 'transparent' },
-    pillOn: { backgroundColor: martSwap('#1a73e8'), borderColor: martSwap('#facc15') },
+    pillOn: { backgroundColor: martSwap('#1c69d4'), borderColor: martSwap('#fcd535') },
     text: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, textAlign: 'center' },
     textOn: { color: '#ffffff' },
     hintStack: { flexDirection: 'row', alignItems: 'flex-start' },

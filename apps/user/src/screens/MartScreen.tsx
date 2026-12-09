@@ -476,7 +476,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const partsSpendRows = (
     [
       { kind: 'job', label: 'රැකියා කොටස්', color: martInk() },
-      { kind: 'own', label: 'මගේ කොටස්', color: martSwap('#facc15') },
+      { kind: 'own', label: 'මගේ කොටස්', color: martSwap('#fcd535') },
     ] as const
   ).map((r) => {
     const list = boughtParts.filter((p) => orderKindOf(p) === r.kind);
@@ -654,7 +654,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   id: c.id,
                   label: c.label,
                   tone: 'blue' as const,
-                  icon: (on: boolean, color?: string) => <c.Icon active size={16} color={color ?? (on ? martSwap('#facc15') : '#ffffff')} />,
+                  icon: (on: boolean, color?: string) => <c.Icon active size={16} color={color ?? (on ? martSwap('#fcd535') : '#ffffff')} />,
                   // As on Activity, the numbers are for what is still going.
                   count: orderTab === 'current' && c.id !== 'all' ? currentOrderCards(purchases.filter((p) => orderKindOf(p) === c.id)) : undefined,
                 }))}
@@ -1197,7 +1197,7 @@ const styles = themedStyles(() =>
     wallRecord: { height: 44, paddingHorizontal: 14, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
     wallRecordText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     stickyBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: Colors.bgCard, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, ...softShadow() },
-    stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : martSwap('#eff6ff') },
+    stickyAsk: { height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bcd3f4'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : martSwap('#eaf1fc') },
     stickyWide: { flex: 1 },
     stickyMap: { width: 46 },
     stickyAskText: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
@@ -1238,7 +1238,7 @@ const styles = themedStyles(() =>
     chipOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
     mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 20, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
     mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#dbeafe'), borderWidth: 1.5, borderColor: martSwap('#facc15') },
+    mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#d6e4fa'), borderWidth: 1.5, borderColor: martSwap('#fcd535') },
     mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: martInk() },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     chipTextOn: { color: '#ffffff' },

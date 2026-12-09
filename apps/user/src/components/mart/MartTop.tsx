@@ -6,10 +6,10 @@ import { martSwap } from '../../utils/martInk';
 
 /** OnMart's two actions, drawn as Home's action card (the same card, rows and discs): ask for a part first, then the rare-part wall. */
 export const MartActions: React.FC<{ onAsk: () => void; onWall: () => void }> = ({ onAsk, onWall }) => (
-  <View style={[hs.card, { shadowColor: martSwap('#2563eb') }]}>
-    <Pressable style={({ pressed }) => [hs.jobBtn, { backgroundColor: martSwap('#eff6ff') }, pressed && hs.pressed]} onPress={onAsk} accessibilityLabel="Ask for a part">
-      <View style={[hs.jobCircle, { backgroundColor: martSwap('#dbeafe'), borderColor: martSwap('#bfdbfe') }]}>
-        <Text style={[hs.jobCircleText, { color: martSwap('#2563eb') }]}>+</Text>
+  <View style={[hs.card, { shadowColor: martSwap('#1c69d4') }]}>
+    <Pressable style={({ pressed }) => [hs.jobBtn, { backgroundColor: martSwap('#eaf1fc') }, pressed && hs.pressed]} onPress={onAsk} accessibilityLabel="Ask for a part">
+      <View style={[hs.jobCircle, { backgroundColor: martSwap('#d6e4fa'), borderColor: martSwap('#bcd3f4') }]}>
+        <Text style={[hs.jobCircleText, { color: martSwap('#1c69d4') }]}>+</Text>
       </View>
       <View style={hs.rowText}>
         <Text style={hs.btnTitle} numberOfLines={1}>Part <Text style={hs.sinhala}>එකක් ඕනෙද?</Text></Text>
@@ -25,5 +25,5 @@ export const MartActions: React.FC<{ onAsk: () => void; onWall: () => void }> = 
 
 const s = themedStyles(() => StyleSheet.create({
   wallLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  wallText: { fontSize: 13, color: martSwap('#2563eb'), textAlign: 'center' },
+  wallText: { fontSize: 13, color: martSwap('#1c69d4'), textAlign: 'center' },
 }));

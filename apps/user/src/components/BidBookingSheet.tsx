@@ -232,8 +232,8 @@ export const BidBookingSheet: React.FC<{ jobId: string | null; onClose: () => vo
                     {/* As in the garage booking: once a day is picked, its times show under it on the same page. */}
                     {phase === 'when' && !asking && day !== null && <TimeStep day={day} hour={hour} onHour={setHour} />}
                     {phase === 'when' && !asking && doorstep && day !== null && (
-                      <Pressable onPress={() => setMapOpen(true)} accessibilityLabel="Pick my location on the map" style={{ marginTop: 10, paddingHorizontal: 14, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#1e3a8a', backgroundColor: '#eff6ff' }}>
-                        <Text style={{ fontFamily: FONTS.bodyBold, color: '#1e3a8a', fontSize: 14 }}>📍 {homeLoc ? homeLoc.address : 'ඔබේ ස්ථානය map එකෙන් තෝරන්න'}</Text>
+                      <Pressable onPress={() => setMapOpen(true)} accessibilityLabel="Pick my location on the map" style={{ marginTop: 10, paddingHorizontal: 14, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#0e2a5c', backgroundColor: '#eaf1fc' }}>
+                        <Text style={{ fontFamily: FONTS.bodyBold, color: '#0e2a5c', fontSize: 14 }}>📍 {homeLoc ? homeLoc.address : 'ඔබේ ස්ථානය map එකෙන් තෝරන්න'}</Text>
                       </Pressable>
                     )}
                     {phase === 'track' && <TrackStep stays={stays} onStays={setStays} />}
@@ -296,7 +296,7 @@ export const BidBookingSheet: React.FC<{ jobId: string | null; onClose: () => vo
             title="ඔබ සිටින ස්ථානය"
             pinLabel="මෙතන"
             confirmLabel="ස්ථානය තහවුරු කරන්න"
-            accent={{ color: '#1e3a8a', stops: [{ offset: '0', color: '#2748a8' }, { offset: '1', color: '#1e3a8a' }] }}
+            accent={{ color: '#0e2a5c', stops: [{ offset: '0', color: '#2748a8' }, { offset: '1', color: '#0e2a5c' }] }}
             onConfirm={(loc) => { setHomeLoc(loc); setMapOpen(false); }}
             onClose={() => setMapOpen(false)}
           />
@@ -334,7 +334,7 @@ const doorstepText = (doorstep: boolean) => (doorstep ? 'නියමිත ව�
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    garage: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.55)', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    garage: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.55)', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     name: { fontSize: 15, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
     avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.subtleFill },
     nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
@@ -351,37 +351,37 @@ const styles = themedStyles(() =>
     deadlineTextRed: { color: '#b91c1c' },
     sub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
     container: { flex: 1, backgroundColor: pageBg() },
-    header: { flexDirection: 'column', alignItems: 'stretch', gap: 10, paddingHorizontal: 16, paddingVertical: 9, overflow: 'hidden', paddingTop: 12, paddingBottom: 68, backgroundColor: '#1d367f' },
+    header: { flexDirection: 'column', alignItems: 'stretch', gap: 10, paddingHorizontal: 16, paddingVertical: 9, overflow: 'hidden', paddingTop: 12, paddingBottom: 68, backgroundColor: '#0e2a5c' },
     topRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     topRoundBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center' },
     topRoundText: { fontSize: 16, fontWeight: '700', color: Colors.textMain },
     topSlot: { width: 46 },
     topPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, marginLeft: 4, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
-    topPillIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(59, 130, 246, 0.18)' : '#dbeafe', justifyContent: 'center', alignItems: 'center' },
+    topPillIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(59, 130, 246, 0.18)' : '#d6e4fa', justifyContent: 'center', alignItems: 'center' },
     topPillEmoji: { fontSize: 18 },
     topPillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     topPillRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-    topPillCount: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#1d4ed8', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: '#dbeafe' },
+    topPillCount: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#0e2a5c', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: '#d6e4fa' },
     topPillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     postSheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
     progressWrap: { gap: 6, paddingHorizontal: 8, marginTop: 14, marginBottom: 8 },
     progressRow: { flexDirection: 'row', gap: 6 },
     progressSeg: { flex: 1, paddingVertical: 6 },
     progressBar: { height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    progressBarOn: { backgroundColor: '#1a73e8' },
+    progressBarOn: { backgroundColor: '#1c69d4' },
     body: { paddingHorizontal: 8, paddingTop: 10, gap: 12, paddingBottom: 24 },
     footer: { paddingHorizontal: 8, paddingBottom: 12, paddingTop: 10, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: outline(), shadowColor: '#3c4043', shadowOffset: { width: 0, height: -1 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.12, shadowRadius: 3, elevation: 4 },
     question: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     headTop: { marginTop: 12, marginBottom: 2 },
-    review: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#f1f3f4', paddingHorizontal: 16, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    review: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#f1f3f4', paddingHorizontal: 16, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     reviewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
     reviewRowLine: { borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder },
     reviewLabel: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     reviewValue: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain, marginTop: 2 },
     reviewSub: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.success, marginTop: 2 },
     reviewChange: { minHeight: 44, justifyContent: 'center' },
-    reviewChangeText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    reviewChangeText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
     sendBox: { gap: 8 },
     sendNote: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     hint: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18, marginTop: 8 },

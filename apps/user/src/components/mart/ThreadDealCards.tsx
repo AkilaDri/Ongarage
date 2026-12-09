@@ -242,7 +242,7 @@ const styles = themedStyles(() =>
     // In a column: full width, its own height (flex: 1 would share a height it does not have).
     offerBtn: { flex: 0, minHeight: 44, borderRadius: 22 },
     btn: { flex: 1, minHeight: 40, paddingHorizontal: 8, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-    part: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff'), borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe') },
+    part: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc'), borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bcd3f4') },
     partText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     yes: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', borderColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.3)' : '#ceead6' },
     yesText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#81c995' : '#188038' },

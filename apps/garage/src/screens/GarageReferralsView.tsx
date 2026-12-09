@@ -135,9 +135,9 @@ const styles = themedStyles(() =>
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     months: { flexDirection: 'row', gap: 8 },
     month: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    monthOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    monthOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     monthText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    monthTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    monthTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     tiles: { flexDirection: 'row', gap: 8 },
     tile: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1() },
     tileValue: { fontSize: 16, fontFamily: FONTS.titleBold },
@@ -155,7 +155,7 @@ const styles = themedStyles(() =>
     dim: { opacity: 0.55 },
     leadTitle: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     pct: { fontSize: 11, fontFamily: FONTS.bodyBold, color: Colors.primary },
-    share: { alignSelf: 'center', paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
-    shareText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    share: { alignSelf: 'center', paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
+    shareText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
   })
 );

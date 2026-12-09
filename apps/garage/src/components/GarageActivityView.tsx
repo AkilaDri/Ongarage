@@ -92,7 +92,7 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
       <View style={styles.tiles}>
         <Tile label="ආදායම" value={money(income)} color={Colors.successText} />
         <Tile label="OnGarage කොමිස්" value={money(-toOnGarage)} color={Colors.errorText} />
-        <Tile label="OnMart කොමිස්" value={money(fromOnMart)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'} />
+        <Tile label="OnMart කොමිස්" value={money(fromOnMart)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} />
       </View>
       <View style={styles.net}>
         <Text style={styles.netLabel}>ඔබට ඉතිරි වන්නේ</Text>
@@ -148,9 +148,9 @@ const styles = themedStyles(() =>
     tile: { flex: 1, gap: 2, padding: 12, borderRadius: 12, backgroundColor: Colors.subtleFill },
     tileValue: { fontSize: 15, fontFamily: FONTS.titleBold },
     tileLabel: { fontSize: 11.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    net: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 46, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
-    netLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-    netValue: { fontSize: 17, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    net: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 46, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
+    netLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    netValue: { fontSize: 17, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     // The navy band on top, the same as the Garage and Jobs pages: the title, the calendar, and the filters as pills.
     band: { backgroundColor: pageHeaderBlue().from, marginHorizontal: -6, marginTop: -4, paddingHorizontal: 16, paddingTop: 36, paddingBottom: 14, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
     bandTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
@@ -161,9 +161,9 @@ const styles = themedStyles(() =>
     bandPillText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     filters: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     filter: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    filterOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    filterOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     filterText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    filterTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    filterTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     empty: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', paddingVertical: 24 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed', backgroundColor: Colors.bgCard },
     icon: { fontSize: 22, width: 30, textAlign: 'center' },

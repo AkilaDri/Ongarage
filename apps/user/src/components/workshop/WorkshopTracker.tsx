@@ -466,7 +466,7 @@ const styles = themedStyles(() =>
     footLink: { minHeight: 44, justifyContent: 'center' },
     rare: { marginTop: 8, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     rareRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44, paddingVertical: 6 },
-    rareText: { flex: 1, fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    rareText: { flex: 1, fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     rareChevron: { fontSize: 18, color: Colors.textMuted },
     receiptText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, lineHeight: 21 },
     receiptBtns: { flexDirection: 'row', gap: 8 },

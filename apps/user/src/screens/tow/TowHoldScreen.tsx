@@ -14,7 +14,7 @@ import { TowButton } from './TowButton';
 export type TowHoldDraft = TowBidsDraft & { cancelled: boolean; cancelFee: number };
 
 const TOW_BAND = [
-  { offset: '0', color: '#1d367f' },
+  { offset: '0', color: '#0e2a5c' },
   { offset: '1', color: '#111f4d' },
 ];
 
@@ -103,25 +103,25 @@ const styles = themedStyles(() =>
     topSlot: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
     pillEmoji: { fontSize: 20 },
-    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#dbeafe', alignItems: 'center', justifyContent: 'center' },
-    stepNo: { color: '#1d367f', fontFamily: FONTS.bodyBold },
+    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center' },
+    stepNo: { color: '#0e2a5c', fontFamily: FONTS.bodyBold },
     pillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     pillSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     progressRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 18, paddingTop: 12 },
     progressBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    progressBarOn: { backgroundColor: '#1a73e8' },
+    progressBarOn: { backgroundColor: '#1c69d4' },
     sheet: { flex: 1, marginTop: -24, backgroundColor: Colors.bgBody, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
     body: { padding: 18, gap: 12, paddingBottom: 24 },
     card: { padding: 16, borderRadius: 18, backgroundColor: Colors.bgCard, gap: 6 },
     cardTitle: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     total: { fontSize: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18 },
-    feeNow: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#1d367f', marginBottom: 2 },
-    action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1d367f' },
+    feeNow: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#0e2a5c', marginBottom: 2 },
+    action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c' },
     actionTitle: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     secondary: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bgCard },
-    secondaryText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1d367f' },
+    secondaryText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
     flex1: { flex: 1 },
     bottomBar: { padding: 16, paddingTop: 12, gap: 8, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: Colors.subtleBorder },
   })

@@ -45,7 +45,7 @@ const offlineSuggestions = (query: string): PlaceSuggestion[] =>
 
 // The SOS red as the flat two-tone fill of the app's buttons (the same as the SOS flow's), with the thin yellow edge.
 const FLAT_SOS = [
-  { offset: '0', color: '#e11d48' },
+  { offset: '0', color: '#d92d20' },
   { offset: '1', color: '#b91c1c' },
 ];
 
@@ -313,6 +313,6 @@ const styles = themedStyles(() => StyleSheet.create({
   locationIcon: { fontSize: 18 },
   locationName: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
   locationStatus: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
-  confirmBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 28, overflow: 'hidden', borderWidth: 2, borderColor: '#facc15' },
+  confirmBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 28, overflow: 'hidden', borderWidth: 2, borderColor: '#fcd535' },
   confirmBtnText: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#fff' },
 }));

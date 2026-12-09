@@ -9,8 +9,8 @@ import { ARRIVED, DrivingVehicle, useDrive } from './VehicleArrival';
  * A vehicle's details under its photo: the vehicle drives in and stops, then each field slides in with its own dot, and the actions arrive.
  * From the OnGarage Animation Lab (vehicle details and the drive-in entry), without its leader lines. It goes inside a bottom sheet.
  */
-const ACCENT = '#facc15';
-const NAVY = '#162b63';
+const ACCENT = '#fcd535';
+const NAVY = '#0e2a5c';
 const STAGGER = 0.2;
 // The rows start once the vehicle has stopped.
 const START = ARRIVED;
@@ -90,9 +90,9 @@ const styles = themedStyles(() =>
     value: { flexShrink: 1, fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
     actions: { marginTop: 14, gap: 8 },
     btn: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, backgroundColor: Colors.subtleFill },
-    btnMain: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+    btnMain: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc' },
     btnDanger: { backgroundColor: 'transparent' },
-    btnText: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    btnText: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     btnTextDanger: { color: Colors.errorText },
     pressed: { opacity: 0.6 },
   })

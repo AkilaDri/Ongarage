@@ -124,7 +124,7 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
               <View style={[styles.placeActionCircle, a.primary && styles.placeActionPrimary, a.on && styles.placeActionOn]}>
                 <Text style={[styles.placeActionIcon, a.primary && { color: '#ffffff' }, a.on && { color: '#e5483d' }]}>{a.icon}</Text>
               </View>
-              <Text style={[styles.placeActionLabel, a.primary && { color: '#1e3a8a' }]}>{a.label}</Text>
+              <Text style={[styles.placeActionLabel, a.primary && { color: '#0e2a5c' }]}>{a.label}</Text>
             </Pressable>
           ))}
       </ScrollView>

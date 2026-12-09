@@ -113,7 +113,7 @@ export const ServiceRecordFields: React.FC<{ value: ServiceFormValue; onChange: 
   );
 };
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 
 const styles = themedStyles(() =>
   StyleSheet.create({
@@ -123,7 +123,7 @@ const styles = themedStyles(() =>
     hint: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, height: 34, borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    chipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    chipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     monthChip: { minWidth: 44, alignItems: 'center', justifyContent: 'center', height: 40, borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     chipTextOn: { color: BLUE() },

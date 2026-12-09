@@ -581,10 +581,10 @@ const styles = themedStyles(() =>
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     optionHead: { gap: 2 },
     option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
-    optionOn: { borderColor: martSwap('#facc15'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    optionOn: { borderColor: martSwap('#fcd535'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     // A settled part: flat and tinted, no shadow or edge, so it reads as finished next to the lifted card being filled in.
-    fold: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : martSwap('#eff6ff') },
-    foldTick: { fontSize: 15, fontFamily: FONTS.titleBold, color: martSwap('#1a73e8') },
+    fold: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : martSwap('#eaf1fc') },
+    foldTick: { fontSize: 15, fontFamily: FONTS.titleBold, color: martSwap('#1c69d4') },
     error: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
   })
 );

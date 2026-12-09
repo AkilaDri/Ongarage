@@ -634,7 +634,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
             const flashing = t.id === 'sos' && t.alert;
             const chip = (
               <Pressable key={t.id} ref={t.id === 'mine' ? myBidsTopChip : undefined} style={[styles.segChip, active && styles.segChipOn, flashing && styles.segChipSos]} onPress={() => { if (t.id === 'sos') { onOpenSos(); return; } if (t.id === 'open') { setBidsSub(true); } else { setBidsSub(false); } setSegment(t.id); }} accessibilityLabel={t.label}>
-                <Icon name={t.icon} size={15} color={flashing ? '#d93025' : active ? (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8') : Colors.textMuted} />
+                <Icon name={t.icon} size={15} color={flashing ? '#d93025' : active ? (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4') : Colors.textMuted} />
                 <Text style={[styles.segChipText, active && styles.segChipTextOn]} numberOfLines={1}>
                   {t.label}
                 </Text>
@@ -671,7 +671,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
           <Pressable style={styles.popupBack} onPress={() => setFilterMenu(false)} accessibilityLabel="Close filters" />
           <Animated.View style={[styles.dropMenu, { opacity: menuAnim, transform: [{ translateY: menuAnim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }]}>
             <Pressable style={styles.popupClose} onPress={() => setFilterMenu(false)} accessibilityRole="button" accessibilityLabel="Close filters">
-              <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2.6} strokeLinecap="round">
+              <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2.6} strokeLinecap="round">
                 <Path d="M6 6l12 12M18 6 6 18" />
               </Svg>
             </Pressable>
@@ -680,27 +680,27 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
               <Text style={styles.dropText}>{scope === 'services' ? 'My services' : 'All'}</Text>
             </Pressable>
             <Pressable style={[styles.dropRow, fewBids && styles.dropRowOn]} onPress={() => setFewBids((v) => !v)} accessibilityRole="button" accessibilityLabel="Fewest bids first">
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2} strokeLinecap="round">
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2} strokeLinecap="round">
                 <Path d="M7 4v15M7 19l-3-3.5M7 19l3-3.5" />
                 <Path d="M13 6h7M13 12h5M13 18h3" />
               </Svg>
               <Text style={styles.dropText}>Fewest bids first</Text>
             </Pressable>
             <Pressable style={[styles.dropRow, republishedOnly && styles.dropRowOn]} onPress={() => setRepublishedOnly((v) => !v)} accessibilityRole="button" accessibilityLabel="Republished">
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2} strokeLinecap="round">
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2} strokeLinecap="round">
                 <Path d="M4 12a8 8 0 0113-6l3 3M20 4v5h-5M20 12a8 8 0 01-13 6l-3-3M4 20v-5h5" />
               </Svg>
               <Text style={styles.dropText}>Republished</Text>
             </Pressable>
             <Pressable style={[styles.dropRow, nearest && styles.dropRowOn]} onPress={() => setNearest((v) => !v)} accessibilityRole="button" accessibilityLabel="Nearest">
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2} strokeLinecap="round">
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2} strokeLinecap="round">
                 <Path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" />
                 <Circle cx={12} cy={10} r={2.5} />
               </Svg>
               <Text style={styles.dropText}>Nearest</Text>
             </Pressable>
             <Pressable style={[styles.dropRow, rowsView && styles.dropRowOn]} onPress={() => setRowsView((v) => !v)} accessibilityRole="button" accessibilityLabel="List view">
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2} strokeLinecap="round">
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2} strokeLinecap="round">
                 <Path d="M4 6h16M4 12h16M4 18h16" />
               </Svg>
               <Text style={styles.dropText}>List view</Text>
@@ -813,19 +813,19 @@ const styles = themedStyles(() =>
     // A message-style popup in the middle of the bar, with a dim backdrop; touching the backdrop closes it.
     popupBack: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 29, backgroundColor: 'rgba(15, 23, 42, 0.35)' },
     popupClose: { position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e8edf8', zIndex: 2 },
-    dropMenu: { position: 'absolute', top: 176, right: 12, width: 232, zIndex: 30, elevation: 12, backgroundColor: '#ffffff', borderRadius: 16, paddingHorizontal: 6, paddingBottom: 6, paddingTop: 40, borderWidth: 1.5, borderColor: '#facc15', gap: 2, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 16 },
+    dropMenu: { position: 'absolute', top: 176, right: 12, width: 232, zIndex: 30, elevation: 12, backgroundColor: '#ffffff', borderRadius: 16, paddingHorizontal: 6, paddingBottom: 6, paddingTop: 40, borderWidth: 1.5, borderColor: '#fcd535', gap: 2, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 16 },
     dropRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, height: 42, paddingHorizontal: 12, borderRadius: 10 },
     dropRowOn: { backgroundColor: '#e8edf8' },
-    dropText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    dropText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
     // The winning record is a card of its own, under the bid.
-    winCard: { marginHorizontal: 14, marginTop: 6, marginBottom: 10, padding: 12, gap: 3, borderRadius: 14, backgroundColor: '#eef4ff', borderWidth: 1, borderColor: '#dbeafe' },
+    winCard: { marginHorizontal: 14, marginTop: 6, marginBottom: 10, padding: 12, gap: 3, borderRadius: 14, backgroundColor: '#eef4ff', borderWidth: 1, borderColor: '#d6e4fa' },
     winTopic: { marginBottom: 8 },
-    winTopicText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
+    winTopicText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     menuIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: 'auto' },
     jobsHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 14, gap: 8 },
     jobsTitle: { fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
-    jobsSub: { fontSize: 10.5, lineHeight: 14, fontFamily: FONTS.bodyMedium, color: '#dbeafe', marginTop: 2 },
-    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 10, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
+    jobsSub: { fontSize: 10.5, lineHeight: 14, fontFamily: FONTS.bodyMedium, color: '#d6e4fa', marginTop: 2 },
+    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 10, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
     segChip: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 38, paddingHorizontal: 4, borderRadius: 22, borderBottomWidth: 0 },
     segChipOn: { backgroundColor: pageHeaderBlue().from },
     swapSlot: { flex: 1 },
@@ -834,8 +834,8 @@ const styles = themedStyles(() =>
     sosGlow: { ...StyleSheet.absoluteFill, borderRadius: 12, backgroundColor: '#ef4444' },
     segChipText: { fontSize: TOP_BAR.nav.labelSize, fontFamily: FONTS.bodyMedium, color: getThemeMode() === 'dark' ? Colors.textMuted : '#64748b', flexShrink: 1 },
     segChipTextOn: { fontFamily: FONTS.bodyMedium, color: '#ffffff' },
-    segCount: { position: 'absolute', top: -7, right: 6, minWidth: 16, height: 16, paddingHorizontal: 3, borderRadius: 6, borderWidth: 1.5, borderColor: pageBg(), alignItems: 'center', justifyContent: 'center', backgroundColor: '#2563eb' },
-    segCountOn: { backgroundColor: '#2563eb' },
+    segCount: { position: 'absolute', top: -7, right: 6, minWidth: 16, height: 16, paddingHorizontal: 3, borderRadius: 6, borderWidth: 1.5, borderColor: pageBg(), alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
+    segCountOn: { backgroundColor: '#1c69d4' },
     segCountAlert: { backgroundColor: '#ef4444' },
     segCountText: { fontSize: 8.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     segCountTextOn: {},
@@ -860,7 +860,7 @@ const styles = themedStyles(() =>
     postSubjectHead: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, marginTop: 2 },
     historyRow: { paddingHorizontal: 16, paddingTop: 2, paddingBottom: 6 },
     postHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 8, paddingRight: 16, paddingTop: 14, paddingBottom: 10 },
-    postAvatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe' },
+    postAvatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb' },
     postAvatarEmoji: { fontSize: 22 },
     postName: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     postMeta: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
@@ -876,11 +876,11 @@ const styles = themedStyles(() =>
     jobRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     jobRowName: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     jobRowSub: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
-    jobRowBid: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, backgroundColor: '#1a73e8' },
+    jobRowBid: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, backgroundColor: '#1c69d4' },
     jobRowBidText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     jobRowDone: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.warning },
     jobRowLock: { fontSize: 16 },
-    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe' },
+    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb' },
     avatarEmoji: { fontSize: 20 },
     media: { paddingHorizontal: 0, paddingBottom: 0 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

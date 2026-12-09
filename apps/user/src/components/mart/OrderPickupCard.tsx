@@ -221,7 +221,7 @@ const styles = themedStyles(() => {
     card: { backgroundColor: Colors.bgCard, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     inner: { gap: 12, padding: 14 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    chat: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     attention: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     attentionBad: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
     attentionText: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: '#b45309' },

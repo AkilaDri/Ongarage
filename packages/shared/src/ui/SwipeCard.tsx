@@ -79,6 +79,6 @@ const styles = themedStyles(() =>
       borderWidth: 1,
       borderColor: 'rgba(56, 189, 248, 0.4)',
     },
-    revealText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
+    revealText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
   })
 );

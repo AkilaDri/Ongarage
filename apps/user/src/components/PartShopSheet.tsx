@@ -146,7 +146,7 @@ const styles = themedStyles(() =>
     flex1: { flex: 1 },
     modes: { flexDirection: 'row', gap: 8, marginBottom: 6 },
     mode: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill, borderWidth: 1.5, borderColor: 'transparent' },
-    modeOn: { backgroundColor: '#1e3a8a', borderColor: '#facc15' },
+    modeOn: { backgroundColor: '#0e2a5c', borderColor: '#fcd535' },
     modeText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     modeTextOn: { color: '#ffffff' },
     hint: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginBottom: 10, paddingHorizontal: 4 },
@@ -159,7 +159,7 @@ const styles = themedStyles(() =>
     sumLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 },
     sumLabel: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     sumFig: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    order: { height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a', borderWidth: 2, borderColor: '#facc15' },
+    order: { height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c', borderWidth: 2, borderColor: '#fcd535' },
     orderText: { fontSize: 14.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     empty: { alignItems: 'center', gap: 6, paddingVertical: 16 },
     emptyTitle: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
@@ -168,7 +168,7 @@ const styles = themedStyles(() =>
     askTitle: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 4 },
     linkBtn: { height: 44, alignItems: 'center', justifyContent: 'center' },
     linkBtnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    askBtn: { height: 44, paddingHorizontal: 22, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#facc15', backgroundColor: '#e8edf8' },
-    askBtnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    askBtn: { height: 44, paddingHorizontal: 22, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fcd535', backgroundColor: '#e8edf8' },
+    askBtnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
   })
 );

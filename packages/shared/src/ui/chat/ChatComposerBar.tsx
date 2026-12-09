@@ -5,7 +5,7 @@ import { FONTS } from '../../theme/fonts';
 import { Icon } from '../Icons';
 
 const ICON_GREY = () => (getThemeMode() === 'dark' ? '#aab4c0' : '#54606e');
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 /** The colour of what sits on the blue (the icons on a filled blue disc, the recording bar's marks). */
 const ON_BLUE = () => (getThemeMode() === 'dark' ? '#0b1b3a' : '#ffffff');
 

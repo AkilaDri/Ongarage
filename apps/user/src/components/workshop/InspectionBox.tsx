@@ -89,6 +89,6 @@ const styles = themedStyles(() =>
     late: { gap: 8, padding: 10, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
     lateText: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     link: { minHeight: 44, justifyContent: 'center' },
-    linkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    linkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   })
 );

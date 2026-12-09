@@ -39,7 +39,7 @@ export type TowBidsDraft = { vehicle: TowVehicleFull; route: TowRouteDraft; bid:
 /** How long the search runs at one radius before the owner is asked whether to widen it. */
 const ASK_WIDEN_AFTER_MS = 3500;
 /** The towing blue, the same as the rest of the flow. */
-const TOW_BLUE = '#1d367f';
+const TOW_BLUE = '#0e2a5c';
 /** Trucks answer one by one: the first quote comes after a short search, then the others follow, each a moment apart. */
 const FIRST_QUOTE_MS = 2600;
 const NEXT_QUOTE_MS = 1400;
@@ -482,17 +482,17 @@ const styles = themedStyles(() =>
     minText: { fontSize: 22, color: Colors.textMain, marginTop: -6 },
     topSlot: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
-    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#dbeafe', alignItems: 'center', justifyContent: 'center' },
+    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center' },
     pillEmoji: { fontSize: 20 },
     pillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     pillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     stepRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#dbeafe' },
+    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#d6e4fa' },
     stepNo: { fontSize: 12, color: TOW_BLUE, fontFamily: FONTS.bodyBold },
     pinAnchor: { position: 'absolute', width: 0, height: 0 },
     vehiclePin: { position: 'absolute', left: -18, top: -18, width: 36, height: 36, borderRadius: 18, backgroundColor: '#ffffff', borderWidth: 3, borderColor: TOW_BLUE, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
     truckPin: { position: 'absolute', left: -15, top: -15, width: 30, height: 30, borderRadius: 15, backgroundColor: Colors.bgCard, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 3 },
-    truckPinQuoted: { backgroundColor: '#dbeafe', borderWidth: 2, borderColor: TOW_BLUE },
+    truckPinQuoted: { backgroundColor: '#d6e4fa', borderWidth: 2, borderColor: TOW_BLUE },
     truckPinOn: { backgroundColor: TOW_BLUE, left: -18, top: -18, width: 36, height: 36, borderRadius: 18 },
     pinPrice: { position: 'absolute', left: -30, top: -36, width: 60, paddingVertical: 2, borderRadius: 10, backgroundColor: TOW_BLUE, alignItems: 'center' },
     pinPriceText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#ffffff' },
@@ -502,7 +502,7 @@ const styles = themedStyles(() =>
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     progressRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 18, paddingTop: 12 },
     progressBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    progressBarOn: { backgroundColor: '#1a73e8' },
+    progressBarOn: { backgroundColor: '#1c69d4' },
     sheet: { flex: 1, marginTop: -24, backgroundColor: Colors.bgBody, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
     body: { padding: 16, gap: 10, paddingBottom: 20 },
     status: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingVertical: 2 },
@@ -516,8 +516,8 @@ const styles = themedStyles(() =>
     bidOn: { borderColor: TOW_BLUE, backgroundColor: 'rgba(29, 54, 127, 0.06)' },
     bidTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     bidName: { flexShrink: 1, fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    cheapTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: '#dbeafe' },
-    cheapText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#1d4ed8' },
+    cheapTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: '#d6e4fa' },
+    cheapText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     bidFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
     bidTotal: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     profileRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

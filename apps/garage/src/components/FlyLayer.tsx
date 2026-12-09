@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'r
 import { measureFlyTarget, onFly, type FlyKind, type FlyPoint } from '../utils/fly';
 
 const LOOK: Record<FlyKind, { glyph: string; color: string }> = {
-  bid: { glyph: '🤝', color: '#1a73e8' },
+  bid: { glyph: '🤝', color: '#1c69d4' },
   schedule: { glyph: '📅', color: '#16a34a' },
   done: { glyph: '✓', color: '#16a34a' },
   reject: { glyph: '✕', color: '#d93025' },

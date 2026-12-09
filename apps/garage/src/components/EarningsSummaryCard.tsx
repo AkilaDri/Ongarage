@@ -8,7 +8,7 @@ import { money } from '../utils/format';
 // The summary card's colour: teal through blue to indigo.
 const EARN_GRADIENT = [
   { offset: '0', color: '#0f9d8a' },
-  { offset: '0.55', color: '#1a73e8' },
+  { offset: '0.55', color: '#1c69d4' },
   { offset: '1', color: '#5b5ff0' },
 ];
 
@@ -60,7 +60,7 @@ export const EarningsSummaryCard: React.FC = () => {
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    earnCard: { padding: 18, borderRadius: 24, gap: 6, overflow: 'hidden', backgroundColor: '#1a73e8', shadowColor: '#1a73e8', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20, elevation: 8 },
+    earnCard: { padding: 18, borderRadius: 24, gap: 6, overflow: 'hidden', backgroundColor: '#1c69d4', shadowColor: '#1c69d4', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20, elevation: 8 },
     earnCaption: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: 'rgba(255, 255, 255, 0.85)' },
     earnTotal: { fontSize: 30, fontFamily: FONTS.titleBold, color: '#ffffff' },
     earnBar: { flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', gap: 2, marginTop: 4, marginBottom: 6 },

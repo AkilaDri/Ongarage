@@ -18,7 +18,7 @@ import { VoiceNotePlayer } from '../VoiceNotePlayer';
 import type { ChatMessage, ChatShopTag, ChatSide, VoiceNote } from '../../types';
 
 const outline = () => (getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0');
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 
 /** The vehicle a chat is about, shown under the app bar: its model and number plate. */
 export type ChatVehicle = { name: string; plate: string; type: string; registrationNo?: string; chassisNo?: string; engineNo?: string; make?: string; model?: string; color?: string; insuranceNo?: string };
@@ -319,10 +319,10 @@ export const ChatSheet: React.FC<{
     <>
       {cards}
       {askOpen && (
-        <View style={{ gap: 8, padding: 14, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#e8f0fe', marginHorizontal: 10, marginVertical: 6 }} accessibilityLabel="The garage asked for the vehicle details">
+        <View style={{ gap: 8, padding: 14, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#e6eefb', marginHorizontal: 10, marginVertical: 6 }} accessibilityLabel="The garage asked for the vehicle details">
           <Text style={{ fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain }}>🚗 ගරාජය වාහන විස්තර ඉල්ලයි</Text>
           <Text style={{ fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted }}>{vehicle!.name} · {vehicle!.registrationNo || vehicle!.plate} — එක ස්පර්ශයකින් සියලු විස්තර යවන්න.</Text>
-          <Pressable onPress={() => void send({ text: vehicleDetailsText(vehicle!) })} style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#3b6fd4' : '#1a73e8' }} accessibilityLabel="Send the vehicle details">
+          <Pressable onPress={() => void send({ text: vehicleDetailsText(vehicle!) })} style={{ height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#3b6fd4' : '#1c69d4' }} accessibilityLabel="Send the vehicle details">
             <Text style={{ fontSize: 14, fontFamily: FONTS.bodyBold, color: '#ffffff' }}>🚗 වාහන විස්තර යවන්න</Text>
           </Pressable>
         </View>
@@ -744,7 +744,7 @@ export const ChatSheet: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    call: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 17, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    call: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 17, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     callText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     composer: { gap: 8 },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: 24, paddingHorizontal: 4, backgroundColor: getThemeMode() === 'dark' ? '#303134' : '#f1f3f4', borderWidth: 1, borderColor: 'transparent' },
@@ -758,8 +758,8 @@ const styles = themedStyles(() =>
     tagBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     tagBtn: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     tagBtnIcon: { fontSize: 15 },
-    tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-    mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
+    tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
     shopChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     shopList: { marginHorizontal: 4, borderRadius: 14, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#303134' : '#ffffff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0' },
     shopListHead: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4, fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
@@ -792,7 +792,7 @@ const styles = themedStyles(() =>
     eventLine: {},
     eventHead: {},
     // The tag says which side wrote the step (garage, owner, shop, technician), in that side's own colour.
-    eventMine: { backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? '#2f4b7c' : '#c6dafc' },
+    eventMine: { backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? '#2f4b7c' : '#c6dafc' },
     // The OnJob Info card's cream: what a side other than the owner and the garage owner (technician, parts shop) posts uses it too.
     eventJobInfo: { backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', borderColor: getThemeMode() === 'dark' ? '#2a3942' : '#f1dfb4' },
     recordMessage: { alignSelf: 'center', width: '92%', marginVertical: 6 },
@@ -801,11 +801,11 @@ const styles = themedStyles(() =>
     msgMine: { color: getThemeMode() === 'dark' ? '#0b1b3a' : '#ffffff' },
     time: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 3, marginHorizontal: 6 },
     tick: { color: '#53bdeb' },
-    update: { alignSelf: 'center', maxWidth: '90%', marginVertical: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#e8f0fe', alignItems: 'center', gap: 2 },
+    update: { alignSelf: 'center', maxWidth: '90%', marginVertical: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#e6eefb', alignItems: 'center', gap: 2 },
     updateText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, textAlign: 'center', lineHeight: 17 },
     updateTime: { fontSize: 10, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     record: { alignSelf: 'center', width: '92%', marginVertical: 8, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.15, shadowRadius: 2, elevation: 1 },
-    recordHead: { paddingHorizontal: 14, paddingVertical: 9, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    recordHead: { paddingHorizontal: 14, paddingVertical: 9, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     recordHeadText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: BLUE() },
     recordBody: { paddingHorizontal: 14, paddingVertical: 10, gap: 5 },
     recordTitle: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 2 },
@@ -817,7 +817,7 @@ const styles = themedStyles(() =>
     recordMore: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     recordMoreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     recordFoot: { alignItems: 'center' },
-    replyBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, marginHorizontal: 8, marginTop: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : '#fff7e6' },
+    replyBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, marginHorizontal: 8, marginTop: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderWidth: 1.5, borderColor: '#fcd535', backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : '#fff7e6' },
     replyText: { flex: 1 },
     replyTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#fcd34d' : '#b45309' },
     replyDetail: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
@@ -829,9 +829,9 @@ const styles = themedStyles(() =>
     dateChip: { fontSize: 12, color: Colors.textMuted },
     termsInner: { gap: 6, paddingHorizontal: 14, paddingBottom: 12, paddingTop: 4, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.08)' : '#f8fafd' },
     termsText: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 17 },
-    moreChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    moreChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     moreChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: BLUE() },
-    reportChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e8f0fe', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 },
+    reportChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e6eefb', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 },
     reportChipText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: BLUE() },
     newDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 8 },
     newLine: { flex: 1, height: 1, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.35)' : '#aecbfa' },
@@ -844,11 +844,11 @@ const styles = themedStyles(() =>
     composerInner: { gap: 8 },
     composerLocked: { opacity: 0.45 },
     msgActions: { flexDirection: 'row', gap: 6, marginTop: 3 },
-    editBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', backgroundColor: Colors.bgCard },
-    editBtnText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8' },
+    editBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4', backgroundColor: Colors.bgCard },
+    editBtnText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4' },
     editedMark: { fontSize: 10, fontStyle: 'italic', fontFamily: FONTS.bodyRegular, color: Colors.textMuted, alignSelf: 'flex-end' },
-    editBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e8f0fe' },
-    editBarText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8' },
+    editBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e6eefb' },
+    editBarText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4' },
     deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: '#d93025', backgroundColor: Colors.bgCard },
     deleteText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: '#d93025' },
     vehicleBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 4 },
@@ -878,7 +878,7 @@ const EMOJIS = ['👍', '🙏', '😊', '😀', '👌', '✅', '❤️', '🔧',
 
 const dk = () => getThemeMode() === 'dark';
 const TAGS: Record<ChatSide, { label: string; bg: () => string; fg: () => string }> = {
-  owner: { label: 'Owner update', bg: () => (dk() ? '#1c2b4a' : '#e8f0fe'), fg: () => (dk() ? '#8ab4f8' : '#1967d2') },
+  owner: { label: 'Owner update', bg: () => (dk() ? '#1c2b4a' : '#e6eefb'), fg: () => (dk() ? '#8ab4f8' : '#1967d2') },
   garage: { label: 'Garage update', bg: () => (dk() ? '#4a3200' : '#fef7e0'), fg: () => (dk() ? '#fdd663' : '#b06000') },
   shop: { label: 'Shop update', bg: () => (dk() ? '#0d3b1f' : '#e6f4ea'), fg: () => (dk() ? '#81c995' : '#137333') },
   tech: { label: 'Technician update', bg: () => (dk() ? '#3b1f5c' : '#f3e8fd'), fg: () => (dk() ? '#d7aefb' : '#8430ce') },
@@ -892,7 +892,7 @@ const WA = () => {
     theirs: dark ? '#2a2f3a' : '#ffffff',
     text: dark ? '#e8eaed' : '#202124',
     sub: dark ? '#9aa0a6' : '#5f6368',
-    green: dark ? '#8db1ff' : '#1a73e8',
+    green: dark ? '#8db1ff' : '#1c69d4',
     field: dark ? '#2a2f3a' : '#ffffff',
     line: dark ? '#3c4043' : '#dadce0',
   };
@@ -917,8 +917,8 @@ const waSheet = (owner: boolean) => {
     tagBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     tagBtn: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     tagBtnIcon: { fontSize: 15 },
-    tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-    mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
+    tagBtnText: { fontSize: 18, lineHeight: 22, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    mention: { color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4', fontFamily: FONTS.bodyBold, textDecorationLine: 'underline' },
     shopChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     shopList: { marginHorizontal: 4, borderRadius: 14, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#303134' : '#ffffff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0' },
     shopListHead: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4, fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
@@ -954,7 +954,7 @@ const waSheet = (owner: boolean) => {
     event: o({ alignSelf: 'stretch', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#3c4043' : '#dadce0', backgroundColor: getThemeMode() === 'dark' ? '#202124' : '#ffffff', shadowColor: '#3c4043', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 6 }, { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 22 }),
     eventLine: {},
     eventHead: {},
-    eventMine: { backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? '#2f4b7c' : '#c6dafc' },
+    eventMine: { backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? '#2f4b7c' : '#c6dafc' },
     // The OnJob Info card's cream: what a side other than the owner and the garage owner (technician, parts shop) posts uses it too.
     eventJobInfo: { backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', borderColor: getThemeMode() === 'dark' ? '#2a3942' : '#f1dfb4' },
     recordMessage: { alignSelf: 'center', width: '92%', marginVertical: 6 },
@@ -962,7 +962,7 @@ const waSheet = (owner: boolean) => {
     eventTagText: { fontSize: 10.5, fontFamily: FONTS.bodyBold, letterSpacing: 0.2 },
     msgMine: { color: c.text },
     time: o({ alignSelf: 'flex-end', fontSize: 8.5, fontFamily: FONTS.bodyRegular, color: c.sub }, { fontSize: 12, marginTop: 2 }),
-    tick: { color: '#1a73e8', fontWeight: '700' },
+    tick: { color: '#1c69d4', fontWeight: '700' },
     update: { alignSelf: 'center', maxWidth: '90%', marginVertical: 3, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? '#182229' : '#ffeecd', alignItems: 'center', gap: 2 },
     updateText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#e9edef' : '#111b21', textAlign: 'center', lineHeight: 16 },
     updateTime: { fontSize: 9, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8696a0' : '#54656f' },
@@ -979,9 +979,9 @@ const waSheet = (owner: boolean) => {
     termsRowText: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#53bdeb' : '#027eb5' },
     termsInner: { gap: 5, paddingHorizontal: 12, paddingBottom: 10, paddingTop: 4 },
     termsText: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? '#8696a0' : '#54656f', lineHeight: 16, textAlign: 'center' },
-    moreChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    moreChip: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     moreChipText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: c.green },
-    reportChip: o({ alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e8f0fe', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 }, { borderRadius: 14, minHeight: 40 }),
+    reportChip: o({ alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 7, minHeight: 34, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#e6eefb', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', marginTop: 8 }, { borderRadius: 14, minHeight: 40 }),
     reportChipText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: c.green },
     newDivider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 8 },
     newLine: { flex: 1, height: 1, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.35)' : '#aecbfa' },
@@ -994,11 +994,11 @@ const waSheet = (owner: boolean) => {
     composerInner: { gap: 8 },
     composerLocked: { opacity: 0.45 },
     msgActions: { flexDirection: 'row', gap: 6, marginTop: 3 },
-    editBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8', backgroundColor: Colors.bgCard },
-    editBtnText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8' },
+    editBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4', backgroundColor: Colors.bgCard },
+    editBtnText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4' },
     editedMark: { fontSize: 10, fontStyle: 'italic', fontFamily: FONTS.bodyRegular, color: Colors.textMuted, alignSelf: 'flex-end' },
-    editBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e8f0fe' },
-    editBarText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1a73e8' },
+    editBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#e6eefb' },
+    editBarText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8ab4f8' : '#1c69d4' },
     deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 0, paddingHorizontal: 7, height: 20, borderRadius: 10, borderWidth: 1, borderColor: '#d93025', backgroundColor: c.field },
     deleteText: { fontSize: 9.5, fontFamily: FONTS.bodySemiBold, color: '#d93025' },
     // Owner chat: the pinned status chip (Bids' amber chip), and a step of the job as a thin centred line.
@@ -1009,7 +1009,7 @@ const waSheet = (owner: boolean) => {
     photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     photo: { width: 84, height: 60, borderRadius: 8 },
     quick: { gap: 6, paddingVertical: 2 },
-    chip: o({ paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field }, { height: 40, borderRadius: 20, borderColor: '#1e3a8a', backgroundColor: '#1e3a8a' }),
+    chip: o({ paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: c.green, backgroundColor: c.field }, { height: 40, borderRadius: 20, borderColor: '#0e2a5c', backgroundColor: '#0e2a5c' }),
     chipText: o({ fontSize: 13, fontFamily: FONTS.bodySemiBold, color: c.green }, { color: '#ffffff' }),
     error: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 18 },
     inputRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -1032,16 +1032,16 @@ export const ChatIconButton: React.FC<{ onPress: () => void; unread?: number; /*
   const count = kind === 'message' ? messages : calls;
   return (
   <Pressable style={tag ? btn.tag : [btn.btn, size !== 34 && { width: size, height: size, borderRadius: size / 2 }, plain && { backgroundColor: 'transparent' }]} onPress={onPress} hitSlop={6} accessibilityLabel={label}>
-    <OnChatIcon width={tag || plain ? 26 : Math.round(size * 0.75)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'} outline kind={kind} short label={count > 0 ? (count > 9 ? '9+' : String(count)) : undefined} />
+    <OnChatIcon width={tag || plain ? 26 : Math.round(size * 0.75)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} outline kind={kind} short label={count > 0 ? (count > 9 ? '9+' : String(count)) : undefined} />
   </Pressable>
   );
 };
 
 const btn = themedStyles(() =>
   StyleSheet.create({
-    btn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    btn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     icon: { fontSize: 16 },
     // A tab fixed in the card's top right corner: it follows the card's rounded corner and sits flush against it.
-    tag: { position: 'absolute', top: 0, right: 0, zIndex: 3, height: 30, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', borderTopRightRadius: 11, borderBottomLeftRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    tag: { position: 'absolute', top: 0, right: 0, zIndex: 3, height: 30, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', borderTopRightRadius: 11, borderBottomLeftRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
   })
 );

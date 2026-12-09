@@ -19,9 +19,9 @@ export const GarageInquiryActions: React.FC<{ onInquire: () => void; onBook: () 
 const styles = themedStyles(() =>
   StyleSheet.create({
     btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    primary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+    primary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bcd3f4' },
     icon: { fontSize: 15 },
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    primaryText: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    primaryText: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   })
 );

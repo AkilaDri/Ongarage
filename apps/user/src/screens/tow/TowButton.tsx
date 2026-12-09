@@ -4,7 +4,7 @@ import { FONTS, Gradient, themedStyles } from '@ongarage/shared';
 
 /** The towing header's blue, so every primary button of the towing flow matches the band at the top. */
 const TOW_BAND = [
-  { offset: '0', color: '#1d367f' },
+  { offset: '0', color: '#0e2a5c' },
   { offset: '1', color: '#111f4d' },
 ];
 

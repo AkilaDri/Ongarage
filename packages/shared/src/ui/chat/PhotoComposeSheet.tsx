@@ -6,7 +6,7 @@ import { canEditPhotos, compressPhoto, pickPhotos } from '../../utils/photos';
 import { Icon } from '../Icons';
 import { PhotoEditor } from './PhotoEditor';
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 
 /**
  * What happens after pictures are chosen, like WhatsApp: the chosen pictures big on a dark screen with a numbered strip under them (a "+" adds more, ✕ takes one out), an HD switch,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   pencil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.38)' },
   pencilText: { fontSize: 22, color: '#ffffff' },
   caption: { flex: 1, height: 48, borderRadius: 24, paddingHorizontal: 18, color: '#ffffff', backgroundColor: 'rgba(255,255,255,0.14)', fontSize: 15, fontFamily: FONTS.bodyRegular, ...({ outlineStyle: 'none' } as object) },
-  send: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1a73e8' : '#1a73e8' },
+  send: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1c69d4' : '#1c69d4' },
   sending: { opacity: 0.5 },
   count: { position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },
   countText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#0b0b0c' },

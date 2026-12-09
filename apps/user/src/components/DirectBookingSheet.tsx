@@ -91,8 +91,8 @@ const sentStyles = themedStyles(() =>
     actions: { flexDirection: 'row', gap: 10, marginTop: 8, width: '100%' },
     close: { position: 'absolute', top: 12, right: 12, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.1)' : '#eef1f5' },
     closeText: { fontSize: 13, color: Colors.textMain, fontFamily: FONTS.bodyBold },
-    main: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: '#dbeafe' },
-    mainText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    main: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#fcd535', backgroundColor: '#d6e4fa' },
+    mainText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
   })
 );
 
@@ -534,7 +534,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
             title="ඔබ සිටින ස්ථානය"
             pinLabel="මෙතන"
             confirmLabel="ස්ථානය තහවුරු කරන්න"
-            accent={{ color: '#1e3a8a', stops: [{ offset: '0', color: '#2748a8' }, { offset: '1', color: '#1e3a8a' }] }}
+            accent={{ color: '#0e2a5c', stops: [{ offset: '0', color: '#2748a8' }, { offset: '1', color: '#0e2a5c' }] }}
             onConfirm={(loc) => { setHomeLoc(loc); setMapOpen(false); }}
             onClose={() => setMapOpen(false)}
           />
@@ -559,7 +559,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
     shrink: { flexShrink: 1 },
-    garage: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.55)', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    garage: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.55)', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     garageTop: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
     avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.subtleFill },
     forVehicle: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: Colors.borderColor, fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
@@ -567,7 +567,7 @@ const styles = themedStyles(() =>
     stars: { color: '#f5a623', letterSpacing: 1 },
     stepCard: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), padding: 16, gap: 12 },
     stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    stepBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
+    stepBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
     stepBadgeText: { fontSize: 18, fontFamily: FONTS.titleBold, color: '#ffffff' },
     stepTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     requiredPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
@@ -582,11 +582,11 @@ const styles = themedStyles(() =>
     partCell: { width: '48.5%', flexGrow: 1, alignItems: 'center', paddingHorizontal: 8 },
     partText: { textAlign: 'center' },
     place: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 24, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: Colors.borderColor },
-    placeOn: { backgroundColor: '#1e3a8a', borderColor: '#facc15' },
+    placeOn: { backgroundColor: '#0e2a5c', borderColor: '#fcd535' },
     placeText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     // In the style sheet (not inline) so the web gets the font's weight too: without it the Latin "map" falls to the system font's regular weight.
-    mapBtn: { marginTop: 10, paddingHorizontal: 14, minHeight: 44, paddingVertical: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#1e3a8a', backgroundColor: '#eff6ff' },
-    mapBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#1e3a8a', textAlign: 'center' },
+    mapBtn: { marginTop: 10, paddingHorizontal: 14, minHeight: 44, paddingVertical: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#0e2a5c', backgroundColor: '#eaf1fc' },
+    mapBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: '#0e2a5c', textAlign: 'center' },
     // Latin letters sit smaller than Sinhala ones at the same size, so the word is set a step larger (the app's rule).
     mapBtnLatin: { fontSize: 15 },
     placeTextOn: { color: '#ffffff' },
@@ -597,18 +597,18 @@ const styles = themedStyles(() =>
     sentTickText: { fontSize: 38, color: '#ffffff', fontFamily: FONTS.bodyBold },
     sentTitle: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
     sentBody: { fontSize: 13.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 21, textAlign: 'center' },
-    sentNote: { marginTop: 8, padding: 14, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
+    sentNote: { marginTop: 8, padding: 14, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc' },
     sentNoteText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a56c9', lineHeight: 20, textAlign: 'center' },
     sentActions: { flexDirection: 'row', gap: 10 },
     sentMain: { flex: 2 },
     title: { fontSize: 15, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    offerChip: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe' },
-    offerChipText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    offerChip: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#d6e4fa' },
+    offerChipText: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     offerNote: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#e8edf8' },
     offerNoteSub: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
-    offerNoteText: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1e3a8a' },
+    offerNoteText: { fontSize: 13.5, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
     hint: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 18 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     dateRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },

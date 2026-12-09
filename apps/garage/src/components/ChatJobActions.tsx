@@ -210,14 +210,14 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
   );
 };
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 
 const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 6 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     btn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    btnPrimary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    btnPrimary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     icon: { fontSize: 15 },
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     labelPrimary: { color: BLUE() },

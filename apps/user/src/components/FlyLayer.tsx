@@ -5,12 +5,12 @@ import { onFly, type FlyKind } from '../utils/fly';
 // `top`: lands on one of OnMart's section tabs at the top of the page (a fraction of the width: Shops, Requests, On Feed, Orders are quarters) instead of a bottom-bar tab.
 const LOOK: Record<FlyKind, { glyph: string; color: string; tab: number; top?: number }> = {
   // the tab's place in the bottom bar: Home, Bids, OnMart, Activity, Account (inside OnMart: Shops, Requests, OnGarage, On Feed, Orders)
-  posted: { glyph: '📨', color: '#1e3a8a', tab: 1 },
+  posted: { glyph: '📨', color: '#0e2a5c', tab: 1 },
   bidReady: { glyph: '🤝', color: '#16a34a', tab: 1 },
-  booked: { glyph: '📅', color: '#1e3a8a', tab: 3 },
+  booked: { glyph: '📅', color: '#0e2a5c', tab: 3 },
   done: { glyph: '✓', color: '#16a34a', tab: 3 },
-  partAsked: { glyph: '📨', color: '#1e3a8a', tab: 1, top: 0.375 },
-  partPosted: { glyph: '📨', color: '#1e3a8a', tab: 3, top: 0.625 },
+  partAsked: { glyph: '📨', color: '#0e2a5c', tab: 1, top: 0.375 },
+  partPosted: { glyph: '📨', color: '#0e2a5c', tab: 3, top: 0.625 },
 };
 
 /**

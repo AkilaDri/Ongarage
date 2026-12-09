@@ -163,7 +163,7 @@ export const BookingCalendar: React.FC<Pick & { visible: boolean; onClose: () =>
   );
 };
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c');
 
 const styles = themedStyles(() =>
   StyleSheet.create({
@@ -204,7 +204,7 @@ const styles = themedStyles(() =>
     todayDotOn: { backgroundColor: getThemeMode() === 'dark' ? '#0b1220' : '#ffffff' },
     quick: { flexDirection: 'row', gap: 8, marginTop: 14 },
     pill: { flex: 1, paddingVertical: 8, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    pillOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#eff6ff' },
+    pillOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : '#eaf1fc' },
     pillText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     pillTextOn: { color: BLUE() },
   })

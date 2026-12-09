@@ -53,8 +53,8 @@ export const FlowSummary: React.FC<{ title: string; rows: Row[]; /** Something t
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { paddingHorizontal: 20, paddingVertical: 16, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: martSwap('#1e3a8a'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
-    title: { fontSize: 15, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#1d4ed8'), paddingBottom: 6 },
+    card: { paddingHorizontal: 20, paddingVertical: 16, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: martSwap('#0e2a5c'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
+    title: { fontSize: 15, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#0e2a5c'), paddingBottom: 6 },
     line: { flexDirection: 'row', gap: 14, paddingVertical: 14 },
     rowLine: { borderBottomWidth: 1, borderBottomColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
     lineCompact: { paddingVertical: 11 },
@@ -64,9 +64,9 @@ const styles = themedStyles(() =>
     cardRoomy: { paddingHorizontal: 22, paddingVertical: 20 },
     lineRoomy: { paddingVertical: 22 },
     cellRoomy: { gap: 10 },
-    editPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCardHover : martSwap('#e0edff') },
+    editPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCardHover : martSwap('#dde9fc') },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    edit: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: martSwap('#1a73e8') },
+    edit: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: martSwap('#1c69d4') },
     item: { gap: 3 },
     itemLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     itemSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },

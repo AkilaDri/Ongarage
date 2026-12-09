@@ -12,7 +12,7 @@ import { ARRIVED, DrivingVehicle, useDrive } from './VehicleArrival';
 const T0 = 0.32;
 const COUNT = 1.2;
 const END = T0 + COUNT + 3;
-const TONE = { over: '#ef4444', due: '#ef4444', soon: '#e07b00', ok: '#10b981', booked: '#1e3a8a' };
+const TONE = { over: '#ef4444', due: '#ef4444', soon: '#e07b00', ok: '#10b981', booked: '#0e2a5c' };
 
 export type DueState = keyof typeof TONE;
 

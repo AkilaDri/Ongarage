@@ -188,8 +188,8 @@ const styles = themedStyles(() =>
     gridWrap: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 24 },
     gridItem: { paddingHorizontal: 7, gap: 8 },
     gridBox: { width: '100%', height: 74, borderRadius: 12, overflow: 'visible' },
-    gridBoxOn: { borderWidth: 3, borderColor: '#1a73e8' },
-    gridTick: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#1a73e8', alignItems: 'center', justifyContent: 'center', zIndex: 3 },
+    gridBoxOn: { borderWidth: 3, borderColor: '#1c69d4' },
+    gridTick: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#1c69d4', alignItems: 'center', justifyContent: 'center', zIndex: 3 },
     gridTickText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     moreBox: { backgroundColor: 'rgba(143, 155, 176, 0.18)' },
     moreCount: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -200,12 +200,12 @@ const styles = themedStyles(() =>
     brandStrip: { marginLeft: -10 },
     // A square box round the icon: a soft tint of the category's colour, rounded corners, no border (only the chosen one in a form gets a blue ring).
     box: { width: 72, height: 72, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-    boxOn: { borderWidth: 3, borderColor: '#1a73e8' },
+    boxOn: { borderWidth: 3, borderColor: '#1c69d4' },
     // The assistant's suggestion: a dashed amber edge and a sparkle, so it is not mistaken for the owner's own choice (the blue ring).
     boxSuggested: { borderWidth: 2, borderColor: '#f59e0b', borderStyle: 'dashed' },
     suggestBadge: { position: 'absolute', top: -4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: '#fef3c7', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
     suggestBadgeText: { fontSize: 12 },
-    labelOn: { color: '#1a73e8' },
+    labelOn: { color: '#1c69d4' },
     // Brand labels are a quiet caption under the icon: regular weight, a slate grey (not navy), so the icons carry the strip.
     labelBrand: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: getThemeMode() === 'dark' ? 'rgba(230, 243, 252, 0.72)' : '#4A5A68' },
     hintArrowBrand: { color: getThemeMode() === 'dark' ? 'rgba(230, 243, 252, 0.45)' : 'rgba(74, 90, 104, 0.6)', textShadowRadius: 0, textShadowColor: 'transparent' },

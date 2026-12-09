@@ -102,7 +102,7 @@ const Row: React.FC<{ label: string; value: string; strong?: boolean }> = ({ lab
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    paper: { padding: 18, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3, gap: 5 },
+    paper: { padding: 18, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3, gap: 5 },
     garage: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },
     rule: { height: 1, backgroundColor: Colors.borderColor, marginVertical: 6 },

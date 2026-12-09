@@ -215,9 +215,9 @@ const styles = themedStyles(() =>
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     tabBar: { zIndex: 5, flexDirection: 'row', gap: 8, paddingHorizontal: 6, paddingTop: 12, paddingBottom: 6 },
     tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    tabActive: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    tabActive: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     tabText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    tabTextActive: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    tabTextActive: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     tabCount: {
       position: 'absolute',
       top: -7,
@@ -236,8 +236,8 @@ const styles = themedStyles(() =>
     tabCountAlert: { backgroundColor: '#ef4444' },
     tabCountText: { fontSize: 9.5, fontWeight: '800', color: Colors.textMuted },
     body: { paddingVertical: 16, paddingHorizontal: 6, paddingTop: 8, gap: 12, paddingBottom: 180 },
-    newBtn: { alignItems: 'center', paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
-    newText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+    newBtn: { alignItems: 'center', paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
+    newText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     // The same modern card as OnMart's "My requests": big round corners, no hard outline, a soft wide shadow.
     card: { backgroundColor: Colors.bgCard, borderRadius: 24, borderWidth: getThemeMode() === 'dark' ? 1 : 0, borderColor: Colors.borderColor, padding: 12, gap: 8, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 3 },
     dim: { opacity: 0.55 },

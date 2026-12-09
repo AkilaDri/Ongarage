@@ -645,3 +645,4 @@ Entry format:
 2026-12-09 | Owner SOS repair estimate approval (arrival card, fixed bottom bar, decline path) | C9 confirm the costly, C10 cost before commitment, C6 primary action reachable (UPD 069), C4 | none missing
 2026-12-09 | Owner tow hold, rating and add-vehicle sheet | C6 primary action reachable (UPD 069), C12 peak-end (UX 134), C5 consistency, C10 rule before commitment, UX 90 errors at the field | none missing
 2026-12-09 | OnMart recolour (forest green + lime from the design-md palette study) | C5 consistency, UPD 030 colour theory (one family per place), C7 contrast (white on forest 10.7), C1 | none missing
+2026-12-09 | OnGarage palette pass (navy 0e2a5c, action blue 1c69d4, yellow fcd535, tints, SOS red) across the four apps | C5 consistency, UPD 030 colour theory, C7 contrast, C10 | none missing

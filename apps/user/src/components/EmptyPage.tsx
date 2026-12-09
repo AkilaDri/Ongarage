@@ -47,6 +47,6 @@ const styles = themedStyles(() =>
     text: { maxWidth: 270, fontSize: 13.5, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     action: { alignSelf: 'stretch', gap: 8, marginTop: 12 },
     link: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
-    linkText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#1e3a8a') },
+    linkText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#0e2a5c') },
   })
 );

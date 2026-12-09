@@ -88,7 +88,7 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
   );
 
   return (
-    <View style={[hh.wrap, !!top && hh.wrapTop, !top && !!vehicleId && hh.wrapVehicle, { backgroundColor: getAppTone().header?.bg ?? '#1e3a8a' }]}>
+    <View style={[hh.wrap, !!top && hh.wrapTop, !top && !!vehicleId && hh.wrapVehicle, { backgroundColor: getAppTone().header?.bg ?? '#0e2a5c' }]}>
       {/* A page with its own sections (OnMart) shows its vehicle and actions here, as OnMart's other sections do; Home shows the city and the OnGarage logo. */}
       {/* A page with its own sections (OnMart): its logo at the top right, as Home's, with the sections under it. */}
       {!!top && !!logo && <View style={hh.topLogo}>{logo}</View>}
@@ -132,7 +132,7 @@ export const HomeHeader: React.FC<{ vehicleId?: string; onSelectVehicle?: (id: s
 
 /** The Home header band, written with plain styles so it matches the design exactly. */
 const hh = StyleSheet.create({
-  wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#1e3a8a' },
+  wrap: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 72, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#0e2a5c' },
   wrapTop: { paddingTop: 8 },
   // Home with a vehicle: the vehicle stands beside the city pill's row, so the band needs less above and below.
   wrapVehicle: { paddingTop: 14, paddingBottom: 66 },
@@ -155,18 +155,18 @@ const hh = StyleSheet.create({
   vehicleIcon: { fontSize: 13.5 },
   plate: { paddingHorizontal: 2, paddingVertical: 1 },
   plateText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, letterSpacing: 0.3, color: '#ffffff' },
-  cityChevron: { fontSize: 19, lineHeight: 19, color: '#facc15', marginTop: -6 },
+  cityChevron: { fontSize: 19, lineHeight: 19, color: '#fcd535', marginTop: -6 },
   logoPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 4, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.2)' },
-  logoDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#facc15', marginRight: 8 },
+  logoDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#fcd535', marginRight: 8 },
   logoText: { fontSize: 12, fontWeight: '800', letterSpacing: 0.6, color: '#ffffff' },
-  logoG: { fontSize: 14, fontWeight: '900', color: '#facc15' },
+  logoG: { fontSize: 14, fontWeight: '900', color: '#fcd535' },
   hi: { fontSize: 25, lineHeight: 33, fontFamily: FONTS.titleBold, letterSpacing: -0.3, color: '#ffffff' },
   logo: { width: 86, height: 26 },
   vehicleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  vehicleName: { flexShrink: 1, fontSize: 16, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#facc15' },
+  vehicleName: { flexShrink: 1, fontSize: 16, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#fcd535' },
   plateBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  plateArrow: { fontSize: 22, lineHeight: 22, marginTop: -7, color: '#facc15' },
-  ready: { fontSize: 16, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: '#facc15' },
+  plateArrow: { fontSize: 22, lineHeight: 22, marginTop: -7, color: '#fcd535' },
+  ready: { fontSize: 16, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: '#fcd535' },
   greeting: { fontSize: 18, lineHeight: 24, marginTop: 2, fontFamily: FONTS.bodyMedium, color: 'rgba(219, 234, 254, 0.9)' },
 });
 
@@ -184,7 +184,7 @@ const styles = themedStyles(() => StyleSheet.create({
     borderBottomRightRadius: 36,
     minHeight: HEADER_BAND_H,
     overflow: 'hidden',
-    backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : martSwap('#2563eb'),
+    backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : martSwap('#1c69d4'),
   },
   // The sky behind the greeting is light by day and dark at night in either theme, so the text colour follows it.
   cityDay: { color: '#ffffff' },
@@ -198,11 +198,11 @@ const styles = themedStyles(() => StyleSheet.create({
   titleBandActionText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   // Leaves room for the sun / moon between the title and the action button.
   titleWithAction: { flexShrink: 1, maxWidth: '44%' },
-  titleBand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 34, minHeight: HEADER_BAND_H, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : martSwap('#2563eb') },
+  titleBand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 34, minHeight: HEADER_BAND_H, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : martSwap('#1c69d4') },
   titleBandText: { fontSize: 20, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#d6eefc' : '#ffffff' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   cityPill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.13)' },
-  cityPin: { fontSize: 13, color: martSwap('#2563eb') },
+  cityPin: { fontSize: 13, color: martSwap('#1c69d4') },
   cityChevron: { fontSize: 13, color: '#e8e2d0', marginTop: -4 },
   city: { fontSize: 12.5, fontFamily: FONTS.bodyBold },
   // Above the sky: the sun, clouds and birds drift behind the greeting, never over it.
@@ -225,13 +225,13 @@ const styles = themedStyles(() => StyleSheet.create({
   },
   brandLogo: { width: 92, height: 27, marginTop: 2 },
   brandTag: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)' },
-  brandDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: martSwap('#2563eb') },
-  brandText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, letterSpacing: 1.2, color: '#facc15' },
+  brandDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: martSwap('#1c69d4') },
+  brandText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, letterSpacing: 1.2, color: '#fcd535' },
   vehiclePillOpen: { opacity: 0.85 },
   pillCar: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#d6eefc', alignItems: 'center', justifyContent: 'center' },
   pillCarIcon: { fontSize: 16 },
   pillLabel: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#fff', letterSpacing: 0.5 },
-  pillArrow: { fontSize: 10, color: '#facc15' },
+  pillArrow: { fontSize: 10, color: '#fcd535' },
 
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: Colors.overlay },
   popover: {

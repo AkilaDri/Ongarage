@@ -88,7 +88,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     tab: { paddingHorizontal: 12, height: 34, borderRadius: 17, justifyContent: 'center', backgroundColor: Colors.subtleFill },
-    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : martSwap('#eff6ff') },
+    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.2)' : martSwap('#eaf1fc') },
     tabText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     tabTextOn: { color: blue() },
     empty: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, paddingVertical: 20, textAlign: 'center' },

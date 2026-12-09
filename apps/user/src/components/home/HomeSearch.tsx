@@ -46,7 +46,7 @@ const AnimatedHint: React.FC<{ vehicleType: string }> = ({ vehicleType }) => {
   const now = list[i % list.length] ?? list[0];
   if (!now || !prev) return null;
   // One colour for every example (the navy of the page's links): a colour that changed with each job read as a different state each time.
-  const colorOf = (_id: string) => '#1e3a8a';
+  const colorOf = (_id: string) => '#0e2a5c';
   return (
     <View style={styles.hintRow}>
       <Text style={styles.hintLabel} numberOfLines={1}>අවශ්‍ය සේවාව?</Text>
@@ -161,7 +161,7 @@ export const HomeSearch: React.FC<{
     <>
       <Pressable style={({ pressed }) => [styles.bar, inCard && styles.barInCard, pressed && { opacity: 0.8 }]} onPress={() => setOpen(true)} accessibilityLabel="Search services and garages" accessibilityRole="search">
         <View style={styles.barBtn}>
-          <Icon name="search" size={22} color="#1a73e8" />
+          <Icon name="search" size={22} color="#1c69d4" />
         </View>
         {inCard ? <Text style={styles.staticHint} numberOfLines={1}>උදා: බ්‍රේක් පෑඩ්</Text> : <AnimatedHint vehicleType={activeVehicle.type} />}
       </Pressable>
@@ -276,16 +276,16 @@ const styles = themedStyles(() =>
     top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
     field: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor },
     // The same room as the job form's band: the pill sits 12px from the top, and the sheet rises about 42px below it.
-    searchBand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 68, backgroundColor: '#1d367f' },
+    searchBand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 68, backgroundColor: '#0e2a5c' },
     closeRound: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center' },
     closeRoundText: { fontSize: 16, fontWeight: '700', color: Colors.textMain },
     fieldInBand: { height: 52, borderWidth: 0, borderRadius: 26 },
-    bidChip: { flexShrink: 0, paddingHorizontal: 10, height: 30, borderRadius: 15, borderWidth: 1, borderColor: '#93c5fd', backgroundColor: '#eff6ff', justifyContent: 'center' },
+    bidChip: { flexShrink: 0, paddingHorizontal: 10, height: 30, borderRadius: 15, borderWidth: 1, borderColor: '#93c5fd', backgroundColor: '#eaf1fc', justifyContent: 'center' },
     bidChipText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: martInk() },
     searchSheet: { flex: 1, marginTop: -24, backgroundColor: Colors.sheetBg, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
     sheetHandle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     input: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, paddingVertical: 0 },
-    fieldFocus: { borderColor: '#1a73e8', borderWidth: 2 },
+    fieldFocus: { borderColor: '#1c69d4', borderWidth: 2 },
     cancelHit: { minHeight: 44, justifyContent: 'center' },
     cancel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? Colors.primary : '#0369a1' },
     // 14px at the top: the space the drag handle used to take.

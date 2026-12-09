@@ -136,7 +136,7 @@ export const ShopSheet: React.FC<{ shop: ShopListing | null; onClose: () => void
           <Pressable style={[styles.pfAction, { backgroundColor: '#2457e6' }]} onPress={() => Linking.openURL(directionsUrl(s.coords, user.coords))} accessibilityLabel="Shop directions">
             <Text style={styles.pfActionText}>🧭 මාර්ගය</Text>
           </Pressable>
-          <Pressable style={[styles.pfAction, { backgroundColor: '#1a73e8' }]} onPress={() => { onClose(); chat.open({ id: `shop:${s.id}`, title: s.name, subtitle: 'OnMart', phone: s.phone, profile: 'shop' }); }} accessibilityLabel="OnChat with shop">
+          <Pressable style={[styles.pfAction, { backgroundColor: '#1c69d4' }]} onPress={() => { onClose(); chat.open({ id: `shop:${s.id}`, title: s.name, subtitle: 'OnMart', phone: s.phone, profile: 'shop' }); }} accessibilityLabel="OnChat with shop">
             <Text style={styles.pfActionText}>💬 OnChat</Text>
           </Pressable>
           <Pressable style={[styles.pfAction, { backgroundColor: '#8b5cf6' }]} onPress={() => { if (!main) setShowInfo(false); onAsk(s); }} accessibilityLabel="Ask shop">

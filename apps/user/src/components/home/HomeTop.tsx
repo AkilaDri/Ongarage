@@ -61,11 +61,11 @@ export const homeTopStyles = StyleSheet.create({
   // The cards start 56px above the header's bottom edge, so the white card overlaps the blue band.
   below: { paddingHorizontal: 16, marginTop: -56 },
   // One white card holds the two actions, which are separate cards inside it with a small gap between them.
-  card: { flexDirection: 'column', gap: 8, paddingHorizontal: 10, paddingVertical: 12, backgroundColor: '#ffffff', borderRadius: 24, borderWidth: 1, borderColor: '#f3f4f6', shadowColor: martSwap('#2563eb'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 22, elevation: 6 },
+  card: { flexDirection: 'column', gap: 8, paddingHorizontal: 10, paddingVertical: 12, backgroundColor: '#ffffff', borderRadius: 24, borderWidth: 1, borderColor: '#f3f4f6', shadowColor: martSwap('#1c69d4'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 22, elevation: 6 },
   search: { marginTop: 20 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   sosBtn: { height: BTN_H, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(254, 226, 226, 0.8)', backgroundColor: '#fef2f2' },
-  jobBtn: { height: BTN_H, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(219, 234, 254, 0.8)', backgroundColor: martSwap('#eff6ff') },
+  jobBtn: { height: BTN_H, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(219, 234, 254, 0.8)', backgroundColor: martSwap('#eaf1fc') },
   rowText: { flex: 1 },
   // A running SOS job: the same card, now a stronger red edge and a solid red disc.
   sosBtnLive: { borderColor: '#f87171', borderWidth: 1.5 },
@@ -83,8 +83,8 @@ export const homeTopStyles = StyleSheet.create({
   sosPill: { position: 'absolute', top: 8, right: 10, flexDirection: 'row', gap: 5, backgroundColor: '#ef4444', height: 26, minWidth: 74, paddingHorizontal: 10, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   pillDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#ffffff' },
   sosPillText: { fontSize: 12, fontWeight: '800', color: '#ffffff' },
-  jobCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: martSwap('#dbeafe'), borderWidth: 1, borderColor: martSwap('#bfdbfe'), alignItems: 'center', justifyContent: 'center' },
-  jobCircleText: { fontSize: 26, lineHeight: 30, fontWeight: '700', color: martSwap('#2563eb') },
+  jobCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: martSwap('#d6e4fa'), borderWidth: 1, borderColor: martSwap('#bcd3f4'), alignItems: 'center', justifyContent: 'center' },
+  jobCircleText: { fontSize: 26, lineHeight: 30, fontWeight: '700', color: martSwap('#1c69d4') },
   btnTitle: { fontSize: 15, lineHeight: 21, fontFamily: FONTS.bodyMedium, color: '#000000' },
   // The Sinhala words of the titles are set in Noto Sans Sinhala (the same face as the line under them), not in whatever Sinhala face the system picks first.
   sinhala: { fontFamily: 'NotoSansSinhala_500Medium' },

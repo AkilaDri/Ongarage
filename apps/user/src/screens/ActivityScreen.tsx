@@ -61,7 +61,7 @@ const kindItems = (counts: number[]) => [
 ];
 
 /** The OnMart chip that ends each row of kinds. */
-const withMart = (items: ReturnType<typeof kindItems>) => [...items, { id: 'mart' as const, label: 'OnMart', tone: 'green' as const, icon: (on: boolean, color?: string) => <OnMartIcon size={16} color={color ?? (on ? '#facc15' : '#ffffff')} /> }];
+const withMart = (items: ReturnType<typeof kindItems>) => [...items, { id: 'mart' as const, label: 'OnMart', tone: 'green' as const, icon: (on: boolean, color?: string) => <OnMartIcon size={16} color={color ?? (on ? '#fcd535' : '#ffffff')} /> }];
 
 const RatingLine: React.FC<{ rating?: number; onRate?: () => void }> = ({ rating, onRate }) =>
   rating ? (
@@ -82,7 +82,7 @@ const formatDate = (d: Date) => `${d.getFullYear()} ${MONTHS[d.getMonth()]} ${d.
 const SubChipIcon: React.FC<{ id: string; on: boolean; color?: string }> = ({ id, on, color }) => {
   const Ico = id === 'bids' ? ReceiptLineIcon : id === 'direct' ? ScheduleLineIcon : SosLineIcon;
   // White on the blue band; the open chip is a white pill, so its icon takes the chip's own colour.
-  return <Ico active size={16} color={color ?? (on ? '#facc15' : '#ffffff')} />;
+  return <Ico active size={16} color={color ?? (on ? '#fcd535' : '#ffffff')} />;
 };
 
 export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b: DirectBooking) => void; onOpenMart?: () => void; onHeaderProgress?: (progress: number) => void;
@@ -361,9 +361,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
     (kind === 'mart' && martEmpty);
 
   const spendRows = [
-    { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length + collected.length, amount: jobsSpent + feesSpent, color: '#1e3a8a' },
+    { icon: '🛠️', label: 'ගරාජ රැකියා', count: closedJobs.length + collected.length, amount: jobsSpent + feesSpent, color: '#0e2a5c' },
     { icon: '🚨', label: 'SOS සේවා', count: sosRecords.length, amount: sosSpent, color: '#f43f5e' },
-    { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: '#facc15' },
+    { icon: '🛍️', label: 'OnMart', count: boughtParts.length, amount: partsSpent, color: '#fcd535' },
   ];
 
   return (
@@ -636,10 +636,10 @@ const styles = themedStyles(() => StyleSheet.create({
   // Soft shadow instead of an outline (an outline only on dark, where a shadow would not show), like Home and Bids.
   // PickMe look: a roomy white card with big round corners, no hard outline and a soft wide shadow.
   // Home's card look: white with a light edge and a soft blue shadow.
-  card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#eff6ff', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 8, gap: 12, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+  card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#eaf1fc', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 8, gap: 12, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
   cardOngoing: {},
   // A coloured edge by the kind of job: bids blue, bookings green, SOS red.
-  edgeBid: { borderWidth: 1, borderColor: '#dbeafe' },
+  edgeBid: { borderWidth: 1, borderColor: '#d6e4fa' },
   edgeSos: { borderWidth: 1, borderColor: '#fecaca' },
   // A finished job: a little tighter, and the price in green.
   cardDone: { paddingVertical: 16, paddingHorizontal: 8, gap: 12 },
@@ -648,17 +648,17 @@ const styles = themedStyles(() => StyleSheet.create({
   segItem: { flex: 1, height: 40, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, overflow: 'visible', borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
   segItemOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8edf8', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#c3cde3' },
   segText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-  segTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-  badge: { position: 'absolute', top: -9, right: 8, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a', borderWidth: 2, borderColor: pageBg() },
+  segTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
+  badge: { position: 'absolute', top: -9, right: 8, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c', borderWidth: 2, borderColor: pageBg() },
   badgeGood: {},
   badgeText: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   kindChips: { gap: 10, paddingTop: 14, paddingRight: 16 },
-  subBadge: { position: 'absolute', top: -9, right: 4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a', borderWidth: 2, borderColor: pageBg() },
+  subBadge: { position: 'absolute', top: -9, right: 4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c', borderWidth: 2, borderColor: pageBg() },
   subBadgeText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   kindChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8edf8', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#c3cde3' },
   subChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32, borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
   kindChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-  kindChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+  kindChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   // Keeps the heading clear of the icons in the card's top right corner.
   // The tappable body of a swipeable card: it lays its rows out the way the card itself does.
   cardInner: { gap: 12 },
@@ -670,7 +670,7 @@ const styles = themedStyles(() => StyleSheet.create({
   headRow: { minHeight: 52, justifyContent: 'center', paddingRight: 68 },
   divider: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
   // Home's blue for the headline of a card; the dark theme keeps its own text colour.
-  title: { fontSize: 15, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? Colors.textSoft : '#1e3a8a', lineHeight: 22 },
+  title: { fontSize: 15, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? Colors.textSoft : '#0e2a5c', lineHeight: 22 },
   sub: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2, lineHeight: 19 },
   link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
   right: { alignItems: 'flex-end', gap: 5 },
@@ -679,9 +679,9 @@ const styles = themedStyles(() => StyleSheet.create({
   iconRow: { position: 'absolute', top: 6, right: 8, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 8 },
   // Room under the icons that sit in the card's corner.
   rightIcons: { paddingTop: 56 },
-  price: { fontSize: 16, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? Colors.textSoft : '#1e3a8a' },
+  price: { fontSize: 16, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? Colors.textSoft : '#0e2a5c' },
   kindTag: { paddingHorizontal: 10, height: 24, justifyContent: 'center', borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8edf8' },
-  kindTagText: { fontSize: 11, fontWeight: '700', color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+  kindTagText: { fontSize: 11, fontWeight: '700', color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   status: { paddingHorizontal: 10, minHeight: 24, paddingVertical: 3, justifyContent: 'center', borderRadius: 12 },
   statusOngoing: { backgroundColor: 'rgba(245, 158, 11, 0.12)' },
   statusDone: { backgroundColor: 'rgba(16, 185, 129, 0.16)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.35)' },

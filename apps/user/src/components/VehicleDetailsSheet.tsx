@@ -88,7 +88,7 @@ const styles = themedStyles(() =>
     groupTitle: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     hint: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     field: { gap: 6 },
-    label: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    label: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     input: { height: 48, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
   })
 );

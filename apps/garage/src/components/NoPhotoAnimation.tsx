@@ -61,7 +61,7 @@ const styles = themedStyles(() =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe',
+      backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb',
     },
     sweep: { position: 'absolute', top: 0, bottom: 0, width: 60, backgroundColor: getThemeMode() === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.55)' },
     center: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },

@@ -231,7 +231,7 @@ export type AppTone = {
   navy?: string;
   /** Replaces the palette's `primary` (the app's strong blue) in the light theme. */
   primary?: string;
-  /** The thin edge on buttons, the count badge and the active marker (the yellow `#facc15` when not set). */
+  /** The thin edge on buttons, the count badge and the active marker (the yellow `#fcd535` when not set). */
   edge?: string;
 };
 let appTone: AppTone = {};

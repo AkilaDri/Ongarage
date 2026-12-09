@@ -5,7 +5,7 @@ import { getThemeMode } from '../../theme/colors';
 import { FONTS } from '../../theme/fonts';
 import { flattenPhoto, rotatePhoto, type PhotoEdit } from '../../utils/photos';
 
-const COLORS = ['#ffffff', '#ea4335', '#fbbc04', '#34a853', '#1a73e8', '#000000'];
+const COLORS = ['#ffffff', '#ea4335', '#fbbc04', '#34a853', '#1c69d4', '#000000'];
 const WIDTHS = [4, 8, 14];
 
 type Pt = { x: number; y: number };
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   textBar: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   textInput: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, color: '#ffffff', backgroundColor: 'rgba(255,255,255,0.16)', fontSize: 15, fontFamily: FONTS.bodyRegular, ...({ outlineStyle: 'none' } as object) },
-  addBtn: { paddingHorizontal: 16, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
+  addBtn: { paddingHorizontal: 16, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
   addText: { color: '#ffffff', fontSize: 13.5, fontFamily: FONTS.bodySemiBold },
   tools: { gap: 10, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 18 },
   modes: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
@@ -196,6 +196,6 @@ const styles = StyleSheet.create({
   dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)' },
   dotOn: { borderColor: '#ffffff', transform: [{ scale: 1.2 }] },
   wbtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
-  done: { alignSelf: 'center', paddingHorizontal: 28, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+  done: { alignSelf: 'center', paddingHorizontal: 28, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
   doneText: { fontSize: 14.5, fontFamily: FONTS.bodyBold },
 });

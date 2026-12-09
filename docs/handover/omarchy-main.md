@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-09 (owner asked): omarchy-main is applying the new OnGarage palette (navy `#0e2a5c`, action blue `#1c69d4`, yellow `#fcd535`, tints `#eaf1fc`) by replacing the old hex literals in all four apps and `packages/shared/src` in one pass. omarchy-left: pull before you edit anything under `apps/` or `packages/`; new code should use the new values.
+2026-12-09 (owner asked): omarchy-main is applying the new OnGarage palette (navy `#0e2a5c`, action blue `#1c69d4`, yellow `#fcd535`, tints `#eaf1fc`) by replacing the old hex literals in all four apps and `packages/shared/src` in one pass. DONE and released: use the new values in new code (navy `#0e2a5c`, action blue `#1c69d4`, yellow `#fcd535`, tints `#eaf1fc` / `#e6eefb` / `#d6e4fa` / `#bcd3f4`, SOS red `#d92d20`). Not done: dark theme literals, `rgba` blues, SOS gradient reds; garage, parts and tech apps were changed by the same replace but not looked at.
 
 2026-12-09 (owner asked): omarchy-main is recolouring OnMart to forest green + lime (palette from the owner's side-by-side preview): `apps/user/src/utils/martInk.ts`, `App.tsx` (MART_TONE only), `packages/shared/src/theme/colors.ts` (AppTone `edge`), `packages/shared/src/ui/Glass.tsx` (yellow edge reads the tone) and the colour literals in `apps/user/src/components/mart/*` and `screens/MartScreen.tsx`. DONE and released: OnMart is forest `#00482f` / green `#008254` / lime `#9ae600` (map in `utils/martInk.ts`, `MART_TINTS`; wrap any new blue or yellow literal in `martSwap(...)`). Not done: dark theme (`#8db1ff`), kit tile gradients, `MartHeader.tsx` (unused).
 

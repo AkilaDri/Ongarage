@@ -6,15 +6,15 @@ import { TOP_BAR } from './topBar';
 import { navy, softFill } from './Glass';
 
 /** The app's own header blue (the page band and the chips on it); the standard blue when the app sets none. */
-const brandBlue = () => getAppTone().header?.bg ?? '#2563eb';
+const brandBlue = () => getAppTone().header?.bg ?? '#1c69d4';
 
 export type FilterTone = 'red' | 'blue' | 'amber' | 'green' | 'slate';
 export type FilterItem<T extends string = string> = { id: T; label: string; tone?: FilterTone; icon?: React.ReactNode | ((on: boolean, color?: string) => React.ReactNode); count?: number };
 
 // Tinted chips: a pale background, a matching edge, a strong label and count (Tailwind rose / blue / amber / emerald / slate).
 const TONES: Record<FilterTone, { bg: string; edge: string; text: string; count: string }> = {
-  red: { bg: '#fff1f2', edge: '#fecdd3', text: '#e11d48', count: '#e11d48' },
-  blue: { bg: '#eff6ff', edge: '#bfdbfe', text: '#1d4ed8', count: '#2563eb' },
+  red: { bg: '#fff1f2', edge: '#fecdd3', text: '#d92d20', count: '#d92d20' },
+  blue: { bg: '#eaf1fc', edge: '#bcd3f4', text: '#0e2a5c', count: '#1c69d4' },
   amber: { bg: '#fffbeb', edge: '#fde68a', text: '#92400e', count: '#d97706' },
   green: { bg: '#ecfdf5', edge: '#a7f3d0', text: '#047857', count: '#059669' },
   slate: { bg: '#f8fafc', edge: '#e2e8f0', text: '#475569', count: '#64748b' },

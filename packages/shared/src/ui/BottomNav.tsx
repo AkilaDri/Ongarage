@@ -122,7 +122,7 @@ const AlertIcon: React.FC<{ kind?: NavAlert; children: React.ReactNode }> = ({ k
 /** The two colours of a two-tone tab icon: the dark "ink" body and the light "accent" details. */
 export const navIconTones = (active: boolean) =>
   active
-    ? { ink: getThemeMode() === 'dark' ? '#cfe6ff' : getAppTone().navInk ?? '#162b63', accent: getAppTone().navAccent ?? '#4ca1d1' }
+    ? { ink: getThemeMode() === 'dark' ? '#cfe6ff' : getAppTone().navInk ?? '#0e2a5c', accent: getAppTone().navAccent ?? '#4ca1d1' }
     : { ink: Colors.textMuted, accent: Colors.subtleBorder };
 
 interface BottomNavProps<T extends string> {
@@ -136,7 +136,7 @@ export function BottomNav<T extends string>({ items, activeTab, onTabChange }: B
   return (
   <View style={styles.container}>
     {items.map((item) => {
-      const color = activeTab === item.id ? (getThemeMode() === 'dark' ? Colors.primary : getAppTone().navInk ?? '#162b63') : Colors.textMuted;
+      const color = activeTab === item.id ? (getThemeMode() === 'dark' ? Colors.primary : getAppTone().navInk ?? '#0e2a5c') : Colors.textMuted;
       return (
         <Pressable key={item.id} style={styles.navItem} onPress={() => onTabChange(item.id)} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label}>
           <View>
@@ -198,7 +198,7 @@ const styles = themedStyles(() => StyleSheet.create({
   lampGreen: { backgroundColor: '#16a34a' },
   ring: { position: 'absolute', width: 32, height: 32, borderRadius: 16, borderWidth: 3, borderColor: '#f26b6b' },
   ringBig: { borderWidth: 4, borderColor: '#f59e0b' },
-  ringBlue: { borderWidth: 2.5, borderColor: '#2563eb' },
+  ringBlue: { borderWidth: 2.5, borderColor: '#1c69d4' },
   ringAmber: { borderWidth: 2.5, borderColor: '#f59e0b' },
   dotBlue: { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(37, 99, 235, 0.12)' },
   badge: {

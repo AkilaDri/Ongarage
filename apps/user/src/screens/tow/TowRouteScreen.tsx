@@ -25,7 +25,7 @@ const MIN_ZOOM = 11;
 const MAX_ZOOM = 19;
 /** Two places closer than this are the same spot: the flow asks for two different places. */
 const MIN_TRIP_KM = 0.2;
-const COLOR = { pickup: '#1d367f', drop: '#ee5e16' };
+const COLOR = { pickup: '#0e2a5c', drop: '#ee5e16' };
 const isCoords = (t: string) => /^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(t.trim());
 /** A place with no readable name is shown as "selected", and its coordinates only as small detail. */
 const placeTitle = (p: TowPlace) => (isCoords(p.name) ? (isCoords(p.address) ? 'මැප් මත තෝරා ඇත' : p.address) : p.name);
@@ -455,18 +455,18 @@ const styles = themedStyles(() =>
     roundBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, alignItems: 'center', justifyContent: 'center', elevation: 3 },
     closeText: { fontSize: 18, color: Colors.textMain },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
-    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#dbeafe', alignItems: 'center', justifyContent: 'center' },
+    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center' },
     pillEmoji: { fontSize: 20 },
     pillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     pillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     stepRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#dbeafe' },
-    stepNo: { fontSize: 12, color: '#1d367f', fontFamily: FONTS.bodyBold },
+    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#d6e4fa' },
+    stepNo: { fontSize: 12, color: '#0e2a5c', fontFamily: FONTS.bodyBold },
 
     searchFloat: { position: 'absolute', top: 72, left: 16, right: 16, height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 6, backgroundColor: Colors.bgCard, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
     searchIcon: { fontSize: 14 },
     searchInput: { flex: 1, height: 46, fontFamily: FONTS.bodyRegular, fontSize: 14, color: Colors.textMain },
-    searchGo: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#1d367f', alignItems: 'center', justifyContent: 'center' },
+    searchGo: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#0e2a5c', alignItems: 'center', justifyContent: 'center' },
     searchGoText: { fontSize: 16, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     noteWrap: { position: 'absolute', top: 128, left: 16, right: 16, alignItems: 'center' },
     note: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, backgroundColor: Colors.bgCard, fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, overflow: 'hidden' },
@@ -486,20 +486,20 @@ const styles = themedStyles(() =>
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginBottom: 2 },
     sheetTitle: { fontSize: 18, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    rowOn: { borderColor: '#1d367f', borderWidth: 2 },
+    rowOn: { borderColor: '#0e2a5c', borderWidth: 2 },
     rowDisc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
     rowDiscText: { fontSize: 17 },
     rowLabel: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.3 },
     rowName: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2 },
     rowEmpty: { fontSize: 15, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
     rowAddress: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
-    rowAction: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#1d367f' },
+    rowAction: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
     tripText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, textAlign: 'center' },
     tripWarn: { color: '#b45309' },
-    action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1d367f' },
+    action: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c' },
     actionOff: { backgroundColor: '#cbd5e1' },
     actionTextOff: { color: '#334155' },
-    activeChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 11, backgroundColor: '#1d367f' },
+    activeChip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 11, backgroundColor: '#0e2a5c' },
     activeChipText: { fontSize: 11.5, lineHeight: 16, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     markerLabel: { position: 'absolute', marginLeft: -48, width: 96, alignItems: 'center', paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.92)' },
     markerLabelText: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
@@ -514,7 +514,7 @@ const styles = themedStyles(() =>
     siteTitle: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     segment: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: Colors.subtleFill, gap: 4 },
     segBtn: { flex: 1, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-    segBtnOn: { backgroundColor: '#1d367f' },
+    segBtnOn: { backgroundColor: '#0e2a5c' },
     segText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     segTextOn: { color: '#ffffff', fontFamily: FONTS.bodyBold },
     helper: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 19 },
@@ -523,9 +523,9 @@ const styles = themedStyles(() =>
     gridHour: { width: '31%' },
     chip: { minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill, paddingHorizontal: 6 },
     chipMore: { backgroundColor: 'transparent', borderWidth: 1, borderColor: outline() },
-    chipOn: { backgroundColor: '#1d367f' },
+    chipOn: { backgroundColor: '#0e2a5c' },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipTextOn: { color: '#ffffff' },
-    moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#1d367f' },
+    moreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
   })
 );

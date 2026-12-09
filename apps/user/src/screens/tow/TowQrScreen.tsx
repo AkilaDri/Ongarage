@@ -7,7 +7,7 @@ import type { TowPaidDraft } from './TowTrackingScreen';
 import { TowButton } from './TowButton';
 
 const TOW_BAND = [
-  { offset: '0', color: '#1d367f' },
+  { offset: '0', color: '#0e2a5c' },
   { offset: '1', color: '#111f4d' },
 ];
 
@@ -105,18 +105,18 @@ const styles = themedStyles(() =>
     band: { height: 130, overflow: 'hidden' },
     topBar: { position: 'absolute', top: 12, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
-    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#dbeafe', alignItems: 'center', justifyContent: 'center' },
+    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center' },
     pillEmoji: { fontSize: 20 },
     pillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     pillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     stepRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#dbeafe' },
-    stepNo: { fontSize: 12, color: '#1d367f', fontFamily: FONTS.bodyBold },
+    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#d6e4fa' },
+    stepNo: { fontSize: 12, color: '#0e2a5c', fontFamily: FONTS.bodyBold },
     sheet: { flex: 1, marginTop: -24, backgroundColor: Colors.bgBody, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     progressRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 18, paddingTop: 12 },
     progressBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    progressBarOn: { backgroundColor: '#1a73e8' },
+    progressBarOn: { backgroundColor: '#1c69d4' },
     body: { padding: 16, gap: 12, paddingBottom: 24 },
     hero: { alignItems: 'center', gap: 6, paddingTop: 4 },
     heroTitle: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },

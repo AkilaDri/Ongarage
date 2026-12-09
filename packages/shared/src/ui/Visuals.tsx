@@ -53,12 +53,12 @@ export const GRADIENTS = {
   ],
   // The app's primary button: a navy blue (the theme colour), a shade lighter than the deep navy.
   issue: [
-    { offset: '0', color: '#2748a8' },
-    { offset: '1', color: '#1e3a8a' },
+    { offset: '0', color: '#2a7be4' },
+    { offset: '1', color: '#1c69d4' },
   ],
   bid: [
-    { offset: '0', color: '#1e3a8a' },
-    { offset: '1', color: '#172554' },
+    { offset: '0', color: '#0e2a5c' },
+    { offset: '1', color: '#091c40' },
   ],
   brand: [
     { offset: '0', color: '#10b981' },

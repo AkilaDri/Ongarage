@@ -21,12 +21,12 @@ import { getAppTone, ThemeProvider, useTheme, setAppShape, setAppPalette, setApp
 setAppShape('pickme');
 setCardCorner(22);
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
-const HOME_TONE = { header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' };
+const HOME_TONE = { header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' };
 // OnMart is its own place: the same layout under a deep teal (nearly as dark as the navy), the logo's yellow as the small accent and the app's navy for controls.
 const MART_TONE = { header: { bg: MART_BAND_BG, title: '#ffffff', sub: '#d3eadb' }, navInk: '#00482f', navAccent: '#9ae600', navy: '#00482f', primary: '#008254', edge: '#9ae600' };
 setAppTone(HOME_TONE);
 // The owner app's page is white and its cards are the light grey (the other apps keep grey pages with white cards).
-setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1e3a8a', primaryLight: '#60a5fa' } });
+setAppPalette({ light: { bgBody: '#f8fafc', sheetBg: '#f8fafc', bgCard: '#ffffff', primary: '#1c69d4', primaryLight: '#60a5fa' } });
 import { VehiclesProvider, useVehicles } from './context/VehiclesContext';
 import { HandoverProvider } from './context/HandoverContext';
 import { OwnerNav } from './components/OwnerNav';
@@ -137,7 +137,7 @@ const SOS_GRADIENT = [
 ];
 const JOB_GRADIENT = [
   { offset: '0', color: '#5b9bff' },
-  { offset: '0.55', color: '#1e3a8a' },
+  { offset: '0.55', color: '#0e2a5c' },
   { offset: '1', color: '#1b3fb5' },
 ];
 
@@ -814,30 +814,30 @@ const styles = themedStyles(() => StyleSheet.create({
   bidsFree: { alignItems: 'flex-start' },
   bidsIcons: { flexDirection: 'row', alignItems: 'center' },
   // Just a plain line icon on a round tint, no words.
-  calendarBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#eff6ff' },
+  calendarBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#eaf1fc' },
   pageTitleBar: { height: PAGE_TITLE_H, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 90 },
   pageTitle: { flexShrink: 1, fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
-  pageTitleAction: { paddingHorizontal: 12, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: '#eff6ff', borderWidth: 1, borderColor: '#bfdbfe' },
-  pageTitleActionText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
+  pageTitleAction: { paddingHorizontal: 12, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: '#eaf1fc', borderWidth: 1, borderColor: '#bcd3f4' },
+  pageTitleActionText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
   // The OnChat pill floats at the bottom right, just above the tab bar (72px high).
   floatChatHome: { top: 'auto', bottom: 84 },
   floatChat: { position: 'absolute', top: 10, right: 14, zIndex: 50, height: 44, backgroundColor: 'transparent' },
   // The tab's screen overlaps the header band with rounded top corners.
   sheet: { flex: 1, backgroundColor: pageBg() },
   // The line under the logo while tabs change.
-  tagline: { marginTop: 14, letterSpacing: 0.6, color: '#facc15', textAlign: 'center', fontFamily: FONTS.titleBold },
+  tagline: { marginTop: 14, letterSpacing: 0.6, color: '#fcd535', textAlign: 'center', fontFamily: FONTS.titleBold },
   taglineRule: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   taglineLine: { width: 34, height: 1.5, borderRadius: 1, backgroundColor: 'rgba(250, 204, 21, 0.6)' },
-  taglineDiamond: { fontSize: 9, color: '#facc15' },
-  brandVeil: { zIndex: 400, elevation: 400, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+  taglineDiamond: { fontSize: 9, color: '#fcd535' },
+  brandVeil: { zIndex: 400, elevation: 400, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c' },
   sosLayer: { zIndex: 50, backgroundColor: Colors.bgBody },
   sosLayerHidden: { display: 'none' },
   sosReturn: { position: 'absolute', zIndex: 60, left: 16, right: 16, bottom: 96, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#dc2626', shadowColor: '#dc2626', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 10 },
   towLayer: { zIndex: 150, elevation: 150, backgroundColor: 'transparent' },
   towLayerHidden: { display: 'none' },
   sosReturnInline: { marginHorizontal: 16, marginTop: 4, marginBottom: 14, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#dc2626', shadowColor: '#dc2626', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 6 },
-  towReturn: { position: 'absolute', zIndex: 60, left: 16, right: 16, bottom: 96, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#1d367f', shadowColor: '#1d367f', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 10 },
-  towReturnInline: { marginHorizontal: 16, marginTop: 4, marginBottom: 14, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#1d367f', shadowColor: '#1d367f', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 6 },
+  towReturn: { position: 'absolute', zIndex: 60, left: 16, right: 16, bottom: 96, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#0e2a5c', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 10 },
+  towReturnInline: { marginHorizontal: 16, marginTop: 4, marginBottom: 14, alignItems: 'center', justifyContent: 'center', height: 46, borderRadius: 23, backgroundColor: '#0e2a5c', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 6 },
   sosReturnText: { fontSize: 14, fontFamily: FONTS.titleBold, color: '#ffffff' },
   sheetOverlap: { marginTop: -18, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden' },
   // Home: the list sits in its own rounded, shadowed sheet that slides up over the padding under the banners.
@@ -848,7 +848,7 @@ const styles = themedStyles(() => StyleSheet.create({
   // Sticky banners on Home (outside the sheet so they don't move when sheet expands)
   // Starts 4px above the container (over only the last strip of the header, so the buildings stay visible) and runs down over the sheet's top; a plain rectangle, no corners.
     // The page colour behind the banners, from exactly where the header ends (the container itself overlaps the header by 18).
-  cornerFill: { position: 'absolute', left: 0, right: 0, top: 0, height: 32, backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : getAppTone().header?.bg ?? '#1e3a8a' },
+  cornerFill: { position: 'absolute', left: 0, right: 0, top: 0, height: 32, backgroundColor: getThemeMode() === 'dark' ? '#0e2a3f' : getAppTone().header?.bg ?? '#0e2a5c' },
   sheetBack: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: pageBg() },
   skyShade: { position: 'absolute', left: 0, right: 0, top: 16, height: 262, overflow: 'hidden' },
   stickyBannersContainer: { marginTop: -18, paddingHorizontal: 16, paddingTop: 0, paddingBottom: 12, zIndex: 1, backgroundColor: 'transparent' },
@@ -875,7 +875,7 @@ const styles = themedStyles(() => StyleSheet.create({
   badgeText: { fontSize: 12.5, fontWeight: '800', letterSpacing: 0.4 },
   // Solid white badges carry their colour in the text, so the small label reads on the white.
   badgeTextSos: { color: '#e5283c' },
-  badgeTextJob: { color: '#1e3a8a' },
+  badgeTextJob: { color: '#0e2a5c' },
   heroTitle: { fontSize: 17, fontFamily: FONTS.titleBold, color: Colors.textMain, letterSpacing: 0.2 },
   heroSub: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
   sosButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(229, 40, 60, 0.12)', borderWidth: 2, borderColor: 'rgba(229, 40, 60, 0.55)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
@@ -892,12 +892,12 @@ const styles = themedStyles(() => StyleSheet.create({
   compactRow: { ...StyleSheet.absoluteFill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   compactSos: { fontSize: 17, fontWeight: '900', color: '#e5283c', letterSpacing: 1 },
   compactSmall: { fontSize: 11, fontWeight: '700', color: Colors.textMuted },
-  compactPlus: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#1e3a8a', alignItems: 'center', justifyContent: 'center' },
+  compactPlus: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: '#0e2a5c', alignItems: 'center', justifyContent: 'center' },
   compactDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#e5283c' },
   // The plus is drawn (not a glyph) so its stroke weight matches the dot's.
-  plusBarH: { position: 'absolute', width: 12, height: 2.5, borderRadius: 2, backgroundColor: '#1e3a8a' },
-  plusBarV: { position: 'absolute', width: 2.5, height: 12, borderRadius: 2, backgroundColor: '#1e3a8a' },
+  plusBarH: { position: 'absolute', width: 12, height: 2.5, borderRadius: 2, backgroundColor: '#0e2a5c' },
+  plusBarV: { position: 'absolute', width: 2.5, height: 12, borderRadius: 2, backgroundColor: '#0e2a5c' },
   compactPlusText: { fontSize: 15, fontWeight: '700', color: '#fff', marginTop: -2 },
   compactJob: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
-  jobCtaText: { fontSize: 24, fontWeight: '700', color: '#1e3a8a', marginTop: -2 },
+  jobCtaText: { fontSize: 24, fontWeight: '700', color: '#0e2a5c', marginTop: -2 },
 }));

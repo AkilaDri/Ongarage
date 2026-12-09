@@ -54,7 +54,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     anchor: { position: 'absolute', width: 0, height: 0 },
     pin: { position: 'absolute', left: -12, top: -12, width: 24, height: 24, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1.5, borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center', elevation: 2 },
-    pinOn: { borderColor: '#1d367f', borderWidth: 2 },
+    pinOn: { borderColor: '#0e2a5c', borderWidth: 2 },
     emoji: { fontSize: 11 },
     callout: { position: 'absolute', width: 0, height: 0 },
     bubble: { position: 'absolute', left: -110, top: -150, width: 220, padding: 10, borderRadius: 14, backgroundColor: Colors.bgCard, gap: 3, elevation: 4 },

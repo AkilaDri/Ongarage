@@ -46,7 +46,7 @@ import { ProfileName } from '../components/ProfileName';
 export type BidsTab = 'received' | 'pending' | 'expired';
 
 // The tab bar's look: Material primary tabs on one white surface; the chosen tab is Google-blue with a line under it.
-const TAB_BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a');
+const TAB_BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c');
 // The count badge is green on "received" (good news) and red on the others (things waiting on you).
 const badgeColor = (id: BidsTab) => (id === 'received' ? '#16a34a' : '#ef4444');
 
@@ -863,8 +863,8 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
           }}
           accessibilityLabel="My location"
         >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2} strokeLinecap="round">
-            <Circle cx={12} cy={12} r={3.5} fill="#1e3a8a" />
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2} strokeLinecap="round">
+            <Circle cx={12} cy={12} r={3.5} fill="#0e2a5c" />
             <Circle cx={12} cy={12} r={7.5} />
             <Path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
           </Svg>
@@ -960,7 +960,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
                   {allBids.length ? `ලැබුණු ලංසු ${allBids.length}` : 'තවම ලංසු ලැබී නැත'}
                 </Text>
                 <Pressable style={styles.pullUp} onPress={api.collapse} accessibilityLabel="Pull the sheet up">
-                  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#0e2a5c" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
                     <Polyline points="6 15 12 9 18 15" />
                   </Svg>
                 </Pressable>
@@ -1169,7 +1169,7 @@ const BidSum: React.FC<{ work: number; travel: number; /** An offer's discount, 
 };
 
 export const SortChipIcon: React.FC<{ id: BidSort; on: boolean; /** On a light page instead of the blue band. */ color?: string }> = ({ id, on, color }) => {
-  const c = color ?? (on ? '#facc15' : '#ffffff');
+  const c = color ?? (on ? '#fcd535' : '#ffffff');
   return (
     <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       {id === 'price' && (
@@ -1237,13 +1237,13 @@ const styles = themedStyles(() => StyleSheet.create({
   detailsLink: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12 },
   myLocation: { position: 'absolute', right: 14, zIndex: 6 },
-  myLocationBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6 },
+  myLocationBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6 },
   navBackfill: { position: 'absolute', left: 0, right: 0, bottom: 0, height: NAV_HEIGHT, backgroundColor: getThemeMode() === 'dark' ? Colors.bgBody : '#ffffff' },
-  floatNewBid: { position: 'absolute', top: 12, left: 12, zIndex: 0, paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6 },
-  floatNewBidText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-  newBidChip: { paddingHorizontal: 14, height: 34, borderRadius: 17, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
-  newBidText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
-  sheetHamburger: { fontSize: 20, lineHeight: 22, color: '#1e3a8a' },
+  floatNewBid: { position: 'absolute', top: 12, left: 12, zIndex: 0, paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? '#1c2b4a' : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6 },
+  floatNewBidText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
+  newBidChip: { paddingHorizontal: 14, height: 34, borderRadius: 17, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bcd3f4' },
+  newBidText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
+  sheetHamburger: { fontSize: 20, lineHeight: 22, color: '#0e2a5c' },
   sheetHeadTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
   minBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(56, 189, 248, 0.12)', borderWidth: 1, borderColor: 'rgba(56, 189, 248, 0.45)' },
   // One white surface with a thin outline and a light elevation; the selected tab has a line under it (Material primary tabs).
@@ -1260,12 +1260,12 @@ const styles = themedStyles(() => StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 6 },
   sheetTitle: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
   mapRowWide: { flex: 1 },
-  freeQuote: { marginRight: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 3, paddingRight: 5, height: 30, borderRadius: 15, backgroundColor: '#eff6ff', borderWidth: 1, borderColor: 'rgba(219, 234, 254, 0.8)' },
+  freeQuote: { marginRight: 'auto', flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 3, paddingRight: 5, height: 30, borderRadius: 15, backgroundColor: '#eaf1fc', borderWidth: 1, borderColor: 'rgba(219, 234, 254, 0.8)' },
   freeQuoteText: { fontSize: 11.5, fontFamily: FONTS.bodyMedium, color: '#000000' },
-  freeQuoteFree: { backgroundColor: '#facc15', height: 20, paddingHorizontal: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  freeQuoteFree: { backgroundColor: '#fcd535', height: 20, paddingHorizontal: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   freeQuoteFreeText: { fontSize: 11.5, fontWeight: '800', color: '#111827' },
-  freeQuotePlus: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dbeafe', borderWidth: 1, borderColor: '#bfdbfe' },
-  freeQuotePlusText: { fontSize: 16, lineHeight: 18, fontWeight: '700', color: '#1e3a8a', includeFontPadding: false },
+  freeQuotePlus: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#d6e4fa', borderWidth: 1, borderColor: '#bcd3f4' },
+  freeQuotePlusText: { fontSize: 16, lineHeight: 18, fontWeight: '700', color: '#0e2a5c', includeFontPadding: false },
   segRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
   // Open to the top the blue behind the tab bar runs down to the sheet, whose own blue bar carries on from it.
   floatBandUp: { height: TABS_BLOCK_H + 8, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
@@ -1275,18 +1275,18 @@ const styles = themedStyles(() => StyleSheet.create({
   floatTitle: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
   floatChips: { flexDirection: 'row', gap: 6 },
   // The same bar as Activity's: one white round card with the open tab as a blue pill, the count a small yellow chip.
-  pillTrack: { flex: 1, flexDirection: 'row', gap: 4, padding: 2, borderRadius: 26, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
+  pillTrack: { flex: 1, flexDirection: 'row', gap: 4, padding: 2, borderRadius: 26, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
   segChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 38, paddingHorizontal: 6, borderRadius: 22 },
-  segChipOn: { backgroundColor: '#1e3a8a' },
+  segChipOn: { backgroundColor: '#0e2a5c' },
   segChipText: { flexShrink: 1, fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   segChipTextOn: { color: '#ffffff', fontFamily: FONTS.bodyMedium },
   // The count is a soft blue pill (like a small info chip) on the corner, so the label row never wraps on narrow tabs.
   // The count is a blue round tag on the chip's top right edge (a white ring round it), not inside the chip.
-  tabCount: { position: 'absolute', top: -5, right: -4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#facc15' },
+  tabCount: { position: 'absolute', top: -5, right: -4, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fcd535' },
   mapRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mapViewBtnOn: {},
   mapViewBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  closeCircle: { marginLeft: 12, marginRight: 10, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#1e3a8a' },
+  closeCircle: { marginLeft: 12, marginRight: 10, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#0e2a5c' },
   sortStrip: { backgroundColor: pageBg(), paddingBottom: 8 },
   receivedTools: { gap: 8, marginTop: 8, paddingHorizontal: 12 },
   // Pinned under the nav pill (the sheet's tab bar, open to the top); the blue carries behind it.
@@ -1299,19 +1299,19 @@ const styles = themedStyles(() => StyleSheet.create({
   headTitle: { fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
   headSub: { fontSize: 10.5, lineHeight: 14, fontFamily: FONTS.bodyMedium, color: '#ffffff', marginTop: 2 },
   viewToggle: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-  viewToggleOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+  viewToggleOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bcd3f4' },
   bidRows: { gap: 8 },
   bidRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
   bidRowLowest: { borderColor: Colors.success },
   bidRowAccepted: { borderColor: Colors.success, backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.1)' : '#e6f4ea' },
   bidRowName: { fontSize: 14.5, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
   bidRowSub: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
-  bidRowPriceBtn: { minWidth: 104, height: 40, paddingHorizontal: 14, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+  bidRowPriceBtn: { minWidth: 104, height: 40, paddingHorizontal: 14, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c' },
   bidRowPriceBtnText: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#ffffff' },
   bidRowEnd: { alignItems: 'flex-end', gap: 6 },
   bidRowPrice: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
   bidRowDone: { fontSize: 16, color: Colors.successText },
-  bidRowAccept: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 16, backgroundColor: '#1e3a8a' },
+  bidRowAccept: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 16, backgroundColor: '#0e2a5c' },
   bidRowAcceptLowest: { backgroundColor: '#188038' },
   bidRowAcceptText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
   bidsHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
@@ -1325,17 +1325,17 @@ const styles = themedStyles(() => StyleSheet.create({
   sortRow: { gap: 8, paddingLeft: 12, paddingRight: 16 },
   // The sort chips sit on the header's blue: blue chips with a yellow edge; the open one is a deeper blue with a thicker edge.
   // Like Activity's filter chips: the unselected one has a white edge, the selected one a yellow edge; both sit on the band's blue.
-  sortChip: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 10, borderWidth: 0.5, borderColor: 'rgba(255, 255, 255, 0.85)', backgroundColor: '#1e3a8a' },
-  sortChipOn: { backgroundColor: '#1e3a8a', borderColor: '#facc15', borderWidth: 1 },
+  sortChip: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: 10, borderWidth: 0.5, borderColor: 'rgba(255, 255, 255, 0.85)', backgroundColor: '#0e2a5c' },
+  sortChipOn: { backgroundColor: '#0e2a5c', borderColor: '#fcd535', borderWidth: 1 },
   sortText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: '#ffffff' },
   sortTextOn: { color: '#ffffff', fontFamily: FONTS.bodyMedium },
   marketNote: { fontSize: 12, lineHeight: 20, fontFamily: FONTS.bodySemiBold },
   marketCheaper: { color: Colors.successText },
   marketDearer: { color: Colors.warning },
   usedChip: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 17, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-  usedChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bfdbfe' },
+  usedChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#bcd3f4' },
   usedChipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-  usedChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+  usedChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   tabCountText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#111827' },
   tabCountTextActive: {},
   // The bottom space is the tab bar's height, so the message is centred in the part of the page that is seen.
@@ -1344,18 +1344,18 @@ const styles = themedStyles(() => StyleSheet.create({
   fullMap: { ...StyleSheet.absoluteFill },
   mapTop: { position: 'absolute', top: 12, left: 0, right: 0, zIndex: 6, elevation: 6, gap: 10 },
   mapTopRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
-  mapRound: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 14, elevation: 6 },
-  mapPill: { flex: 1, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingLeft: 18, paddingRight: 8, borderRadius: 23, backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 14, elevation: 6 },
+  mapRound: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 14, elevation: 6 },
+  mapPill: { flex: 1, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingLeft: 18, paddingRight: 8, borderRadius: 23, backgroundColor: Colors.bgCard, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.22, shadowRadius: 14, elevation: 6 },
   mapPillTitle: { flexShrink: 1, fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-  mapPillCount: { height: 30, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 15, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe' },
-  mapPillCountText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+  mapPillCount: { height: 30, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 15, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#d6e4fa' },
+  mapPillCountText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   mapChips: { paddingHorizontal: 10 },
   mapFullLayer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 2, elevation: 2 },
   // Fixed height, stuck to the bottom of the tab: it does not move when the tab grows upward as the band folds away.
   mapAnchored: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   peek: { paddingHorizontal: 6, gap: 10 },
   peekHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pullUp: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eff6ff' },
+  pullUp: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#eaf1fc' },
   peekTitle: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   peekRow: { gap: 14, paddingRight: 8, paddingTop: 2 },
   peekItem: { width: 62, height: 62 },
@@ -1375,7 +1375,7 @@ const styles = themedStyles(() => StyleSheet.create({
   // Soft shadow instead of an outline (an outline only on dark, where a shadow would not show), like the Home garage tiles.
   // The same look as the Activity cards: a roomy white card, big round corners, no hard outline, a soft wide shadow.
   // Home's card look: white with a light edge and a soft blue shadow.
-  card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 2, gap: 12, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
+  card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', borderRadius: 26, paddingVertical: 16, paddingHorizontal: 2, gap: 12, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
   detailsCorner: { alignSelf: 'flex-end', marginRight: 8, flexDirection: 'row', alignItems: 'center', gap: 16 },
   deleteLink: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
   cardTitle: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -1395,7 +1395,7 @@ const styles = themedStyles(() => StyleSheet.create({
   jobBox: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 10, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
   // Like a post on a feed: no box, a thick grey band between one job and the next.
   jobSep: { borderTopWidth: 6, borderTopColor: getThemeMode() === 'dark' ? '#0b1220' : '#e5e7eb', marginTop: -18, marginHorizontal: -4 },
-  bidCard: { borderRadius: 26, marginBottom: 6, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#2a3b5c' : '#dbeafe', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 14 }, shadowOpacity: getThemeMode() === 'dark' ? 0.8 : 0.4, shadowRadius: 32, elevation: 14 },
+  bidCard: { borderRadius: 26, marginBottom: 6, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#2a3b5c' : '#d6e4fa', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 14 }, shadowOpacity: getThemeMode() === 'dark' ? 0.8 : 0.4, shadowRadius: 32, elevation: 14 },
   bidCardLowest: { borderColor: getThemeMode() === 'dark' ? 'rgba(16, 185, 129, 0.4)' : '#a7f3d0', backgroundColor: getThemeMode() === 'dark' ? 'rgba(16, 185, 129, 0.08)' : '#f4fcf8' },
   bidCardAccepted: { borderColor: Colors.success },
   bidCover: { width: '100%', height: 48 },
@@ -1448,10 +1448,10 @@ const styles = themedStyles(() => StyleSheet.create({
   fbLinkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
   fbAction: { flex: 1.2, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? '#18233a' : '#f1f6fe' },
   fbActionText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-  fbActionPrimary: { color: '#1e3a8a' },
+  fbActionPrimary: { color: '#0e2a5c' },
   // The booking button's label is longer than the other two ("වේලාව තෝරන්න"): it takes more of the row, the other two stay as wide as before, and the label stays on one line.
   fbActionWide: { flex: 1.5, paddingHorizontal: 6 },
-  fbActionAccept: { backgroundColor: '#bfdbfe', borderRadius: 22 },
+  fbActionAccept: { backgroundColor: '#bcd3f4', borderRadius: 22 },
   fbActionDone: { backgroundColor: '#fde68a', borderRadius: 20 },
   fbActionLowest: { backgroundColor: '#bbf7d0' },
   fbActionLowestText: { color: '#15803d' },
@@ -1485,7 +1485,7 @@ const styles = themedStyles(() => StyleSheet.create({
   pricePinOn: { backgroundColor: '#7c3aed', transform: [{ scale: 1.15 }] },
   pricePinDear: { backgroundColor: '#d97706' },
   pinCardBtns: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  pinCardAccept: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: '#1e3a8a' },
+  pinCardAccept: { alignSelf: 'flex-start', paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: '#0e2a5c' },
   pinCardAcceptText: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   // On the full map the summary sits at the bottom, above the floating tab bar.
   pinCardOnMap: { top: 'auto', bottom: NAV_HEIGHT + 12 },

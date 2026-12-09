@@ -46,7 +46,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   { id: 't11', name: 'Tyre & Rim Repair', icon: '🛞', color: '#475569', subcategories: ['Split Rim Repair', 'Tyre Services'] },
   { id: 't12', name: 'Windscreen & Lock', icon: '🪟', color: '#0891b2', subcategories: ['Windscreen Replacement', 'Lock & Key Repair'] },
   { id: 't13', name: 'Three-Wheeler Service Stations', icon: '🧼', color: '#059669', subcategories: ['Under-carriage Wash', 'Greasing & Lubrication'] },
-  { id: 't14', name: 'Authorized Dealer Service', icon: '🏢', color: '#1e3a8a', subcategories: ['Warranty & Free Service', 'Insurance Claims'] },
+  { id: 't14', name: 'Authorized Dealer Service', icon: '🏢', color: '#0e2a5c', subcategories: ['Warranty & Free Service', 'Insurance Claims'] },
   { id: 't15', name: 'Modification & Accessories', icon: '🎛️', color: '#f43f5e', subcategories: ['Stainless Steel Fittings', 'Interior & Exterior Styling'] },
 ];
 

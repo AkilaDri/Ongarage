@@ -5,7 +5,7 @@ import { FONTS } from '../theme/fonts';
 import { TOP_BAR } from './topBar';
 
 /** The app's own header blue (the page band and the chips on it); the standard blue when the app sets none. */
-const brandBlue = () => getAppTone().header?.bg ?? '#2563eb';
+const brandBlue = () => getAppTone().header?.bg ?? '#1c69d4';
 import { Icon, type IconName } from './Icons';
 
 export type SegmentItem<T extends string = string> = { id: T; label: string; icon?: IconName; count?: number; /** The count needs action: it is red. */ alert?: boolean; /** The accessibility label, when it differs from the word shown. */ a11y?: string };
@@ -54,7 +54,7 @@ const styles = themedStyles(() =>
     chip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 46, paddingHorizontal: 8, borderBottomWidth: 3, borderBottomColor: 'transparent' },
     pillTrack: { marginBottom: TOP_BAR.nav.trackMarginBottom, marginHorizontal: TOP_BAR.nav.trackMarginHorizontal, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: TOP_BAR.nav.trackRadius, padding: TOP_BAR.nav.trackPadding, shadowColor: brandBlue(), shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
     pillRow: { flexDirection: 'row', gap: 4 },
-    pillCount: { position: 'relative', top: 0, right: 0, minWidth: 16, height: 16, borderWidth: 0, backgroundColor: getAppTone().edge ?? '#facc15' },
+    pillCount: { position: 'relative', top: 0, right: 0, minWidth: 16, height: 16, borderWidth: 0, backgroundColor: getAppTone().edge ?? '#fcd535' },
     pillChipCount: {},
     pillCountText: { color: '#111827' },
     pillChip: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, paddingHorizontal: 6, gap: 4, height: TOP_BAR.nav.chipHeight, borderRadius: TOP_BAR.nav.chipRadius, borderBottomWidth: 0 },

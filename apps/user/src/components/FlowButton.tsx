@@ -41,7 +41,7 @@ export const FlowButton: React.FC<{ label: string; /** The price or the item the
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    flowBtn: { minHeight: 40, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: martSwap('#facc15'), backgroundColor: martSwap('#dbeafe') },
+    flowBtn: { minHeight: 40, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: martSwap('#fcd535'), backgroundColor: martSwap('#d6e4fa') },
     flowBtnStacked: { flexDirection: 'column', gap: 1, paddingVertical: 8, paddingHorizontal: 14 },
     titleRow: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
     detail: { alignSelf: 'stretch', fontSize: 15, lineHeight: 21, fontFamily: FONTS.titleBold },

@@ -29,11 +29,11 @@ export const TrackStep: React.FC<{ stays: boolean | null; onStays: (stays: boole
 const styles = themedStyles(() =>
   StyleSheet.create({
     headRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 2 },
-    badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
+    badge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
     badgeText: { fontSize: 18, fontFamily: FONTS.titleBold, color: '#ffffff' },
     question: { flex: 1, fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    rule: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
+    rule: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc' },
     ruleIcon: { fontSize: 15, lineHeight: 20 },
-    ruleText: { flex: 1, fontSize: 13, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    ruleText: { flex: 1, fontSize: 13, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
   })
 );

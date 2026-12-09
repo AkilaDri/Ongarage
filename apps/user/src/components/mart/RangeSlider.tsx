@@ -84,14 +84,14 @@ const styles = themedStyles(() =>
     wrap: { paddingTop: 4 },
     trackBox: { height: 44, justifyContent: 'center' },
     track: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    fill: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: martSwap('#1a73e8') },
+    fill: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: martSwap('#1c69d4') },
     dot: { position: 'absolute', width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.subtleBorder },
-    dotOn: { backgroundColor: martSwap('#1a73e8') },
-    thumb: { position: 'absolute', width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: martSwap('#1a73e8'), borderWidth: 3, borderColor: '#ffffff', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+    dotOn: { backgroundColor: martSwap('#1c69d4') },
+    thumb: { position: 'absolute', width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: martSwap('#1c69d4'), borderWidth: 3, borderColor: '#ffffff', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
     labels: { flexDirection: 'row' },
     cell: { flex: 1, alignItems: 'center', gap: 2, paddingBottom: 4 },
     label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    labelOn: { color: martSwap('#1a73e8'), fontFamily: FONTS.bodyBold },
+    labelOn: { color: martSwap('#1c69d4'), fontFamily: FONTS.bodyBold },
     count: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
   })
 );

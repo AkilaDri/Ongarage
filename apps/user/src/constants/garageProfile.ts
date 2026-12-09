@@ -52,7 +52,7 @@ export const garageProfileContent = (g: Garage): GarageProfileContent => {
   const offer = GARAGE_INFO[g.id]?.offer;
   const offers: GarageOffer[] = [
     ...(offer ? [{ id: 'o-info', icon: '🎁', title: offer, detail: 'මෙම සතිය තුළ පමණි', tone: '#f59e0b', daysLeft: 3, terms: ['OnGarage හරහා වෙන් කළ වැඩවලට පමණි', 'දීමනාව බිල්පතේ වෙනම පේළියක් ලෙස පෙනේ'] }] : []),
-    { id: 'o-first', icon: '🏷️', title: 'පළමු සේවාවට 10% වට්ටම', detail: 'OnGarage හරහා වෙන් කරන්න', tone: '#1e3a8a', daysLeft: 12, percent: 10, firstVisitOnly: true, terms: ['මෙම ගරාජයේ ඔබගේ පළමු සේවාවට පමණි', 'OnGarage හරහා වෙන් කළ විට පමණි', 'වට්ටම බිල්පතේ සේවා ගාස්තුවෙන් අඩු වේ'] },
+    { id: 'o-first', icon: '🏷️', title: 'පළමු සේවාවට 10% වට්ටම', detail: 'OnGarage හරහා වෙන් කරන්න', tone: '#0e2a5c', daysLeft: 12, percent: 10, firstVisitOnly: true, terms: ['මෙම ගරාජයේ ඔබගේ පළමු සේවාවට පමණි', 'OnGarage හරහා වෙන් කළ විට පමණි', 'වට්ටම බිල්පතේ සේවා ගාස්තුවෙන් අඩු වේ'] },
     { id: 'o-warranty', icon: '🛡️', title: 'අමතර මාස 3 වගකීම', detail: 'ඕනෑම අලුත්වැඩියාවකට', tone: '#10b981', daysLeft: null, warrantyMonths: 3, terms: ['ගරාජයේ සාමාන්‍ය වගකීමට අමතරව මාස 3ක්', 'වැඩ අවසන් කළ කේතය සමඟ වගකීම වාර්තාවේ සටහන් වේ'] },
   ];
 

@@ -52,15 +52,15 @@ export const SearchBand: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    band: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 68, backgroundColor: '#1d367f' },
+    band: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 68, backgroundColor: '#0e2a5c' },
     bandFloating: { backgroundColor: 'transparent', paddingTop: 0, paddingBottom: 0 },
     floatShadow: { shadowColor: '#0f172a', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.22, shadowRadius: 8, elevation: 6 },
     closeRound: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: 'transparent', backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center' },
     closeRoundText: { fontSize: 16, fontWeight: '700', color: Colors.textMain },
     field: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 52, paddingHorizontal: 14, borderRadius: 26, borderWidth: 2, borderColor: 'transparent', backgroundColor: Colors.bgCard },
-    fieldFocus: { borderColor: '#1a73e8' },
+    fieldFocus: { borderColor: '#1c69d4' },
     // The blue glow round the pill and the close button while typing: one shared look for both search screens.
-    glow: { borderWidth: 2, borderColor: '#1a73e8', shadowColor: '#3b82f6', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
+    glow: { borderWidth: 2, borderColor: '#1c69d4', shadowColor: '#3b82f6', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
     input: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, paddingVertical: 0 },
   })
 );

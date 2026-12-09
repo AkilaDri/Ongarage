@@ -44,13 +44,13 @@ export const WorkTimer: React.FC<{ startedAt: number; endedAt?: number; /** A sm
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    box: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#e8f0fe' },
-    timerChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.28)' : '#bfdbfe', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff' },
+    box: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.12)' : '#e6eefb' },
+    timerChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 14, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.28)' : '#bcd3f4', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc' },
     pillIcon: { fontSize: 12 },
-    pillClock: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8', fontVariant: ['tabular-nums'] },
+    pillClock: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4', fontVariant: ['tabular-nums'] },
     icon: { fontSize: 16 },
     label: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    clock: { fontSize: 18, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8', fontVariant: ['tabular-nums'] },
+    clock: { fontSize: 18, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4', fontVariant: ['tabular-nums'] },
     clockDone: { color: Colors.successText },
   })
 );

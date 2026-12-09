@@ -41,7 +41,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
     line: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 19 },
-    btn: { alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e3a8a' },
+    btn: { alignSelf: 'flex-start', paddingHorizontal: 16, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0e2a5c' },
     btnQuiet: { backgroundColor: Colors.subtleFill, borderWidth: 1, borderColor: Colors.subtleBorder },
     btnText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     btnTextQuiet: { color: Colors.textMain },

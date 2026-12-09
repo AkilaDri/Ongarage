@@ -116,7 +116,7 @@ const styles = themedStyles(() =>
     part: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     compare: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
     choice: { flex: 1, gap: 4, paddingHorizontal: 14, paddingVertical: 14, borderRadius: 22, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff' },
-    choiceOn: { backgroundColor: '#1e3a8a', borderColor: '#facc15' },
+    choiceOn: { backgroundColor: '#0e2a5c', borderColor: '#fcd535' },
     name: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     price: { fontSize: 18, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },

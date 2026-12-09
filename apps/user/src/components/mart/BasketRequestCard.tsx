@@ -542,7 +542,7 @@ export const BasketRequestCard: React.FC<{
             {openItems.map((m) => {
               const on = drop.includes(m.enquiry.id);
               return (
-                <Pressable key={m.enquiry.id} style={[styles.shopRow, on && { backgroundColor: martSwap('#e0edff'), borderRadius: 12 }]} onPress={() => setDrop((d) => (on ? d.filter((x) => x !== m.enquiry.id) : [...d, m.enquiry.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Cancel part ${m.enquiry.briefs[0].name}`}>
+                <Pressable key={m.enquiry.id} style={[styles.shopRow, on && { backgroundColor: martSwap('#dde9fc'), borderRadius: 12 }]} onPress={() => setDrop((d) => (on ? d.filter((x) => x !== m.enquiry.id) : [...d, m.enquiry.id]))} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`Cancel part ${m.enquiry.briefs[0].name}`}>
                   <Text style={styles.rowName}>{on ? '☑' : '☐'}</Text>
                   <Text style={[styles.rowName, styles.flex1]}>{m.enquiry.briefs[0].name}</Text>
                   <Text style={styles.muted}>×{m.enquiry.briefs[0].qty}</Text>

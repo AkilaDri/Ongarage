@@ -39,7 +39,7 @@ export type ChatTarget = { id: string; title: string; subtitle?: string; phone?:
 export type ChatThreadInfo = InboxThread & { mart?: ThreadTarget };
 
 /** As on Activity: white icons on the header blue, amber on the chosen chip. */
-const tint = (on: boolean) => (on ? '#facc15' : '#ffffff');
+const tint = (on: boolean) => (on ? '#fcd535' : '#ffffff');
 
 /** The owner's inbox chips: bookings, bids and inquiries are all "a garage"; parts shops are "shops". */
 const OWNER_INBOX_FILTERS: InboxFilter[] = [

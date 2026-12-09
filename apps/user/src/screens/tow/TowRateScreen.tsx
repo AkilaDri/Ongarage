@@ -77,7 +77,7 @@ export const TowRateScreen: React.FC<{
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.band}>
-        <Gradient stops={[{ offset: '0', color: '#1d367f' }, { offset: '1', color: '#111f4d' }]} />
+        <Gradient stops={[{ offset: '0', color: '#0e2a5c' }, { offset: '1', color: '#111f4d' }]} />
         <View style={styles.topBar}>
           <View style={styles.pill}>
             <View style={styles.pillDisc}>
@@ -187,16 +187,16 @@ const styles = themedStyles(() =>
     minText: { fontSize: 22, color: Colors.textMain, marginTop: -6 },
     pill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard },
     pillEmoji: { fontSize: 20 },
-    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#dbeafe', alignItems: 'center', justifyContent: 'center' },
+    pillDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center' },
     pillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     pillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     stepRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#dbeafe' },
-    stepNo: { fontSize: 12, color: '#1d367f', fontFamily: FONTS.bodyBold },
+    stepChip: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, backgroundColor: '#d6e4fa' },
+    stepNo: { fontSize: 12, color: '#0e2a5c', fontFamily: FONTS.bodyBold },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     progressRow: { flexDirection: 'row', gap: 6, paddingHorizontal: 18, paddingTop: 12 },
     progressBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.subtleBorder },
-    progressBarOn: { backgroundColor: '#1a73e8' },
+    progressBarOn: { backgroundColor: '#1c69d4' },
     sheet: { flex: 1, marginTop: -24, backgroundColor: Colors.bgBody, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden' },
     body: { padding: 16, gap: 12, paddingBottom: 24 },
     card: { padding: 16, borderRadius: 18, backgroundColor: Colors.bgCard, gap: 10 },
@@ -215,7 +215,7 @@ const styles = themedStyles(() =>
     label: { fontSize: 14, fontFamily: FONTS.bodyBold },
     tagWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
     tag: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: Colors.subtleFill },
-    tagOn: { backgroundColor: '#1d367f' },
+    tagOn: { backgroundColor: '#0e2a5c' },
     tagText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     tagTextOn: { color: '#ffffff' },
     reward: { padding: 20, borderRadius: 18, overflow: 'hidden', alignItems: 'center', gap: 8 },

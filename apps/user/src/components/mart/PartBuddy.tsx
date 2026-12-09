@@ -123,7 +123,7 @@ const styles = themedStyles(() =>
     // The quote request's section card.
     card: { gap: 12, padding: 16, borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    disc: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#dbeafe') },
+    disc: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#d6e4fa') },
     robot: { fontSize: 20 },
     title: { flex: 1, fontSize: 16, lineHeight: 23, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     collapse: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -131,7 +131,7 @@ const styles = themedStyles(() =>
     start: { alignSelf: 'flex-start', minWidth: 170 },
     unclear: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309' },
     head2: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: martSwap('#facc15'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: martSwap('#fcd535'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     optionTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   })
 );

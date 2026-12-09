@@ -27,7 +27,7 @@ const CallingBubble: React.FC<{ children: React.ReactNode; width: number }> = ({
   const ringOpacity = t.interpolate({ inputRange: [0, 0.06, 0.45, 1], outputRange: [0, 0.45, 0, 0] });
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: width * 0.9, height: width * 0.6, borderRadius: width * 0.3, backgroundColor: '#1a73e8', opacity: ringOpacity, transform: [{ scale: ring }] }} />
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: width * 0.9, height: width * 0.6, borderRadius: width * 0.3, backgroundColor: '#1c69d4', opacity: ringOpacity, transform: [{ scale: ring }] }} />
       <Animated.View style={{ transform: [{ translateY: hop }, { rotate: tilt }] }}>{children}</Animated.View>
     </View>
   );
@@ -53,7 +53,7 @@ export const ChatButton: React.FC<{ booking?: Booking; direct?: DirectRequest; s
     return (
       <Pressable onPress={() => open(target)} hitSlop={6} accessibilityLabel={`Chat with ${target.title}`}>
         <CallingBubble width={size ?? 52}>
-          <OnChatIcon width={Math.round((size ?? 52) * 0.6)} outline kind={kind} short color={getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'} label={n > 0 ? (n > 9 ? '9+' : String(n)) : undefined} />
+          <OnChatIcon width={Math.round((size ?? 52) * 0.6)} outline kind={kind} short color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} label={n > 0 ? (n > 9 ? '9+' : String(n)) : undefined} />
         </CallingBubble>
       </Pressable>
     );

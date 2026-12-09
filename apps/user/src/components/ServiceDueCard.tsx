@@ -14,7 +14,7 @@ import { elevation1, outline } from '../utils/material';
 import { ProfileName } from './ProfileName';
 
 const DAY = 24 * 60 * 60 * 1000;
-const TONE = { overdue: '#dc2626', due: '#dc2626', soon: '#d97706', ok: '#059669', booked: '#1e3a8a' };
+const TONE = { overdue: '#dc2626', due: '#dc2626', soon: '#d97706', ok: '#059669', booked: '#0e2a5c' };
 const ORDER = { overdue: 0, due: 1, soon: 2, ok: 3 };
 const STAGGER = 0.22; // seconds between one vehicle and the next popping in
 const POP = 0.4; // seconds one vehicle takes to pop in
@@ -228,7 +228,7 @@ const webSideways = (Platform.OS === 'web' ? { touchAction: 'pan-y', userSelect:
 
 const styles = themedStyles(() => {
   const dark = getThemeMode() === 'dark';
-  const ink = dark ? '#8db1ff' : '#1e3a8a';
+  const ink = dark ? '#8db1ff' : '#0e2a5c';
   return StyleSheet.create({
     card: { backgroundColor: Colors.bgCard, borderRadius: 20, borderWidth: 1, borderColor: outline(), ...elevation1(), paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
     heading: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginBottom: 6 },
@@ -248,7 +248,7 @@ const styles = themedStyles(() => {
     label: { width: 64, fontSize: 13, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     sub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     fact: { fontSize: 14, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    button: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
+    button: { minHeight: 48, paddingVertical: 6, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(141, 177, 255, 0.16)' : '#d6e4fa', borderWidth: 1.5, borderColor: '#fcd535' },
     buttonText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: ink },
     buttonSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: ink },
   });

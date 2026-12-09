@@ -202,7 +202,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
       {insets.top > 0 && (
         <Animated.View
           pointerEvents="none"
-          style={{ position: 'absolute', top: -insets.top, left: 0, right: 0, height: insets.top, backgroundColor: '#1e3a8a', opacity: scrollAnim.interpolate({ inputRange: [stickyFrom - 40, stickyFrom + 20], outputRange: [1, 0], extrapolate: 'clamp' }) }}
+          style={{ position: 'absolute', top: -insets.top, left: 0, right: 0, height: insets.top, backgroundColor: '#0e2a5c', opacity: scrollAnim.interpolate({ inputRange: [stickyFrom - 40, stickyFrom + 20], outputRange: [1, 0], extrapolate: 'clamp' }) }}
         />
       )}
       {/* Once the big action card has scrolled away, the two actions stay at the top of the screen as a compact bar. */}
@@ -272,7 +272,7 @@ const styles = themedStyles(() => StyleSheet.create({
   // Opaque and full width (the negative margin cancels the content padding), so the lists scroll underneath it.
   adsPinned: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 0, paddingBottom: 4, backgroundColor: pageBg() },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  seeAll: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: '#1e3a8a' },
+  seeAll: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
   catTitle: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
   // The same size as the titles of the garage rows (GarageRow), so every section heading on the page reads alike.
   sectionTitle: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain, letterSpacing: 0.2 },
@@ -280,7 +280,7 @@ const styles = themedStyles(() => StyleSheet.create({
 
 /** The compact SOS / quotes bar that sticks to the top once the big card has scrolled away (plain styles, as in the design). */
 const stickySt = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#ffffff', borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 14, elevation: 6 },
+  bar: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#ffffff', borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 14, elevation: 6 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   sos: { flex: 1, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(254, 226, 226, 0.9)', backgroundColor: 'rgba(254, 242, 242, 0.8)' },
   sosDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#ef4444' },
@@ -288,6 +288,6 @@ const stickySt = StyleSheet.create({
   // 12px (it was 10) in a darker red: the lighter red on the pink bar was under 4.5:1.
   sosSmall: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#b91c1c' },
   job: { flex: 1.3, height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(219, 234, 254, 0.9)', backgroundColor: 'rgba(239, 246, 255, 0.9)' },
-  jobPlus: { fontSize: 20, lineHeight: 22, fontWeight: '700', color: '#1e3a8a' },
-  jobText: { fontSize: 13, fontWeight: '700', color: '#1e3a8a' },
+  jobPlus: { fontSize: 20, lineHeight: 22, fontWeight: '700', color: '#0e2a5c' },
+  jobText: { fontSize: 13, fontWeight: '700', color: '#0e2a5c' },
 });

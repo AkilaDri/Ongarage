@@ -15,7 +15,7 @@ import { BottomNav, pageHeaderBlue, type NavAlert, TitleBand, Colors, ThemeProvi
 // This app has PickMe's shapes too (big rounded cards, pill buttons and chips, light edges, soft shadows), like the garage app. Set before the first screen is drawn.
 setAppShape('pickme');
 // The same navy header, nav ink and yellow accent as the owner app.
-setAppTone({ header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' });
+setAppTone({ header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' });
 import { isActiveSOS, TechProvider, useTech } from './context/TechContext';
 import { TECH_TABS, type TabId } from './constants/tabs';
 import { ApprovalWaitingBar } from './components/ApprovalWaitingBar';

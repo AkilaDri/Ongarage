@@ -30,7 +30,7 @@ import type { Booking } from '../types';
 type Segment = 'upcoming' | 'completed' | 'cancelled';
 
 /** The Booking chip's icon: the same calendar as everywhere. */
-const BookingCalendarIcon: React.FC<{ active: boolean; size?: number }> = ({ size = 16 }) => <CalendarGridIcon size={size} color="#1d4ed8" />;
+const BookingCalendarIcon: React.FC<{ active: boolean; size?: number }> = ({ size = 16 }) => <CalendarGridIcon size={size} color="#0e2a5c" />;
 
 
 const dayLabel = (t: number) => {
@@ -100,7 +100,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
     const when = b.status === 'completed' ? (b.completedAt ?? b.scheduledAt) : b.scheduledAt;
     // The voice notes and photos are marked at the card's top right.
     return (
-      <SwipeCard key={b.id} style={[styles.card, b.status === 'inProgress' && styles.cardActive, { borderWidth: 1, borderColor: b.source === 'sos' ? '#ef4444' : b.source === 'direct' ? '#10b981' : '#1a73e8' }]} onOpen={() => setDetailId(b.id)}>
+      <SwipeCard key={b.id} style={[styles.card, b.status === 'inProgress' && styles.cardActive, { borderWidth: 1, borderColor: b.source === 'sos' ? '#ef4444' : b.source === 'direct' ? '#10b981' : '#1c69d4' }]} onOpen={() => setDetailId(b.id)}>
         {/* A cancelled job keeps its chat (the OnChat button in the card's top right corner); a completed one has none. */}
         {b.status === 'cancelled' && (
           <View style={styles.chatCorner}>
@@ -286,11 +286,11 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
 const Chip: React.FC<{ text: string }> = ({ text }) => <InfoChip text={text} />;
 
 /** The colour of each kind of job on the Schedule: SOS red, Booking blue, bids amber (a tinted pill with its text and count in the strong colour). */
-const KIND_TEXT = { sos: '#e11d48', direct: '#1d4ed8', bid: '#92400e' } as const;
-const KIND_COUNT = { sos: '#e11d48', direct: '#2563eb', bid: '#d97706' } as const;
+const KIND_TEXT = { sos: '#d92d20', direct: '#0e2a5c', bid: '#92400e' } as const;
+const KIND_COUNT = { sos: '#d92d20', direct: '#1c69d4', bid: '#d97706' } as const;
 const KIND_TONE = {
   sos: { backgroundColor: '#fff1f2', borderColor: '#fecdd3' },
-  direct: { backgroundColor: '#eff6ff', borderColor: '#bfdbfe' },
+  direct: { backgroundColor: '#eaf1fc', borderColor: '#bcd3f4' },
   bid: { backgroundColor: '#fffbeb', borderColor: '#fde68a' },
 } as const;
 
@@ -314,12 +314,12 @@ const styles = themedStyles(() =>
     navCard: { marginBottom: 10 },
     segRow: { flexDirection: 'row', gap: 4, padding: 5, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#ffffff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e2e8f0' },
     segChip: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 8, borderRadius: 12 },
-    segChipOn: { backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#eff6ff' },
+    segChipOn: { backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#eaf1fc' },
     segChipText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: getThemeMode() === 'dark' ? Colors.textMuted : '#64748b' },
-    segChipTextOn: { fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#2563eb' },
+    segChipTextOn: { fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8, paddingRight: 8 },
     sourceChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 12, paddingRight: 12, height: 32, borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    sourceChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    sourceChipOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     kindChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 12, borderWidth: 1 },
     kindChipOn: { borderWidth: 2 },
     kindChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold },
@@ -328,14 +328,14 @@ const styles = themedStyles(() =>
     searchChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#f8fafc', borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e2e8f0' },
     sourceChipIcon: { fontSize: 14 },
     sourceChipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    sourceChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-    sourceCount: { position: 'absolute', top: -8, right: -2, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, borderWidth: 2, borderColor: pageBg(), alignItems: 'center', justifyContent: 'center', backgroundColor: '#1a73e8' },
-    sourceCountOn: { backgroundColor: '#1a73e8' },
+    sourceChipTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    sourceCount: { position: 'absolute', top: -8, right: -2, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, borderWidth: 2, borderColor: pageBg(), alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
+    sourceCountOn: { backgroundColor: '#1c69d4' },
     sourceCountZero: { opacity: 0.55 },
     sourceCountText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     sourceCountTextOn: {},
-    tabCount: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, borderColor: '#dbeafe', alignItems: 'center', justifyContent: 'center', backgroundColor: '#eff6ff' },
-    tabCountText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#2563eb' },
+    tabCount: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, borderColor: '#d6e4fa', alignItems: 'center', justifyContent: 'center', backgroundColor: '#eaf1fc' },
+    tabCountText: { fontSize: 10, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
     // Material cards: 12px corners, a thin outline, light elevation; a header, a body of chips and an action area.
     card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', borderRadius: 12, shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.15, shadowRadius: 3, elevation: 1 },
     cardActive: { borderColor: Colors.primary },
@@ -344,7 +344,7 @@ const styles = themedStyles(() =>
     cardActions: { paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e8eaed' },
     plateRow: { marginTop: 6 },
     stack: { gap: 20 },
-    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe' },
+    avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb' },
     avatarEmoji: { fontSize: 20 },
     oneLine: { flexWrap: 'nowrap', gap: 8 },
     voiceMark: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
@@ -377,8 +377,8 @@ const styles = themedStyles(() =>
     hint: { fontSize: 11, fontFamily: FONTS.bodyMedium, color: Colors.textMuted, textAlign: 'center' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     timerEnd: { marginLeft: 'auto' },
-    reportChip: { paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.28)' : '#bfdbfe' },
-    reportChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1d4ed8' },
+    reportChip: { paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.28)' : '#bcd3f4' },
+    reportChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     chip: { paddingHorizontal: 10, height: 28, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', maxWidth: '100%' },
     chipText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textSoft },
     statusText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold },

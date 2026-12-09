@@ -28,7 +28,7 @@ export const softCard = () => ({ backgroundColor: Colors.bgCard, borderWidth: 1,
 export const softFill = () => (getThemeMode() === 'dark' ? Colors.subtleFill : Colors.bgDark);
 
 /** The navy used for active tab pills and the strongest accents (same as the owner app). */
-export const NAVY = '#162b63';
+export const NAVY = '#0e2a5c';
 /** The strong accent for the area the app is in (an app may tint it per area, see `setAppTone`); the navy otherwise. */
 export const navy = () => getAppTone().navy ?? NAVY;
 
@@ -57,7 +57,7 @@ const BUTTON_GRADIENTS = { sos: GRADIENTS.sos, success: GRADIENTS.brand, primary
 
 /** The SOS red as a flat two-tone fill, the same build as the primary navy. */
 const FLAT_SOS = [
-  { offset: '0', color: '#e11d48' },
+  { offset: '0', color: '#d92d20' },
   { offset: '1', color: '#b91c1c' },
 ];
 
@@ -105,7 +105,7 @@ export const ActionButton: React.FC<{
   const modern = !!compact;
   const tonal = modern && (variant === 'ghost' || variant === 'success');
   const dark = getThemeMode() === 'dark';
-  const tonalText = variant === 'success' ? (dark ? '#81c995' : '#137333') : dark ? '#8db1ff' : getAppTone().primary ?? '#1a73e8';
+  const tonalText = variant === 'success' ? (dark ? '#81c995' : '#137333') : dark ? '#8db1ff' : getAppTone().primary ?? '#1c69d4';
   const textStyle = [styles.actionBtnText, modern && styles.actionBtnTextModern, tonal && !disabled && { color: tonalText }, !modern && variant === 'ghost' && { color: Colors.textMuted }, disabled && styles.actionBtnTextDisabled];
   const baseStyle = (pressed: boolean) => [
         styles.actionBtn,
@@ -115,9 +115,9 @@ export const ActionButton: React.FC<{
         modern && !pill && styles.actionBtnBox,
         variant === 'ghost' && !modern && styles.actionBtnGhost,
         tonal && !disabled && (variant === 'success' ? styles.actionBtnTonalGreen : styles.actionBtnTonalBlue),
-        (variant === 'primary' || (edge && !tonal)) && !disabled && { borderWidth: 2, borderColor: getAppTone().edge ?? '#facc15' },
+        (variant === 'primary' || (edge && !tonal)) && !disabled && { borderWidth: 2, borderColor: getAppTone().edge ?? '#fcd535' },
         // The soft (tonal) buttons get the same yellow edge.
-        tonal && !disabled && { borderWidth: 1.5, borderColor: getAppTone().edge ?? '#facc15' },
+        tonal && !disabled && { borderWidth: 1.5, borderColor: getAppTone().edge ?? '#fcd535' },
         modern && !tonal && !disabled && variant !== 'sos' && styles.actionBtnLift,
         disabled && styles.actionBtnDisabled,
         disabled && modern && styles.actionBtnDisabledModern,
@@ -166,7 +166,7 @@ export const InfoChip: React.FC<{ text: string }> = ({ text }) => {
   const rest = hasIcon ? text.slice(i + 1) : text;
   const dark = getThemeMode() === 'dark';
   const TONES = {
-    blue: { bg: dark ? 'rgba(141, 177, 255, 0.14)' : '#eff6ff', fg: dark ? '#8db1ff' : '#1d4ed8', edge: dark ? 'rgba(141, 177, 255, 0.28)' : '#bfdbfe' },
+    blue: { bg: dark ? 'rgba(141, 177, 255, 0.14)' : '#eaf1fc', fg: dark ? '#8db1ff' : '#0e2a5c', edge: dark ? 'rgba(141, 177, 255, 0.28)' : '#bcd3f4' },
     green: { bg: dark ? 'rgba(129, 201, 149, 0.14)' : '#ecfdf5', fg: dark ? '#81c995' : '#047857', edge: dark ? 'rgba(129, 201, 149, 0.28)' : '#a7f3d0' },
     amber: { bg: dark ? 'rgba(253, 214, 99, 0.14)' : '#fffbeb', fg: dark ? '#fdd663' : '#92400e', edge: dark ? 'rgba(253, 214, 99, 0.28)' : '#fde68a' },
     teal: { bg: dark ? 'rgba(94, 234, 212, 0.14)' : '#f0fdfa', fg: dark ? '#5eead4' : '#0f766e', edge: dark ? 'rgba(94, 234, 212, 0.28)' : '#99f6e4' },
@@ -324,9 +324,9 @@ const styles = themedStyles(() => StyleSheet.create({
   actionBtnModern: { minHeight: 42, paddingVertical: 10, paddingHorizontal: 18, gap: 7, borderRadius: 21 },
   // A rounded box (not a pill): the buttons on job cards.
   actionBtnBox: { borderRadius: 12 },
-  actionBtnTonalBlue: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#e8f0fe' },
+  actionBtnTonalBlue: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#e6eefb' },
   actionBtnTonalGreen: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
-  actionBtnLift: { shadowColor: '#1a73e8', shadowOffset: { width: 0, height: 3 }, shadowOpacity: getThemeMode() === 'dark' ? 0.35 : 0.28, shadowRadius: 8, elevation: 3 },
+  actionBtnLift: { shadowColor: '#1c69d4', shadowOffset: { width: 0, height: 3 }, shadowOpacity: getThemeMode() === 'dark' ? 0.35 : 0.28, shadowRadius: 8, elevation: 3 },
   actionBtnDisabledModern: { borderWidth: 0, backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#f1f3f4' },
   actionBtnTextModern: { fontSize: 12.5, letterSpacing: 0.1 },
   actionBtnIconModern: { fontSize: 13 },
@@ -379,7 +379,7 @@ const styles = themedStyles(() => StyleSheet.create({
   modalBodyMaterial: { alignSelf: 'stretch', textAlign: 'left', fontSize: 14, lineHeight: 21, marginBottom: 0, color: Colors.textMuted },
   modalActionsMaterial: { justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 8 },
   dialogBtn: { minWidth: 64, height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  dialogBtnFilled: { backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-  dialogBtnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
+  dialogBtnFilled: { backgroundColor: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+  dialogBtnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
   dialogBtnTextFilled: { color: getThemeMode() === 'dark' ? '#0b1b3a' : '#ffffff' },
 }));

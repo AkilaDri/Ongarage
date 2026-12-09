@@ -20,7 +20,7 @@ import { BottomNav, CalendarGridIcon, JobsLineIcon, ClipboardLineIcon, Icon, Hea
 // The garage app has PickMe's shapes (big rounded cards, pill buttons and chips, light edges, soft shadows); the other apps keep the Material shapes. Set before the first screen is drawn.
 setAppShape('pickme');
 // The same navy header, nav ink and yellow accent as the owner app.
-setAppTone({ header: { bg: '#1e3a8a', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#1e3a8a', navAccent: '#facc15' });
+setAppTone({ header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' });
 import { GarageProvider, useGarage } from './context/GarageContext';
 import { PartsProvider, useParts } from './context/PartsContext';
 import { ACTIVE_STAGES, MartProvider, useMart } from './context/MartContext';
@@ -211,7 +211,7 @@ function AppShell() {
           // moved up it still fills the screen. The page's own tab bar moves with it (see the page).
           <Animated.View style={{ flex: 1, marginBottom: -band, transform: [{ translateY: martShift.interpolate({ inputRange: [0, HEADER_SCROLL], outputRange: [0, -band], extrapolate: 'clamp' }) }] }}>
             <View onLayout={(e) => e.nativeEvent.layout.height > 0 && setBandH(e.nativeEvent.layout.height)}>
-              {tab === 'parts' && <AppPageHeader title="OnMart" subtitle="කොටස් වෙළඳපොළ" icon={<OnMartIcon size={24} color="#2563eb" />} />}
+              {tab === 'parts' && <AppPageHeader title="OnMart" subtitle="කොටස් වෙළඳපොළ" icon={<OnMartIcon size={24} color="#1c69d4" />} />}
               {onSchedulePage && tab !== 'schedule' && tab !== 'activity' && (
                 <AppPageHeader
                   title={scheduleView === 'activity' ? 'Activity' : 'Schedule'}
@@ -328,8 +328,8 @@ const styles = themedStyles(() =>
     nav: { position: 'absolute', left: 0, right: 0, bottom: 0 },
     sosBar: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 6, backgroundColor: pageBg() },
     sosBack: { alignSelf: 'flex-start', height: 36, paddingHorizontal: 16, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
-    sosBackText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8' },
-    calendarBtn: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
+    sosBackText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    calendarBtn: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     calendarBtnMoney: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
     // The OnChat pill floats at the bottom right, just above the tab bar (72px high).
     floatChat: { position: 'absolute', top: 'auto', bottom: 84, right: 14, zIndex: 50 },

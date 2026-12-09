@@ -25,7 +25,7 @@ export const PartTypeChip: React.FC<{ type?: string; brand?: string; compact?: b
     type === 'Recon'
       ? { bg: dark ? 'rgba(253, 214, 99, 0.16)' : '#fef7e0', fg: dark ? '#fdd663' : '#b06000' }
       : type === 'OEM'
-        ? { bg: dark ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', fg: dark ? '#8db1ff' : '#1a73e8' }
+        ? { bg: dark ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', fg: dark ? '#8db1ff' : '#1c69d4' }
         : { bg: dark ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea', fg: dark ? '#81c995' : '#188038' };
   const short = type === 'Recon' ? 'පාවිච්චි' : 'අලුත්';
   return (

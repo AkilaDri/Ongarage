@@ -18,10 +18,10 @@ export const SpendVehiclePick: React.FC<{ value: string; onChange: (vehicleId: s
   return (
     <>
       <Pressable ref={anchor} style={styles.pick} onPress={() => setOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Spending for ${label}. Choose a vehicle`}>
-        <Text style={[styles.text, { color: martSwap('#1e3a8a') }]} numberOfLines={1}>
+        <Text style={[styles.text, { color: martSwap('#0e2a5c') }]} numberOfLines={1}>
           {label}
         </Text>
-        <Text style={[styles.arrow, { color: martSwap('#1e3a8a') }]}>▾</Text>
+        <Text style={[styles.arrow, { color: martSwap('#0e2a5c') }]}>▾</Text>
       </Pressable>
       <VehiclePicker
         visible={open}
@@ -38,6 +38,6 @@ export const SpendVehiclePick: React.FC<{ value: string; onChange: (vehicleId: s
 // The card is light blue in both themes, so the ink is fixed.
 const styles = StyleSheet.create({
   pick: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
-  text: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: martSwap('#1e3a8a') },
-  arrow: { fontSize: 11, color: martSwap('#1e3a8a') },
+  text: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: martSwap('#0e2a5c') },
+  arrow: { fontSize: 11, color: martSwap('#0e2a5c') },
 });

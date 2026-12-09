@@ -110,7 +110,7 @@ const styles = themedStyles(() =>
     boxCompact: { gap: 6, paddingHorizontal: 0, paddingVertical: 14, borderRadius: 0, borderWidth: 0, borderTopWidth: 1, backgroundColor: 'transparent' },
     links: { flexDirection: 'row', gap: 22, marginTop: -2 },
     link: { minHeight: 44, justifyContent: 'center', paddingRight: 8 },
-    linkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    linkText: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     stars: { minWidth: 48, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 12, alignItems: 'center' },
     starsGood: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },

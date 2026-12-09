@@ -44,12 +44,12 @@ export type InboxThread = {
 };
 
 const KIND: Record<InboxThread['kind'], { label: string; color: () => string; bg: () => string }> = {
-  garage: { label: 'ගරාජ', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe') },
+  garage: { label: 'ගරාජ', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb') },
   customer: { label: 'පාරිභෝගික', color: () => Colors.successText, bg: () => (getThemeMode() === 'dark' ? 'rgba(16, 185, 129, 0.14)' : '#e6f4ea') },
   order: { label: 'ඇණවුම', color: () => (getThemeMode() === 'dark' ? '#fdd663' : '#8a4b00'), bg: () => (getThemeMode() === 'dark' ? 'rgba(253, 214, 99, 0.16)' : '#fef7e0') },
-  inquiry: { label: 'විමසීම', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe') },
+  inquiry: { label: 'විමසීම', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb') },
   direct: { label: 'ඍජු', color: () => Colors.successText, bg: () => (getThemeMode() === 'dark' ? 'rgba(16, 185, 129, 0.14)' : '#e6f4ea') },
-  job: { label: 'වැඩ', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe') },
+  job: { label: 'වැඩ', color: () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'), bg: () => (getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb') },
   sos: { label: 'SOS', color: () => Colors.errorText, bg: () => (getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.14)' : '#fce8e6') },
   mart: { label: 'OnMart', color: () => (getThemeMode() === 'dark' ? '#fdd663' : '#8a4b00'), bg: () => (getThemeMode() === 'dark' ? 'rgba(253, 214, 99, 0.16)' : '#fef7e0') },
 };
@@ -323,38 +323,38 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
 }
 
 const dark = () => getThemeMode() === 'dark';
-const GREEN = '#1a73e8';
+const GREEN = '#1c69d4';
 
 const styles = themedStyles(() =>
   StyleSheet.create({
     newTag: { paddingHorizontal: 8, height: 18, borderRadius: 9, justifyContent: 'center', backgroundColor: '#d93025' },
     newTagText: { fontSize: 10.5, fontWeight: '800', color: '#ffffff' },
-    mark: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: dark() ? '#3b6fd4' : '#1a73e8' },
+    mark: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: dark() ? '#3b6fd4' : '#1c69d4' },
     search: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: dark() ? '#2a2f3a' : '#f1f3f4' },
     searchIcon: { fontSize: 15 },
     searchInput: { flex: 1, height: 46, color: Colors.textMain, fontSize: 15.5, fontFamily: FONTS.bodyRegular },
     filters: { gap: 10, paddingTop: 14, paddingBottom: 8, paddingRight: 8 },
     filter: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 32, borderRadius: 8, borderWidth: 1, borderColor: dark() ? '#3c4043' : '#dadce0', backgroundColor: 'transparent' },
-    filterOn: { backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: dark() ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    filterOn: { backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: dark() ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     filterText: { fontSize: 14.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     filterTextOn: { color: dark() ? '#8db1ff' : GREEN },
     filterBadge: { position: 'absolute', top: -8, right: -6, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: dark() ? '#12161c' : '#ffffff', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.34)' : '#d2e3fc' },
     filterBadgeOn: { backgroundColor: dark() ? 'rgba(141, 177, 255, 0.5)' : '#aecbfa' },
-    filterBadgeText: { fontSize: 10, fontWeight: '800', color: dark() ? '#8db1ff' : '#1a73e8' },
+    filterBadgeText: { fontSize: 10, fontWeight: '800', color: dark() ? '#8db1ff' : '#1c69d4' },
     filterBadgeTextOn: {},
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
     // A conversation with unread messages sits on a soft blue tint, so it stands out from the read ones.
-    rowUnread: { paddingHorizontal: 10, marginHorizontal: -4, borderRadius: 12, backgroundColor: dark() ? 'rgba(141, 177, 255, 0.12)' : '#e8f0fe' },
+    rowUnread: { paddingHorizontal: 10, marginHorizontal: -4, borderRadius: 12, backgroundColor: dark() ? 'rgba(141, 177, 255, 0.12)' : '#e6eefb' },
     rowPressed: { backgroundColor: dark() ? '#2a2f3a' : '#f1f3f4' },
-    avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe' },
-    avatarEmoji: { fontSize: 15, letterSpacing: 0.5, fontFamily: FONTS.titleBold, color: dark() ? '#8db1ff' : '#1a73e8' },
+    avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
+    avatarEmoji: { fontSize: 15, letterSpacing: 0.5, fontFamily: FONTS.titleBold, color: dark() ? '#8db1ff' : '#1c69d4' },
     body: { flex: 1, gap: 3 },
     line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     name: { flex: 1, fontSize: 14.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
     nameUnread: { fontWeight: '800' },
     time: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     timeUnread: { color: dark() ? '#8db1ff' : GREEN, fontFamily: FONTS.bodySemiBold },
-    vehicle: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: dark() ? '#8db1ff' : '#1a73e8' },
+    vehicle: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: dark() ? '#8db1ff' : '#1c69d4' },
     previewRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
     tick: { fontSize: 11.5, color: GREEN, fontWeight: '700' },
     preview: { flexShrink: 1, marginLeft: 0, fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
@@ -377,11 +377,11 @@ const styles = themedStyles(() =>
     pageEmpty: { flexGrow: 1, paddingBottom: 130 },
     page: { flex: 1, backgroundColor: Colors.bgBody },
     pageBody: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 28, gap: 8 },
-    card: { paddingHorizontal: 12, paddingVertical: 6, gap: 2, borderRadius: 26, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark() ? 0.6 : 0.12, shadowRadius: 22, elevation: 4 },
+    card: { paddingHorizontal: 12, paddingVertical: 6, gap: 2, borderRadius: 26, borderWidth: 1, borderColor: dark() ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark() ? 0.6 : 0.12, shadowRadius: 22, elevation: 4 },
     sectionTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted, marginTop: 8 },
     emptyWrap: { gap: 12 },
-    emptyAction: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 24, borderRadius: 22, justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#dbeafe', borderWidth: 1.5, borderColor: '#facc15' },
-    emptyActionText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: dark() ? '#8db1ff' : '#1e3a8a' },
+    emptyAction: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 24, borderRadius: 22, justifyContent: 'center', backgroundColor: dark() ? 'rgba(141, 177, 255, 0.16)' : '#d6e4fa', borderWidth: 1.5, borderColor: '#fcd535' },
+    emptyActionText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: dark() ? '#8db1ff' : '#0e2a5c' },
     timeLarge: { fontSize: 12 },
     contextLarge: { fontSize: 13, lineHeight: 20 },
     previewLarge: { fontSize: 13.5, lineHeight: 20 },

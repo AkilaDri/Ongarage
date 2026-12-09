@@ -12,7 +12,7 @@ import type { DiagnosisLine, ExtraWorkRequest, OwnerDecision, WorkshopProgress }
 
 export type ReportKind = 'diagnosis' | 'extra' | 'handover';
 
-const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1a73e8');
+const BLUE = () => (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4');
 const names = (l: DiagnosisLine) => (l.qty > 1 ? `${l.name} ×${l.qty}` : l.name);
 
 /** What the owner decided about the lines of a report, in words. */
@@ -183,7 +183,7 @@ const styles = themedStyles(() =>
     empty: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', paddingVertical: 24 },
     tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     tab: { paddingHorizontal: 12, height: 34, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
-    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e8f0fe', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
+    tabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
     tabText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     tabTextOn: { color: BLUE() },
     stamp: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

@@ -100,7 +100,7 @@ const styles = themedStyles(() =>
     flex1: { flex: 1 },
     card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: softEdge(), borderRadius: 20, padding: 14, gap: 10, ...softShadow() },
     cardMaterial: { borderRadius: 12, padding: 16, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.15, shadowRadius: 3, elevation: 1 },
-    thumbMaterial: { borderRadius: 23, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e8f0fe' },
+    thumbMaterial: { borderRadius: 23, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6eefb' },
     nameMaterial: { fontSize: 16 },
     cardSelected: { borderColor: Colors.primary },
     pressed: { opacity: 0.85 },

@@ -165,7 +165,7 @@ const styles = themedStyles(() =>
     done: { color: Colors.successText },
     warn: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309' },
     linkRow: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
-    link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#0e2a5c' },
     label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, marginTop: 4 },
     input: { height: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 15, fontFamily: FONTS.bodyRegular },
     qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
