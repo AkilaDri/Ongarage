@@ -3,7 +3,6 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { ActionButton, businessKindOfGarage, Colors, directionsUrl, FONTS, GoogleMap, LevelBadge, LEVELS, type Garage } from '@ongarage/shared';
 import { styles } from './styles';
 import { avatarColor, initialsOf, offerEnds, REVIEW_CARD_W } from './helpers';
-import { MakeLogoStrip } from '../MakeLogo';
 import { BusinessBlock } from '../BusinessBlock';
 import { BookedTag } from '../BookedTag';
 import { EmptyPage } from '../EmptyPage';
@@ -16,7 +15,7 @@ export type Tab = 'overview' | 'info' | 'media' | 'reviews';
 import type { ImageSourcePropType } from 'react-native';
 export type CoverItem = { id: string; kind: 'photo' | 'video'; source?: ImageSourcePropType; caption: string; length?: string };
 
-export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, coverW, setCoverW, slide, setSlide, onClose }) => {
+export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; onCall?: () => void; shareGarage: () => void; fit: { ok: boolean; text: string } | null; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, userCoords, saved, toggleSave, onCall, shareGarage, fit, coverW, setCoverW, slide, setSlide, onClose }) => {
   const stars = Math.round(g.rating);
   return (
     <View>
@@ -56,14 +55,12 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
             {Math.min(slide, coverMedia.length - 1) + 1} / {coverMedia.length}
           </Text>
         </View>
-        <View style={[styles.coverDots, styles.coverDotsSlim]} pointerEvents="none">
-          {coverMedia.map((m, i) => (
-            <View key={m.id} style={[styles.coverDot, i === slide && styles.coverDotOn]} />
-          ))}
-        </View>
         <View style={styles.coverGrip} />
         <Pressable style={styles.coverClose} onPress={onClose} hitSlop={8} accessibilityLabel="Close sheet">
           <Text style={styles.coverCloseText}>✕</Text>
+        </Pressable>
+        <Pressable style={[styles.coverClose, { right: 58 }]} onPress={shareGarage} hitSlop={8} accessibilityLabel="Share garage">
+          <Text style={styles.coverCloseText}>↗</Text>
         </Pressable>
         <View style={[styles.statusPill, open ? styles.statusOpen : styles.statusClosed]}>
           <Text style={styles.statusText}>{open ? '● දැන් විවෘතයි' : '● දැන් වසා ඇත'}</Text>
@@ -98,9 +95,14 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
             </View>
           </View>
         </View>
-        <Text style={styles.placeType} numberOfLines={2}>
+        <Text style={styles.placeType} numberOfLines={1}>
           {[g.specialization || 'වාහන අලුත්වැඩියා ගරාජය', `${g.distance} km`].filter(Boolean).join(' · ')}
         </Text>
+        {!!fit && (
+          <Text style={[styles.placeType, { color: fit.ok ? Colors.success : Colors.textMuted, fontFamily: FONTS.bodySemiBold }]} accessibilityLabel="Fits your vehicle">
+            {fit.ok ? '✓ ' : ''}{fit.text}
+          </Text>
+        )}
         <BusinessBlock
           kind={businessKindOfGarage(g)}
           other={g.partsShopId ? { label: 'OnMart හි මෙහි කොටස් බලන්න', onPress: () => { onClose(); openShopFor(g.partsShopId!); } } : undefined}
@@ -111,23 +113,11 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
           </View>
         )}
         <BookedTag garageId={g.id} />
-        {/* The makes this garage works on, as one row of logos right under the opening hours (above the action buttons). */}
-        {tab === 'overview' && <MakeLogoStrip makes={content.brands} />}
-      </View>
-    </View>
-  );
-};
-
-/** The name, the actions and the tabs stay pinned at the top once the photo has scrolled away; the rest scrolls under them. */
-export const ProfileSticky: React.FC<{ g: Garage; tab: Tab; setTab: (t: Tab) => void; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; openChat: () => void; onCall?: () => void; shareGarage: () => void }> = ({ g, tab, setTab, userCoords, saved, toggleSave, openChat, onCall, shareGarage }) => (
-    <View style={styles.stickyHero}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.placeActions}>
           {[
             { id: 'dir', icon: '🧭', label: 'දිශාවන්', primary: true, onPress: () => Linking.openURL(directionsUrl(g.coords, userCoords)) },
             { id: 'call', icon: '📞', label: 'අමතන්න', onPress: () => (onCall ? onCall() : g.phone ? Linking.openURL(`tel:${g.phone.replace(/\s/g, '')}`) : undefined) },
-            { id: 'wa', icon: '💬', label: 'OnChat', onPress: openChat },
             { id: 'save', icon: saved ? '♥' : '♡', label: saved ? 'සුරැකිණි' : 'සුරකින්න', on: saved, onPress: () => toggleSave() },
-            { id: 'share', icon: '↗', label: 'බෙදාගන්න', onPress: shareGarage },
           ].map((a) => (
             <Pressable key={a.id} style={styles.placeAction} onPress={a.onPress} accessibilityLabel={`Garage ${a.id}`}>
               <View style={[styles.placeActionCircle, a.primary && styles.placeActionPrimary, a.on && styles.placeActionOn]}>
@@ -137,6 +127,14 @@ export const ProfileSticky: React.FC<{ g: Garage; tab: Tab; setTab: (t: Tab) => 
             </Pressable>
           ))}
       </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+/** Only the tabs stay pinned at the top once the photo has scrolled away; the rest scrolls under them. */
+export const ProfileSticky: React.FC<{ tab: Tab; setTab: (t: Tab) => void }> = ({ tab, setTab }) => (
+    <View style={styles.stickyHero}>
       <View style={styles.tabs}>
         {(
           [

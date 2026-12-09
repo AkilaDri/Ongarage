@@ -16,6 +16,7 @@ import { useChat } from '../context/chatApi';
 import { ago, money } from '../utils/format';
 import { Sheet } from './Sheet';
 import { useUsedGarages } from './GarageHistory';
+import { useVehicles } from '../context/VehiclesContext';
 import { styles } from './garageProfile/styles';
 import { SERVICE_TAG_ROWS, offerEnds } from './garageProfile/helpers';
 import { ProfileHero, ProfileSticky } from './garageProfile/ProfileHeader';
@@ -70,6 +71,7 @@ export const GarageReviewsSheet: React.FC<{
   }, [garage]);
   const garageId = garage?.id;
   const user = useUserLocation();
+  const { activeVehicle } = useVehicles();
   // The profile is split into four tabs so it reads one topic at a time instead of as one long scroll.
   const [tab, setTab] = useState<'overview' | 'info' | 'media' | 'reviews'>('overview');
   const [allStaff, setAllStaff] = useState(false);
@@ -151,8 +153,11 @@ export const GarageReviewsSheet: React.FC<{
     ...content.reels.map((r) => ({ id: r.id, kind: 'video' as const, source: r.thumb, caption: r.title, length: r.length })),
   ];
 
-  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
-  const heroSticky = (<ProfileSticky g={g} tab={tab} setTab={setTab} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} openChat={openChat} onCall={onCall} shareGarage={shareGarage} />);
+  // Does this garage work on the make of the vehicle chosen on Home? Said only when it can be said.
+  const make = activeVehicle?.make ?? activeVehicle?.name.split(' ')[0];
+  const fit = make ? (content.brands.some((b) => b.toLowerCase() === make.toLowerCase()) ? { ok: true, text: `ඔබේ ${activeVehicle.name} සඳහා සේවා ලබාදෙයි` } : { ok: false, text: `${make} ගැන ගරාජයෙන් විමසන්න` }) : null;
+  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} onCall={onCall} shareGarage={shareGarage} fit={fit} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
+  const heroSticky = <ProfileSticky tab={tab} setTab={setTab} />;
 
   return (
     <>
@@ -186,7 +191,7 @@ export const GarageReviewsSheet: React.FC<{
         ) : onBook ? (
           <View style={styles.actions}>
             <View style={styles.flex1}>
-              <ActionButton label="විමසීම" icon="❓" variant="ghost" compact onPress={askInquiry} />
+              <ActionButton label="විමසන්න" icon="💬" variant="ghost" compact onPress={askInquiry} />
             </View>
             <View style={styles.flex2}>
               <ActionButton label="වෙන් කරන්න" icon="📅" variant="primary" compact onPress={() => onBook()} />

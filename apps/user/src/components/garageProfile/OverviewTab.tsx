@@ -29,8 +29,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
               <Text style={styles.gmText}>
                 {todayHours ? (
                   <>
-                    <Text style={open ? styles.placeOpen : styles.placeClosed}>{open ? 'දැන් විවෘතයි' : 'දැන් වසා ඇත'}</Text>
-                    {open && closesAt ? ` · ${closesAt} දක්වා` : ` · අද ${todayHours}`}
+                    {open && closesAt ? `${closesAt} දක්වා විවෘතයි` : `අද ${todayHours}`}
                   </>
                 ) : (
                   'අද වසා ඇත'
@@ -38,13 +37,6 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
               </Text>
             </View>
             <Text style={styles.gmChevron}>›</Text>
-          </Pressable>
-          <Pressable style={styles.gmRow} onPress={() => openOutside(`mailto:${content.contact.email}`, 'ඊමේල් යෙදුමක් විවෘත කළ නොහැක')} accessibilityLabel="Write an email">
-            <Text style={styles.gmIcon}>✉️</Text>
-            <View style={styles.flex1}><Text style={styles.gmText} numberOfLines={1}>{content.contact.email}</Text></View>
-            <View style={styles.gmPill}>
-              <Text style={styles.gmPillText}>ලියන්න</Text>
-            </View>
           </Pressable>
       </View>
       {content.offers.length > 0 && <Text style={styles.sectionTitle}>🎁 දැනට ඇති දීමනා</Text>}
