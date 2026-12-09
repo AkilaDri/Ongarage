@@ -142,6 +142,7 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
   const aiRun = useRef(0);
   // The form's last step, after the request has gone: it says so and points to the Activity tab.
   const [sent, setSent] = useState(false);
+  const [leaveAsk, setLeaveAsk] = useState(false);
 
   useEffect(() => {
     if (!garage) return;
@@ -236,7 +237,6 @@ export const DirectBookingSheet: React.FC<{ garage: Garage | null; categoryId?: 
   };
 
   // Closing with ✕ after the owner has gone past the first step or typed something asks once; nothing is lost by closing an untouched form.
-  const [leaveAsk, setLeaveAsk] = useState(false);
   const touched = !sent && (tab !== 'service' || description.trim().length > 0 || photos.length > 0 || voiceNotes.length > 0);
   const requestClose = () => (touched ? setLeaveAsk(true) : onClose());
   return (
