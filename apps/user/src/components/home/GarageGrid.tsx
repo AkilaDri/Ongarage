@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DotScroll } from './DotScroll';
+import { FilterChips } from '@ongarage/shared';
 import { Colors, FONTS, LEVELS, themedStyles, type Garage } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
@@ -29,7 +30,9 @@ export const GarageGridSection: React.FC<{
   hint?: boolean;
   /** How many garages there are in all, when `garages` is only the first few (the end card says how many more). */
   total?: number;
-}> = ({ title, garages: every, ad, chips, activeChip, onChip, onSeeAll, onOpen, onSaveChange, hint, total }) => {
+  /** What to say when there are no garages at all (the row keeps its title, so the owner knows why it is empty and what to do). */
+  empty?: string;
+}> = ({ title, garages: every, ad, chips, activeChip, onChip, onSeeAll, onOpen, onSaveChange, hint, total, empty }) => {
   // A row ends after six cards with one "see all N" card, so a long list never turns into an endless swipe.
   const garages = every.slice(0, MAX_CARDS);
   const count = Math.max(total ?? 0, every.length);
@@ -37,7 +40,15 @@ export const GarageGridSection: React.FC<{
   // Two cards show in full and the third peeks in at the edge, so the row reads as scrollable (as the garage rows do).
   // A single garage (the owner has used only one) takes the full row; otherwise two show in full and the third peeks in.
   const cardW = garages.length === 1 ? screenW - 32 : Math.round((screenW - 32 - 12) / 1.9);
-  if (!garages.length) return null;
+  if (!garages.length && !empty) return null;
+  if (!garages.length) {
+    return (
+      <View style={styles.section}>
+        <Text style={styles.title}>{title}</Text>
+        <View style={styles.emptyBox}><Text style={styles.emptyText}>{empty}</Text></View>
+      </View>
+    );
+  }
   return (
     <View style={styles.section}>
       {/* The whole title is the "see all" button, with its arrow beside it: nothing tappable sits at the far right, where the floating OnChat logo travels. */}
@@ -46,22 +57,7 @@ export const GarageGridSection: React.FC<{
         <Text style={styles.seeAll}>›</Text>
       </Pressable>
       {!!chips && (
-        <View style={styles.chips}>
-          {chips.map((c) => {
-            const on = c.id === activeChip;
-            return (
-              <Pressable
-                key={c.id}
-                onPress={() => onChip?.(c.id)}
-                accessibilityLabel={c.label}
-                accessibilityState={{ selected: on }}
-                style={[styles.chip, on && styles.chipOn]}
-              >
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>{c.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <View style={{ marginHorizontal: -10 }}><FilterChips pill scroll items={chips.map((c) => ({ id: c.id, label: c.label }))} value={activeChip ?? null} onChange={(id) => id && onChip?.(id)} /></View>
       )}
       <DotScroll contentContainerStyle={styles.row}>
         {garages.map((g, i) => (
@@ -135,6 +131,8 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
 const styles = themedStyles(() =>
   StyleSheet.create({
     section: { gap: 14 },
+    emptyBox: { padding: 16, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: '#f3f4f6' },
+    emptyText: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     header: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 32 },
     title: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     seeAll: { fontSize: 22, lineHeight: 26, fontFamily: FONTS.bodyBold, color: Colors.primary },

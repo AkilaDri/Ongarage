@@ -36,15 +36,8 @@ const AnimatedHint: React.FC = () => {
   }, [t]);
   const prev = POPULAR_SERVICES[(i + POPULAR_SERVICES.length - 1) % POPULAR_SERVICES.length];
   const now = POPULAR_SERVICES[i];
-  // The example words sit on white: each category colour is darkened so the small text keeps a readable contrast.
-  const colorOf = (id: string) => {
-    const hex = SERVICE_CATEGORIES.find((c) => c.id === id)?.color ?? Colors.primary;
-    const m = /^#([0-9a-f]{6})$/i.exec(hex);
-    if (!m) return hex;
-    const n = parseInt(m[1], 16);
-    const ch = (shift: number) => Math.round(((n >> shift) & 255) * 0.65).toString(16).padStart(2, '0');
-    return `#${ch(16)}${ch(8)}${ch(0)}`;
-  };
+  // One colour for every example (the navy of the page's links): a colour that changed with each job read as a different state each time.
+  const colorOf = (_id: string) => '#1e3a8a';
   return (
     <View style={styles.hintRow}>
       <Text style={styles.hintLabel} numberOfLines={1}>අවශ්‍ය සේවාව?</Text>

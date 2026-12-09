@@ -24,7 +24,7 @@ export const HomeVehicleCard: React.FC<{ onBook: () => void }> = ({ onBook }) =>
   const days = next?.reminder.daysLeft;
   const km = next?.reminder.kmLeft;
   const when =
-    days !== undefined && days > 0 ? `දින ${days} කින්` : days !== undefined && days < 0 ? `දින ${-days} කට පෙර` : days === 0 ? 'අද' : km !== undefined ? `කි.මී. ${Math.abs(km)} ${km >= 0 ? 'කින්' : 'කට පෙර'}` : '';
+    days !== undefined && days > 0 ? `දින ${days} කින්` : days !== undefined && days < 0 ? `දින ${-days} කට පෙර` : days === 0 ? 'අද' : km !== undefined ? `${Math.abs(km)} km ${km >= 0 ? 'කින්' : 'කට පෙර'}` : '';
   return (
     <View style={styles.card} accessibilityLabel="Vehicle card">
       <View style={styles.head}>
@@ -38,7 +38,7 @@ export const HomeVehicleCard: React.FC<{ onBook: () => void }> = ({ onBook }) =>
       {next ? (
         <Text style={[styles.big, { color: TONE[state!] }]}>
           {when}
-          {days !== undefined && km !== undefined && km >= 0 ? <Text style={styles.sub}>  ·  කි.මී. {km} ක්</Text> : null}
+          {days !== undefined && km !== undefined ? <Text style={styles.sub}>  ·  {Math.abs(km)} km</Text> : null}
         </Text>
       ) : (
         <Text style={styles.empty}>මෙම වාහනයේ සර්විස් සටහනක් තවම නැත.</Text>

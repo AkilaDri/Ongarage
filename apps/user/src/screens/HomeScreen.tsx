@@ -136,6 +136,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
   const nearbySection = (
       <GarageGridSection
         title="ඔබට ළඟම ගරාජ"
+        empty="ඔබ ළඟ ගරාජ හමු වූයේ නැත. ස්ථානය (location) සක්‍රිය දැයි බලන්න, නැත්නම් ඉහත 'Repair Quotes' මගින් ගරාජවලින් මිල ඉල්ලන්න."
         hint={usedGarages.length === 0}
         garages={nearbyList.slice(0, 6)}
         total={nearbyList.length}
