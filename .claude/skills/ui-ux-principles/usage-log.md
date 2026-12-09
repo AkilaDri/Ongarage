@@ -644,3 +644,4 @@ Entry format:
 2026-12-09 | Owner towing flow (route confirm, bids cards, tracking, cancel rule) | C9 confirm only the costly, C7 legibility, C10 rule before commitment, C5 consistency | none missing
 2026-12-09 | Owner SOS repair estimate approval (arrival card, fixed bottom bar, decline path) | C9 confirm the costly, C10 cost before commitment, C6 primary action reachable (UPD 069), C4 | none missing
 2026-12-09 | Owner tow hold, rating and add-vehicle sheet | C6 primary action reachable (UPD 069), C12 peak-end (UX 134), C5 consistency, C10 rule before commitment, UX 90 errors at the field | none missing
+2026-12-09 | OnMart recolour (forest green + lime from the design-md palette study) | C5 consistency, UPD 030 colour theory (one family per place), C7 contrast (white on forest 10.7), C1 | none missing

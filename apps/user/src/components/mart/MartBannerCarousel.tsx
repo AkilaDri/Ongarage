@@ -89,7 +89,7 @@ const styles = themedStyles(() =>
     emoji: { position: 'absolute', right: -8, bottom: -18, fontSize: 104, opacity: 0.12 },
     line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     copy: { flex: 1 },
-    adPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, backgroundColor: '#facc15' },
+    adPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, backgroundColor: martSwap('#facc15') },
     adText: { fontSize: 12, fontWeight: '800', color: '#111827' },
     title: { marginTop: 8, fontSize: 20, lineHeight: 27, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     subtitle: { marginTop: 4, fontSize: 13.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: martSwap('#dbeafe') },

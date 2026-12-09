@@ -131,7 +131,7 @@ const styles = themedStyles(() =>
     start: { alignSelf: 'flex-start', minWidth: 170 },
     unclear: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#fdd663' : '#b45309' },
     head2: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: martSwap('#facc15'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     optionTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   })
 );

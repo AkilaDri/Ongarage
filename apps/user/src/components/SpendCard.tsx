@@ -54,7 +54,7 @@ export const SpendCard: React.FC<{ total: number; rows: SpendRow[]; /** At the r
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    spendCard: { padding: 16, borderRadius: 26, borderWidth: 1.5, borderColor: '#facc15', gap: 4, overflow: 'hidden', backgroundColor: martSwap('#cfe2ff'), shadowColor: martSwap('#93c5fd'), shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
+    spendCard: { padding: 16, borderRadius: 26, borderWidth: 1.5, borderColor: martSwap('#facc15'), gap: 4, overflow: 'hidden', backgroundColor: martSwap('#cfe2ff'), shadowColor: martSwap('#93c5fd'), shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 3 },
     spendGlow: { position: 'absolute', top: -60, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: 'rgba(255, 255, 255, 0.12)' },
     spendCaption: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: '#000000' },
     spendHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },

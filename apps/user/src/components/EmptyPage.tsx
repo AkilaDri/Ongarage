@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, GlassIcon, themedStyles } from '@ongarage/shared';
 import { FlowButton } from './FlowButton';
+import { martSwap } from '../utils/martInk';
 
 /**
  * The owner app's empty state, the same everywhere (the Bids tabs set it): no card, only the message: an icon on its disc, what is missing, and when it will appear.
@@ -46,6 +47,6 @@ const styles = themedStyles(() =>
     text: { maxWidth: 270, fontSize: 13.5, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     action: { alignSelf: 'stretch', gap: 8, marginTop: 12 },
     link: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
-    linkText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1e3a8a' },
+    linkText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martSwap('#1e3a8a') },
   })
 );

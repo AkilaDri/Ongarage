@@ -4,7 +4,7 @@ import { ActionButton, Colors, FITMENT_MAKES, FONTS, fitStatus, getThemeMode, mo
 import { OnMartAsk } from '@ongarage/shared';
 import { Sheet } from '../Sheet';
 import { CATEGORIES, OTHER, categoryOf, subOf } from './stockCategories';
-import { martInk } from '../../utils/martInk';
+import { martInk, martSwap } from '../../utils/martInk';
 
 const keyOf = (l: { name: string; partType: string }) => `${l.name}|${l.partType}`;
 
@@ -313,7 +313,7 @@ const styles = themedStyles(() =>
     stepDotTextOn: { color: '#ffffff' },
     stepLabel: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     stepLabelOn: { color: Colors.textMain, fontFamily: FONTS.bodyBold },
-    vehicleBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : '#e3ecfd' },
+    vehicleBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.14)' : martSwap('#e3ecfd') },
     vehicleBarText: { flex: 1, fontSize: 12.5, fontFamily: FONTS.bodyBold, color: blue() },
     vehicleBarEdit: { fontSize: 11, fontFamily: FONTS.bodyBold, color: blue() },
     backLink: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: blue(), paddingVertical: 2 },

@@ -4,7 +4,7 @@ import { Colors, DEFAULT_COMMISSION_PERCENT, directionsUrl, FONTS, getThemeMode,
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { hasIt, kmText, requestStyles } from './SingleRequestCard';
-import { martInk } from '../../utils/martInk';
+import { martInk, martSwap } from '../../utils/martInk';
 
 const PIN_W = 106;
 
@@ -220,7 +220,7 @@ const styles = themedStyles(() => {
     titleSub: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     choices: { gap: 8, paddingRight: 8 },
     choice: { minHeight: 44, maxWidth: 260, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: dark ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
-    choiceOn: { backgroundColor: martInk(), borderColor: '#facc15' },
+    choiceOn: { backgroundColor: martInk(), borderColor: martSwap('#facc15') },
     choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     choiceTextOn: { color: '#ffffff' },
     // The pin is centred on the shop's place.
@@ -228,10 +228,10 @@ const styles = themedStyles(() => {
     pinFront: { zIndex: 3 },
     pin: { width: PIN_W - 4, minHeight: 32, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, borderRadius: 16, borderWidth: 2, borderColor: '#ffffff', backgroundColor: martInk() },
     pinLowest: { backgroundColor: '#15803d' },
-    pinOn: { borderColor: '#facc15', borderWidth: 3 },
+    pinOn: { borderColor: martSwap('#facc15'), borderWidth: 3 },
     pinText: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     pinSub: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    me: { position: 'absolute', width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: '#ffffff', backgroundColor: '#1a73e8' },
+    me: { position: 'absolute', width: 16, height: 16, borderRadius: 8, borderWidth: 3, borderColor: '#ffffff', backgroundColor: martSwap('#1a73e8') },
     // Clear of the floating bottom bar.
     bottom: { position: 'absolute', left: 8, right: 8, bottom: 84, gap: 6, padding: 14, borderRadius: 22, backgroundColor: Colors.bgCard, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.22, shadowRadius: 18, elevation: 10 },
     bottomClear: { bottom: 12 },

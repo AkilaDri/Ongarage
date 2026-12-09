@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONTS } from '@ongarage/shared';
 import { MART_TABS, type MartSegment } from '../../constants/tabs';
 import { useOwnerCounts } from '../OwnerNav';
-import { bandInk, onYellowBand } from '../../utils/martInk';
+import { bandInk, onYellowBand, martSwap } from '../../utils/martInk';
 
 /**
  * OnMart's main sections at the top of each of its pages' blue header (the bottom bar stays OnGarage's): words with a yellow line under the open one,
@@ -25,12 +25,12 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
                 {t.label}
               </Text>
               {count > 0 && (
-                <View style={[styles.badge, onYellowBand() && { backgroundColor: '#facc15' }]}>
+                <View style={[styles.badge, onYellowBand() && { backgroundColor: martSwap('#facc15') }]}>
                   <Text style={[styles.badgeText, onYellowBand() && { color: '#1e293b' }]}>{count}</Text>
                 </View>
               )}
             </View>
-            {on && <View style={[styles.line, onYellowBand() && { backgroundColor: '#facc15' }]} />}
+            {on && <View style={[styles.line, onYellowBand() && { backgroundColor: martSwap('#facc15') }]} />}
           </Pressable>
         );
       })}
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   word: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   label: { fontSize: 15, lineHeight: 20, fontFamily: FONTS.bodyBold, color: 'rgba(255, 255, 255, 0.72)' },
   labelOn: { color: '#ffffff' },
-  line: { position: 'absolute', left: 8, right: 8, bottom: -1, height: 3, borderRadius: 2, backgroundColor: '#facc15' },
-  badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#facc15' },
+  line: { position: 'absolute', left: 8, right: 8, bottom: -1, height: 3, borderRadius: 2, backgroundColor: martSwap('#facc15') },
+  badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#facc15') },
   badgeText: { fontSize: 9, fontFamily: FONTS.bodyBold, color: '#111827' },
 });

@@ -36,7 +36,7 @@ export const FlowStepCard: React.FC<{ step: number; title: string; done: boolean
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    stepCard: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6, paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
+    stepCard: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: martSwap('#1e3a8a'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6, paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
     stepCardActive: { borderWidth: 2, borderColor: martSwap('#1a73e8') },
     stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     stepBadge: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary },

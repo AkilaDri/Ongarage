@@ -115,7 +115,7 @@ const styles = themedStyles(() =>
     wrap: { gap: 12 },
     flex1: { flex: 1, minWidth: 0 },
     option: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, borderWidth: 1.5, borderColor: outline(), backgroundColor: Colors.bgCard },
-    on: { borderColor: '#facc15', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
+    on: { borderColor: martSwap('#facc15'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
     tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
     tickOn: { borderColor: martSwap('#1a73e8'), backgroundColor: martSwap('#1a73e8') },
     tickMark: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },

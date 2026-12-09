@@ -86,7 +86,7 @@ const styles = themedStyles(() =>
     answeredHead: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     reach: { gap: 6, paddingVertical: 7, paddingHorizontal: 6, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.1)' : martSwap('#eff6ff'), borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.25)' : martSwap('#bfdbfe') },
     reachChip: { alignSelf: 'stretch', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bfdbfe'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eff6ff') },
-    reachCircle: { position: 'absolute', borderWidth: 2, borderColor: martInk(), backgroundColor: 'rgba(26, 115, 232, 0.14)' },
+    reachCircle: { position: 'absolute', borderWidth: 2, borderColor: martInk(), backgroundColor: martSwap('rgba(26, 115, 232, 0.14)') },
     reachKm: { minWidth: 110, textAlign: 'center', fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
     reachMe: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: martInk(), borderWidth: 2, borderColor: '#ffffff' },
     reachRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 },

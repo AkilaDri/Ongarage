@@ -35,11 +35,11 @@ export const FlowVehicleCard: React.FC<{ vehicleId: string; onChange: (id: strin
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    card: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6, paddingHorizontal: 16, paddingVertical: 12 },
+    card: { borderRadius: 26, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: martSwap('#1e3a8a'), shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.16, shadowRadius: 22, elevation: 6, paddingHorizontal: 16, paddingVertical: 12 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     label: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, letterSpacing: 0.4 },
     title: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    btn: { height: 40, minWidth: 96, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#facc15', backgroundColor: martSwap('#dbeafe') },
+    btn: { height: 40, minWidth: 96, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: martSwap('#facc15'), backgroundColor: martSwap('#dbeafe') },
     btnText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: martSwap('#1e3a8a') },
   })
 );

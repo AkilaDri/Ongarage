@@ -38,6 +38,6 @@ export const SpendVehiclePick: React.FC<{ value: string; onChange: (vehicleId: s
 // The card is light blue in both themes, so the ink is fixed.
 const styles = StyleSheet.create({
   pick: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
-  text: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: '#1e3a8a' },
-  arrow: { fontSize: 11, color: '#1e3a8a' },
+  text: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: martSwap('#1e3a8a') },
+  arrow: { fontSize: 11, color: martSwap('#1e3a8a') },
 });
