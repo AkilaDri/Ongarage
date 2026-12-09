@@ -43,10 +43,10 @@ const tint = (on: boolean) => (on ? '#facc15' : '#ffffff');
 
 /** The owner's inbox chips: bookings, bids and inquiries are all "a garage"; parts shops are "shops". */
 const OWNER_INBOX_FILTERS: InboxFilter[] = [
-  { id: 'all', label: 'සියල්ල', icon: (on) => <Icon name="message-circle" size={16} color={tint(on)} /> },
-  { id: 'garages', label: 'ගරාජ', icon: (on) => <ScheduleLineIcon active size={16} color={tint(on)} />, match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry', empty: { icon: '🔧', title: 'ගරාජ කතාබහ නැත', text: 'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.' } },
-  { id: 'shops', label: 'වෙළඳසැල්', icon: (on) => <OnMartIcon size={16} color={tint(on)} />, match: (t) => t.kind === 'mart', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දෙන වෙළඳසැල් මෙහි පෙන්වයි.' } },
-  { id: 'sos', label: 'SOS', icon: (on) => <SosLineIcon active size={16} color={tint(on)} />, empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS උදව් පිළිගත් විට එම කාර්මිකයා සමඟ මෙහි කතා කළ හැක.' } },
+  { id: 'all', label: 'සියල්ල', icon: (on, color) => <Icon name="message-circle" size={16} color={color ?? tint(on)} /> },
+  { id: 'garages', label: 'ගරාජ', icon: (on, color) => <ScheduleLineIcon active size={16} color={color ?? tint(on)} />, match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry', empty: { icon: '🔧', title: 'ගරාජ කතාබහ නැත', text: 'ගරාජයක් වෙන් කළ විට හෝ ලංසුවක් තෝරාගත් විට එහි කතාබහ මෙහි පෙන්වයි.' } },
+  { id: 'shops', label: 'වෙළඳසැල්', icon: (on, color) => <OnMartIcon size={16} color={color ?? tint(on)} />, match: (t) => t.kind === 'mart', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දෙන වෙළඳසැල් මෙහි පෙන්වයි.' } },
+  { id: 'sos', label: 'SOS', icon: (on, color) => <SosLineIcon active size={16} color={color ?? tint(on)} />, empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS උදව් පිළිගත් විට එම කාර්මිකයා සමඟ මෙහි කතා කළ හැක.' } },
 ];
 const OWNER_INBOX_SECTIONS: InboxSection[] = [
   { title: 'ඔබේ පිළිතුර අවශ්‍යයි', match: (t) => !!t.needsReply },

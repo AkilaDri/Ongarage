@@ -84,7 +84,7 @@ export type InboxFilter = {
   /** What this chip says when it has nothing. */
   empty?: { icon: string; title: string; text: string };
   /** The chip's icon on the header band (`on` when it is the chosen chip). */
-  icon?: (on: boolean) => React.ReactNode;
+  icon?: (on: boolean, color?: string) => React.ReactNode;
 };
 /** A heading in the "all" list; each conversation goes under the first one that takes it. */
 export type InboxSection = { title: string; match: (thread: InboxThread) => boolean };
@@ -124,6 +124,8 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
   // The page-header look: current and ended conversations are tabs, and search opens from its icon.
   const [tab, setTab] = useState<'current' | 'done'>('current');
   const [searching, setSearching] = useState(false);
+  // The list's scroll offset, which folds the band's title row.
+  const fold = useRef(new Animated.Value(0)).current;
   const ended = !!band && tab === 'done';
   const inView = (f: InboxFilter, t: InboxThread) => (band ? !!t.done === ended && (f.id === 'all' || (f.match ? f.match(t) : t.kind === f.id)) : inChip(f, t));
   const q = query.trim().toLowerCase();
@@ -245,6 +247,8 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
       <Sheet visible={visible} title="" onClose={onClose} overlay={overlay} fullScreen bare noBar>
         {/* The Activity page's header, measured the same: title row, pill tabs, icon chips on one blue band. */}
         <View style={[styles.band, { backgroundColor: blue }]}>
+          {/* The title row folds away as the list scrolls (Activity's header does the same); the tabs stay. */}
+          <Animated.View style={{ overflow: 'hidden', height: fold.interpolate({ inputRange: [0, 58], outputRange: [58, 0], extrapolate: 'clamp' }), opacity: fold.interpolate({ inputRange: [0, 40], outputRange: [1, 0], extrapolate: 'clamp' }) }}>
           <View style={styles.titleRow}>
             <Pressable style={styles.bandIcon} onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back">
               <Icon name="arrow-left" size={22} color="#ffffff" />
@@ -254,12 +258,15 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
                 <TextInput style={[styles.searchInput, { outlineStyle: 'none' } as object]} value={query} onChangeText={setQuery} autoFocus placeholder="සොයන්න" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search chats" />
               </View>
             ) : (
-              <View style={styles.titleLogo}>{logo}</View>
+              <View style={styles.titleLogo}>
+                {logo}
+              </View>
             )}
             <Pressable style={styles.bandIcon} onPress={() => (searching ? closeSearch() : setSearching(true))} hitSlop={8} accessibilityRole="button" accessibilityLabel={searching ? 'Close search' : 'Open search'}>
               <Icon name={searching ? 'x' : 'search'} size={22} color="#ffffff" />
             </Pressable>
           </View>
+          </Animated.View>
           <View style={styles.bandNav}>
             <SegmentTabs
               pills
@@ -272,18 +279,19 @@ export function ChatInboxSheet<T extends InboxThread>({ visible, onClose, overla
               value={tab}
               onChange={setTab}
             />
+          </View>
+        </View>
+        <ScrollView style={styles.page} contentContainerStyle={[styles.pageBody, threads.length === 0 && !!renderEmpty && styles.pageEmpty]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={16} onScroll={(e) => fold.setValue(e.nativeEvent.contentOffset.y)}>
+          {/* The kinds of chat sit on the page itself, under the blue band, as in Activity: soft pills, the open one navy; they scroll away with the list. */}
+          <View style={styles.chipsRow}>
             <FilterChips
-              plain
-              onBlue
-              hug
-              radius={10}
+              pill
+              scroll
               items={filters.map((f) => ({ id: f.id, label: f.label, tone: 'blue' as const, icon: f.icon, count: all.filter((t) => inView(f, t) && t.unread > 0).length }))}
               value={filter}
               onChange={(id) => setFilter(id ?? 'all')}
             />
           </View>
-        </View>
-        <ScrollView style={styles.page} contentContainerStyle={[styles.pageBody, threads.length === 0 && !!renderEmpty && styles.pageEmpty]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {list}
         </ScrollView>
       </Sheet>
@@ -360,9 +368,11 @@ const styles = themedStyles(() =>
     band: { paddingTop: 46, paddingHorizontal: 10, paddingBottom: 6 },
     titleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 58, paddingHorizontal: 6, paddingBottom: 14, gap: 8 },
     titleLogo: { flex: 1, alignItems: 'flex-start' },
+    titleText: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: '#ffffff' },
+    chipsRow: { marginHorizontal: -10, marginTop: -2 },
     bandIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
     searchOnBand: { flex: 1, height: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: dark() ? '#2a2f3a' : '#ffffff' },
-    bandNav: { marginBottom: 10 },
+    bandNav: { marginBottom: 6 },
     // An empty page fills the space, and sits at the height Activity's does (clear of where its bottom bar would be).
     pageEmpty: { flexGrow: 1, paddingBottom: 130 },
     page: { flex: 1, backgroundColor: Colors.bgBody },
