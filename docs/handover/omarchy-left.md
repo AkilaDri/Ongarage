@@ -8,6 +8,50 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 - **Proposed for omarchy-main (owner to confirm there):** item 6 (a plain count label above each Activity list: "ඔබ තීරණය කළ යුතු N ක් · ඉතිරි M ක් ගරාජය සමඟ", 13px semi-bold muted, as on Bids) in `apps/user/src/screens/ActivityScreen.tsx` only. Then the garage profile sheet (`GarageReviewsSheet`, the garage profile in `components/`), which this machine will not touch.
 - Context: commit `e64517d` already gave `DirectBookingCard` the Bids card frame, the amber/red countdown chip and standard buttons. Pull first.
 
+## For omarchy-main: persona request to create
+
+2026-12-09. `persona-testing/` is git-ignored, so this request could not be committed. Please save the text below as `persona-testing/requests/2026-12-09-home-activity-r1.md` on your machine (status: ready). Code: pushed up to `88ee08f`.
+
+````markdown
+---
+id: 2026-12-09-home-activity-r1
+status: ready
+written: 2026-12-09
+app: owner (http://localhost:8091)
+code: 88ee08f
+---
+
+# Home below the header, and Activity booking cards
+
+## What changed
+Home now has a vehicle card under the header (next service, time or distance left, spend this year, last service). The service tiles put the one that is due first. The garage rows show six cards then a "see all" card, with pill chips ("ඉහළ ශ්‍රේණිය", "ඉක්මන් පිළිතුරු") above the nearby row. The offers sit below the garages. In Activity, a booking you sent has the same card as the other Activity cards, an amber (red under an hour) countdown while the garage answers, a green price, and an amber edge when something waits for you. Cancelling a waiting request is now inside the booking details and asks first.
+
+## How to reach it
+Home is the first tab. Activity is the bottom bar. To get a waiting booking: Home, "Book the service", All garages, open a garage, "වෙන් කරන්න", and fill the six steps.
+
+## Tasks
+1. Your car is due for a service. Find out how soon and book it.
+2. Find a garage close to you that is open now, and save it for later.
+3. You sent a booking and changed your mind. Cancel it.
+4. A garage proposed a different time. Decide.
+5. Find out how much you spent on your car this year.
+
+## Questions we want answered
+- Is the vehicle card's "next service" line understood without help?
+- Can you tell which Activity card is waiting for you, and which is only waiting for the garage?
+- Is it clear what happens to a booking you cancel?
+
+## Personas
+All five. The cancel and proposed-time tasks matter most for the careful and the impatient owners.
+
+## Out of scope / already known
+- Demo data only; the simulated garage answers after a few seconds.
+- The count label above the Activity lists is being added from the other machine.
+- The waiting and proposed card states, the cancel confirm, the green price and the Rate chip were not checked on screen by the author.
+
+## Outcome
+````
+
 ## Seen on the other machine
 
 omarchy-main has taken over the OnMart home page and OnMart's new layout (the owner confirmed the move on 2026-12-04). This session released its claim on those files.
