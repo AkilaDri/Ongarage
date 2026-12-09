@@ -22,8 +22,12 @@ export const vehicleGroup = (type: string): VehicleGroup =>
 export const BIKE_CATEGORY_IDS = Array.from({ length: 14 }, (_, i) => `b${i + 1}`);
 export const THREE_WHEELER_CATEGORY_IDS = Array.from({ length: 15 }, (_, i) => `t${i + 1}`);
 
+/**
+ * EV Charging ('13') and Fuel Station ('16') are left out of the menus for now (owner decision 2026-12-09): the place finder, its profile sheet and the
+ * charging-slot booking stay in the code. To bring them back, add '13' and '16' to the car list below.
+ */
 export const GROUP_CATEGORY_IDS: Record<VehicleGroup, string[]> = {
-  car: ['1', '14', '2', '6', '7', '11', '4', '5', '3', '8', '9', '10', '12', '13', '15', '16'],
+  car: ['1', '14', '2', '6', '7', '11', '4', '5', '3', '8', '9', '10', '12', '15'],
   twoThree: [...BIKE_CATEGORY_IDS, ...THREE_WHEELER_CATEGORY_IDS],
   heavy: ['1', '7', '6', '14', '2'],
 };
