@@ -582,7 +582,7 @@ const Stat: React.FC<{ value: string; label: string; color: string }> = ({ value
 const styles = themedStyles(() => StyleSheet.create({
   // Transparent: the rounded sheet in App.tsx supplies the background.
   container: { flex: 1 },
-  swipeWrap: { borderRadius: 12 },
+  swipeWrap: { borderRadius: 26 },
   flex1: { flex: 1 },
   selfCenter: { alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

@@ -9,6 +9,7 @@ import { ActionButton, categoryInfo, Colors, directionsUrl, FONTS, getThemeMode,
 import { useBookings } from '../context/BookingsContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useWorkshops } from '../context/WorkshopContext';
+import { FlowButton } from './FlowButton';
 import { WorkshopTracker } from './workshop/WorkshopTracker';
 import { useOwnerNeed } from '../utils/jobParts';
 import { awaitingCollection } from '../utils/ownerNeed';
@@ -57,7 +58,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
   const media = [b.photos.length && `📷 ${b.photos.length}`, b.voiceNotes.length && `🎙️ ${b.voiceNotes.length}`].filter(Boolean).join('  ');
 
   return (
-    <View style={[styles.card, { borderWidth: 1, borderColor: '#dbeafe' }, b.status === 'confirmed' && styles.confirmed, b.status === 'proposed' && styles.proposed, (ended || cancelledJob) && styles.ended, finishedJob && !cancelledJob && styles.done]}>
+    <View style={[styles.card, { borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6' }, b.status === 'confirmed' && styles.confirmed, b.status === 'proposed' && styles.proposed, (ended || cancelledJob) && styles.ended, finishedJob && !cancelledJob && styles.done]}>
       {/* Laid out like a Facebook post (the same as the garage app's cards): the picture, the garage and its tag, the date, the price with three dots; the vehicle line and the subject under. */}
       <PostHead
         bleed={13}
@@ -94,9 +95,9 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
 
       {b.status === 'requested' && (
         <View style={styles.rowBetween}>
-          <View style={styles.waiting}>
-            <WaitingDots color={Colors.warning} />
-            <Text style={[styles.state, styles.waitingText, { color: Colors.warning }]}>පිළිතුරු බලයි · {countdown(b.respondBy - now)}</Text>
+          <View style={[styles.timeChip, b.respondBy - now < 3600000 && styles.timeChipRed]} accessibilityLabel="Time left for the garage to answer">
+            <WaitingDots color={b.respondBy - now < 3600000 ? '#b91c1c' : '#b45309'} />
+            <Text style={[styles.timeChipText, b.respondBy - now < 3600000 && styles.timeChipTextRed]} numberOfLines={1}>පිළිතුරු බලයි · {countdown(b.respondBy - now)}</Text>
           </View>
           <Pressable onPress={() => cancelBooking(b.id)} hitSlop={6}>
             <Text style={styles.cancel}>අවලංගු කරන්න</Text>
@@ -116,10 +117,10 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
           </View>
           <View style={styles.actions}>
             <View style={styles.flex1}>
-              <ActionButton label="වෙනත් ගරාජයක්" variant="ghost" compact onPress={() => declineProposal(b.id)} />
+              <FlowButton label="වෙනත් ගරාජයක්" variant="ghost" onPress={() => declineProposal(b.id)} />
             </View>
             <View style={styles.flex1}>
-              <ActionButton label="පිළිගන්න" icon="✓" variant="success" compact onPress={() => acceptProposal(b.id)} />
+              <FlowButton label="පිළිගන්න" variant="success" onPress={() => acceptProposal(b.id)} />
             </View>
           </View>
         </>
@@ -198,10 +199,10 @@ const styles = themedStyles(() =>
     headRow: { minHeight: 52, justifyContent: 'center', paddingRight: 68 },
     divider: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     actions: { flexDirection: 'row', gap: 8 },
-    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 12, padding: 16, gap: 12, ...elevation1() },
+    card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6', borderRadius: 26, padding: 16, gap: 12, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 10 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.16, shadowRadius: 22, elevation: 6 },
     // A state that needs the owner's eye keeps a coloured outline in either theme.
-    confirmed: { borderWidth: 1, borderColor: '#dbeafe' },
-    proposed: { borderWidth: 1, borderColor: '#dbeafe' },
+    confirmed: { borderWidth: 1, borderColor: getThemeMode() === 'dark' ? '#1f2c44' : '#f3f4f6' },
+    proposed: { borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.55)' },
     ended: { opacity: 0.7 },
     // A finished job: a tighter card.
     done: { padding: 16, gap: 12 },
@@ -215,8 +216,12 @@ const styles = themedStyles(() =>
     waiting: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
     waitingText: { flexShrink: 1 },
     price: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textSoft },
-    box: { padding: 12, borderRadius: 8, backgroundColor: Colors.subtleFill, gap: 2 },
+    box: { padding: 12, borderRadius: 12, backgroundColor: Colors.subtleFill, gap: 2 },
     boxTitle: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    timeChip: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    timeChipRed: { backgroundColor: 'rgba(239, 68, 68, 0.14)' },
+    timeChipText: { flexShrink: 1, fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
+    timeChipTextRed: { color: '#b91c1c' },
     cancel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
     link: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
   })
