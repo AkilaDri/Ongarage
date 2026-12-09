@@ -325,7 +325,7 @@ export const ShopSheet: React.FC<{
                 </Pressable>
               </View>
 
-              {deals.length > 0 && <Text style={styles.sectionTitle}>🏷️ දැනට ඇති වට්ටම්</Text>}
+              {deals.length > 0 && <Text style={styles.sectionTitle}>දැනට ඇති වට්ටම්</Text>}
               {deals.length > 0 && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
                   {deals.map((d) => (
@@ -344,7 +344,7 @@ export const ShopSheet: React.FC<{
               )}
 
               <View style={styles.sectionHead}>
-                <Text style={styles.sectionTitleBare}>🛠️ ලබාදෙන කොටස් වර්ග</Text>
+                <Text style={styles.sectionTitleBare}>ලබාදෙන කොටස් වර්ග</Text>
                 <View style={styles.jobsPill}>
                   <Text style={styles.jobsPillText}>✓ කොටස් {stock.length}</Text>
                 </View>
@@ -363,7 +363,7 @@ export const ShopSheet: React.FC<{
               {s.liveStock && (
                 <>
                   <View style={styles.sectionHead}>
-                    <Text style={styles.sectionTitleBare}>🧰 කොටස් තොගය</Text>
+                    <Text style={styles.sectionTitleBare}>කොටස් තොගය</Text>
                     <Pressable onPress={() => setShowStock(true)} hitSlop={8} accessibilityLabel="Open stock search">
                       <Text style={styles.seeAll}>සොයන්න ›</Text>
                     </Pressable>
@@ -375,7 +375,7 @@ export const ShopSheet: React.FC<{
               {reviews.length > 0 && (
                 <>
                   <View style={styles.sectionHead}>
-                    <Text style={styles.sectionTitleBare}>⭐ සමාලෝචන</Text>
+                    <Text style={styles.sectionTitleBare}>සමාලෝචන</Text>
                     <Pressable onPress={() => setTab('reviews')} hitSlop={8} accessibilityLabel="See all reviews">
                       <Text style={styles.seeAll}>සියල්ල ›</Text>
                     </Pressable>
@@ -392,7 +392,7 @@ export const ShopSheet: React.FC<{
                 </>
               )}
 
-              <Text style={styles.sectionTitle}>📍 වෙළඳසැල ඇති ස්ථානය</Text>
+              <Text style={styles.sectionTitle}>වෙළඳසැල ඇති ස්ථානය</Text>
               <View style={styles.mapCard} onLayout={(e) => { mapY.current = e.nativeEvent.layout.y; }}>
                 <View style={styles.mapBox}>
                   <GoogleMap
@@ -427,7 +427,7 @@ export const ShopSheet: React.FC<{
 
           {tab === 'info' && (
             <>
-              <Text style={styles.sectionTitle}>✅ සහතික සහ තත්ත්වය</Text>
+              <Text style={styles.sectionTitle}>සහතික සහ තත්ත්වය</Text>
               <View style={styles.box}>
                 {verified && (
                   <View style={styles.certRow}>
@@ -449,14 +449,14 @@ export const ShopSheet: React.FC<{
                 )}
               </View>
 
-              <Text style={styles.sectionTitle}>🚚 භාරදීමේ ක්‍රම</Text>
+              <Text style={styles.sectionTitle}>භාරදීමේ ක්‍රම</Text>
               <View style={styles.box}>
                 {s.courier && <Text style={styles.infoValue}>🛵 PickMe Flash</Text>}
                 {s.ownDelivery && <Text style={styles.infoValue}>🚚 වෙළඳසැලේ රියදුරු</Text>}
                 {s.counterPickup && <Text style={styles.infoValue}>🏪 කවුන්ටරයෙන් එකතු කිරීම</Text>}
               </View>
 
-              <Text style={styles.sectionTitle}>🕗 විවෘත වේලාව</Text>
+              <Text style={styles.sectionTitle}>විවෘත වේලාව</Text>
               <View style={styles.box}>
                 <View style={[styles.hourRow, styles.hourRowToday]}>
                   <Text style={[styles.hourDay, styles.hourToday]}>අද · දිනපතා</Text>
@@ -467,7 +467,7 @@ export const ShopSheet: React.FC<{
                 </View>
               </View>
 
-              <Text style={styles.sectionTitle}>🔩 ලබාදෙන කොටස් වර්ග</Text>
+              <Text style={styles.sectionTitle}>ලබාදෙන කොටස් වර්ග</Text>
               <View style={styles.chipWrap}>
                 {s.types.map((t) => (
                   <View key={t} style={styles.tagChip}>
@@ -476,7 +476,7 @@ export const ShopSheet: React.FC<{
                 ))}
               </View>
 
-              <Text style={styles.sectionTitle}>🛠️ සේවා කාණ්ඩ</Text>
+              <Text style={styles.sectionTitle}>සේවා කාණ්ඩ</Text>
               <View style={styles.chipWrap}>
                 {serviceNames.map((n) => (
                   <View key={n} style={styles.tagChip}>
@@ -485,7 +485,7 @@ export const ShopSheet: React.FC<{
                 ))}
               </View>
 
-              <Text style={styles.sectionTitle}>📊 ක්‍රියාකාරකම</Text>
+              <Text style={styles.sectionTitle}>ක්‍රියාකාරකම</Text>
               <View style={styles.box}>
                 <View style={styles.rateRow}>
                   <Text style={styles.rateName}>ඇණවුම් සම්පූර්ණ කළ</Text>
@@ -497,7 +497,7 @@ export const ShopSheet: React.FC<{
                 </View>
               </View>
 
-              <Text style={styles.sectionTitle}>📞 සම්බන්ධතා තොරතුරු</Text>
+              <Text style={styles.sectionTitle}>සම්බන්ධතා තොරතුරු</Text>
               <View style={styles.box}>
                 <Pressable style={styles.infoLine} onPress={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} accessibilityLabel="Call the shop">
                   <Text style={styles.infoIcon}>☎️</Text>
@@ -521,7 +521,7 @@ export const ShopSheet: React.FC<{
 
           {tab === 'media' && (
             <>
-              <Text style={styles.sectionTitle}>📸 ඡායාරූප</Text>
+              <Text style={styles.sectionTitle}>ඡායාරූප</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
                 {photos.map((p) => (
                   <View key={p.id} style={styles.photoTile}>

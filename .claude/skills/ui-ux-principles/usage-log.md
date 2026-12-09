@@ -635,3 +635,4 @@ Entry format:
 - 2026-12-09 | OnMart band | applied deep teal #0f6b66 (white 6.3:1), logo yellow kept as the small accent (underline, badges), controls stay navy | UPD 029, 030, 035, 067 | none
 - 2026-12-09 | Account vehicle card | pager (‹ n / N › swipe) moved under the vehicle, as on Home; name and plate centred on the picture | UPD 035, 152 | none
 2026-12-09 | Owner garage profile (header, overview, footer) | C2 less is more (UX 11, UPD 148), C5 consistency, C1 affordance, C6 primary action | none missing
+2026-12-09 | Owner garage profile tabs + ShopSheet headings, empty states | C2 less is more, C14 five states, C5 consistency | none missing

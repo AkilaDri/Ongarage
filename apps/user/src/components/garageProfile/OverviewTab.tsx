@@ -39,7 +39,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
             <Text style={styles.gmChevron}>›</Text>
           </Pressable>
       </View>
-      {content.offers.length > 0 && <Text style={styles.sectionTitle}>🎁 දැනට ඇති දීමනා</Text>}
+      {content.offers.length > 0 && <Text style={styles.sectionTitle}>දැනට ඇති දීමනා</Text>}
       {content.offers.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
         {content.offers.map((o) => (
           <Pressable key={o.id} style={styles.offerCard} onPress={() => setOfferOpen(o)} accessibilityRole="button" accessibilityLabel={`Offer ${o.title}`}>
@@ -61,7 +61,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
       </ScrollView>}
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitleBare}>🛠️ ලබාදෙන සේවා{focusCat ? ` · ${focusCat.name}` : ''}</Text>
+        <Text style={styles.sectionTitleBare}>ලබාදෙන සේවා{focusCat ? ` · ${focusCat.name}` : ''}</Text>
         <View style={styles.jobsPill}>
           <Text style={styles.jobsPillText}>✓ රැකියා {totalJobs}</Text>
         </View>
@@ -94,7 +94,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
       </View>
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitleBare}>⚡ ගරාජය පළ කළ Gigs</Text>
+        <Text style={styles.sectionTitleBare}>ගරාජය පළ කළ Gigs</Text>
         <Text style={styles.sub}>{content.gigs.length} පැකේජ</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
@@ -124,7 +124,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
       {!!g.recentReviews?.length && (
         <>
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitleBare}>⭐ සමාලෝචන</Text>
+            <Text style={styles.sectionTitleBare}>සමාලෝචන</Text>
             <Pressable onPress={() => setTab('reviews')} hitSlop={8} accessibilityLabel="See all reviews">
               <Text style={styles.seeAll}>සියල්ල ›</Text>
             </Pressable>
@@ -141,7 +141,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
         </>
       )}
 
-      <Text style={styles.sectionTitle}>📍 ගරාජය ඇති ස්ථානය</Text>
+      <Text style={styles.sectionTitle}>ගරාජය ඇති ස්ථානය</Text>
       <View style={styles.mapCard} onLayout={(e) => { mapY.current = e.nativeEvent.layout.y; }}>
         <View style={styles.mapBox}>
           <GoogleMap

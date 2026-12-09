@@ -16,7 +16,8 @@ export type Tab = 'overview' | 'info' | 'media' | 'reviews';
 
 export const MediaTab: React.FC<{ g: Garage; content: Content; setTab: (t: Tab) => void }> = ({ g, content, setTab }) => (
   <>
-      <Text style={styles.sectionTitle}>📸 අලුතින් එක් කළ ඡායාරූප</Text>
+      <Text style={styles.sectionTitle}>අලුතින් එක් කළ ඡායාරූප</Text>
+      {content.gallery.length === 0 && <EmptyPage inline icon="📸" title="තවම ඡායාරූප නැත" text="ගරාජය ඡායාරූප එක් කළ විට ඒවා මෙහි පෙන්වයි." />}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
         {content.gallery.map((ph) => (
           <View key={ph.id} style={styles.photoTile}>
@@ -28,7 +29,8 @@ export const MediaTab: React.FC<{ g: Garage; content: Content; setTab: (t: Tab) 
         ))}
       </ScrollView>
 
-      <Text style={styles.sectionTitle}>🎬 වීඩියෝ රීල්ස්</Text>
+      <Text style={styles.sectionTitle}>වීඩියෝ රීල්ස්</Text>
+      {content.reels.length === 0 && <EmptyPage inline icon="🎬" title="තවම වීඩියෝ නැත" text="ගරාජය වීඩියෝ එක් කළ විට ඒවා මෙහි පෙන්වයි." />}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hRow}>
         {content.reels.map((r) => (
           <View key={r.id} style={styles.reel} accessibilityLabel={`Reel ${r.title}`}>

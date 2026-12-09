@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-09 DONE (uncommitted until owner says): left-03 done here: emoji section headings are now plain headings in the profile tabs and `ShopSheet` (row icons like 📍 kept), empty states for photos and videos. Not done: certificates/staff empty states (content is never empty today). 2026-12-09 (owner): omarchy-left is busy, so this machine also does task left-03 (garage profile `InfoTab`, `MediaTab`, `ReviewsTab`, `ShopSheet.tsx`). omarchy-left: leave those files.
+
 2026-12-09 garage profile sheet: Step 0 split done (not yet pushed): `GarageReviewsSheet.tsx` is now the shell; `components/garageProfile/` holds `styles.ts`, `helpers.ts`, `ProfileHeader.tsx` (hero + pinned actions/tabs), `OverviewTab.tsx`, `InfoTab.tsx`, `MediaTab.tsx`, `ReviewsTab.tsx`. **omarchy-main claims:** `GarageReviewsSheet.tsx`, `ProfileHeader.tsx`, `OverviewTab.tsx`, the footer. **omarchy-left (task left-03):** `InfoTab.tsx`, `MediaTab.tsx`, `ReviewsTab.tsx`, `components/mart/ShopSheet.tsx`. Left: pull after main pushes the split.
 
 2026-12-09 (owner asked this machine to take omarchy-left's proposed split, Activity card work): item 6 is done (see Done). Next, the garage profile sheet (`GarageReviewsSheet` and the garage profile in `components/`), once the owner says what to change. omarchy-left keeps items 4, 7, 8, 9 (`DirectBookingCard.tsx`, `PostCard.tsx`, `OwnerDetailView.tsx`), which are committed (88ee08f).

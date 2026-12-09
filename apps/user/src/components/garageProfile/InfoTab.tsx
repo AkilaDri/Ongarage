@@ -16,7 +16,7 @@ export type Tab = 'overview' | 'info' | 'media' | 'reviews';
 
 export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean; setAllStaff: React.Dispatch<React.SetStateAction<boolean>>; wantHours: React.MutableRefObject<boolean>; setScrollTarget: React.Dispatch<React.SetStateAction<{ y: number; key: number }>> }> = ({ g, content, allStaff, setAllStaff, wantHours, setScrollTarget }) => (
   <>
-          <Text style={styles.sectionTitle}>✅ සහතික සහ අනුමැතිය</Text>
+          <Text style={styles.sectionTitle}>සහතික සහ අනුමැතිය</Text>
           <View style={styles.box}>
             {content.certifications.map((c) => (
               <View key={c.id} style={styles.certRow}>
@@ -28,7 +28,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
               </View>
             ))}
           </View>
-          <Text style={styles.sectionTitle}>💰 සේවා ගාස්තු</Text>
+          <Text style={styles.sectionTitle}>සේවා ගාස්තු</Text>
           <View style={styles.box}>
             {content.rates.map((r) => (
               <View key={r.id} style={styles.rateRow}>
@@ -53,7 +53,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
               setScrollTarget((t) => ({ y: 250 + 4 + top - 12, key: t.key + 1 }));
             }}
           >
-            🕗 සේවා කාලය
+            සේවා කාලය
           </Text>
           <View style={styles.box}>
             {(() => {
@@ -84,7 +84,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
             </View>
           </View>
 
-          <Text style={styles.sectionTitle}>🚗 භාරගන්නා වාහන වර්ග</Text>
+          <Text style={styles.sectionTitle}>භාරගන්නා වාහන වර්ග</Text>
           <View style={styles.chipWrap}>
             {content.vehicleTypes.map((v) => (
               <View key={v} style={styles.tagChip}>
@@ -92,7 +92,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
               </View>
             ))}
           </View>
-          <Text style={styles.sectionTitle}>🔧 විශේෂඥතාව ඇති වාහන බ්‍රෑන්ඩ්</Text>
+          <Text style={styles.sectionTitle}>විශේෂඥතාව ඇති වාහන බ්‍රෑන්ඩ්</Text>
           <View style={styles.chipWrap}>
             {content.brands.map((b) => (
               <View key={b} style={styles.tagChip}>
@@ -101,7 +101,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
             ))}
           </View>
 
-          <Text style={styles.sectionTitle}>🏢 ගරාජයේ පහසුකම්</Text>
+          <Text style={styles.sectionTitle}>ගරාජයේ පහසුකම්</Text>
           <View style={styles.chipWrap}>
             {content.facilities.map((f) => (
               <View key={f} style={styles.tagChip}>
@@ -111,7 +111,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
           </View>
 
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitleBare}>👷 කාර්ය මණ්ඩලය · {content.staff.length}</Text>
+            <Text style={styles.sectionTitleBare}>කාර්ය මණ්ඩලය · {content.staff.length}</Text>
             {content.staff.length > 1 && (
               <Pressable onPress={() => setAllStaff((v) => !v)} hitSlop={8} accessibilityLabel={allStaff ? 'Show fewer staff' : 'Show all staff'}>
                 <Text style={styles.seeAll}>{allStaff ? 'අඩු කරන්න ‹' : 'සියල්ල ›'}</Text>
@@ -137,7 +137,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
             ))}
           </View>
 
-          <Text style={styles.sectionTitle}>📞 සම්බන්ධතා තොරතුරු</Text>
+          <Text style={styles.sectionTitle}>සම්බන්ධතා තොරතුරු</Text>
           <View style={styles.box}>
             {!!content.contact.hotline && (
             <Pressable style={styles.infoLine} onPress={() => Linking.openURL(`tel:${content.contact.hotline.replace(/\s/g, '')}`)} accessibilityLabel="Call hotline">
