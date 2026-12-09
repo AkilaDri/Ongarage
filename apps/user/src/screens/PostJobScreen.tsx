@@ -16,7 +16,6 @@ import { VehiclePicker } from '../components/Header';
 import { GoogleMap } from '@ongarage/shared';
 import { Gradient, GRADIENTS } from '@ongarage/shared';
 import { ActionButton, glassStyle } from '@ongarage/shared';
-import { Slider } from '@ongarage/shared';
 import { useUserLocation } from '../context/LocationContext';
 import { useBids } from '../context/BidsContext';
 import type { JobDraft, VoiceNote } from '@ongarage/shared';
@@ -156,6 +155,8 @@ const MixedText: React.FC<{ text: string; style: any }> = ({ text, style }) => {
   );
 };
 
+// A few words under each part type, so the owner can tell them apart before choosing.
+const PART_ABOUT: Record<string, string> = { Genuine: 'නිෂ්පාදකයාගේ මුල්', OEM: 'සමාන ගුණය, මිල අඩුයි', Recon: 'භාවිත, නැවත සකසා ඇත', GarageChoice: 'ගරාජය තෝරයි' };
 const TAB_LABEL: Record<string, string> = { service: 'සේවාව සහ වාහනය', details: 'විස්තර', parts: 'කොටස්', timer: 'කාලය' };
 
 // An icon on a soft disc, as in the SOS and towing confirmation rows.
@@ -192,11 +193,11 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
   const [subService, setSubService] = useState<string | null>(null);
   const [description, setDescription] = useState(draft?.description ?? '');
   // Republishing keeps the fault details but asks for parts and timer again.
-  const [sparePart, setSparePart] = useState<PartType | null>(draft?.fitting?.supply === 'owner' ? 'GarageChoice' : null);
+  const [sparePart, setSparePart] = useState<PartType | null>('GarageChoice');
   // Parts Fitting: the part to fit and who supplies it.
   const [fitPart, setFitPart] = useState(draft?.fitting?.partName ?? '');
   const [fitSupply, setFitSupply] = useState<PartsFitting['supply']>(draft?.fitting?.supply ?? 'owner');
-  const [biddingHours, setBiddingHours] = useState<number | null>(null);
+  const [biddingHours, setBiddingHours] = useState<number | null>(6);
   const [doorstep, setDoorstep] = useState(false);
   // The form is four tabs, filled in this order: the service and the vehicle, the details, the parts and the place, then how long bids may come in.
   const [tab, setTab] = useState<'service' | 'details' | 'parts' | 'timer'>('service');
@@ -693,6 +694,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
               return (
                 <Pressable key={p.id} style={[styles.choice, active && styles.choiceActive]} onPress={() => setSparePart(p.id)}>
                   <Text style={[styles.choiceText, active && styles.choiceTextActive]}>{p.label}</Text>
+                  <Text style={[styles.choiceAbout, active && styles.choiceTextActive]}>{PART_ABOUT[p.id] ?? ''}</Text>
                 </Pressable>
               );
             })}
@@ -703,30 +705,21 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
           </Text>
         </FlowStepCard>
 
-        {/* The place the vehicle is repaired at: where it is, and the map to see it. */}
-        <FlowStepCard step={4} title="සේවා ස්ථානය" done optional>
-          <View>
-            {renderMap(styles.map, 14)}
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowMap(true)} accessibilityLabel="Open map" />
-            <View style={styles.mapHint} pointerEvents="none">
-              <Text style={styles.mapHintText}>⤢ විශාල කරන්න</Text>
-            </View>
-          </View>
-          <Text style={styles.hint} numberOfLines={2}>
-            📍 {user.address} · ආසන්නයේ ගරාජ {MOCK_GARAGES.length}ක්
-          </Text>
-        </FlowStepCard>
-
-        <FlowStepCard step={5} title="පැමිණෙන ආකාරය" done optional>
+        <FlowStepCard step={4} title="පැමිණෙන ආකාරය" done optional>
           {/* Two answers, both always shown: the owner takes the vehicle to the garage (the default), or the garage collects it and brings it back. */}
           <StayToggle
             value={doorstep}
             options={[
               { stays: false, label: 'මම ගරාජයට යනවා', about: 'ඔබ වාහනය ගරාජයට රැගෙන යයි.', a11y: 'I will go to the garage' },
-              { stays: true, label: 'ගරාජය නිවසට පැමිණේ', about: 'ගරාජයෙන් පැමිණ වාහනය රැගෙන ගොස් අලුත්වැඩියා කර නැවත ගෙනැවිත් දෙයි.', a11y: 'Collect from my home' },
+              { stays: true, label: 'ගරාජය පැමිණේ', about: 'ගරාජයෙන් පැමිණ වාහනය රැගෙන ගොස් අලුත්වැඩියා කර නැවත ගෙනැවිත් දෙයි.', a11y: 'Collect from my home' },
             ]}
             onChange={setDoorstep}
           />
+          {/* Where the repair happens is information, not a question: one line, and the map opens full screen. */}
+          <Pressable style={styles.placeRow} onPress={() => setShowMap(true)} accessibilityRole="button" accessibilityLabel="Open map">
+            <Text style={styles.hint} numberOfLines={2}>📍 {user.address} · ආසන්නයේ ගරාජ {MOCK_GARAGES.length}ක්</Text>
+            <Text style={styles.placeRowLink}>සිතියම ›</Text>
+          </Pressable>
         </FlowStepCard>
 
           </>
@@ -746,11 +739,6 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
               </Pressable>
             ))}
           </View>
-          <Slider min={1} max={24} value={biddingHours} onChange={setBiddingHours} />
-          <View style={styles.rowBetween}>
-            <Text style={styles.scaleText}>පැය 1</Text>
-            <Text style={styles.scaleText}>පැය 24</Text>
-          </View>
           {/* What the time means: garages bid inside it, and bids stop when it ends. */}
           <Text style={styles.timerNote}>ගරාජ මෙම කාලය තුළ ලංසු යවයි; කාලය අවසන් වූ පසු ලංසු පිළිගන්නේ නැත.</Text>
         </FlowStepCard>
@@ -764,6 +752,7 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
             { label: 'වාහනය', value: vehicle ? `${vehicle.name} · ${vehicle.registrationNo || vehicle.plate}` : '—' },
             { label: 'කොටස', value: sparePart ? SPARE_PARTS.find((p) => p.id === sparePart)?.label ?? '—' : fitting ? 'සවි කිරීම' : '—' },
             { label: 'ලංසු කාලය', value: biddingHours === null ? '—' : `පැය ${biddingHours}` },
+            { label: 'පැමිණෙන ආකාරය', value: doorstep ? 'ගරාජය නිවසට පැමිණේ' : 'මම ගරාජයට යනවා' },
           ]}
         />
           </>
@@ -776,7 +765,8 @@ export const PostJobScreen: React.FC<PostJobScreenProps> = ({ draft, defaultVehi
           <FlowButton label="මෙම සේවාව භාවිතා කරන්න" variant="primary" onPress={applyRecommendation} />
         ) : lastTab ? (
           <FlowButton
-            label={isComplete ? 'ඊළඟ: රැකියාව ගරාජ වෙත යොමු කරන්න →' : 'ඉතිරි තොරතුරු සම්පූර්ණ කරන්න ›'}
+            label={isComplete ? 'ලංසු ඉල්ලන්න' : 'ඉතිරි තොරතුරු සම්පූර්ණ කරන්න ›'}
+            detail={isComplete && biddingHours !== null ? `පැය ${biddingHours} ක් ඇතුළත ලංසු ලැබේ` : undefined}
             variant="primary"
             // Always pressable: with something missing it takes the owner to the first part that still needs filling in.
             onPress={() => (isComplete ? submit() : firstMissing && setTab(firstMissing))}
@@ -1031,10 +1021,13 @@ const styles = themedStyles(() => StyleSheet.create({
 
   textArea: { minHeight: 96, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, textAlignVertical: 'top' },
   choiceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { width: '48.5%', flexGrow: 1, height: 44, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, alignItems: 'center' },
+  choice: { width: '48.5%', flexGrow: 1, minHeight: 44, paddingVertical: 6, paddingHorizontal: 6, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard, alignItems: 'center' },
   choiceActive: { borderWidth: 1, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8' },
   choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
   choiceTextActive: { color: '#ffffff', fontFamily: FONTS.bodyBold },
+  choiceAbout: { fontSize: 11.5, lineHeight: 16, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
+  placeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44 },
+  placeRowLink: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: isDay() ? '#1e3a8a' : '#8db1ff' },
   partHelp: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 18 },
   map: { height: 72, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: outline() },
   mapBig: { height: 360, borderRadius: 12, overflow: 'hidden' },
