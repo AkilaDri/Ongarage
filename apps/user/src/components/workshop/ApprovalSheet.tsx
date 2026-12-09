@@ -121,9 +121,7 @@ export const ApprovalSheet: React.FC<{
         {!!d.photos?.length && <PhotoStrip photos={d.photos} height={80} />}
         {d.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} />)}
         {!!d.finishBy && (
-          <View style={styles.timeChip}>
-            <Text style={styles.timeChipText}>⏱️ අවසන් කිරීමට {formatTime(d.finishBy)} පමණ</Text>
-          </View>
+          <Text style={styles.sub}>⏱️ අවසන් කිරීමට {formatTime(d.finishBy)} පමණ</Text>
         )}
       </View>
 
@@ -149,11 +147,16 @@ export const ApprovalSheet: React.FC<{
                     {l.kind === 'part' ? '🔩' : '🔧'} {l.name}
                     {l.qty > 1 ? ` ×${l.qty}` : ''}
                   </Text>
-                  <Text style={[styles.price, !on && styles.priceOff]}>{money(l.price)}</Text>
+                  {l.source === 'owner' && (
+                    <View style={styles.martTag}>
+                      <Text style={styles.martTagText}>OnMart</Text>
+                    </View>
+                  )}
+                  <Text style={[styles.price, !on && styles.priceOff, l.source === 'owner' && styles.priceShop]}>{money(l.price)}</Text>
                 </View>
                 {l.kind === 'part' && (
                   <Text style={styles.sub}>
-                    {l.partType} · {l.source === 'order' ? 'ඔබ අනුමත කළ පසු ඇණවුම් කරයි' : l.source === 'owner' ? 'ඔබ OnMart හි මිලදී ගත යුතුය — වෙළඳසැලට ගෙවන්න, ගරාජයේ බිලට නොවේ' : 'ගරාජයේ තොගයේ'}
+                    {l.partType} · {l.source === 'order' ? 'ඔබ අනුමත කළ පසු ඇණවුම් කරයි' : l.source === 'owner' ? 'ඔබ OnMart හි මිලදී ගන්න · මෙම මුදල වෙළඳසැලට ගෙවන්න, පහත එකතුවට ඇතුළත් නොවේ' : 'ගරාජයේ තොගයේ'}
                   </Text>
                 )}
               </View>
@@ -169,7 +172,7 @@ export const ApprovalSheet: React.FC<{
         <View style={styles.rule} />
         <Row label="නව එකතුව" value={money(total)} strong />
       </View>
-      <Text style={styles.sub}>වැඩ අතරතුර අමතර දෙයක් හමු වුවහොත් ගරාජය නැවත ඔබගෙන් අසයි.</Text>
+      {!x && <Text style={styles.sub}>වැඩ අතරතුර අමතර දෙයක් හමු වුවහොත් ගරාජය නැවත ඔබගෙන් අසයි.</Text>}
     </Sheet>
   );
 };
@@ -193,8 +196,6 @@ const styles = themedStyles(() =>
     found: { gap: 8, padding: 14, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f1f2' },
     label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     findings: { fontSize: 14.5, lineHeight: 23, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    timeChip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
-    timeChipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     choose: { gap: 4, marginTop: 8, paddingHorizontal: 2 },
     heading: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     sub: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },
@@ -207,6 +208,9 @@ const styles = themedStyles(() =>
     checkMark: { fontSize: 13, fontWeight: '900', color: '#fff' },
     lineName: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     price: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    priceShop: { color: Colors.textMuted },
+    martTag: { paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(30, 58, 138, 0.1)' },
+    martTagText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     priceOff: { color: Colors.textMuted, textDecorationLine: 'line-through' },
     card: { gap: 8, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3 },
     rule: { height: 1.5, backgroundColor: Colors.textMuted, opacity: 0.35 },
