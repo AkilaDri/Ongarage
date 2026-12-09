@@ -21,7 +21,7 @@ import { getAppTone, setDesignScale, ThemeProvider, useTheme, setAppShape, setAp
 setAppShape('pickme');
 setCardCorner(22);
 // The owner app is the reference for the design scale: radii on the scale (shared pieces follow it only here; the other apps keep their own values).
-setDesignScale({ radii: true, spacing: true });
+setDesignScale({ radii: true, spacing: true, type: true });
 // The same blue and yellow as Home on every tab: the page header band is the Home blue with white titles, and the bottom tabs are blue with yellow details.
 const HOME_TONE = { header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' };
 // OnMart is its own place: the same layout under a deep teal (nearly as dark as the navy), the logo's yellow as the small accent and the app's navy for controls.
