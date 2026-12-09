@@ -615,3 +615,4 @@ Entry format:
 - 2026-12-09 Activity and OnMart Requests/Orders/On Feed: chip rows fold away on scroll, chips disappear completely (no link left), Bids included — C2, UPD 148, UPD 067, UX 50
 - 2026-12-09 · owner Bids Pending and Expired built as Received jobs (job header, time chip, next-step line, one card with facts, links and one pill) · UPD 035, UPD 099, UPD 152; C2, C4, C5, C6, C7 · note: reshapePickMe lifts the gap of any box with radius >= 10 to 24
 - 2026-12-09 Business kind (parts shop / garage / garage + parts): tag on every shop card and profile, meaning line and link to the other storefront, own-stock disclosure — C5 consistency, C10 conflict of interest, UPD 094, UPD 152, UX 05
+- 2026-12-09 Garage app profile: 'sell parts in OnMart' switch with the business tag; own shop hidden from own OnMart search — C1 affordance, C3, C4 helper line, C5

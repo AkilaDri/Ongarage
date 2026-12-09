@@ -1,4 +1,5 @@
 import { flyTo } from '../utils/fly';
+import { setOwnBusiness } from '../utils/ownShop';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   breakdownInfo,
@@ -289,6 +290,8 @@ type GarageState = {
   setOpen: (open: boolean) => void;
   toggleService: (categoryId: string) => void;
   setCoverage: (km: number) => void;
+  /** Turns on or off selling parts in OnMart (the garage becomes a Garage · Parts business, or a repair-only garage again). */
+  setSellsParts: (on: boolean) => void;
 
   addMember: (member: Omit<TeamMember, 'id'>, presentToday: boolean) => void;
   removeMember: (id: string) => boolean;
@@ -535,6 +538,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setProfile((p) => ({ ...p, services: p.services.includes(id) ? p.services.filter((s) => s !== id) : [...p.services, id] }));
   }, []);
   const setCoverage = useCallback((km: number) => setProfile((p) => ({ ...p, coverageKm: km })), []);
+  const setSellsParts = useCallback((on: boolean) => setProfile((p) => ({ ...p, sellsParts: on })), []);
+  // The garage's own shop listing is left out of what it buys from in OnMart.
+  useEffect(() => {
+    setOwnBusiness({ id: profile.id, name: profile.name });
+  }, [profile.id, profile.name]);
 
   // ---------- Team & attendance ----------
   const addMember = useCallback((member: Omit<TeamMember, 'id'>, presentToday: boolean) => {
@@ -1558,6 +1566,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOpen,
     toggleService,
     setCoverage,
+    setSellsParts,
     addMember,
     removeMember,
     confirmAttendance,

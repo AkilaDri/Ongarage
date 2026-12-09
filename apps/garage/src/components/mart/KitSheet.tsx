@@ -1,4 +1,5 @@
 import { getThemeMode } from '@ongarage/shared';
+import { withoutOwnShop } from '../../utils/ownShop';
 import { elevation1, outline } from '../../utils/material';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -18,7 +19,7 @@ export const KitSheet: React.FC<{ kit: ServiceKit | null; vehicleId: string; onC
     if (kit) setShown(kit);
   }, [kit]);
 
-  const offers = useMemo(() => (shown ? kitOffers(shown, shopsInRing(shopsNear(coords), 'wider')).slice(0, 6) : []), [shown, coords]);
+  const offers = useMemo(() => (shown ? kitOffers(shown, shopsInRing(withoutOwnShop(shopsNear(coords)), 'wider')).slice(0, 6) : []), [shown, coords]);
   if (!shown) return null;
   const k = shown;
   const v = findVehicle(vehicleId);

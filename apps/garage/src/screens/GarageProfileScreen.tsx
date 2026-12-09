@@ -1,9 +1,9 @@
 import { outline } from '../utils/material';
 import { pageBg } from '../utils/pageBg';
 import React, { useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { HEADER_SCROLL } from '../utils/collapsingHeader';
-import { Colors, dayStart, FONTS, GlassIcon, glassStyle, LevelBadge, levelProgress, nextLevel, SERVICE_CATEGORIES, ThemeToggle, themedStyles, useTheme, softEdge, softShadow, softFill, PinnedEdge, usePinnedEdge, getThemeMode } from '@ongarage/shared';
+import { BusinessTag, Colors, dayStart, FONTS, GlassIcon, glassStyle, LevelBadge, levelProgress, nextLevel, SERVICE_CATEGORIES, ThemeToggle, themedStyles, useTheme, softEdge, softShadow, softFill, PinnedEdge, usePinnedEdge, getThemeMode } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { ago } from '../utils/format';
@@ -33,7 +33,7 @@ const RADIUS_MAX = 15;
 type SheetId = 'services' | 'reviews' | 'profile' | 'level' | 'fair' | null;
 
 export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: number) => void }> = ({ shift, onScrollY }) => {
-  const { profile, rating, reviews, setCoverage, trust, level, levelStats, graceDaysLeft, limitFrom, intakeOn, subscription, recommendedPlan } = useGarage();
+  const { profile, rating, reviews, setCoverage, setSellsParts, trust, level, levelStats, graceDaysLeft, limitFrom, intakeOn, subscription, recommendedPlan } = useGarage();
   const limited = limitFrom !== undefined && Date.now() >= limitFrom;
   const tomorrow = intakeOn(dayStart(Date.now()) + 24 * 60 * 60 * 1000);
   const next = nextLevel(level.id);
@@ -177,6 +177,26 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
       <View style={styles.list}>
         <SettingRow icon="🧰" title="ලබා දෙන සේවා" value={`${serviceNames.length}/${SERVICE_CATEGORIES.length} · ${serviceNames.slice(0, 3).join(', ')}${serviceNames.length > 3 ? '…' : ''}`} onPress={() => setSheet('services')} />
         <SettingRow icon="🪪" title="පාරිභෝගිකයන්ට පෙනෙන ආකාරය" value="ගරාජ කාඩ්පත සහ තොරතුරු" onPress={() => setSheet('profile')} divider />
+        {/* A garage that also sells parts is one business with two sides: this switch lists it in OnMart as "Garage · Parts" (its stock and customers are handled in the OnMart Shop app). */}
+        <View style={[styles.settingRow, styles.divider]}>
+          <GlassIcon emoji="📦" small />
+          <View style={styles.flex1}>
+            <Text style={styles.cardTitle}>OnMart හි කොටස් විකුණන්න</Text>
+            <Text style={styles.sub}>
+              {profile.sellsParts
+                ? 'ඔබේ ගරාජය OnMart හි “Garage · Parts” ලෙස පෙනේ. තොගය සහ ඇණවුම් OnMart Shop යෙදුමෙන්. ඔබේම වෙළඳසැල ඔබට OnMart සෙවුමේ නොපෙනේ.'
+                : 'දැන් අලුත්වැඩියා පමණි. කොටස් විකුණන්නේ නම් මෙය ක්‍රියාත්මක කරන්න: පාරිභෝගිකයන්ට OnMart හි ඔබව සොයාගත හැක.'}
+            </Text>
+            <View style={styles.kindTag}><BusinessTag kind={profile.sellsParts ? 'garage-parts' : 'garage'} /></View>
+          </View>
+          <Switch
+            value={!!profile.sellsParts}
+            onValueChange={setSellsParts}
+            trackColor={{ false: Colors.subtleBorder, true: Colors.primary }}
+            thumbColor="#ffffff"
+            accessibilityLabel="Sell parts in OnMart"
+          />
+        </View>
         <View style={[styles.settingRow, styles.divider]}>
           <GlassIcon emoji={isDark ? '🌙' : '☀️'} small />
           <View style={styles.flex1}>
@@ -277,6 +297,7 @@ const styles = themedStyles(() =>
     latest: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 18 },
     list: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), borderRadius: 20, overflow: 'hidden', ...softShadow() },
     settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+    kindTag: { marginTop: 6 },
     divider: { borderTopWidth: 1, borderTopColor: Colors.borderColor },
     version: { fontSize: 10.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', opacity: 0.6, marginTop: 4 },
   })

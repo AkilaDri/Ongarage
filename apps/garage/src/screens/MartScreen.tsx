@@ -1,4 +1,5 @@
 import { elevation1, outline, pageBg } from '../utils/material';
+import { withoutOwnShop } from '../utils/ownShop';
 import { chatDockOffset } from '../utils/chatDock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Platform, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
@@ -140,7 +141,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [thread, setThread] = useState<ThreadTarget | null>(null);
   const [kit, setKit] = useState<ServiceKit | null>(null);
   const [now, setNow] = useState(Date.now());
-  const all = useMemo(() => shopsNear(coords), [coords]);
+  const all = useMemo(() => withoutOwnShop(shopsNear(coords)), [coords]);
   // The landing page's banners, offers and deals (a backend would serve them).
   const banners = useMemo(() => martBanners(Date.now()), []);
   const offers = useMemo(() => martOffers(Date.now()), []);

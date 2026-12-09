@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { withoutOwnShop } from '../utils/ownShop';
 import {
   availabilityAt,
   BROADCAST_LIMIT,
@@ -292,7 +293,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (me: MartEnquiry, mode: 'shops' | 'wall', already: string[]): string[] => {
       const e = me.enquiry;
       const brief = e.briefs[0];
-      const all = shopsNear(e.coords);
+      const all = withoutOwnShop(shopsNear(e.coords));
       const asked = new Set(already);
       const q = queryFromBrief(brief);
       // A request goes to the closest few shops whose catalogue covers it (and to shops without a catalogue that sell this kind of part);

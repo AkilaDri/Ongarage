@@ -228,6 +228,8 @@ export type GarageProfile = {
   /** SERVICE_CATEGORIES ids this garage takes jobs for. */
   services: string[];
   coverageKm: number;
+  /** The garage also sells parts in OnMart (a Garage · Parts business); its shop tools are in the OnMart Shop app. */
+  sellsParts?: boolean;
 };
 
 export type { Notice } from '@ongarage/shared';
