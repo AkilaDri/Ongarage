@@ -610,3 +610,4 @@ Entry format:
 - 2026-12-08 | owner Account, payment record pop-up | C2, C13, C7, C10, UX 06, UPD 152, 099 inverted pyramid: verdict first, rule beside it, flat list of garage ratings with quiet text links, expiry note once; no italics on Sinhala quotes
 - 2026-12-09 Account top cards (next services, vehicle hero): smaller photos, more air between items — C2, C13, UPD 092 horror vacui, UPD 067
 - 2026-12-09 Add vehicle sheet: smaller type icons, looser grid, no ✕ (swipe) — C2, UPD 092
+- 2026-12-09 Add vehicle sheet: arc wheel type selector replaces the 3x3 grid (gets ~300px back) — C2, C3 recognition, UPD 092, UPD 073 feedback

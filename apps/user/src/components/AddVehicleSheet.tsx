@@ -17,6 +17,7 @@ import {
 import { Colors, themedStyles } from '@ongarage/shared';
 import { FONTS } from '@ongarage/shared';
 import { ActionButton, glassStyle } from '@ongarage/shared';
+import { VehicleTypeWheel } from './VehicleTypeWheel';
 import { useVehicles } from '../context/VehiclesContext';
 import { normalisePlate, VEHICLE_TYPES, VehicleIcon3D } from '@ongarage/shared';
 import type { Vehicle } from '@ongarage/shared';
@@ -142,20 +143,7 @@ export const AddVehicleSheet: React.FC<AddVehicleSheetProps> = ({ visible, onClo
             </View>
 
             <Text style={styles.label}>වාහන වර්ගය</Text>
-            <View style={styles.types}>
-              {VEHICLE_TYPES.map((t) => {
-                const active = t.id === type;
-                return (
-                  <Pressable key={t.id} style={styles.typeItem} onPress={() => pickType(t.id)}>
-                    <VehicleIcon3D type={t.id} size={72} />
-                    <Text style={[styles.typeLabel, active && { color: Colors.primary }]} numberOfLines={1}>
-                      {t.label}
-                    </Text>
-                    <View style={[styles.typeMark, active && styles.typeMarkOn]} />
-                  </Pressable>
-                );
-              })}
-            </View>
+            <VehicleTypeWheel value={type} onChange={pickType} />
 
             <Text style={styles.label}>වාහනයේ නම / මාදිලිය</Text>
             <TextInput

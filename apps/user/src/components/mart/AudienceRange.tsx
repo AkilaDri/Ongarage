@@ -2,8 +2,10 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, SEARCH_RINGS, shopsInRing, shopsNear, themedStyles, type MartAudience, type SearchRing } from '@ongarage/shared';
 import { useUserLocation } from '../../context/LocationContext';
-import { RING_SHORT } from './EnquirySheet';
 import { RangeSlider } from './RangeSlider';
+
+/** The short names of the search ranges (EnquirySheet re-exports it). */
+export const RING_SHORT: Record<SearchRing, string> = { nearby: '10 km', wider: '50 km', nationwide: 'මුළු ලංකාව' };
 
 /**
  * How far the nearby shops are asked. It sits below the three audience choices, so they keep their size and place whichever is picked;

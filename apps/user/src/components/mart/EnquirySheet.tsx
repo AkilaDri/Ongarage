@@ -1,4 +1,4 @@
-import { AudienceRange } from './AudienceRange';
+import { AudienceRange, RING_SHORT } from './AudienceRange';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, VEHICLE_TYPES, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
@@ -29,7 +29,7 @@ export const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
 ];
 
 /** The range slider's stop names, short enough for three across. */
-export const RING_SHORT: Record<SearchRing, string> = { nearby: '10 km', wider: '50 km', nationwide: 'මුළු ලංකාව' };
+export { RING_SHORT };
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
 const KINDS: { id: PartType; label: string; help: string }[] = SPARE_PARTS.map((k) => (k.id === 'GarageChoice' ? { id: 'GarageChoice' as const, label: 'ඕනෑම වර්ගයක්', help: 'වෙළඳසැල් ළඟ ඇති වර්ග සියල්ලේම මිල එවයි.' } : { ...k, id: k.id as PartType }));
 /** The name a request carries when the owner only sent a photo. */
