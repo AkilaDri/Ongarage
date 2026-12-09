@@ -1209,22 +1209,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <View style={styles.card} accessibilityLabel="Approve the repair estimate">
             <Text style={styles.cardTitle}>අලුත්වැඩියා ඇස්තමේන්තුව අනුමත කරනවාද?</Text>
             <Text style={styles.cardSub}>{`අනුමත කළ පසු කාර්මිකයා වැඩ ආරම්භ කරයි. අනුමත නොකළොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ පැමිණීමේ ගාස්තුව (${money(surcharge)}) පමණි.`}</Text>
-            <ActionButton
-              label={`අනුමත කරන්න · ${money(job.bid)}`}
-              variant="primary"
-              onPress={() => {
-                setEstimate('approved');
-                setStep('repairing');
-              }}
-            />
-            <ActionButton
-              label="අනුමත නොකරමි"
-              variant="ghost"
-              onPress={() => {
-                setEstimate('declined');
-                setStep('qrScan');
-              }}
-            />
           </View>
         )}
       </>
@@ -1582,6 +1566,32 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const renderBottomBar = () => {
     if (step === 'consent') return null;
+    if (baseStep === 'arrived' && techConfirmed && estimate === 'pending') {
+      return (
+        <View style={styles.estimateBar}>
+          <View style={styles.flex1}>
+          <ActionButton
+            label="අනුමත නොකරමි"
+            variant="ghost"
+            onPress={() => {
+              setEstimate('declined');
+              setStep('qrScan');
+            }}
+          />
+          </View>
+          <View style={styles.flex1}>
+          <ActionButton
+            label="අනුමත කරමි"
+            variant="primary"
+            onPress={() => {
+              setEstimate('approved');
+              setStep('repairing');
+            }}
+          />
+          </View>
+        </View>
+      );
+    }
     switch (baseStep) {
       case 'confirm':
         return (
@@ -2210,6 +2220,7 @@ const styles = themedStyles(() => StyleSheet.create({
   acceptedIcon: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.success },
   acceptedText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   mutedTag: { alignSelf: 'center', opacity: 0.6 },
+  estimateBar: { flexDirection: 'row', gap: 8 },
   estimateValue: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2 },
   partOption_primary: { backgroundColor: '#1e3a8a', borderWidth: 2, borderColor: '#facc15' },
   partOption_secondary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.06)' : '#e8edf8', borderWidth: 1.5, borderColor: '#facc15' },

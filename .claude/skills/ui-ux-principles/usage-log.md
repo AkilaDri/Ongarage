@@ -642,3 +642,4 @@ Entry format:
 2026-12-09 | Owner category browse and search sheet | C2 less is more (repeated actions, dead chips), C14 empty states, C5 consistency | none missing
 2026-12-09 | Owner SOS flow (confirm, consent, searching pop-up, tracking) | C10 show the cost before commitment (UX 05, 89), C15 true cost, C4 button names the action, C5 consistent terms | none missing
 2026-12-09 | Owner towing flow (route confirm, bids cards, tracking, cancel rule) | C9 confirm only the costly, C7 legibility, C10 rule before commitment, C5 consistency | none missing
+2026-12-09 | Owner SOS repair estimate approval (arrival card, fixed bottom bar, decline path) | C9 confirm the costly, C10 cost before commitment, C6 primary action reachable (UPD 069), C4 | none missing
