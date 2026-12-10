@@ -19,6 +19,9 @@ import { martInk, martSwap } from '../../utils/martInk';
 /** A shop's priced answer to the owner's own request: a real offer, reserved the same way as on the Requests tab. */
 export type FeedOffer = { id: string; shopId: string; shopName: string; detail: string; price: string; /** Why it leads the list: cheapest, nearest. */ tags?: string[]; onReserve?: () => void };
 
+/** An open post of the owner's is asked about after this long. The real wait is meant to be about 3 days; shortened until the backend so it can be seen. */
+const STILL_ASK_MS = 60000;
+
 export type FeedPost = WallPost & {
   offers?: FeedOffer[];
   /** The part was reserved or bought, so the post is found without the owner saying so. */
@@ -62,6 +65,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   const [menu, setMenu] = useState(false);
   const marked = wall.statusFor(post.id);
   const status = { ...marked, found: marked.found || !!post.bought };
+  const askStill = !!post.mine && !status.found && now - (wall.stillAt(post.id) ?? post.at) >= STILL_ASK_MS;
   const { notify } = useNotice();
   const chat = useChat();
   const { count, liked } = wall.likes(post.id, post.baseLikes);
@@ -328,7 +332,27 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
       )}
 
       {/* Only the poster says the part was found: asked after the offers, quieter than reserving. A reserved or bought post needs no asking. */}
-      {post.mine && !post.bought && (
+      {askStill ? (
+        // An old open post: the owner says whether it is still wanted, so the feed does not fill with finished searches.
+        <View style={styles.still} accessibilityLabel="Still looking question">
+          <Text style={styles.stillText}>තවමත් මේ කොටස හොයනවද?</Text>
+          <View style={styles.stillRow}>
+            <Pressable style={[styles.foundBtn, styles.stillBtn]} onPress={() => wall.markFound(post.id)} accessibilityLabel="Mark as found">
+              <Text style={styles.foundBtnText}>✓ හමුවුණා</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.foundBtn, styles.stillBtn, styles.stillYes]}
+              onPress={() => {
+                wall.keepLooking(post.id);
+                notify({ icon: '🔍', title: 'තවම හොයනවා ලෙස තබා ඇත', body: post.part, tone: 'primary' });
+              }}
+              accessibilityLabel="Still looking for this part"
+            >
+              <Text style={styles.haveText}>ඔව්, හොයනවා</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : post.mine && !post.bought && (
         <Pressable style={styles.foundBtn} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
           <Text style={styles.foundBtnText}>{status.found ? '↺ නැවත හොයන්න' : '✓ කොටස හමුවුණා'}</Text>
         </Pressable>
@@ -516,6 +540,11 @@ const styles = themedStyles(() =>
     menuText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     menuDanger: { color: Colors.errorText },
     foundBtn: { height: 44, marginHorizontal: 16, marginTop: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    still: { marginHorizontal: 16, marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0' },
+    stillText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    stillRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+    stillBtn: { flex: 1, marginHorizontal: 0, marginTop: 0 },
+    stillYes: { backgroundColor: martInk() },
     foundBtnText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     confirm: { gap: 8, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0', marginHorizontal: 16 },
     confirmText: { fontSize: 11.5, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

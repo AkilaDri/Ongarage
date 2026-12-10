@@ -663,3 +663,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed offers: cheapest then nearest lead, each labelled | principles: C13, C3, UPD 194, UX 24 | core set: none missing
 - 2026-12-10 | OnMart On Feed: followers told when a part is found; news dot on mine and following tabs | principles: C4, C8, UX 13 | core set: none missing
 - 2026-12-10 | OnMart On Feed: post photos open full screen, swipe and tap to zoom | principles: C1, C4, UPD 005 | core set: none missing
+- 2026-12-10 | OnMart On Feed: 'still looking?' prompt on the owner's old open posts | principles: C4, C8, C9, C15 | core set: none missing
