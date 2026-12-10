@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { ActionButton, canonicalPartName, Colors, FONTS, getAi, partCategory, SUGGEST_MIN_CONFIDENCE, themedStyles, type PartVehicle, type VoiceNote } from '@ongarage/shared';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActionButton, availabilityAt, canonicalPartName, Colors, FONTS, getAi, partCategory, shopsInRing, shopsNear, SUGGEST_MIN_CONFIDENCE, themedStyles, type PartVehicle, type VoiceNote } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useVehicles } from '../../context/VehiclesContext';
+import { useUserLocation } from '../../context/LocationContext';
+import { martInk } from '../../utils/martInk';
 import { flyTo } from '../../utils/fly';
 import { EMPTY_OTHER, otherOk, VehicleSection, type OtherCar } from './VehicleSection';
 import { FlowField } from '../FlowField';
@@ -19,7 +21,7 @@ const OPEN_DAYS = 7;
  * It is not the order form: type, quantity, range and recipients are not asked (they can be said in the description).
  * With `item` it edits that post; the vehicle and the part stay, since answers were given for them.
  */
-export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void }> = ({ visible, item, onClose, onPosted }) => {
+export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void; /** Leaves for the shops that stock the part. */ onSeeShops?: (part: string) => void }> = ({ visible, item, onClose, onPosted, onSeeShops }) => {
   const { createEnquiry, editEnquiry } = useMart();
   const { vehicles, activeVehicleId, findVehicle } = useVehicles();
   const [carId, setCarId] = useState(activeVehicleId);
@@ -35,9 +37,21 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const editing = item?.enquiry.briefs[0];
+  const { coords } = useUserLocation();
+  // Set when the owner left to look at the shops: what was written is still there when they come back.
+  const keep = useRef(false);
+  // A part nearby shops publish as in stock is not a rare one: say so, without stopping the post. Their stock lists carry no
+  // vehicle fitment, so nothing is claimed about it.
+  const known = editing ? null : canonicalPartName(name);
+  const stocked = known ? shopsInRing(shopsNear(coords), 'nearby').filter((s) => s.liveStock && !!availabilityAt(s.id, known)).length : 0;
 
   useEffect(() => {
     if (!visible) return;
+    if (keep.current && !item) {
+      keep.current = false;
+      return;
+    }
+    keep.current = false;
     setCarId(activeVehicleId);
     setOther(null);
     setYear('');
@@ -123,6 +137,12 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
           </VehicleSection>
           <Text style={styles.label}>කොටසේ නම</Text>
           <FlowField style={styles.line} value={name} onChangeText={(t) => { setName(t); setError(null); }} placeholder="උදා: Headlamp (වම)" accessibilityLabel="Part name" />
+          {!!known && stocked > 0 && !!onSeeShops && (
+            <Pressable style={styles.stocked} onPress={() => { keep.current = true; onClose(); onSeeShops(known); }} accessibilityRole="button" accessibilityLabel="See shops with this part">
+              <Text style={styles.stockedText}>{`ළඟ වෙළඳසැල් ${stocked}ක ${known} තොගයේ ඇත. බලන්න ›`}</Text>
+              <Text style={styles.help}>ඔබේ වාහනයට ගැළපේදැයි වෙළඳසැලෙන් තහවුරු කරගන්න.</Text>
+            </Pressable>
+          )}
         </>
       )}
       <Text style={styles.label}>ඡායාරූප සහ හඬ සටහන</Text>
@@ -142,6 +162,8 @@ const styles = themedStyles(() =>
     help: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     line: { minHeight: 48 },
     footer: { gap: 8 },
+    stocked: { minHeight: 44, paddingVertical: 8, justifyContent: 'center' },
+    stockedText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: martInk() },
     openFor: { textAlign: 'center', fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     error: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.errorText, lineHeight: 18 },
   })

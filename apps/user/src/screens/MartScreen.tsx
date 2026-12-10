@@ -1133,7 +1133,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
         </View>
       </Modal>
-      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} />
+      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} onSeeShops={(part) => { setQuery(part); setRing('nearby'); setSegment('shops'); }} />
       <ShopSheet
         shop={shop}
         onClose={() => setShop(null)}
