@@ -58,6 +58,7 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
 const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }> = ({ post, now, forMyVehicle }) => {
   const wall = useWall();
   const [allOffers, setAllOffers] = useState(false);
+  const [menu, setMenu] = useState(false);
   const marked = wall.statusFor(post.id);
   const status = { ...marked, found: marked.found || !!post.bought };
   const { notify } = useNotice();
@@ -157,21 +158,27 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <Pressable style={styles.bookmark} onPress={sharePost} hitSlop={4} accessibilityLabel="Share post">
           <ActionIcon name="share" color={Colors.textMuted} />
         </Pressable>
-      </View>
         {post.mine && (post.onEdit || post.onDelete) && (
-          <View style={styles.postBtns}>
-            {post.onEdit && (
-              <Pressable style={styles.deleteBtn} onPress={post.onEdit} accessibilityLabel="Edit my post">
-                <Text style={styles.editText}>✎ සංස්කරණය</Text>
-              </Pressable>
-            )}
-            {post.onDelete && (
-              <Pressable style={styles.deleteBtn} onPress={() => setConfirmDelete(true)} accessibilityLabel="Delete my post">
-                <Text style={styles.deleteText}>🗑️ මකන්න</Text>
-              </Pressable>
-            )}
-          </View>
+          <Pressable style={styles.bookmark} onPress={() => setMenu((m) => !m)} hitSlop={4} accessibilityLabel="My post options" accessibilityState={{ expanded: menu }}>
+            <Text style={styles.moreDots}>⋯</Text>
+          </Pressable>
         )}
+      </View>
+      {/* Editing and deleting are rare, so they wait behind the ⋯ in the head. */}
+      {menu && (
+        <View style={styles.menu}>
+          {post.onEdit && (
+            <Pressable style={styles.menuRow} onPress={() => { setMenu(false); post.onEdit?.(); }} accessibilityLabel="Edit my post">
+              <Text style={styles.menuText}>✎ සංස්කරණය</Text>
+            </Pressable>
+          )}
+          {post.onDelete && (
+            <Pressable style={styles.menuRow} onPress={() => { setMenu(false); setConfirmDelete(true); }} accessibilityLabel="Delete my post">
+              <Text style={[styles.menuText, styles.menuDanger]}>🗑️ මකන්න</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
       {confirmDelete && (
         <View style={styles.confirm}>
@@ -241,10 +248,6 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
                 <ActionIcon name="inbox" color={showDetails ? Colors.primary : Colors.textMuted} />
               </Pressable>
             ) : null}
-            {/* Only the poster says the part was found. */}
-            {!post.bought && <Pressable style={[styles.haveBtn, status.found && styles.haveBtnSent]} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
-              <Text style={[styles.haveText, status.found && styles.haveTextSent]} numberOfLines={1}>{status.found ? '↺ නැවත හොයන්න' : '✓ හමුවුණා'}</Text>
-            </Pressable>}
           </>
         ) : status.found ? (
           <View style={[styles.haveBtn, styles.haveBtnSent]} accessibilityLabel="Found already">
@@ -304,6 +307,13 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
             </Pressable>
           )}
         </View>
+      )}
+
+      {/* Only the poster says the part was found: asked after the offers, quieter than reserving. A reserved or bought post needs no asking. */}
+      {post.mine && !post.bought && (
+        <Pressable style={styles.foundBtn} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
+          <Text style={styles.foundBtnText}>{status.found ? '↺ නැවත හොයන්න' : '✓ කොටස හමුවුණා'}</Text>
+        </Pressable>
       )}
 
       {!showComments && comments.length > 0 && (
@@ -470,10 +480,13 @@ const styles = themedStyles(() =>
     avatarText: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#ffffff' },
     author: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     meta: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
-    deleteBtn: { paddingHorizontal: 12, height: 30, borderRadius: 8, justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    postBtns: { flexDirection: 'row', gap: 6, justifyContent: 'flex-end' },
-    editText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
-    deleteText: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
+    moreDots: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMuted },
+    menu: { alignSelf: 'flex-end', minWidth: 180, marginRight: 16, marginBottom: 8, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
+    menuRow: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
+    menuText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    menuDanger: { color: Colors.errorText },
+    foundBtn: { height: 44, marginHorizontal: 16, marginTop: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    foundBtnText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     confirm: { gap: 8, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0', marginHorizontal: 16 },
     confirmText: { fontSize: 11.5, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     confirmRow: { flexDirection: 'row', gap: 8 },
