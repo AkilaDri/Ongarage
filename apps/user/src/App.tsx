@@ -636,7 +636,7 @@ function AppShell() {
           />
         </View>
         <Toast />
-        <FlyLayer />
+        <FlyLayer inMart={activeTab === 'mart'} />
         {/* Something in OnMart for the owner while they are elsewhere shows on the OnMart tab; the page being open counts it as seen. */}
         <MartSeenTracker active={activeTab === 'mart'} segment={martSegment} />
         <ServiceReminders hold={activeTab === 'profile'} />

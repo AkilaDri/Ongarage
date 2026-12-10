@@ -13,11 +13,15 @@ const LOOK: Record<FlyKind, { glyph: string; color: string; tab: number; top?: n
   partPosted: { glyph: '📨', color: '#0e2a5c', tab: 3, top: 0.625 },
 };
 
+/** OnMart's place in the bottom bar: Home, Bids, OnMart, Activity, Account. */
+const MART_BAR_TAB = 2;
+
 /**
  * Draws the flying token: it pops up in the middle of the screen, then arcs down to the bottom bar's tab where the thing now is (Bids or Activity), shrinking as it
  * goes, and a ring spreads out from the tab it lands on.
  */
-export const FlyLayer: React.FC = () => {
+/** `inMart`: OnMart is the open tab, so its section tabs are on screen at the top. Anywhere else (the Activity tab's parts for a job, for one) a part request lands on the bottom bar's OnMart button instead. */
+export const FlyLayer: React.FC<{ inMart?: boolean }> = ({ inMart = false }) => {
   const { width, height } = useWindowDimensions();
   const [kind, setKind] = useState<FlyKind | null>(null);
   const t = useRef(new Animated.Value(0)).current;
@@ -35,8 +39,10 @@ export const FlyLayer: React.FC = () => {
 
   if (!kind) return null;
   const look = LOOK[kind];
+  const toBar = look.top === undefined || !inMart;
   const from = { x: width / 2, y: height * 0.5 };
-  const to = look.top !== undefined ? { x: width * look.top, y: 40 } : { x: width * (0.1 + look.tab * 0.2), y: height - 40 };
+  const barTab = look.top !== undefined ? MART_BAR_TAB : look.tab;
+  const to = toBar ? { x: width * (0.1 + barTab * 0.2), y: height - 40 } : { x: width * (look.top as number), y: 40 };
   const move = t.interpolate({ inputRange: [0, 0.3, 0.85, 1], outputRange: [0, 0, 1, 1], easing: Easing.bezier(0.45, 0, 0.2, 1) });
   const x = move.interpolate({ inputRange: [0, 1], outputRange: [from.x, to.x] });
   const y = move.interpolate({ inputRange: [0, 0.5, 1], outputRange: [from.y, from.y - 80, to.y] });
