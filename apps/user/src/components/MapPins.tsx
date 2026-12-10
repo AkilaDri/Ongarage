@@ -6,12 +6,12 @@ import { Colors, themedStyles } from '@ongarage/shared';
  * A map pin the way OnGarage draws its garages: a small label above the spot, a pointer whose tip sits on the place,
  * and a dot in the top corner (green open, red closed). `x` / `y` are the spot's screen position.
  */
-export const MapPin: React.FC<{ x: number; y: number; label: string; open: boolean; picked?: boolean; onPress: () => void; accessibilityLabel: string }> = ({ x, y, label, open, picked, onPress, accessibilityLabel }) => (
-  <Pressable style={[styles.pin, { left: x, top: y }, picked && styles.pinPicked]} onPress={onPress} hitSlop={8} accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!picked }}>
-    <Text style={[styles.label, picked && styles.labelPicked]} numberOfLines={1}>
+export const MapPin: React.FC<{ x: number; y: number; label: string; open: boolean; picked?: boolean; /** `price`: the label is what the shop charges (green); `plain`: a small grey pin for a shop that can only be asked. */ tone?: 'price' | 'plain'; onPress: () => void; accessibilityLabel: string }> = ({ x, y, label, open, picked, tone, onPress, accessibilityLabel }) => (
+  <Pressable style={[styles.pin, { left: x, top: y }, tone === 'price' && styles.pinPrice, tone === 'plain' && styles.pinPlain, picked && styles.pinPicked]} onPress={onPress} hitSlop={8} accessibilityLabel={accessibilityLabel} accessibilityState={{ selected: !!picked }}>
+    <Text style={[styles.label, tone === 'price' && styles.labelPrice, tone === 'plain' && styles.labelPlain, picked && styles.labelPicked]} numberOfLines={1}>
       {label}
     </Text>
-    <View style={[styles.tip, picked && styles.tipPicked]} pointerEvents="none" />
+    <View style={[styles.tip, tone === 'price' && styles.tipPrice, tone === 'plain' && styles.tipPlain, picked && styles.tipPicked]} pointerEvents="none" />
     <View style={[styles.dot, open ? styles.dotOpen : styles.dotClosed]} accessibilityLabel={open ? 'Open now' : 'Closed'} />
   </Pressable>
 );
@@ -35,6 +35,12 @@ const styles = themedStyles(() =>
       paddingVertical: 3,
       borderRadius: 12,
     },
+    pinPrice: { backgroundColor: '#047857', borderColor: '#047857', zIndex: 3, paddingVertical: 4 },
+    labelPrice: { fontSize: 12, color: '#ffffff' },
+    tipPrice: { borderTopColor: '#047857' },
+    pinPlain: { backgroundColor: '#e5e7eb', borderColor: '#9ca3af', paddingHorizontal: 6 },
+    labelPlain: { color: '#4b5563' },
+    tipPlain: { borderTopColor: '#9ca3af' },
     pinPicked: { backgroundColor: '#1c69d4', borderColor: '#1c69d4', zIndex: 5, elevation: 5 },
     label: { fontSize: 10, fontWeight: '800', color: Colors.textMain },
     labelPicked: { color: '#ffffff' },

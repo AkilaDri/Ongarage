@@ -59,6 +59,7 @@ import {
   type ShopListing,
   type ShopOffer,
   money,
+  directionsUrl,
 } from '@ongarage/shared';
 import { useUserLocation } from '../context/LocationContext';
 import { useVehicles } from '../context/VehiclesContext';
@@ -269,6 +270,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const dealsY = useRef(0);
   const previousScrollY = useRef(0);
   const [mapOpen, setMapOpen] = useState(false);
+  // The shop whose card is open on the map.
+  const [mapPick, setMapPick] = useState<string | null>(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const toTop = () => {
     previousScrollY.current = 0;
@@ -895,6 +898,13 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   </Pressable>
                 )}
               </View>
+              {searching && (
+                <Pressable style={styles.searchBack} onPress={() => setMapOpen(true)} accessibilityRole="button" accessibilityLabel="Open the map">
+                  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+                    <Path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20" />
+                  </Svg>
+                </Pressable>
+              )}
               </View>
               {searching && fromPost && (
                 <Pressable style={styles.toPost} onPress={backFromSearch} accessibilityRole="button" accessibilityLabel="Back to your post">
@@ -1134,18 +1144,19 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                     })()}
                     {mapShops.map((m) => {
                       const point = project(m.coords);
+                      // Searching a known part, a pin answers "who has it": the price where it is in stock, a grey dot where it can only be asked.
+                      const price = searching && partName ? availability(m)?.price : undefined;
                       return point ? (
                         <MapPin
                           key={m.id}
                           x={point.x}
                           y={point.y}
-                          label={m.name.split(' ')[0]}
+                          label={!searching || !partName ? m.name.split(' ')[0] : price ? price.toLocaleString('en-US') : '•'}
+                          tone={searching && partName ? (price ? 'price' : 'plain') : undefined}
+                          picked={mapPick === m.id}
                           open={m.isOpen}
                           accessibilityLabel={`Map shop ${m.name}`}
-                          onPress={() => {
-                            setMapOpen(false);
-                            setShop(m);
-                          }}
+                          onPress={() => setMapPick(m.id)}
                         />
                       ) : null;
                     })}
@@ -1166,6 +1177,38 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
           {/* The count of what is on the map, as the OnGarage map's sheet says "ගරාජ N ක් මෙය කරයි"; the list stays one tap away. */}
           <View style={styles.mapPanel}>
+            {(() => {
+              // A tapped pin's shop, without leaving the map, so several can be compared.
+              const picked = mapShops.find((m) => m.id === mapPick);
+              if (!picked) return null;
+              const a = availability(picked);
+              return (
+                <View accessibilityLabel={`Map card ${picked.name}`}>
+                  <View style={styles.mapCardHead}>
+                    <Text style={[styles.mapPanelTitle, styles.flex1]} numberOfLines={1}>{picked.name}</Text>
+                    <Pressable style={styles.mapCardClose} onPress={() => setMapPick(null)} hitSlop={8} accessibilityLabel="Close shop card">
+                      <Text style={styles.mapCardCloseText}>✕</Text>
+                    </Pressable>
+                  </View>
+                  <Text style={styles.mapCardText}>{`★ ${picked.rating.toFixed(1)} · ${picked.distanceKm.toFixed(1)} km · ${picked.isOpen ? 'විවෘතයි' : 'වසා ඇත'}`}</Text>
+                  {searching && (
+                    <Text style={a?.price ? styles.mapCardPrice : styles.mapCardText}>
+                      {a?.price ? `✓ තොගයේ ඇත · ${money(a.price)}${a.partType ? ` · ${a.partType}` : ''}` : 'සජීවී තොගයක් නැත — වෙළඳසැලෙන් අසන්න'}
+                    </Text>
+                  )}
+                  <View style={styles.mapCardRow}>
+                    <Pressable style={[styles.mapPanelBtn, styles.flex1]} onPress={() => Linking.openURL(directionsUrl(picked.coords))} accessibilityRole="button" accessibilityLabel={`Directions to ${picked.name}`}>
+                      <Text style={styles.mapPanelBtnText}>🗺️ දිශාවන්</Text>
+                    </Pressable>
+                    <Pressable style={[styles.mapPanelBtn, styles.flex1]} onPress={() => { setMapOpen(false); setMapPick(null); setShop(picked); }} accessibilityRole="button" accessibilityLabel={`View shop ${picked.name}`}>
+                      <Text style={styles.mapPanelBtnText}>වෙළඳසැල බලන්න</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            })()}
+            {!mapShops.some((m) => m.id === mapPick) && (
+              <>
             <Text style={styles.mapPanelTitle}>{mapShops.length} වෙළඳසැල් ළඟ</Text>
             <View style={styles.mapRings}>
               {SEARCH_RINGS.map((r) => (
@@ -1177,6 +1220,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             <Pressable style={styles.mapPanelBtn} onPress={() => setMapOpen(false)} accessibilityLabel="Back to the shop list" accessibilityRole="button">
               <Text style={styles.mapPanelBtnText}>ලැයිස්තුව බලන්න</Text>
             </Pressable>
+              </>
+            )}
           </View>
         </View>
       </Modal>
@@ -1325,6 +1370,12 @@ const styles = themedStyles(() =>
     mapPanel: { position: 'absolute', left: 12, right: 12, bottom: 28, borderRadius: 22, backgroundColor: Colors.bgCard, padding: 16, gap: 4, elevation: 6 },
     mapPanelTitle: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     mapPanelBtn: { marginTop: 10, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#d6e4fa'), borderWidth: 1.5, borderColor: martSwap('#fcd535') },
+    mapCardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    mapCardClose: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    mapCardCloseText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    mapCardText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    mapCardPrice: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.success },
+    mapCardRow: { flexDirection: 'row', gap: 8 },
     mapPanelBtnText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: martInk() },
     chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     chipTextOn: { color: '#ffffff' },
