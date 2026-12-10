@@ -1,17 +1,16 @@
 import { AudienceRange, RING_SHORT } from './AudienceRange';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, VEHICLE_TYPES, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
+import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import { useMart } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { BookingShell } from '../BookingShell';
 import { FlowButton } from '../FlowButton';
-import { StayToggle } from '../StayToggle';
 import { FlowField } from '../FlowField';
 import { FlowStepCard } from '../FlowStepCard';
 import { FlowSummary } from '../FlowSummary';
-import { FlowVehicleCard } from '../FlowVehicleCard';
+import { EMPTY_OTHER, otherOk, VehicleSection, type OtherCar } from './VehicleSection';
 import { MediaAttachments } from '../MediaAttachments';
 import { SPARE_PARTS } from '../../constants/labels';
 import { flyTo } from '../../utils/fly';
@@ -52,9 +51,6 @@ export const TYPE_CHIPS: { id: PartType; label: string }[] = [
 ];
 export const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.label ?? t;
 
-/** A vehicle that is not one of the owner's own (a friend's or family member's): only what a shop needs to find the part: type, brand, model and year. */
-type OtherCar = { type: string; make: string; model: string; year: string };
-const EMPTY_OTHER: OtherCar = { type: '', make: '', model: '', year: '' };
 
 /**
  * Ask OnMart shops for a part, in the shape of the Ongarage quote request: which vehicle and kind of part, its details, the kind wanted and from where,
@@ -149,7 +145,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   const named = (b: PartBrief): PartBrief => ({ ...b, name: b.name.trim() || UNKNOWN_PART, vehicle });
   const total = cards.length;
   const firstEmpty = cards.findIndex((b) => !filled(b));
-  const vehicleOk = !other || (other.type !== '' && other.make.trim().length > 0 && other.model.trim().length > 0 && other.year.length === 4);
+  const vehicleOk = !other || otherOk(other);
   const valid = firstEmpty < 0 && vehicleOk;
   const current = cards[Math.min(openIdx, cards.length - 1)];
   const setCard = (i: number, change: Partial<PartBrief>) => setCards((cs) => cs.map((b, j) => (j === i ? { ...b, ...change } : b)));
@@ -431,18 +427,15 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     >
       {step === 'vehicle' && (
         <>
-          {/* Whose vehicle: one of the owner's own (the default), or another, such as a friend's or a relative's. */}
-          <StayToggle
-            value={!other}
-            options={[
-              { stays: true, label: 'මගේ වාහනය', about: 'ඔබේ වාහනයක් සඳහා කොටස ඉල්ලන්න.', a11y: 'Vehicle: mine' },
-              { stays: false, label: 'වෙනත් වාහනයක්', about: 'මිතුරෙකුගේ හෝ ඥාතියෙකුගේ වාහනයක් සඳහා.', a11y: 'Vehicle: another' },
-            ]}
-            onChange={(mine) => (mine ? chooseMine() : chooseOther())}
-          />
-          {!other ? (
-            <>
-              <FlowVehicleCard vehicleId={carId} onChange={changeCar} />
+          <VehicleSection
+            other={other}
+            vehicleId={carId}
+            onChangeVehicle={changeCar}
+            onMine={chooseMine}
+            onOther={chooseOther}
+            onEditOther={editOther}
+            error={tried && !vehicleOk}
+          >
               {/* What the shops get about the vehicle: brand, model and year are what they need to find the right part. */}
               <FlowStepCard step={1} title="වෙළඳසැල්වලට යවන විස්තර" done={ownYear.length === 4} optional>
                 <View style={styles.row}>
@@ -459,26 +452,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
                 <TextInput style={styles.input} value={ownYear} onChangeText={(t) => setOwnYear(t.replace(/[^0-9]/g, '').slice(0, 4))} placeholder="වර්ෂය · උදා: 2016" placeholderTextColor={Colors.textMuted} keyboardType="number-pad" accessibilityLabel="Vehicle year" />
                 <Text style={styles.help}>වර්ෂය දුන්නොත් වෙළඳසැල්වලට නිවැරදි කොටස ඉක්මනින් සොයා ගත හැක.</Text>
               </FlowStepCard>
-            </>
-          ) : (
-            <FlowStepCard step={1} title="වෙනත් වාහනයේ විස්තර" done={vehicleOk}>
-              <Text style={styles.eyebrow}>වාහන වර්ගය</Text>
-              <View style={styles.wrap}>
-                {VEHICLE_TYPES.map((t) => {
-                  const on = other.type === t.id;
-                  return (
-                    <Pressable key={t.id} style={[styles.quick, on && styles.quickOn]} onPress={() => editOther({ type: t.id })} accessibilityLabel={`Other vehicle type ${t.id}`} accessibilityState={{ selected: on }}>
-                      <Text style={[styles.quickText, on && styles.onText]}>{t.icon} {t.label}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <TextInput style={styles.input} value={other.make} onChangeText={(t) => editOther({ make: t })} placeholder="Brand · උදා: Toyota" placeholderTextColor={Colors.textMuted} accessibilityLabel="Other vehicle brand" />
-              <TextInput style={styles.input} value={other.model} onChangeText={(t) => editOther({ model: t })} placeholder="Model · උදා: Aqua" placeholderTextColor={Colors.textMuted} accessibilityLabel="Other vehicle model" />
-              <TextInput style={styles.input} value={other.year} onChangeText={(t) => editOther({ year: t.replace(/[^0-9]/g, '').slice(0, 4) })} placeholder="වර්ෂය · උදා: 2016" placeholderTextColor={Colors.textMuted} keyboardType="number-pad" accessibilityLabel="Other vehicle year" />
-              {tried && !vehicleOk && <Text style={styles.error}>වාහන වර්ගය, brand, model සහ වර්ෂය දෙන්න</Text>}
-            </FlowStepCard>
-          )}
+          </VehicleSection>
         </>
       )}
 

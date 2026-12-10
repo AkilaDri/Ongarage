@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, canonicalPartName, Colors, FONTS, getAi, partCategory, softFill, SUGGEST_MIN_CONFIDENCE, themedStyles, type PartVehicle, type VoiceNote } from '@ongarage/shared';
+import { StyleSheet, Text, View } from 'react-native';
+import { ActionButton, canonicalPartName, Colors, FONTS, getAi, partCategory, SUGGEST_MIN_CONFIDENCE, themedStyles, type PartVehicle, type VoiceNote } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useVehicles } from '../../context/VehiclesContext';
 import { flyTo } from '../../utils/fly';
-import { martInk } from '../../utils/martInk';
+import { EMPTY_OTHER, otherOk, VehicleSection, type OtherCar } from './VehicleSection';
 import { FlowField } from '../FlowField';
 import { MediaAttachments } from '../MediaAttachments';
 import { Sheet } from '../Sheet';
@@ -23,8 +23,10 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
   const { createEnquiry, editEnquiry } = useMart();
   const { vehicles, activeVehicleId, findVehicle } = useVehicles();
   const [carId, setCarId] = useState(activeVehicleId);
-  // Null: one of the owner's own vehicles. A string: another vehicle, named by hand.
-  const [other, setOther] = useState<string | null>(null);
+  // Null: one of the owner's own vehicles. Set: another vehicle, typed in.
+  const [other, setOther] = useState<OtherCar | null>(null);
+  // The owner's saved vehicles carry no year, and it decides whether a part fits.
+  const [year, setYear] = useState('');
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
@@ -38,6 +40,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     if (!visible) return;
     setCarId(activeVehicleId);
     setOther(null);
+    setYear('');
     setName(editing?.name ?? '');
     setNote(editing?.note ?? '');
     setPhotos(editing?.photos ?? []);
@@ -49,7 +52,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
   }, [visible, item?.enquiry.id]);
 
   const named = !!editing || name.trim().length > 0 || photos.length > 0;
-  const vehicleOk = !!editing || other === null || other.trim().length > 0;
+  const vehicleOk = !!editing || !other || otherOk(other);
 
   const send = async () => {
     if (busy) return;
@@ -58,7 +61,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       return;
     }
     setBusy(true);
-    const text = [name, note, other ?? ''].join(' ').trim();
+    const text = [name, note, other?.make ?? '', other?.model ?? ''].join(' ').trim();
     const [off, mod] = await Promise.all([getAi().checkOffPlatform(text), getAi().moderate(text)]);
     if (off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged) {
       setError('දුරකථන අංක, ගෙවීම් හෝ වෙනත් යෙදුම් පණිවිඩ එක් නොකරන්න — OnMart තුළම වෙළඳසැල් සමඟ සම්බන්ධ වන්න.');
@@ -74,7 +77,9 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       editEnquiry(item.enquiry.id, { note: note.trim() || undefined, photos, voiceNotes });
     } else {
       const v = findVehicle(carId);
-      const vehicle: PartVehicle = other !== null ? { name: other.trim(), plate: '', type: '' } : { name: v.name, plate: v.plate, type: v.type, make: v.make, model: v.model, chassisNo: v.chassisNo, engineNo: v.engineNo };
+      const vehicle: PartVehicle = other
+        ? { name: `${other.make} ${other.model}`.trim(), plate: '', type: other.type, make: other.make.trim(), model: other.model.trim(), year: Number(other.year) }
+        : { name: v.name, plate: v.plate, type: v.type, make: v.make, model: v.model, year: Number(year) || undefined, chassisNo: v.chassisNo, engineNo: v.engineNo };
       // The post keeps the owner's own words; the catalogue's name only places it in a category.
       const part = name.trim() || UNKNOWN_PART;
       createEnquiry({
@@ -89,12 +94,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     onClose();
   };
 
-  const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string) => (
-    <Pressable key={key} style={[styles.chip, on && styles.chipOn]} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={a11y}>
-      <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1}>{label}</Text>
-    </Pressable>
-  );
-  const missing = !vehicleOk ? 'වාහනයේ නම ලියන්න' : 'කොටසේ නමක් හෝ ඡායාරූපයක් දෙන්න';
+  const missing = !vehicleOk ? 'වාහන වර්ගය, brand, model සහ වර්ෂය දෙන්න' : 'කොටසේ නමක් හෝ ඡායාරූපයක් දෙන්න';
 
   return (
     <Sheet
@@ -111,13 +111,16 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     >
       {!editing && (
         <>
-          <Text style={styles.label}>වාහනය</Text>
-          {/* One row that scrolls: an owner with many vehicles must not push the post's own fields off the screen. The current one leads. */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {[...vehicles].sort((a, b) => Number(b.id === activeVehicleId) - Number(a.id === activeVehicleId)).map((v) => chip(v.id, `🚗 ${v.name}`, other === null && v.id === carId, () => { setCarId(v.id); setOther(null); }, `Post vehicle ${v.name}`))}
-            {chip('other', 'වෙනත්', other !== null, () => setOther((o) => o ?? ''), 'Post another vehicle')}
-          </ScrollView>
-          {other !== null && <FlowField style={styles.line} value={other} onChangeText={setOther} placeholder="Brand, model, වර්ෂය · උදා: Toyota Aqua 2014" accessibilityLabel="Other vehicle" />}
+          <VehicleSection
+            other={other}
+            vehicleId={carId}
+            onChangeVehicle={setCarId}
+            onMine={() => setOther(null)}
+            onOther={() => setOther(EMPTY_OTHER)}
+            onEditOther={(change) => setOther((o) => o && { ...o, ...change })}
+          >
+            <FlowField style={styles.line} value={year} onChangeText={(t) => setYear(t.replace(/[^0-9]/g, '').slice(0, 4))} placeholder="නිෂ්පාදන වර්ෂය (විකල්පයි) · උදා: 2016" keyboardType="number-pad" accessibilityLabel="Vehicle year" />
+          </VehicleSection>
           <Text style={styles.label}>කොටසේ නම</Text>
           <FlowField style={styles.line} value={name} onChangeText={(t) => { setName(t); setError(null); }} placeholder="උදා: Headlamp (වම)" accessibilityLabel="Part name" />
         </>
@@ -137,11 +140,6 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 8 },
     help: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    chips: { flexDirection: 'row', gap: 8, paddingRight: 16 },
-    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: softFill() },
-    chipOn: { backgroundColor: martInk() },
-    chipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    chipTextOn: { color: '#ffffff' },
     line: { minHeight: 48 },
     footer: { gap: 8 },
     openFor: { textAlign: 'center', fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
