@@ -208,6 +208,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [query, setQuery] = useState(searchSeed ?? '');
   const [wallQuery, setWallQuery] = useState('');
   const [wallTask, setWallTask] = useState<WallTask>('');
+  const [wallNearest, setWallNearest] = useState(false);
   const [partType, setPartType] = useState<PartType>('GarageChoice');
   const [category, setCategory] = useState<PartCategoryOption | null>(null);
   const [shop, setShop] = useState<ShopListing | null>(null);
@@ -735,7 +736,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             titleH={0}
             onTitleHeight={() => {}}
           >
-            <WallFilters task={wallTask} onTask={setWallTask} query={wallQuery} onQuery={setWallQuery} />
+            <WallFilters task={wallTask} onTask={setWallTask} query={wallQuery} onQuery={setWallQuery} nearest={wallNearest} onNearest={setWallNearest} />
           </MartBandHeader>
         </View>
       )}
@@ -990,7 +991,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} />
+            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} nearest={wallNearest} />
           </>
         )}
         {segment === 'orders' && (

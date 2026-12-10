@@ -665,3 +665,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed: post photos open full screen, swipe and tap to zoom | principles: C1, C4, UPD 005 | core set: none missing
 - 2026-12-10 | OnMart On Feed: 'still looking?' prompt on the owner's old open posts | principles: C4, C8, C9, C15 | core set: none missing
 - 2026-12-10 | OnMart On Feed search matches Sinhala and English words for the same part or vehicle | principles: UPD 155, C3, UX 91 | core set: none missing
+- 2026-12-10 | OnMart On Feed: nearest-first chip and distance on posts | principles: C3, C13, UPD 070, UX 24 | core set: none missing

@@ -1,4 +1,4 @@
-import { navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
+import { distanceKm, navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, 
 import { useWall, type WallPost } from '../../context/WallContext';
 import { PhotoViewer } from './PhotoViewer';
 import { feedMatches } from '../../utils/feedSearch';
+import { useUserLocation } from '../../context/LocationContext';
 import { openShopFor } from '../../utils/martBridge';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
@@ -63,6 +64,8 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
 const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }> = ({ post, now, forMyVehicle }) => {
   const wall = useWall();
   const [allOffers, setAllOffers] = useState(false);
+  const { coords } = useUserLocation();
+  const km = !post.mine && post.coords ? distanceKm(coords, post.coords) : undefined;
   const [menu, setMenu] = useState(false);
   const marked = wall.statusFor(post.id);
   const status = { ...marked, found: marked.found || !!post.bought };
@@ -158,7 +161,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
             {post.mine ? 'ඔබ' : post.author}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {post.place ? `${post.place} · ` : ''}{ago(now - post.at)} · 🌐
+            {post.place ? `${post.place} · ` : ''}{km !== undefined ? `${km < 10 ? km.toFixed(1) : Math.round(km)} km · ` : ''}{ago(now - post.at)} · 🌐
           </Text>
         </View>
         {/* Share sits at the head's right, as on a social post, which leaves the action row to the answers. */}
@@ -400,7 +403,7 @@ const bandChip = StyleSheet.create({
 
 /** What the owner is hunting for on the wall: everything, what fits their vehicle, what nobody has answered yet, or what is still being looked for. */
 export type WallTask = '' | 'vehicle' | 'unanswered';
-export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; query: string; onQuery: (q: string) => void }> = ({ task, onTask, query, onQuery }) => {
+export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; query: string; onQuery: (q: string) => void; nearest: boolean; onNearest: (on: boolean) => void }> = ({ task, onTask, query, onQuery, nearest, onNearest }) => {
   const [searching, setSearching] = useState(false);
   const [picker, setPicker] = useState(false);
   const { activeVehicle, vehicles, setActiveVehicleId } = useVehicles();
@@ -429,6 +432,8 @@ export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => vo
         {chip('search', '🔍 සොයන්න', false, () => setSearching(true), 'Search the feed')}
         {chip('vehicle', `🚗 ${activeVehicle.name}${many ? ' ▾' : ''}`, task === 'vehicle', () => (many && task === 'vehicle' ? setPicker(true) : onTask(task === 'vehicle' ? '' : 'vehicle')), 'Posts for my vehicle', anchor)}
         {chip('unanswered', '💬 පිළිතුරු නැති', task === 'unanswered', () => onTask(task === 'unanswered' ? '' : 'unanswered'), 'Posts nobody has answered')}
+        {/* An order, not a filter: it stays on beside whichever filter is chosen. */}
+        {chip('nearest', '📍 ළඟම', nearest, () => onNearest(!nearest), 'Nearest posts first')}
       </ScrollView>
       <VehiclePicker visible={picker} activeVehicle={activeVehicle.id} anchorRef={anchor} withAll={false} onSelect={(id) => setActiveVehicleId(id)} onClose={() => setPicker(false)} />
     </>
@@ -436,7 +441,7 @@ export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => vo
 };
 
 /** The open wall, laid out like a social feed: a "what part do you need?" box, then everyone's posts, newest first. */
-export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: () => void }> = ({ myPosts, query, task, now, onCompose }) => {
+export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: () => void; nearest: boolean }> = ({ myPosts, query, task, now, onCompose, nearest }) => {
   const wall = useWall();
   const { posts } = wall;
   // A post is for the owner's vehicle when it names its model ("Premio", "Alto"): the make alone says little about a part.
@@ -448,9 +453,12 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   // The posts the owner wants to come back to: ones they said "me too" to, answered, wrote to the poster about, or saved. (Sharing is not following.)
   const rec = wall.record();
   const followed = new Set([...rec.liked, ...rec.commented, ...rec.messaged, ...rec.saved]);
-  // A found part sinks below the ones still being looked for (it keeps its green tag); the newest first within each.
+  // A found part sinks below the ones still being looked for (it keeps its green tag); within each the newest first, or the nearest
+  // when that is chosen (the owner's own posts count as here).
+  const { coords } = useUserLocation();
+  const away = (p: FeedPost) => (p.mine ? 0 : p.coords ? distanceKm(coords, p.coords) : Number.MAX_SAFE_INTEGER);
   const isFound = (p: FeedPost) => !!p.bought || wall.statusFor(p.id).found;
-  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(isFound(a)) - Number(isFound(b)) || b.at - a.at);
+  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(isFound(a)) - Number(isFound(b)) || (nearest ? away(a) - away(b) : 0) || b.at - a.at);
   // A dot on a tab says there is news there: answers on the owner's own posts, or a followed part found. Opening the tab clears it.
   const answers = myPosts.reduce((n, p) => n + (p.offers?.length ?? 0) + wall.commentsFor(p.id).filter((c) => c.author !== 'ඔබ').length, 0);
   const { newlyFound, seenFollowing, mineSeen, seeMine } = wall;

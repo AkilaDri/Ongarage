@@ -11,6 +11,8 @@ export type WallPost = {
   id: string;
   author: string;
   place: string;
+  /** Where the poster is, for the distance on the post and the nearest-first order. */
+  coords?: { latitude: number; longitude: number };
   at: number;
   part: string;
   description: string;
@@ -40,37 +42,37 @@ const PHOTO = {
 
 const SEED: WallPost[] = [
   {
-    id: 'w1', author: 'නිමල් පෙරේරා', place: 'කොළඹ 05', at: T0 - 1 * H, categoryId: '2', part: 'Toyota Aqua headlamp (වම)',
+    id: 'w1', author: 'නිමල් පෙරේරා', place: 'කොළඹ 05', coords: { latitude: 6.8883, longitude: 79.865 }, at: T0 - 1 * H, categoryId: '2', part: 'Toyota Aqua headlamp (වම)',
     description: 'ගිය සතියේ අනතුරකින් වම් headlamp එක කැඩුණා. Genuine හෝ හොඳ used එකක් හොයනවා. කාටහරි තියෙනවද?',
     vehicle: 'Toyota Aqua 2014', photos: [PHOTO.headlamp], baseLikes: 12,
   },
   {
-    id: 'w2', author: 'සුනිල් ප්‍රනාන්දු', place: 'ගම්පහ', at: T0 - 5 * H, categoryId: '2', part: 'Suzuki Wagon R ECU',
+    id: 'w2', author: 'සුනිල් ප්‍රනාන්දු', place: 'ගම්පහ', coords: { latitude: 7.0917, longitude: 79.9999 }, at: T0 - 5 * H, categoryId: '2', part: 'Suzuki Wagon R ECU',
     description: 'ECU එක fail වෙලා. Part No. 33920-72K10 වගේ එකක්. Used හෝ reconditioned කමක් නෑ.',
     vehicle: 'Suzuki Wagon R FX 2012', photos: [PHOTO.ecu], baseLikes: 5,
   },
   {
-    id: 'w3', author: 'චමරි ජයසිංහ', place: 'කුරුණෑගල', at: T0 - 9 * H, categoryId: '3', part: 'Honda Fit Hybrid IMA battery',
+    id: 'w3', author: 'චමරි ජයසිංහ', place: 'කුරුණෑගල', coords: { latitude: 7.4863, longitude: 80.3647 }, at: T0 - 9 * H, categoryId: '3', part: 'Honda Fit Hybrid IMA battery',
     description: 'IMA battery එකේ cells පරණ වෙලා. Replacement එකක් හෝ rebuilt එකක් තියෙන කෙනෙක් දන්නවනම් කියන්න.',
     vehicle: 'Honda Fit GP1 2011', photos: [PHOTO.battery, PHOTO.batteryBay], baseLikes: 21,
   },
   {
-    id: 'w4', author: 'LKR න් සිල්වා', place: 'ගාල්ල', at: T0 - 26 * H, categoryId: '1', part: 'Nissan Sunny B13 timing cover',
+    id: 'w4', author: 'LKR න් සිල්වා', place: 'ගාල්ල', coords: { latitude: 6.0535, longitude: 80.221 }, at: T0 - 26 * H, categoryId: '1', part: 'Nissan Sunny B13 timing cover',
     description: 'පරණ Sunny B13 එකකට timing cover එක ඕනේ. අලුත් හම්බවෙන්නේ නෑ, හොඳ used එකක් වුනත් ඇති.',
     vehicle: 'Nissan Sunny B13 1994', photos: [], baseLikes: 8,
   },
   {
-    id: 'w5', author: 'දිනේෂ් බණ්ඩාර', place: 'මහනුවර', at: T0 - 50 * H, categoryId: '1', part: 'Mitsubishi L200 turbo',
+    id: 'w5', author: 'දිනේෂ් බණ්ඩාර', place: 'මහනුවර', coords: { latitude: 7.2906, longitude: 80.6337 }, at: T0 - 50 * H, categoryId: '1', part: 'Mitsubishi L200 turbo',
     description: 'L200 (4D56) turbo charger එක ගිහින්. Used හොඳ තත්වයේ එකක් හෝ rebuilt එකක් ඕනේ.',
     vehicle: 'Mitsubishi L200 2008', photos: [PHOTO.turbo], baseLikes: 3,
   },
   {
-    id: 'w6', author: 'රුවන් ප්‍රේමසිරි', place: 'ගාල්ල', at: T0 - 3 * H, categoryId: '2', part: 'Premio side mirror (දකුණ)',
+    id: 'w6', author: 'රුවන් ප්‍රේමසිරි', place: 'ගාල්ල', coords: { latitude: 6.0535, longitude: 80.221 }, at: T0 - 3 * H, categoryId: '2', part: 'Premio side mirror (දකුණ)',
     description: 'දකුණු පැත්තේ wing mirror එක කැඩිලා. Electric folding, සුදු පාට Premio එකට ගැලපෙන used එකක් ඕනේ.',
     vehicle: 'Toyota Premio 2010', photos: [PHOTO.mirror], baseLikes: 4,
   },
   {
-    id: 'w7', author: 'නදීෂා රණසිංහ', place: 'මාතර', at: T0 - 30 * H, categoryId: '1', part: 'Alto K6A radiator fan',
+    id: 'w7', author: 'නදීෂා රණසිංහ', place: 'මාතර', coords: { latitude: 5.9549, longitude: 80.555 }, at: T0 - 30 * H, categoryId: '1', part: 'Alto K6A radiator fan',
     description: 'Radiator fan motor එක අවුල්. Alto K6A (2019) එකට ගැලපෙන එකක් කාටහරි තියෙනවද?',
     vehicle: 'Suzuki Alto K6A 2019', photos: [], baseLikes: 2,
   },
