@@ -32,6 +32,8 @@ export const Sheet: React.FC<{
   noDividers?: boolean;
   /** No ✕ in the title row, for a sheet whose own buttons already offer the way out (the backdrop and swiping down still close it). */
   noClose?: boolean;
+  /** With the handle-only switch on (`setSheetHandleOnly`): this sheet still shows its ✕ (one with typed input to protect, say). */
+  showClose?: boolean;
   /** Covers the whole window with a back-arrow app bar (a chat), instead of rising from the bottom. */
   fullScreen?: boolean;
   /** Full screen only: the caller scrolls its own body, so the children fill the space between the bar and the footer. */
@@ -53,8 +55,10 @@ export const Sheet: React.FC<{
   /** A full-screen sheet with no top bar of its own: the body draws its own header band (with its own way back). */
   noBar?: boolean;
   children: React.ReactNode;
-}> = ({ visible, title, subtitle, onClose, footer, overlay, hero, compact, roomy, noDividers, noClose, fullScreen, bare, headerRight, titleIcon, scrollToTopKey, topInset, heroSticky, scrollTarget, backdropColor, heroFull, onHeroScrolled, noBar, children }) => {
+}> = ({ visible, title, subtitle, onClose, footer, overlay, hero, compact, roomy, noDividers, noClose: noCloseProp, showClose, fullScreen, bare, headerRight, titleIcon, scrollToTopKey, topInset, heroSticky, scrollTarget, backdropColor, heroFull, onHeroScrolled, noBar, children }) => {
   const { height: windowH } = useWindowDimensions();
+  // A sheet that can be swiped down, tapped outside of, or closed with the handle has no ✕ unless it asks for one.
+  const noClose = noCloseProp || (handleOnly && !showClose);
   const bodyRef = useRef<ScrollView>(null);
   useEffect(() => {
     if (scrollToTopKey) bodyRef.current?.scrollTo({ y: 0, animated: true });
@@ -100,7 +104,11 @@ export const Sheet: React.FC<{
       </Animated.View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.anchor} pointerEvents="box-none">
         <Animated.View ref={fullScreen ? undefined : swipeRef} style={[styles.sheet, topInset && !fullScreen ? { maxHeight: Math.max(240, windowH - topInset) } : null, hero ? styles.sheetHero : null, hero && (full || heroFull) ? [styles.sheetFull, { maxHeight: windowH - (topInset ?? 76), height: windowH - (topInset ?? 76) }] : null, fullScreen ? styles.sheetScreen : null, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [700, 0] }) }, { translateY: dragY }] }]} {...(fullScreen ? {} : panHandlers)}>
-          {hero || fullScreen ? null : <View style={[styles.handle, webNoPan]} />}
+          {hero || fullScreen ? null : (
+            <Pressable style={[styles.handleHit, webNoPan]} hitSlop={{ top: 18, bottom: 14, left: 90, right: 90 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close sheet" accessibilityHint="Swipe down or tap to close">
+              <View style={styles.handle} />
+            </Pressable>
+          )}
           {fullScreen && !noBar && (
             <View style={styles.appBar}>
               <Pressable style={styles.backBtn} onPress={onClose} hitSlop={8} accessibilityLabel="Back">
@@ -156,6 +164,12 @@ export const Sheet: React.FC<{
   );
 };
 
+let handleOnly = false;
+/** The owner app turns this on: sheets drop the ✕ (swipe down, tap outside, tap the handle, or the back button close them) unless a sheet sets `showClose`. */
+export const setSheetHandleOnly = (on: boolean) => {
+  handleOnly = on;
+};
+
 // On the web a finger drag on the handle / header is the sheet's (swipe down to close) and not the browser's page scroll; the body keeps its own scroll but never hands an over-pull to the page.
 const webNoPan = (Platform.OS === 'web' ? { touchAction: 'none' } : null) as object | null;
 const webNoBounce = (Platform.OS === 'web' ? { overscrollBehaviorY: 'contain' } : null) as object | null;
@@ -187,6 +201,7 @@ const styles = themedStyles(() =>
     appSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     footerScreen: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 10, gap: 8, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent' },
     blockLine: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e1e5eb' },
+    handleHit: { alignSelf: 'center', width: 40, height: 4 },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 12 },
     title: { fontSize: 17, fontFamily: FONTS.titleBold, color: Colors.textMain },
