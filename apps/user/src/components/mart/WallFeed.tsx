@@ -16,7 +16,7 @@ import { martInk, martSwap } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
 /** A shop's priced answer to the owner's own request: a real offer, reserved the same way as on the Requests tab. */
-export type FeedOffer = { id: string; shopId: string; shopName: string; detail: string; price: string; onReserve?: () => void };
+export type FeedOffer = { id: string; shopId: string; shopName: string; detail: string; price: string; /** Why it leads the list: cheapest, nearest. */ tags?: string[]; onReserve?: () => void };
 
 export type FeedPost = WallPost & {
   offers?: FeedOffer[];
@@ -287,6 +287,15 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <View style={styles.offers}>
           {(allOffers ? post.offers : post.offers.slice(0, 3)).map((o) => (
             <View key={o.id} style={styles.offer} accessibilityLabel={`Offer from ${o.shopName}`}>
+              {!!o.tags?.length && (
+                <View style={styles.offerTags}>
+                  {o.tags.map((t) => (
+                    <View key={t} style={styles.offerTag}>
+                      <Text style={styles.offerTagText}>{t}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
               <Pressable onPress={() => openShopFor(o.shopId)} hitSlop={6} accessibilityLabel={`Open ${o.shopName}`}>
                 <Text style={styles.offerShop} numberOfLines={1}>🏪 {o.shopName} ›</Text>
               </Pressable>
@@ -542,6 +551,9 @@ const styles = themedStyles(() =>
     // No gap here: the house card rule widens a card's gap to 24, and these lines belong together.
     offer: { padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#eef8e3' },
     offerFoot: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    offerTags: { flexDirection: 'row', gap: 4, marginBottom: 4 },
+    offerTag: { height: 22, paddingHorizontal: 8, borderRadius: 11, justifyContent: 'center', backgroundColor: martInk() },
+    offerTagText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     offerShop: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     offerDetail: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     offerPrice: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.success },

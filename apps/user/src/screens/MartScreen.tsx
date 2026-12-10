@@ -606,10 +606,18 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       voiceNotes: brief.voiceNotes,
       baseLikes: 0,
       bought: m.enquiry.status === 'reserved' || m.enquiry.status === 'bought',
-      offers: offersFor(m.enquiry.id)
-        .filter((o) => o.available && o.reply !== 'check' && o.reply !== 'none')
-        .sort((a, b) => a.total - b.total)
-        .map((o) => {
+      // The cheapest leads and the nearest follows, each labelled; the rest run by price. An unpriced answer is never the cheapest.
+      // With several parts in one request the offers are for different things, so nothing is labelled.
+      offers: (() => {
+        const priceOf = (o: ShopOffer) => o.total || Number.MAX_SAFE_INTEGER;
+        const have = offersFor(m.enquiry.id)
+          .filter((o) => o.available && o.reply !== 'check' && o.reply !== 'none')
+          .sort((a, b) => priceOf(a) - priceOf(b) || a.shop.distanceKm - b.shop.distanceKm);
+        const compare = m.enquiry.briefs.length === 1 && have.length > 1;
+        const cheapest = compare && have[0].total ? have[0] : undefined;
+        const nearest = compare ? have.reduce((best, o) => (o.shop.distanceKm < best.shop.distanceKm ? o : best)) : undefined;
+        const lead = [...new Set([cheapest, nearest].filter((o): o is ShopOffer => !!o))];
+        return [...lead, ...have.filter((o) => !lead.includes(o))].map((o) => {
           const wanted = m.enquiry.briefs.find((x) => x.id === o.briefId) ?? brief;
           return {
             id: o.id,
@@ -617,9 +625,11 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             shopName: o.shop.name,
             detail: [`★ ${o.shop.rating.toFixed(1)} · ${o.shop.distanceKm.toFixed(1)} km`, o.partType, o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : '', o.fitmentConfirmed ? '✓ ගැළපීම තහවුරුයි' : ''].filter(Boolean).join(' · '),
             price: o.total ? money(o.total) : 'මිල කවුන්ටරයේදී',
+            tags: [o === cheapest ? 'ලාභම' : '', o === nearest ? 'ළඟම' : ''].filter(Boolean),
             onReserve: m.enquiry.status === 'open' ? () => setReserving({ offer: o, brief: wanted }) : undefined,
           };
-        }),
+        });
+      })(),
       categoryId: brief.categoryId,
       mine: true,
       // A reserved or bought part is a live order, so it cannot be deleted from the wall.
