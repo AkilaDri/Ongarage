@@ -1,4 +1,4 @@
-import { AudienceRange, RING_SHORT } from './AudienceRange';
+import { RING_SHORT } from './AudienceRange';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { canonicalPartName, hoursText, REQUEST_HOURS, Colors, FONTS, getAi, getThemeMode, shopsNear, shopsInRing, MAX_BASKET_PARTS, partCategoriesFor, partCategory, SEARCH_RINGS, SUGGEST_MIN_CONFIDENCE, themedStyles, type JobPartsRef, type MartAudience, type PartBrief, type PartCategoryOption, type PartType, type PartVehicle, type SearchRing } from '@ongarage/shared';
@@ -21,12 +21,6 @@ import { martInk, martSwap } from '../../utils/martInk';
 
 export type EnquiryPrefill = { name?: string; partType?: PartType; audience?: MartAudience; onlyShopIds?: string[]; shopName?: string; vehicleId?: string; qty?: number; partNo?: string; jobRef?: JobPartsRef; /** An earlier request being edited: its details fill the form, and sending replaces it. */ brief?: PartBrief; ring?: SearchRing; days?: number; replaces?: string | string[]; /** The other parts of a several-parts request being edited, and its name. */ more?: PartBrief[]; batchTitle?: string };
 
-export const AUDIENCES: { id: MartAudience; title: string; text: string }[] = [
-  { id: 'shops', title: 'ළඟ වෙළඳසැල්වලට පමණි', text: 'ඉක්මන් මිල · තෝරන පරාසය තුළ' },
-  { id: 'wall', title: 'On Feed එකට පමණි', text: 'දුර්ලභ කොටස් · මුළු ලංකාවටම පෙනේ' },
-  { id: 'both', title: 'දෙකටම', text: 'ළඟ වෙළඳසැල්වලට ද, On Feed එකට ද' },
-];
-
 /** The range slider's stop names, short enough for three across. */
 export { RING_SHORT };
 /** The job request's part types, in its words. OnMart has no garage to choose, so the fourth asks the shop for any type. */
@@ -37,10 +31,11 @@ const UNKNOWN_PART = 'නම නොදන්නා කොටස';
 /** What a chosen category (or none) puts on the request. */
 const categoryFields = (c?: PartCategoryOption) => ({ partCategoryId: c?.id, partGroupId: c?.groupId, categoryId: c?.serviceCategoryId });
 
-// Five steps, one question each: which vehicle, what part, how it should be, who gets the request, then the summary (where the days can be changed).
-const STEPS = ['vehicle', 'part', 'details', 'who', 'summary'] as const;
+// Four steps: which vehicle, what part, how it should be, then the summary (where the distance and the days can be changed).
+// A request always goes to shops; On Feed is offered afterwards, when the whole island has nothing.
+const STEPS = ['vehicle', 'part', 'details', 'summary'] as const;
 type Step = (typeof STEPS)[number];
-const STEP_NAMES: Record<Step, string> = { vehicle: 'වාහනය', part: 'කොටස', details: 'විස්තර', who: 'කාට යවන්නද', summary: 'සාරාංශය' };
+const STEP_NAMES: Record<Step, string> = { vehicle: 'වාහනය', part: 'කොටස', details: 'විස්තර', summary: 'සාරාංශය' };
 
 /** The four types a part card offers, in the words the shops use. A new part starts on "Any". */
 export const TYPE_CHIPS: { id: PartType; label: string }[] = [
@@ -54,7 +49,7 @@ export const typeLabel = (t: PartType) => TYPE_CHIPS.find((x) => x.id === t)?.la
 
 /**
  * Ask OnMart shops for a part, in the shape of the Ongarage quote request: which vehicle and kind of part, its details, the kind wanted and from where,
- * then how long the request runs and who sees it. A photo alone can stand for an unknown name. (Parts a garage asked for use the job's own small pop-up.)
+ * then how far it goes and how long it runs. A photo alone can stand for an unknown name. (Parts a garage asked for use the job's own small pop-up.)
  */
 export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefill?: EnquiryPrefill; onClose: () => void; onSent: (id: string, audience: MartAudience) => void }> = ({ visible, vehicleId, prefill, onClose, onSent }) => {
   const { findVehicle } = useVehicles();
@@ -68,9 +63,10 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   const [cards, setCards] = useState<PartBrief[]>([]);
   const [openIdx, setOpenIdx] = useState(0);
   const [tried, setTried] = useState(false);
-  const [audience, setAudience] = useState<MartAudience>('shops');
+  // The distance slider on the summary, shown when asked for.
+  const [rangeShown, setRangeShown] = useState(false);
   const [ring, setRing] = useState<SearchRing>('nearby');
-  // How long the request stays open, in hours (a garage holds the repair for the part): a day by default, a week for On Feed.
+  // How long the request stays open, in hours (a garage holds the repair for the part): a day by default.
   const [hours, setHours] = useState(24);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -127,9 +123,9 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     setCards([...more, main]);
     setOpenIdx(more.length);
     setTried(false);
-    setAudience(prefill?.audience ?? 'shops');
+    setRangeShown(false);
     setRing(prefill?.ring ?? 'nearby');
-    setHours(prefill?.days ? Math.max(1, Math.round(prefill.days * 24)) : prefill?.audience === 'wall' ? 168 : 24);
+    setHours(prefill?.days ? Math.max(1, Math.round(prefill.days * 24)) : 24);
     setError(null);
     setBusy(false);
     setAllCategories(false);
@@ -138,8 +134,8 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
 
   if (!cards.length) return null;
   const direct = !!prefill?.onlyShopIds?.length || !!prefill?.jobRef;
-  // Going to the feed and nowhere else: the title and the last button say so.
-  const toFeed = !direct && audience === 'wall';
+  // Resending a request that is already on On Feed keeps it there.
+  const audience: MartAudience = !direct && prefill?.replaces && prefill.audience ? prefill.audience : 'shops';
   // A photo alone is enough: many owners do not know a part's name.
   const filled = (b: PartBrief) => b.name.trim().length > 0 || !!b.photos?.length || !!b.voiceNotes?.length;
   const named = (b: PartBrief): PartBrief => ({ ...b, name: b.name.trim() || UNKNOWN_PART, vehicle });
@@ -220,16 +216,15 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       setBusy(false);
       return;
     }
-    const aud = direct ? 'shops' : audience;
     const one = (b: PartBrief, i: number) => {
       const { id: _id, ...rest } = b;
-      return { brief: rest, audience: aud, ring, onlyShopIds: prefill?.onlyShopIds, validDays: hours / 24, jobRef: all.length === 1 ? prefill?.jobRef : undefined, replaces: i === 0 ? prefill?.replaces : undefined };
+      return { brief: rest, audience, ring, onlyShopIds: prefill?.onlyShopIds, validDays: hours / 24, jobRef: all.length === 1 ? prefill?.jobRef : undefined, replaces: i === 0 ? prefill?.replaces : undefined };
     };
     // Several parts go out together as one request group: each shop answers every part, with its own availability, type and price.
     const id = all.length > 1 ? createBatch(all.map(one), prefill?.batchTitle ?? `කොටස් ${all.length}`) : createEnquiry(one(all[0], 0));
-    onSent(id, direct ? 'shops' : audience);
-    // As when a job is posted: the request flies to where it now is, OnMart's Requests tab, or On Feed for a wall-only post.
-    flyTo(!direct && audience === 'wall' ? 'partPosted' : 'partAsked');
+    onSent(id, audience);
+    // As when a job is posted: the request flies to where it now is, OnMart's Requests tab.
+    flyTo('partAsked');
     onClose();
   };
 
@@ -238,7 +233,6 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
     vehicle: { ok: vehicleOk, missing: 'වාහන විස්තර දෙන්න' },
     part: { ok: filled(current), missing: 'කොටසක් දෙන්න' },
     details: { ok: true, missing: '' },
-    who: { ok: true, missing: '' },
     summary: { ok: valid, missing: '' },
   };
   const need = stepNeeds[step];
@@ -272,10 +266,10 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
         ...(audience !== 'wall' ? [{ text: 'ළඟ වෙළඳසැල්', sub: `${ring === 'nationwide' ? 'මුළු ලංකාව' : `${RING_SHORT[ring]} ඇතුළත`} · වෙළඳසැල් ${shopsReached}ක` }] : []),
         ...(audience !== 'shops' ? [{ text: 'On Feed', sub: 'මුළු ලංකාවටම පෙනේ' }] : []),
       ];
-  const sendDetail = [total > 1 ? `කොටස් ${total}` : '', direct || audience === 'wall' ? '' : audience === 'both' ? `වෙළඳසැල් ${shopsReached}ක + On Feed` : `වෙළඳසැල් ${shopsReached}ක`].filter(Boolean).join(' · ') || undefined;
+  const sendDetail = [total > 1 ? `කොටස් ${total}` : '', direct ? '' : `වෙළඳසැල් ${shopsReached}ක`].filter(Boolean).join(' · ') || undefined;
   const footer =
     step === 'summary' ? (
-      <FlowButton label={busy ? 'යවමින්…' : toFeed ? 'On Feed එකට දමන්න' : audience === 'both' && !direct ? 'ඉල්ලීම යවන්න' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={sendDetail} disabled={!valid || busy} onPress={send} />
+      <FlowButton label={busy ? 'යවමින්…' : 'ඉල්ලීම වෙළඳසැල් වෙත යවන්න'} detail={sendDetail} disabled={!valid || busy} onPress={send} />
     ) : (
       <FlowButton label={need.ok ? (fromSummary && step !== 'part' ? 'සාරාංශයට ආපසු' : step === 'details' && total > 1 ? `ඊළඟ · කොටස් ${total} ›` : 'ඊළඟ ›') : need.missing} onPress={next} />
     );
@@ -373,7 +367,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               <>
                 <Text style={styles.eyebrow}>කොටස් අංකය (ඇත්නම්)</Text>
                 <TextInput style={styles.input} value={b.partNo ?? ''} onChangeText={(t) => setCard(ci, { partNo: t || undefined })} placeholder="උදා: 04465-20520" placeholderTextColor={Colors.textMuted} autoCapitalize="characters" accessibilityLabel="Part number" />
-                <Text style={styles.eyebrow}>{toFeed ? 'පෝස්ට් එකේ විස්තර (විකල්ප)' : 'වෙළඳසැලට දැන ගැනීමට (විකල්ප)'}</Text>
+                <Text style={styles.eyebrow}>වෙළඳසැලට දැන ගැනීමට (විකල්ප)</Text>
                 <FlowField value={b.note ?? ''} onChangeText={(t) => setCard(ci, { note: t || undefined })} placeholder="වම් පැත්තේ, ඉදිරිපස… පැරණි කොටසේ තත්ත්වය" multiline accessibilityLabel="Note for the shop" />
               </>
             )}
@@ -413,7 +407,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
   return (
     <BookingShell
       visible={visible}
-      title={toFeed ? 'On Feed පෝස්ට් එක' : 'OnMart කොටස් ඉල්ලීම'}
+      title="OnMart කොටස් ඉල්ලීම"
       icon="🔩"
       steps={STEPS.map((s) => STEP_NAMES[s])}
       step={index}
@@ -459,38 +453,6 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
       {step === 'part' && partStep}
       {step === 'details' && detailsStep}
 
-      {step === 'who' && (
-        <FlowStepCard step={4} title="කාට යවන්නද" done optional>
-          {direct ? (
-            <Text style={styles.strong}>🏪 {prefill?.shopName ?? 'තෝරාගත් වෙළඳසැල'}</Text>
-          ) : (
-            AUDIENCES.map((a) => {
-              const on = audience === a.id;
-              return (
-                <View key={a.id} style={[styles.option, on && styles.optionOn]}>
-                  <Pressable
-                    style={styles.optionHead}
-                    onPress={() => {
-                      setAudience(a.id);
-                      // The On Feed post stays open longer by default; the owner can still change it on the summary.
-                      if (a.id === 'wall' && hours === 24) setHours(168);
-                      if (a.id !== 'wall' && hours === 168) setHours(24);
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={`Audience ${a.id}`}
-                  >
-                    <Text style={styles.strong}>{a.title}</Text>
-                    <Text style={styles.help}>{a.text}</Text>
-                  </Pressable>
-                </View>
-              );
-            })
-          )}
-          {!direct && <AudienceRange audience={audience} ring={ring} onRing={setRing} />}
-        </FlowStepCard>
-      )}
-
       {step === 'summary' && (
         <>
           {/* The whole request at a glance, in the order of the steps. A change opens that section and comes straight back here. */}
@@ -513,10 +475,17 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               {
                 label: 'ලැබෙන්නේ',
                 items: recipients,
-                onEdit: direct ? undefined : () => editFromSummary('who'),
+                onEdit: direct ? undefined : () => setRangeShown((v) => !v),
               },
             ]}
           >
+            {rangeShown && !direct && (
+              <>
+                <Text style={styles.eyebrow}>වෙළඳසැල් කොච්චර දුරටද?</Text>
+                <Text style={styles.help} numberOfLines={2}>📍 {user.address}</Text>
+                <RangeSlider stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(shopsNear(user.coords), r.ring).length}ක්` }))} index={SEARCH_RINGS.findIndex((r) => r.ring === ring)} onChange={(i) => setRing(SEARCH_RINGS[i].ring)} />
+              </>
+            )}
             {/* The days have a default, so they are asked here, once, where the owner sees the whole request. */}
             <View style={styles.row}>
               <Text style={[styles.eyebrow, styles.flex1]}>ඉල්ලීම් කාලය</Text>
@@ -555,9 +524,6 @@ const styles = themedStyles(() =>
     quick: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e5e7eb', backgroundColor: Colors.bgCard },
     quickOn: { backgroundColor: martInk(), borderColor: martInk() },
     quickText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    optionHead: { gap: 2 },
-    option: { gap: 2, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#eef2f8' },
-    optionOn: { borderColor: martSwap('#fcd535'), backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     // A settled part: flat and tinted, no shadow or edge, so it reads as finished next to the lifted card being filled in.
     fold: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 24, backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : martSwap('#eaf1fc') },
     foldTick: { fontSize: 15, fontFamily: FONTS.titleBold, color: martSwap('#1c69d4') },

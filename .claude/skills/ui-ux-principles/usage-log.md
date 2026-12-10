@@ -673,3 +673,4 @@ Entry format:
 - 2026-12-10 | OnMart part search map: button in the band, price pins, shop card on the map | principles: C5, C4, C13, UPD 070 | core set: none missing
 - 2026-12-10 owner OnMart map, part search, Home cards: UPD 035, UPD 155, C3, UX 24
 - 2026-12-10 owner part search and request-to-feed: UX 13, UX 49, UX 50, C2, C5
+- 2026-12-10 owner part request form, recipient step removed: C2, UX 45, UX 89, UPD 148
