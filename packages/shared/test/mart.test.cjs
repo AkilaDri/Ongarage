@@ -153,3 +153,13 @@ test('owner-bought parts: not ordered by the garage, not on its bill, handover w
 test('the purchase code has its own QR payload', () => {
   assert.equal(code.purchaseCodePayload('482913'), 'ongarage:purchase:482913');
 });
+
+test('a misspelt or partial part name still finds the part, and offers the parts it could mean', () => {
+  assert.equal(m.canonicalPartName('break pad'), 'Brake pads (front)');
+  assert.equal(m.canonicalPartName('rear brake pads'), 'Brake pads (rear)');
+  assert.equal(m.canonicalPartName('batry'), 'Battery 12V 45Ah');
+  assert.ok(m.suggestParts('break pad').includes('Brake pads (rear)'));
+  assert.ok(m.suggestParts('brake').includes('Brake disc'));
+  assert.deepEqual(m.suggestParts('xyz bracket'), []);
+  assert.deepEqual(m.suggestParts('br'), []);
+});

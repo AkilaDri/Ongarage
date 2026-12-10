@@ -11,6 +11,7 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.clickLabel('Open the map');
   await t.wait(2500); // the map is slow to draw on a busy machine
   t.check('nearby shop map shows the owner and shop locations', (await t.labels('My location')).length > 0 && (await t.labels('Map shop')).length > 0);
+  t.check('the map has the distance slider', (await t.labels('Search range')).length > 0);
   await t.clickLabel('Close map');
   await t.wait(500);
   t.check("Quick Parts shows the vehicle's part categories", (await t.labels('Part group engine')).length > 0 && (await t.labels('Part group electrical')).length > 0 && (await t.labels('Part group hybrid')).length > 0 && (await t.labels('Part group suspension')).length > 0);
@@ -31,7 +32,10 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   t.check('shop rows: one nearby row with its three choices, and the paid Featured row', (await t.has('විශේෂාංග · දැන්වීම්')) && (await t.has('ඔබට ළඟම')) && (await t.has('ඉහළ ශ්‍රේණිය')) && (await t.has('ඉක්මන් පිළිතුරු')));
   await t.clickLabel('Part group brakes');
   t.check('a part group opens the search with availability', (await t.has('Brake pads (front)')) && (await t.has('✓ තොගයේ ඇත')));
+  t.check('the group offers its parts as chips', (await t.labels('Part Brake pads (rear)')).length > 0);
   await t.clickLabel('Clear search');
+  t.check('clearing the text stays on the search page', (await t.labels('Back from search')).length > 0);
+  await t.clickLabel('Back from search');
   await t.clickLabel('See all shops');
   await t.wait(600);
   await t.clickLabel('Sort price');
@@ -47,14 +51,14 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   // Search a part: live-stock shops say whether they have it
   await t.type('Search parts', 'brake pad');
   t.check('availability shows on the shops that publish stock', (await t.has('✓ තොගයේ ඇත')) && (await t.has('Brake pads (front)')));
-  await t.clickText('සියලු වෙළඳසැල්වලින් අසන්න');
-  // Five steps: vehicle, part, details, who, summary. The named part is already on the part step.
+  await t.clickLabel('Ask all shops');
+  // Four steps: vehicle, part, details, summary. The named part is already on the part step.
   t.check('a named part opens the request on its vehicle step', (await t.has('OnMart කොටස් ඉල්ලීම')) && (await t.has('මගේ වාහනය')));
   await t.clickText('ඊළඟ ›');
   t.check('the part step carries the searched part', await t.has('කොටසේ නම'));
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
-  await t.clickText('ඊළඟ ›');
+  t.check('there is no recipient step', !(await t.has('කාට යවන්නද')));
   t.check('the summary carries the part and the vehicle before sending', (await t.has('ඔබේ කොටස් ඉල්ලීම')) && (await t.has('Brake pads')) && (await t.has('Premio')));
   await t.clickText('ඉල්ලීම වෙළඳසැල් වෙත යවන්න');
   // A shop takes about 40 s to find a part. The offers are cards on the request.
@@ -160,4 +164,32 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.clickLabel('Confirm delete post');
   await t.wait(600);
   t.check('the post is deleted from my posts', await t.has('ඔබගේ පෝස්ට්\u00a0නැත'));
+
+  // A part nobody has (the demo's "xyz"): asked of the whole island, then offered to On Feed in the same window as a new post
+  // Notices can lie over the section tabs, so try until the Shops page is there.
+  for (let i = 0; i < 5 && (await t.labels('Ask for a part')).length === 0; i++) {
+    await t.wait(5000);
+    if ((await t.labels('Back from search')).length > 0) await t.clickLabel('Back from search');
+    else await t.clickText('Shops');
+    await t.wait(900);
+  }
+  await t.clickLabel('Ask for a part');
+  await t.wait(900);
+  await t.clickText('ඊළඟ ›');
+  await t.type('Part name', 'xyz bracket');
+  await t.clickText('ඊළඟ ›');
+  await t.clickText('ඊළඟ ›');
+  await t.clickLabel('Change ලැබෙන්නේ');
+  await t.page.evaluate(() => document.querySelector('[aria-label="Search range"]').scrollIntoView({ block: 'center' }));
+  await t.wait(400);
+  const box = await (await t.page.$('[aria-label="Search range"]')).boundingBox();
+  await t.page.mouse.click(box.x + box.width * 0.85, box.y + 22);
+  await t.wait(400);
+  await t.clickText('ඉල්ලීම වෙළඳසැල් වෙත යවන්න');
+  await t.wait(50000);
+  t.check('after the whole island has nothing, On Feed is offered', await t.has('On Feed එකට දමන්න'));
+  await t.clickText('On Feed එකට දමන්න');
+  await t.wait(900);
+  const typed = await t.page.evaluate(() => document.querySelector('[aria-label="Part name"]')?.value);
+  t.check('the post window opens filled from the request', typed === 'xyz bracket' && (await t.labels('Post description')).length > 0, typed);
 });

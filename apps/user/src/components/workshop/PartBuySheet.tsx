@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../ConfirmSheet';
 import { NoReplyOptions } from '../mart/NoReplyOptions';
 import { PartCheckout } from '../mart/PartCheckout';
 import { TransferStep, awaitsOwner, preparingText, riderText } from '../mart/TransferStep';
@@ -218,25 +219,21 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
               <>
                 <Text style={styles.text}>{purchase.stage === 'ready' ? '🏪 කවුන්ටරයේ සූදානම්. මෙම කේතය පෙන්වන්න.' : '⏳ වෙළඳසැල ඇසුරුම් කරමින්. එහිදී මෙම කේතය පෙන්වන්න.'}</Text>
                 <PurchaseCode code={purchase.purchase.code} size={140} />
-                {confirmCancel ? (
-                  <View style={styles.confirm}>
-                    <Text style={styles.text}>වෙන් කිරීම අවලංගු කරන්නද? වෙළඳසැල මේ කොටස වෙනත් කෙනෙකුට දිය හැක. ඔබ කිසිවක් ගෙවා නැත.</Text>
-                    <FlowButton
-                      label="ඔව්, අවලංගු කරන්න"
-                      icon="✕"
-                      variant="danger"
-                      onPress={() => {
-                        setConfirmCancel(false);
-                        cancelReservation(purchase.purchase.id);
-                      }}
-                    />
-                    <FlowButton label="තබා ගන්න" variant="ghost" onPress={() => setConfirmCancel(false)} />
-                  </View>
-                ) : (
-                  <Pressable style={styles.linkRow} onPress={() => setConfirmCancel(true)} accessibilityRole="button" accessibilityLabel="Cancel reservation">
-                    <Text style={styles.link}>වෙන් කිරීම අවලංගු කරන්න</Text>
-                  </Pressable>
-                )}
+                <Pressable style={styles.linkRow} onPress={() => setConfirmCancel(true)} accessibilityRole="button" accessibilityLabel="Cancel reservation">
+                  <Text style={styles.link}>වෙන් කිරීම අවලංගු කරන්න</Text>
+                </Pressable>
+                <ConfirmSheet
+                  visible={confirmCancel}
+                  title="වෙන් කිරීම අවලංගු කරන්නද?"
+                  subject={purchase.offer.shop.name}
+                  body="වෙළඳසැල මේ කොටස වෙනත් කෙනෙකුට දිය හැක. ඔබ කිසිවක් ගෙවා නැත."
+                  confirmLabel="ඔව්, අවලංගු කරන්න"
+                  onKeep={() => setConfirmCancel(false)}
+                  onConfirm={() => {
+                    setConfirmCancel(false);
+                    cancelReservation(purchase.purchase.id);
+                  }}
+                />
               </>
             )}
           </>
@@ -309,7 +306,6 @@ export const PartBuySheet: React.FC<{ workshop: OwnerWorkshop | null; lineId: st
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    confirm: { gap: 8 },
     listHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     mapWrap: { flex: 1 },
     head: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },

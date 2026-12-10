@@ -1,3 +1,4 @@
+import { ConfirmSheet } from './ConfirmSheet';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -137,6 +138,7 @@ export const EvBookingSheet: React.FC<{ place: Place | null; vehicleId?: string;
 /** One of the owner's bookings at a charger: the QR to show at the plug, the time left, and — once scanned — the battery, energy and cost of the session. */
 export const EvBookingCard: React.FC<{ booking: EvBooking; placeName: string }> = ({ booking: b, placeName }) => {
   const ev = useEvBookings();
+  const [asking, setAsking] = useState(false);
   const now = Date.now();
   const s = ev.liveSession(b);
   const left = minutesToStart(b, now);
@@ -150,12 +152,24 @@ export const EvBookingCard: React.FC<{ booking: EvBooking; placeName: string }> 
       <Text style={styles.cardSub}>{placeName}</Text>
       <Text style={[styles.cardStatus, b.status === 'noShow' && styles.bad, b.status === 'charging' && styles.good]}>{statusText}</Text>
 
+      <ConfirmSheet
+        visible={asking}
+        title="Booking එක අවලංගු කරන්නද?"
+        subject={`${placeName} · ${clock(b.startAt)}`}
+        confirmLabel="ඔව්, අවලංගු කරන්න"
+        onKeep={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          ev.cancel(b.id);
+        }}
+      />
+
       {b.status === 'booked' && (
         <>
           <CloseCode code={b.code} payload={evCodePayload(b.code)} size={140} caption="Charger එකේදී මේ QR එක scan කරන්න (හෝ අංක ඇතුළත් කරන්න)" />
           <View style={styles.row}>
             <View style={styles.flex1}>
-              <ActionButton label="අවලංගු කරන්න" variant="ghost" compact disabled={!canCancel(b)} onPress={() => ev.cancel(b.id)} />
+              <ActionButton label="අවලංගු කරන්න" variant="ghost" compact disabled={!canCancel(b)} onPress={() => setAsking(true)} />
             </View>
             <View style={styles.flex1}>
               <ActionButton label={canStartSession(b, now) ? 'Charger එකේ scan කළා' : 'Scan කරන්න (demo)'} icon="🔌" variant="primary" compact onPress={() => ev.startSession(b.id, !canStartSession(b, now))} />

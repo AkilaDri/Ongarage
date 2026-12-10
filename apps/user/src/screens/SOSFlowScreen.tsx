@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../components/ConfirmSheet';
 import { VehicleLine, MoneyText, SwipeDownView } from '@ongarage/shared';
 import { useProfile } from '../context/ProfileContext';
 import { elevation1, outline, pageBg } from '../utils/material';
@@ -1942,12 +1943,14 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </ModalCard>
       )}
 
-      {showCancel && (
-        <ModalCard icon="🛑" tone="danger" title="SOS ඉල්ලීම අවලංගු කරන්නද?" body={cancelBody}>
-          <ActionButton label="නැත" variant="ghost" compact onPress={() => setShowCancel(false)} />
-          <ActionButton label="ඔව්, අවලංගු කරන්න" variant="sos" compact onPress={onClose} />
-        </ModalCard>
-      )}
+      <ConfirmSheet
+        visible={showCancel}
+        title="SOS ඉල්ලීම අවලංගු කරන්නද?"
+        body={cancelBody}
+        confirmLabel={cancelFee > 0 ? `${money(cancelFee)} ගෙවා අවලංගු කරන්න` : 'ඔව්, අවලංගු කරන්න'}
+        onKeep={() => setShowCancel(false)}
+        onConfirm={onClose}
+      />
 
       <PartShopSheet visible={shopSheet} partName={partName} coords={location.coords} vehicle={vehicle} onAsked={() => setPartAsked(true)} onClose={() => setShopSheet(false)} onOrder={placePartOrder} onAsk={() => { setShopSheet(false); onOpenMart?.(partName); }} />
       <VehiclePicker

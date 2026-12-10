@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../../components/ConfirmSheet';
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -439,18 +440,15 @@ export const TowTrackingScreen: React.FC<{
         </ModalCard>
       )}
 
-      {askCancel && (
-        <ModalCard
-          icon="⚠️"
-          tone="danger"
-          title="ඉල්ලීම අවලංගු කරන්න ද?"
-          rows={[{ label: 'අවලංගු කිරීමේ ගාස්තුව', value: cancelFee > 0 ? money(cancelFee) : 'නොමිලේ' }]}
-          body={`\n${cancelFee > 0 ? 'ට්‍රක් ඉල්ලීම පිළිගත් පසු අවලංගු කළොත් එකඟ වූ ගාස්තුවෙන් 10%ක් අයවේ.' : 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.'}`}
-        >
-          <ActionButton label="නැහැ" variant="ghost" compact onPress={() => setAskCancel(false)} />
-          <TowButton label="අවලංගු කරන්න" onPress={() => onCancel?.(cancelFee)} />
-        </ModalCard>
-      )}
+      <ConfirmSheet
+        visible={askCancel}
+        title="ඉල්ලීම අවලංගු කරන්න ද?"
+        subject={bid.name}
+        body={cancelFee > 0 ? 'ට්‍රක් ඉල්ලීම පිළිගත් පසු අවලංගු කළොත් එකඟ වූ ගාස්තුවෙන් 10%ක් අයවේ.' : 'ට්‍රක් කෙනෙක් ඉල්ලීම පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.'}
+        confirmLabel={cancelFee > 0 ? `${money(cancelFee)} ගෙවා අවලංගු කරන්න` : 'ඔව්, අවලංගු කරන්න'}
+        onKeep={() => setAskCancel(false)}
+        onConfirm={() => onCancel?.(cancelFee)}
+      />
     </SafeAreaView>
   );
 };

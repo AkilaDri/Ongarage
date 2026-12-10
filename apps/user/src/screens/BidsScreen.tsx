@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../components/ConfirmSheet';
 import { GarageHistoryTag, useUsedGarages } from '../components/GarageHistory';
 import { PinnedEdge } from '../components/PinnedEdge';
 import { OfferViewButtons } from '../components/mart/SingleRequestCard';
@@ -1083,29 +1084,30 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
         }
       />
 
-      {deletingBid && (
-        <ModalCard icon="🗑️" tone="danger" title="ලංසුව ඉවත් කරන්නද?" body={`${deletingBid.bid.garageName} ගේ ලංසුව ලැයිස්තුවෙන් ඉවත් වේ.`}>
-          <ActionButton label="අවලංගු" variant="ghost" compact onPress={() => setDeletingBid(null)} />
-          <ActionButton label="ඉවත් කරන්න" variant="primary" compact onPress={() => {
-            removeBidAndPin(deletingBid.job.id, deletingBid.bid.id);
-            setDeletingBid(null);
-          }} />
-        </ModalCard>
-      )}
-      {deleting && (
-        <ModalCard icon="🗑️" tone="danger" title="මෙම රැකියාව මකන්නද?" body="ලංසු ඉල්ලීම ඉවත් වේ. මෙය ආපසු ගත නොහැක.">
-          <ActionButton label="අවලංගු" variant="ghost" compact onPress={() => setDeleting(null)} />
-          <ActionButton
-            label="මකන්න"
-            variant="sos"
-            compact
-            onPress={() => {
-              removeJob(deleting.id);
-              setDeleting(null);
-            }}
-          />
-        </ModalCard>
-      )}
+      <ConfirmSheet
+        visible={!!deletingBid}
+        title="ලංසුව ඉවත් කරන්නද?"
+        subject={deletingBid?.bid.garageName}
+        body="මෙම ලංසුව ලැයිස්තුවෙන් ඉවත් වේ."
+        confirmLabel="ඔව්, ඉවත් කරන්න"
+        onKeep={() => setDeletingBid(null)}
+        onConfirm={() => {
+          if (deletingBid) removeBidAndPin(deletingBid.job.id, deletingBid.bid.id);
+          setDeletingBid(null);
+        }}
+      />
+      <ConfirmSheet
+        visible={!!deleting}
+        title="මෙම රැකියාව මකන්නද?"
+        subject={deleting ? [SERVICE_CATEGORIES.find((c) => c.id === deleting.categoryId)?.name, findVehicle(deleting.vehicleId)?.name].filter(Boolean).join(' · ') : undefined}
+        body="ලංසු ඉල්ලීම ඉවත් වේ. මෙය ආපසු ගත නොහැක."
+        confirmLabel="ඔව්, මකන්න"
+        onKeep={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) removeJob(deleting.id);
+          setDeleting(null);
+        }}
+      />
 
       {confirming && (
         <ModalCard

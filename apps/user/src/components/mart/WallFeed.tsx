@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../ConfirmSheet';
 import { distanceKm, navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
@@ -190,26 +191,21 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         </View>
       )}
 
-      {confirmDelete && (
-        <View style={styles.confirm}>
-          <Text style={styles.confirmText}>මෙම පෝස්ට් එක මකන්නද? ඉල්ලීම අවලංගු වන අතර වෙළඳසැල්වලට තවදුරටත් නොපෙනේ.</Text>
-          <View style={styles.confirmRow}>
-            <Pressable style={styles.confirmCancel} onPress={() => setConfirmDelete(false)} accessibilityLabel="Keep post">
-              <Text style={styles.confirmCancelText}>අවලංගු</Text>
-            </Pressable>
-            <Pressable
-              style={styles.confirmDelete}
-              onPress={() => {
-                post.onDelete?.();
-                notify({ icon: '🗑️', title: 'පෝස්ට් එක මකා දැමුවා', body: post.part, tone: 'primary' });
-              }}
-              accessibilityLabel="Confirm delete post"
-            >
-              <Text style={styles.confirmDeleteText}>මකන්න</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
+      <ConfirmSheet
+        visible={confirmDelete}
+        title="මෙම පෝස්ට් එක මකන්නද?"
+        subject={post.part}
+        body="ඉල්ලීම අවලංගු වන අතර වෙළඳසැල්වලට තවදුරටත් නොපෙනේ."
+        confirmLabel="ඔව්, මකන්න"
+        confirmA11y="Confirm delete post"
+        keepA11y="Keep post"
+        onKeep={() => setConfirmDelete(false)}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          post.onDelete?.();
+          notify({ icon: '🗑️', title: 'පෝස්ට් එක මකා දැමුවා', body: post.part, tone: 'primary' });
+        }}
+      />
 
       <View style={styles.textBlock}>
         <Text style={styles.part}>🔧 {post.part}</Text>
@@ -555,13 +551,6 @@ const styles = themedStyles(() =>
     stillBtn: { flex: 1, marginHorizontal: 0, marginTop: 0 },
     stillYes: { backgroundColor: martInk() },
     foundBtnText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    confirm: { gap: 8, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0', marginHorizontal: 16 },
-    confirmText: { fontSize: 11.5, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    confirmRow: { flexDirection: 'row', gap: 8 },
-    confirmCancel: { flex: 1, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    confirmCancelText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    confirmDelete: { flex: 1, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.errorText },
-    confirmDeleteText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     part: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     body: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },

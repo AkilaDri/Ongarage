@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../../components/ConfirmSheet';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -76,20 +77,20 @@ export const TowHoldScreen: React.FC<{
             <Text style={styles.sub}>{`ඇණවුම් දිනයේම — ගිවිසගත් මිලෙන් ${SCHEDULED_CANCEL_TIERS.sameDayPct}%`}</Text>
           </View>
 
-          {confirmCancel && (
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{feeNow === 0 ? 'ඇණවුම අවලංගු කරන්නද?' : `${money(feeNow)} ගෙවා අවලංගු කරන්නද?`}</Text>
-              <TowButton label="ඔව්, අවලංගු කරන්න" onPress={cancel} accessibilityLabel="Confirm cancelling" />
-              <ActionButton label="නැහැ, තබන්න" variant="ghost" onPress={() => setConfirmCancel(false)} />
-            </View>
-          )}
         </ScrollView>
-        {!confirmCancel && (
-          <View style={styles.bottomBar}>
-            <TowButton label="ඇණවුම තහවුරුයි" onPress={keep} accessibilityLabel="Keep the booking" />
-            <ActionButton label="අවලංගු කරන්න" variant="ghost" onPress={() => setConfirmCancel(true)} />
-          </View>
-        )}
+        <View style={styles.bottomBar}>
+          <TowButton label="ඇණවුම තහවුරුයි" onPress={keep} accessibilityLabel="Keep the booking" />
+          <ActionButton label="අවලංගු කරන්න" variant="ghost" onPress={() => setConfirmCancel(true)} />
+        </View>
+        <ConfirmSheet
+          visible={confirmCancel}
+          title={feeNow === 0 ? 'ඇණවුම අවලංගු කරන්නද?' : `${money(feeNow)} ගෙවා අවලංගු කරන්නද?`}
+          subject={`${slotLabel(route)} · ${route.drop.name}`}
+          confirmLabel={feeNow === 0 ? 'ඔව්, අවලංගු කරන්න' : `${money(feeNow)} ගෙවා අවලංගු කරන්න`}
+          confirmA11y="Confirm cancelling"
+          onKeep={() => setConfirmCancel(false)}
+          onConfirm={cancel}
+        />
       </View>
     </SafeAreaView>
   );

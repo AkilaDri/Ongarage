@@ -1,3 +1,4 @@
+import { ConfirmSheet } from './ConfirmSheet';
 import { agreedBidWarranty } from '../utils/bidDeal';
 import { useBidPrice } from './useBidPrice';
 import { INSPECTION_FEE, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
@@ -449,31 +450,17 @@ export const OwnerDetailView: React.FC<{
               </>
             )}
     </DetailFrame>
-    <Sheet
+    <ConfirmSheet
       visible={cancelAsk}
       title="ඉල්ලීම අවලංගු කරන්නද?"
-      subtitle="ගරාජයට දැනුම් දෙයි. මේ සඳහා ගාස්තුවක් නැත. ඔබට වෙනත් ගරාජයකට නැවත ඉල්ලිය හැක."
-      onClose={() => setCancelAsk(false)}
-      footer={
-        <View style={styles.actions}>
-          <View style={styles.flex1}>
-            <FlowButton label="නැහැ, තබා ගන්න" variant="ghost" onPress={() => setCancelAsk(false)} />
-          </View>
-          <View style={styles.flex1}>
-            <FlowButton
-              label="ඔව්, අවලංගු කරන්න"
-              variant="danger"
-              onPress={() => {
-                setCancelAsk(false);
-                if (booking) cancelBooking(booking.id);
-              }}
-            />
-          </View>
-        </View>
-      }
-    >
-      <View />
-    </Sheet>
+      body="ගරාජයට දැනුම් දෙයි. මේ සඳහා ගාස්තුවක් නැත. ඔබට වෙනත් ගරාජයකට නැවත ඉල්ලිය හැක."
+      confirmLabel="ඔව්, අවලංගු කරන්න"
+      onKeep={() => setCancelAsk(false)}
+      onConfirm={() => {
+        setCancelAsk(false);
+        if (booking) cancelBooking(booking.id);
+      }}
+    />
     </>
   );
 };

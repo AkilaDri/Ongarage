@@ -1,3 +1,4 @@
+import { ConfirmSheet } from '../ConfirmSheet';
 import React, { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, PhotoStrip, themedStyles } from '@ongarage/shared';
@@ -61,23 +62,18 @@ export const ReceiptDisputeBox: React.FC<{ workshop: OwnerWorkshop; onUpdate?: (
         </View>
       )}
 
-      {cancelling ? (
-        <View style={styles.confirm}>
-          <Text style={styles.title}>රැකියාව අවලංගු කරන්නද? ගාස්තුවක් නැත.</Text>
-          <View style={styles.row}>
-            <View style={styles.flex1}>
-              <FlowButton label="නැත" variant="ghost" onPress={() => setCancelling(false)} />
-            </View>
-            <View style={styles.flex1}>
-              <FlowButton label="ඔව්, අවලංගු කරන්න" variant="danger" onPress={() => cancelDisputedReceipt(w.id)} />
-            </View>
-          </View>
-        </View>
-      ) : (
-        <Text style={styles.cancel} onPress={() => setCancelling(true)} accessibilityRole="button" accessibilityLabel="Cancel without a fee">
-          ගාස්තුවක් නැතිව රැකියාව අවලංගු කරන්න
-        </Text>
-      )}
+      <Text style={styles.cancel} onPress={() => setCancelling(true)} accessibilityRole="button" accessibilityLabel="Cancel without a fee">
+        ගාස්තුවක් නැතිව රැකියාව අවලංගු කරන්න
+      </Text>
+      <ConfirmSheet
+        visible={cancelling}
+        title="රැකියාව අවලංගු කරන්නද?"
+        subject={w.garageName}
+        body="ගාස්තුවක් නැත."
+        confirmLabel="ඔව්, අවලංගු කරන්න"
+        onKeep={() => setCancelling(false)}
+        onConfirm={() => cancelDisputedReceipt(w.id)}
+      />
     </View>
   );
 };
@@ -89,7 +85,6 @@ const styles = themedStyles(() =>
     title: { fontSize: 13.5, lineHeight: 21, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     row: { flexDirection: 'row', gap: 10 },
-    confirm: { gap: 8 },
     cancel: { fontSize: 13, lineHeight: 20, paddingVertical: 12, textAlign: 'center', fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
   })
 );
