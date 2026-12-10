@@ -74,5 +74,6 @@ A failure there can be a stale spec rather than a regression, so check the spec 
 - **Shared marketplace rules**: the SOS cancellation, loyalty, tow cancellation and search rules live in `packages/shared/src/marketplace` (`sosCancel.ts`, `loyalty.ts`, `towCancel.ts`, `serviceSearch.ts`, `searchLog.ts`). Changing one means updating its test in `packages/shared/test`.
 
 - Marketplace flows and rules: `docs/marketplace.md`. Read it before changing a flow or a rule.
+- Changes waiting for the parts shop app: `docs/parts-shop-backlog.md`. Read it before starting work in `apps/parts`.
 - App architecture (how each app is built): `docs/app-architecture.md`.
 - Photos (camera and gallery): `docs/photos.md`. Use `pickPhotos(max)` for any photo.
