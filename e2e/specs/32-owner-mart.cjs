@@ -99,19 +99,15 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   }
   await t.clickLabel('OnMart wall');
   await t.wait(600);
-  t.check('the wall is a feed: a "what part do you need?" box and other owners\' posts', (await t.has('ඔබට අවශ්‍ය දුර්ලභ කොටස කුමක්ද?')) && (await t.has('Toyota Aqua headlamp')) && (await t.has('Honda Fit Hybrid IMA battery')));
-  t.check('the wall has no search box and no separate post button', (await t.labels('Search wall posts')).length === 0 && !(await t.has('පෝස්ට් කරන්න')));
-  t.check('category buttons sit above the feed', (await t.labels('Filter Mechanical')).length > 0 && (await t.labels('Filter Hybrid / EV')).length > 0);
+  t.check('the wall is a feed: a "what part do you need?" box and other owners\' posts', (await t.has('මොන කොටසද ඔබට අවශ්‍ය?')) && (await t.has('Toyota Aqua headlamp')) && (await t.has('Honda Fit Hybrid IMA battery')));
+  t.check('search, my vehicle and unanswered chips sit above the feed', (await t.labels('Search the feed')).length > 0 && (await t.labels('Posts for my vehicle')).length > 0 && (await t.labels('Posts nobody has answered')).length > 0);
+  t.check('a found post says so', await t.has('✓ හමුවුණා'));
 
-  // Like and comment
-  // The like count sits beside the comment count, above the actions of the same post (the last one on the page).
-  const likes = () => t.page.evaluate(() => {
-    const comments = [...document.querySelectorAll('[aria-label="Comments"]')].pop();
-    return Number((comments.parentElement.firstElementChild.innerText.match(/\d+/) || [NaN])[0]);
-  });
-  const before = await likes();
-  await t.clickLabel('Like post');
-  t.check('a like is counted', (await likes()) === before + 1, [before, await likes()]);
+  // "Me too" and comment (the last post on the page)
+  const wants = () => t.page.evaluate(() => Number(([...document.querySelectorAll('[aria-label="Me too"]')].pop().innerText.match(/\d+/) || [NaN])[0]));
+  const before = await wants();
+  await t.clickLabel('Me too');
+  t.check('"me too" is counted', (await wants()) === before + 1, [before, await wants()]);
   await t.clickLabel('Comment on post');
   t.check('comments open with a box to write one', (await t.labels('Write a comment')).length > 0);
 
@@ -125,13 +121,13 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   if ((await t.labels('Back')).length > 0) await t.clickLabel('Back');
   await t.wait(900);
 
-  // Filter by service category
+  // Search the feed by the part's name
   await t.page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; }); });
   await t.wait(300);
-  await t.clickLabel('Filter Hybrid / EV');
-  await t.wait(400);
-  t.check('a category button filters the posts', (await t.has('Honda Fit Hybrid IMA battery')) && !(await t.has('Toyota Aqua headlamp')));
-  await t.clickLabel('Filter සියල්ල');
+  await t.clickLabel('Search the feed');
+  await t.type('Search the feed', 'IMA battery');
+  t.check('a search filters the posts', (await t.has('Honda Fit Hybrid IMA battery')) && !(await t.has('Toyota Aqua headlamp')));
+  await t.clickLabel('Close search');
   await t.wait(400);
 
   // Post a part of your own, find it under "my posts", then delete it
@@ -140,17 +136,22 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   // Vehicle, part, details, who, then the summary.
   await t.clickText('ඊළඟ ›');
   await t.type('Part name', 'Wagon R wiper motor');
+  // A voice note goes with the post
+  await t.clickText('හඬ සටහනක්');
+  await t.wait(2500);
+  await t.clickText('/ 0:'); // the running timer is the stop button
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   await t.clickText('ඊළඟ ›');
   await t.clickText('On Feed එකට දමන්න');
   await t.wait(1500);
-  await t.clickText('මගේ පෝස්ට් (');
+  await t.clickText('මගේ (');
   await t.wait(500);
   t.check('"my posts" shows only my post', (await t.has('Wagon R wiper motor')) && !(await t.has('Toyota Aqua headlamp')));
+  t.check('the voice note can be played on the post', (await t.labels('Play voice note')).length > 0);
   await t.clickLabel('Delete my post');
   t.check('deleting asks first', await t.has('මෙම පෝස්ට් එක මකන්නද?'));
   await t.clickLabel('Confirm delete post');
   await t.wait(600);
-  t.check('the post is deleted from my posts', await t.has('ඔබගේ පෝස්ට් නැත'));
+  t.check('the post is deleted from my posts', await t.has('ඔබගේ පෝස්ට්\u00a0නැත'));
 });

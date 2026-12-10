@@ -1,4 +1,4 @@
-import { navy, OnChatIcon } from '@ongarage/shared';
+import { navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useState } from 'react';
@@ -16,6 +16,8 @@ import { martInk, martSwap } from '../../utils/martInk';
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
 export type FeedPost = WallPost & {
   mine?: boolean;
+  /** Voice notes recorded with the request (a part is often easier to describe than to name). */
+  voiceNotes?: VoiceNote[];
   /** For the owner's own request: the shops' answers (the existing enquiry card), shown on demand. */
   details?: React.ReactNode;
   /** Removes the owner's own post (absent once a part is reserved or bought). */
@@ -205,6 +207,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
             <Text style={styles.body} numberOfLines={more ? undefined : 3}>{post.description}</Text>
           </Pressable>
         )}
+        {post.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} compact />)}
       </View>
       {post.photos.length > 0 && !photoFailed && (
         <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
