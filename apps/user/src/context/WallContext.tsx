@@ -1,5 +1,4 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
 import { useNotice } from './NoticeContext';
 
 // The open wall for rare parts: other owners' posts (seeded here until the backend exists), plus likes,
@@ -27,21 +26,33 @@ export type WallReply = { price?: number; message: string; at: number };
 const H = 3600000;
 const T0 = Date.now();
 
+// Demo photos of the parts themselves, from Wikimedia Commons, all public domain or CC0 (no credit needed).
+const COMMONS = 'https://upload.wikimedia.org/wikipedia/commons';
+const THUMB = 'https://thumb.wikimedia.org/wikipedia/commons/thumb';
+const PHOTO = {
+  headlamp: `${COMMONS}/b/b3/Yellowed_headlight_of_a_Toyota_car.jpg`,
+  ecu: `${COMMONS}/2/27/JECS_GA16DE_ECU.jpg`,
+  battery: `${THUMB}/4/40/Toyota_Prius_PHV_battery.jpg/960px-Toyota_Prius_PHV_battery.jpg`,
+  batteryBay: `${THUMB}/e/e4/HybridsPlusPriusBatteries.jpg/960px-HybridsPlusPriusBatteries.jpg`,
+  turbo: `${THUMB}/7/76/Turbocharger.jpg/960px-Turbocharger.jpg`,
+  mirror: `${THUMB}/7/7d/Wing_mirror_2014_%28Unsplash%29.jpg/960px-Wing_mirror_2014_%28Unsplash%29.jpg`,
+};
+
 const SEED: WallPost[] = [
   {
     id: 'w1', author: 'නිමල් පෙරේරා', place: 'කොළඹ 05', at: T0 - 1 * H, categoryId: '2', part: 'Toyota Aqua headlamp (වම)',
     description: 'ගිය සතියේ අනතුරකින් වම් headlamp එක කැඩුණා. Genuine හෝ හොඳ used එකක් හොයනවා. කාටහරි තියෙනවද?',
-    vehicle: 'Toyota Aqua 2014', photos: [SAMPLE_UPLOAD_PHOTOS[2], SAMPLE_UPLOAD_PHOTOS[1]], baseLikes: 12,
+    vehicle: 'Toyota Aqua 2014', photos: [PHOTO.headlamp], baseLikes: 12,
   },
   {
     id: 'w2', author: 'සුනිල් ප්‍රනාන්දු', place: 'ගම්පහ', at: T0 - 5 * H, categoryId: '2', part: 'Suzuki Wagon R ECU',
     description: 'ECU එක fail වෙලා. Part No. 33920-72K10 වගේ එකක්. Used හෝ reconditioned කමක් නෑ.',
-    vehicle: 'Suzuki Wagon R FX 2012', photos: [SAMPLE_UPLOAD_PHOTOS[1]], baseLikes: 5,
+    vehicle: 'Suzuki Wagon R FX 2012', photos: [PHOTO.ecu], baseLikes: 5,
   },
   {
     id: 'w3', author: 'චමරි ජයසිංහ', place: 'කුරුණෑගල', at: T0 - 9 * H, categoryId: '3', part: 'Honda Fit Hybrid IMA battery',
     description: 'IMA battery එකේ cells පරණ වෙලා. Replacement එකක් හෝ rebuilt එකක් තියෙන කෙනෙක් දන්නවනම් කියන්න.',
-    vehicle: 'Honda Fit GP1 2011', photos: [SAMPLE_UPLOAD_PHOTOS[0]], baseLikes: 21,
+    vehicle: 'Honda Fit GP1 2011', photos: [PHOTO.battery, PHOTO.batteryBay], baseLikes: 21,
   },
   {
     id: 'w4', author: 'LKR න් සිල්වා', place: 'ගාල්ල', at: T0 - 26 * H, categoryId: '1', part: 'Nissan Sunny B13 timing cover',
@@ -51,12 +62,12 @@ const SEED: WallPost[] = [
   {
     id: 'w5', author: 'දිනේෂ් බණ්ඩාර', place: 'මහනුවර', at: T0 - 50 * H, categoryId: '1', part: 'Mitsubishi L200 turbo',
     description: 'L200 (4D56) turbo charger එක ගිහින්. Used හොඳ තත්වයේ එකක් හෝ rebuilt එකක් ඕනේ.',
-    vehicle: 'Mitsubishi L200 2008', photos: [SAMPLE_UPLOAD_PHOTOS[1]], baseLikes: 3,
+    vehicle: 'Mitsubishi L200 2008', photos: [PHOTO.turbo], baseLikes: 3,
   },
   {
     id: 'w6', author: 'රුවන් ප්‍රේමසිරි', place: 'ගාල්ල', at: T0 - 3 * H, categoryId: '2', part: 'Premio side mirror (දකුණ)',
     description: 'දකුණු පැත්තේ wing mirror එක කැඩිලා. Electric folding, සුදු පාට Premio එකට ගැලපෙන used එකක් ඕනේ.',
-    vehicle: 'Toyota Premio 2010', photos: [], baseLikes: 4,
+    vehicle: 'Toyota Premio 2010', photos: [PHOTO.mirror], baseLikes: 4,
   },
   {
     id: 'w7', author: 'නදීෂා රණසිංහ', place: 'මාතර', at: T0 - 30 * H, categoryId: '1', part: 'Alto K6A radiator fan',
