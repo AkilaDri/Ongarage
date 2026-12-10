@@ -669,3 +669,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed: its own one-screen post form (vehicle, part, photos, description), also for editing | principles: C2, C5, UX 89, UPD 199 | core set: none missing
 - 2026-12-10 | OnMart On Feed post: the part order's vehicle section; no number plate on posts | principles: C5, UPD 035, UX 89 | core set: none missing
 - 2026-12-10 | OnMart On Feed post: 'nearby shops have this' line, draft kept | principles: C15, C4, UPD 074 | core set: none missing
+- 2026-12-10 | OnMart part search: band with back, one chip row, honest stock count, bottom ask button, back to post | principles: C1, C2, C6, C15, UPD 067 | core set: none missing

@@ -86,6 +86,7 @@ import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind,
 import { WallFeed, WallFilters, type FeedPost, type WallTask } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
 import { PinnedCart } from '../components/mart/PinnedCart';
+import { RING_SHORT } from '../components/mart/AudienceRange';
 import { SPARE_PARTS } from '../constants/labels';
 import { useWorkshops } from '../context/WorkshopContext';
 import { partNeedOf, useJobPartStatuses } from '../utils/jobParts';
@@ -203,7 +204,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [editingPost, setEditingPost] = useState<MartEnquiry | null>(null);
   // Writing a new On Feed post (its own screen, not the order form).
   const [writingPost, setWritingPost] = useState(false);
-  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor, purchases } = useMart();
+  // The search was opened from a post being written: back returns there.
+  const [fromPost, setFromPost] = useState(false);
+  // Distance and order stay folded behind two small chips while searching.
+  const [searchMenu, setSearchMenu] = useState<'range' | 'sort' | null>(null);
+  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor, purchases, cart } = useMart();
+  const cartCount = cart.length;
   const { progress: edge, scrollProps } = usePinnedEdge();
   const [sort, setSort] = useState<MartSort>('distance');
   const [ring, setRing] = useState<SearchRing>('nearby');
@@ -520,6 +526,16 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const clearSearch = () => {
     setQuery('');
     setCategory(null);
+    setFromPost(false);
+    setSearchMenu(null);
+  };
+  const backFromSearch = () => {
+    const toPost = fromPost;
+    clearSearch();
+    if (toPost) {
+      setSegment('wall');
+      setWritingPost(true);
+    }
   };
   // A category opens a search for its most asked part.
   const openGroup = (c: PartCategoryOption) => {
@@ -533,7 +549,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     if (s) setShop(s);
   };
 
-  const shopCard = (s: ShopListing) => <ShopCard material availabilityFirst key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />;
+  const shopCard = (s: ShopListing) => <ShopCard material key={s.id} shop={s} saved={savedIds.includes(s.id)} onSave={() => toggleSavedShop(s.id)} availability={availability(s)} onPress={() => setShop(s)} onCall={() => Linking.openURL(`tel:${s.phone.replace(/\s/g, '')}`)} />;
   const listControls = (
     <>
       {/* Sorting and distance belong to the shop list, so they sit at its head (the map has its own distance choices). */}
@@ -570,6 +586,50 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           <Text style={styles.suggestText}>තවත් වෙළඳසැල් බලන්න · {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} ›</Text>
         </Pressable>
       )}
+    </>
+  );
+
+  // Searching: the shops that list the part come first, and the count says which have it and which can only be asked.
+  const stocked = shops.filter((s) => ['inStock', 'low'].includes(availability(s)?.state ?? ''));
+  const askable = shops.filter((s) => !stocked.includes(s));
+  const askAll = (
+    <Pressable style={styles.askAll} onPress={() => askAbout('shops')} accessibilityLabel="Ask all shops">
+      <OnMartAsk label="සියල්ලෙන් අසන්න" textStyle={styles.askAllText} />
+    </Pressable>
+  );
+  const searchChip = (label: string, on: boolean, onPress: () => void, a11y: string) => (
+    <Pressable key={a11y} style={[styles.searchChip, on && styles.searchChipOn]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
+      <Text style={[styles.searchChipText, on && styles.searchChipTextOn]}>{label}</Text>
+    </Pressable>
+  );
+  const searchControls = (
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.searchChips} keyboardShouldPersistTaps="handled">
+        {searchChip(`📍 ${RING_SHORT[ring]} ▾`, searchMenu === 'range', () => setSearchMenu((m) => (m === 'range' ? null : 'range')), 'Search distance')}
+        {searchChip('↕ පිළිවෙළ ▾', searchMenu === 'sort', () => setSearchMenu((m) => (m === 'sort' ? null : 'sort')), 'Search order')}
+        {TYPES.map((t) => searchChip(t.label, partType === t.id, () => setPartType(t.id), `Type ${t.id}`))}
+      </ScrollView>
+      {searchMenu === 'range' && <View style={styles.chips}>{SEARCH_RINGS.map((r) => searchChip(r.label, ring === r.ring, () => { setRing(r.ring); setSearchMenu(null); }, `Range ${r.ring}`))}</View>}
+      {searchMenu === 'sort' && (
+        <View style={styles.sortBleed}>
+          <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={(v) => { setSort(v); setSearchMenu(null); }} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
+        </View>
+      )}
+      <View style={styles.countRow}>
+        <Text style={[styles.count, styles.flex1]}>
+          {partName ? `වෙළඳසැල් ${stocked.length}ක තොගයේ ඇත${askable.length ? ` · තව ${askable.length}කින් අසිය හැක` : ''}` : `අසිය හැකි වෙළඳසැල් ${shops.length}`}
+        </Text>
+        <Pressable style={styles.stockButton} onPress={() => setStockWindowOpen(true)} accessibilityLabel="Open shop stock">
+          <Text style={styles.stockButtonText}>🧰 තොගය</Text>
+        </Pressable>
+      </View>
+      {partName && !anyHave && widerRing && (
+        <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Widen range">
+          <Text style={styles.suggestText}>ළඟ සජීවී තොගයක් නැත — {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} බලන්න ›</Text>
+        </Pressable>
+      )}
+      {/* With the cart bar at the bottom the button sits here instead of over it. */}
+      {cartCount > 0 && askAll}
     </>
   );
 
@@ -778,7 +838,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {segment === 'shops' && (
           // Home's top, for OnMart: the blue header, the white action card over its edge, then the search. While searching, only the search stays; the
           // header and card leave empty slots behind, so the search field is not rebuilt and keeps the keyboard.
-          <View style={styles.topWrap}>
+          <View style={[styles.topWrap, searching && styles.searchBand]}>
             {!searching && <HomeHeader
               vehicleId={activeVehicle}
               onSelectVehicle={onVehicleChange}
@@ -802,7 +862,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               {/* What waits for the owner comes before any shopping. */}
               {!searching && <MartWaiting rows={waiting} />}
               {/* The search pill. The shop map opens from the icon in the page's header. */}
-              <View style={[styles.searchBar, searchFocused && styles.searchBarOn]}>
+              {/* The row is always there, so the search field is not rebuilt (and keeps the keyboard) when the back button appears. */}
+              <View style={styles.searchRow}>
+              {searching && (
+                <Pressable style={styles.searchBack} onPress={backFromSearch} accessibilityRole="button" accessibilityLabel="Back from search">
+                  <Text style={styles.searchBackText}>‹</Text>
+                </Pressable>
+              )}
+              <View style={[styles.searchBar, styles.flex1, searchFocused && styles.searchBarOn]}>
                 <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={searchFocused ? martInk() : Colors.textMuted} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
                   <Path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3" />
                 </Svg>
@@ -828,6 +895,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   </Pressable>
                 )}
               </View>
+              </View>
+              {searching && fromPost && (
+                <Pressable style={styles.toPost} onPress={backFromSearch} accessibilityRole="button" accessibilityLabel="Back to your post">
+                  <Text style={styles.toPostText}>‹ ඔබේ පෝස්ට් එකට ආපසු</Text>
+                </Pressable>
+              )}
               {!searching && (
                 <View style={styles.quick}>
                   <PartTiles categories={partCategoriesFor(car.type, car.fuelType)} vehicleType={car.type} onSelect={openGroup} />
@@ -893,44 +966,16 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {/* Searching: the results are the full list, so its filters sit with them. Otherwise one way into the full list, as Home ends without one. */}
         {segment === 'shops' && (
           <View style={styles.allList}>
-            {searching && (
-              <View style={styles.partFocus} accessibilityLabel="Selected part">
-                <View style={styles.partFocusHead}>
-                  <Text style={styles.partFocusLabel}>🔧 ඔබ සොයන කොටස</Text>
-                  <Pressable style={styles.partFocusClear} onPress={clearSearch} accessibilityLabel="Clear search" hitSlop={8}>
-                    <Text style={styles.partFocusClearText}>✕</Text>
-                  </Pressable>
-                </View>
-                <Text style={styles.partFocusTitle}>{partName ?? q}</Text>
-                <View style={styles.chips}>
-                  {TYPES.map((t) => (
-                    <Pressable key={t.id} style={[styles.focusChip, partType === t.id && styles.focusChipOn]} onPress={() => setPartType(t.id)}>
-                      <Text style={[styles.focusChipText, partType === t.id && styles.focusChipTextOn]}>{t.label}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                {/* What the chosen type means, in the words the request forms use: the price can double between types. */}
-                <Text style={styles.focusTypeHelp}>{(partType !== 'GarageChoice' && SPARE_PARTS.find((x) => x.id === partType)?.help) || 'කොටසේ වර්ගය අනුව මිලත්, වගකීමත් වෙනස් වේ. විස්තරය බලන්න වර්ගයක් තෝරන්න.'}</Text>
-                <Pressable style={styles.focusAsk} onPress={() => askAbout('shops')} accessibilityLabel="Ask all shops">
-                  <OnMartAsk label="සියලු වෙළඳසැල්වලින් අසන්න" textStyle={styles.focusAskText} />
-                </Pressable>
-                <Pressable style={styles.partFocusLink} onPress={() => askAbout('wall')} accessibilityLabel="Post on the wall">
-                  <Text style={styles.partFocusLinkText}>📣 දුර්ලභ කොටසක්ද? On Feed එකට දමන්න ›</Text>
-                </Pressable>
-                {partName && !anyHave && widerRing && (
-                  <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Widen range">
-                    <Text style={styles.focusSuggestText}>ළඟ සජීවී තොගයක් නැත — {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} බලන්න ›</Text>
-                  </Pressable>
-                )}
-              </View>
-            )}
-
-            {/* The part being looked for is named over its list, as OnGarage names the service over its garages. */}
-            {searching && <Text style={styles.resultsHeading}>{`${partName ?? q} තිබෙන වෙළඳසැල්`}</Text>}
             {searching ? (
               <>
-                {listControls}
-                {listResults}
+                {searchControls}
+                {shops.length === 0 ? listResults : [...stocked, ...askable].map(shopCard)}
+                {shops.length > 0 && widerRing && (
+                  <Pressable style={styles.suggest} onPress={() => setRing(widerRing)} accessibilityLabel="Show more shops">
+                    <Text style={styles.suggestText}>තවත් වෙළඳසැල් බලන්න · {SEARCH_RINGS.find((r) => r.ring === widerRing)!.label} ›</Text>
+                  </Pressable>
+                )}
+                <Text style={styles.sub}>වෙළඳසැල් අනුපිළිවෙල ගරාජවල කොමිස් මත රඳා නොපවතී — ඔබ තෝරන ක්‍රමයට පමණි.</Text>
               </>
             ) : (
               <Pressable style={styles.suggest} onPress={() => seeAll()} accessibilityLabel="See all shops">
@@ -1020,6 +1065,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           />
         )}
       </ScrollView>
+      {/* The one main action of a search, near the thumb; it stops short of the chat button at the right. */}
+      {segment === 'shops' && searching && cartCount === 0 && <View style={styles.askDock}>{askAll}</View>}
       <PinnedCart open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
 
       {segment === 'shops' && !searching && (tabsGone || stuck) && (
@@ -1133,7 +1180,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
         </View>
       </Modal>
-      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} onSeeShops={(part) => { setQuery(part); setRing('nearby'); setSegment('shops'); }} />
+      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} onSeeShops={(part) => { setFromPost(true); setQuery(part); setRing('nearby'); setSegment('shops'); }} />
       <ShopSheet
         shop={shop}
         onClose={() => setShop(null)}
@@ -1229,8 +1276,22 @@ const styles = themedStyles(() =>
     // The search and the map in one pill: soft blue shadow, a blue ring while typing, the map as a navy button inside it.
     searchBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, paddingVertical: 4, paddingLeft: 14, paddingRight: 4, borderRadius: 8, backgroundColor: '#ffffff', shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 4, borderWidth: 1.5, borderColor: 'transparent' },
     searchBarOn: { borderColor: martInk(), shadowOpacity: getThemeMode() === 'dark' ? 0.6 : 0.22 },
-    searchInput: { flex: 1, minWidth: 0, minHeight: 44, color: '#0f2a3d', fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
+    searchInput: { outlineStyle: 'none', flex: 1, minWidth: 0, minHeight: 44, color: '#0f2a3d', fontSize: 14, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
     clear: { width: 28, aspectRatio: 1, borderRadius: 8, backgroundColor: '#eef1f6', alignItems: 'center', justifyContent: 'center' },
+    searchBand: { backgroundColor: martSwap('#0e2a5c'), paddingBottom: 12, borderBottomLeftRadius: 22, borderBottomRightRadius: 22 },
+    searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    searchBack: { width: 44, height: 44, borderRadius: 22, marginTop: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff' },
+    searchBackText: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.bodyBold, color: '#111827' },
+    toPost: { minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#fcd535') },
+    toPostText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: martSwap('#0e2a5c') },
+    searchChips: { flexDirection: 'row', gap: 8, paddingRight: 16 },
+    searchChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center', backgroundColor: softFill() },
+    searchChipOn: { backgroundColor: martInk() },
+    searchChipText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    searchChipTextOn: { color: '#ffffff' },
+    askDock: { position: 'absolute', left: 12, right: 136, bottom: 80 },
+    askAll: { height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk(), shadowColor: '#0f2a3d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4 },
+    askAllText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     shopPage: { backgroundColor: pageBg() },
     // Full width inside the padded list.
     topWrap: { marginHorizontal: -8, marginTop: -8 },
