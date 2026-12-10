@@ -143,7 +143,7 @@ export const Sheet: React.FC<{
           {fullScreen && bare ? (
             <View style={styles.flex1}>{children}</View>
           ) : (
-          <ScrollView ref={bodyRef} style={[fullScreen ? styles.flex1 : null, webNoBounce]} scrollEventThrottle={16} onScroll={(e) => {
+          <ScrollView ref={bodyRef} style={[fullScreen ? styles.flex1 : null, webNoBounce]} scrollEventThrottle={16} onScrollEndDrag={(e) => { if (Platform.OS === 'ios' && !fullScreen && e.nativeEvent.contentOffset.y < -70) onClose(); }} onScroll={(e) => {
             scrollY.current = e.nativeEvent.contentOffset.y;
             if (hero) {
               const scrolledDown = e.nativeEvent.contentOffset.y > 24;
@@ -155,6 +155,10 @@ export const Sheet: React.FC<{
             {hero && heroSticky ? heroSticky : null}
             {hero ? <View style={[styles.heroBody, compact && styles.heroBodyCompact, compact && roomy && styles.heroBodyRoomy]}>{divided(children)}</View> : fullScreen ? children : divided(children)}
           </ScrollView>
+          )}
+          {hero && !fullScreen && (
+            // A hero sheet starts with a photo inside its scroll view, which on a phone takes the finger before the sheet's swipe can. This strip over the top centre sits outside the scroll view (the photo's own buttons stay at the corners), so a swipe or a tap here always closes.
+            <Pressable style={[styles.heroGrab, webNoPan]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close sheet" accessibilityHint="Swipe down or tap to close" />
           )}
           {!!footer && <View style={[styles.footer, fullScreen && styles.footerScreen]}>{footer}</View>}
         </Animated.View>
@@ -201,6 +205,7 @@ const styles = themedStyles(() =>
     appSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     footerScreen: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 10, gap: 8, shadowOpacity: 0, elevation: 0, backgroundColor: 'transparent' },
     blockLine: { height: 1, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#e1e5eb' },
+    heroGrab: { position: 'absolute', top: 0, left: '28%', right: '28%', height: 48, zIndex: 5 },
     handleHit: { alignSelf: 'center', width: 40, height: 4 },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 12 },
