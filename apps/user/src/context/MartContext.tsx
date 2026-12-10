@@ -160,7 +160,7 @@ type MartState = {
   /** Ask these shops directly (the ones a shop that has none pointed to). */
   askShops: (enquiryId: string, shopIds: string[]) => void;
   /** Nothing found: also post it on the open wall that every shop in the country sees. */
-  postToWall: (enquiryId: string, change?: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
+  postToWall: (enquiryId: string, change?: Partial<PartBrief>) => void;
   cancelEnquiry: (enquiryId: string) => void;
   /** Add to or change the description, photos and voice notes of one's own request while it is open (the shops see the change). */
   editEnquiry: (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
@@ -589,12 +589,14 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const postToWall = useCallback(
-    (enquiryId: string, change?: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => {
+    (enquiryId: string, change?: Partial<PartBrief>) => {
       const me = live.current.enquiries.find((m) => m.enquiry.id === enquiryId);
       if (!me || onWall(me.enquiry.audience)) return;
       // What the owner added or changed while writing the post.
       const briefs = change ? me.enquiry.briefs.map((b, i) => (i === 0 ? { ...b, ...change } : b)) : me.enquiry.briefs;
-      const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, briefs, audience: 'both' } };
+      // A post written on the post screen runs for the week that screen promises.
+      const quoteUntil = change ? Math.max(me.enquiry.quoteUntil, Date.now() + 7 * 86400000) : me.enquiry.quoteUntil;
+      const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, briefs, audience: 'both', quoteUntil } };
       patch(enquiryId, () => updated);
       runRound(updated, 'wall', me.askedShopIds);
       notify({ icon: '📣', title: 'On Feed එකට දැම්මා', body: 'කොටස අලෙවි කරන ලංකාවේ සියලු වෙළඳසැල්වලට පෙනේ.', tone: 'primary' });

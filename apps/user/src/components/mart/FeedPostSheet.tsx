@@ -36,13 +36,15 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const editing = (item ?? request)?.enquiry.briefs[0];
+  const editing = item?.enquiry.briefs[0];
+  // A request being posted fills the same screen a new post uses.
+  const from = request?.enquiry.briefs[0];
   const { coords } = useUserLocation();
   // Set when the owner left to look at the shops: what was written is still there when they come back.
   const keep = useRef(false);
   // A part nearby shops publish as in stock is not a rare one: say so, without stopping the post. Their stock lists carry no
   // vehicle fitment, so nothing is claimed about it.
-  const known = editing ? null : canonicalPartName(name);
+  const known = editing || from ? null : canonicalPartName(name);
   const stocked = known ? shopsInRing(shopsNear(coords), 'nearby').filter((s) => s.liveStock && !!availabilityAt(s.id, known)).length : 0;
 
   useEffect(() => {
@@ -52,13 +54,15 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       return;
     }
     keep.current = false;
-    setCarId(activeVehicleId);
-    setOther(null);
-    setYear('');
-    setName(editing?.name ?? '');
-    setNote(editing?.note ?? '');
-    setPhotos(editing?.photos ?? []);
-    setVoiceNotes(editing?.voiceNotes ?? []);
+    const mine = from ? vehicles.find((v) => v.plate === from.vehicle.plate) : undefined;
+    setCarId(mine?.id ?? activeVehicleId);
+    setOther(from && !mine ? { ...EMPTY_OTHER, type: from.vehicle.type, make: from.vehicle.make ?? '', model: from.vehicle.model ?? '', year: String(from.vehicle.year ?? '') } : null);
+    setYear(mine && from?.vehicle.year ? String(from.vehicle.year) : '');
+    const start = editing ?? from;
+    setName(start && start.name !== UNKNOWN_PART ? start.name : '');
+    setNote(start?.note ?? '');
+    setPhotos(start?.photos ?? []);
+    setVoiceNotes(start?.voiceNotes ?? []);
     setTried(false);
     setError(null);
     setBusy(false);
@@ -87,11 +91,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       setBusy(false);
       return;
     }
-    if (request) {
-      postToWall(request.enquiry.id, { note: note.trim() || undefined, photos, voiceNotes });
-      flyTo('partPosted');
-      onPosted?.();
-    } else if (item) {
+    if (item) {
       editEnquiry(item.enquiry.id, { note: note.trim() || undefined, photos, voiceNotes });
     } else {
       const v = findVehicle(carId);
@@ -100,12 +100,9 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
         : { name: v.name, plate: v.plate, type: v.type, make: v.make, model: v.model, year: Number(year) || undefined, chassisNo: v.chassisNo, engineNo: v.engineNo };
       // The post keeps the owner's own words; the catalogue's name only places it in a category.
       const part = name.trim() || UNKNOWN_PART;
-      createEnquiry({
-        brief: { name: part, qty: 1, partType: 'GarageChoice', categoryId: partCategory(canonicalPartName(part) ?? part), note: note.trim() || undefined, photos, voiceNotes, vehicle },
-        audience: 'wall',
-        ring: 'nationwide',
-        validDays: OPEN_DAYS,
-      });
+      const written = { name: part, categoryId: partCategory(canonicalPartName(part) ?? part), note: note.trim() || undefined, photos, voiceNotes, vehicle };
+      if (request) postToWall(request.enquiry.id, written);
+      else createEnquiry({ brief: { ...written, qty: 1, partType: 'GarageChoice' }, audience: 'wall', ring: 'nationwide', validDays: OPEN_DAYS });
       flyTo('partPosted');
       onPosted?.();
     }
@@ -118,11 +115,11 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     <Sheet
       visible={visible}
       title={item ? 'පෝස්ට් එක සංස්කරණය' : 'On Feed පෝස්ට් එක'}
-      subtitle={editing ? [editing.name, editing.vehicle.name, request ? '' : editing.vehicle.plate].filter(Boolean).join(' · ') : 'මුළු ලංකාවටම පෙනේ'}
+      subtitle={editing ? [editing.name, editing.vehicle.name, editing.vehicle.plate].filter(Boolean).join(' · ') : 'මුළු ලංකාවටම පෙනේ'}
       onClose={onClose}
       footer={
         <View style={styles.footer}>
-          {!item && !request && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
+          {!item && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
           <ActionButton label={busy ? 'යවමින්…' : item ? 'සුරකින්න' : 'On Feed එකට දමන්න'} icon="✓" variant="primary" disabled={busy} onPress={send} />
         </View>
       }

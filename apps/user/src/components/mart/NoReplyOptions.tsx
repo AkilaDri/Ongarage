@@ -3,13 +3,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles } from '@ongarage/shared';
 import { useMart } from '../../context/MartContext';
 import { FlowButton } from '../FlowButton';
+import { FeedPostSheet } from './FeedPostSheet';
 
 /** How long with no part found before looking further is offered. Demo time: a real app would wait 20 to 30 minutes. */
 const QUIET_MS = 60_000;
 
 /** A job part's first request found nothing: search further, and once the whole island has nothing, post it on On Feed. Offered while the request is still open, not after it ends. */
 export const NoReplyOptions: React.FC<{ enquiryId: string }> = ({ enquiryId }) => {
-  const { enquiries, offersFor, searchWithin, postToWall } = useMart();
+  const { enquiries, offersFor, searchWithin } = useMart();
+  const [posting, setPosting] = useState(false);
   const [now, setNow] = useState(Date.now());
   // Looking further gives the new shops their own time before the next offer.
   const [widenedAt, setWidenedAt] = useState(0);
@@ -37,7 +39,8 @@ export const NoReplyOptions: React.FC<{ enquiryId: string }> = ({ enquiryId }) =
         setNow(Date.now());
         searchWithin([enquiryId], ring === 'nearby' ? 50 : 'all');
       }} a11y="Search further" />}
-      {!posted && ring === 'nationwide' && <FlowButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" onPress={() => postToWall(enquiryId)} a11y="Post on On Feed" />}
+      {!posted && ring === 'nationwide' && <FlowButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" onPress={() => setPosting(true)} a11y="Post on On Feed" />}
+      <FeedPostSheet visible={posting} request={posting ? m : null} onClose={() => setPosting(false)} />
     </View>
   );
 };
