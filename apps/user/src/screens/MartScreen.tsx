@@ -77,7 +77,7 @@ import { SpendVehiclePick } from '../components/SpendVehiclePick';
 import { SingleRequestCard, type OfferSort } from '../components/mart/SingleRequestCard';
 import { SortChipIcon } from './BidsScreen';
 import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
-import { EditPostSheet } from '../components/mart/EditPostSheet';
+import { FeedPostSheet } from '../components/mart/FeedPostSheet';
 import { ClipboardLineIcon, FilterChips, ReceiptLineIcon, ScheduleLineIcon, groupByBatch, requestTabOf, type RequestTab } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
@@ -201,6 +201,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   useEffect(() => () => { if (reqSettle.current) clearTimeout(reqSettle.current); }, []);
   // Adding to one's own wall post (description, photos).
   const [editingPost, setEditingPost] = useState<MartEnquiry | null>(null);
+  // Writing a new On Feed post (its own screen, not the order form).
+  const [writingPost, setWritingPost] = useState(false);
   const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor, purchases } = useMart();
   const { progress: edge, scrollProps } = usePinnedEdge();
   const [sort, setSort] = useState<MartSort>('distance');
@@ -602,7 +604,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       at: m.enquiry.createdAt,
       part: brief.name,
       description: brief.note ?? '',
-      vehicle: `${brief.vehicle.name} · ${brief.vehicle.plate}`,
+      vehicle: [brief.vehicle.name, brief.vehicle.plate].filter(Boolean).join(' · '),
       photos: brief.photos ?? [],
       voiceNotes: brief.voiceNotes,
       baseLikes: 0,
@@ -991,7 +993,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} nearest={wallNearest} />
+            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => setWritingPost(true)} nearest={wallNearest} />
           </>
         )}
         {segment === 'orders' && (
@@ -1130,7 +1132,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
         </View>
       </Modal>
-      <EditPostSheet item={editingPost} onClose={() => setEditingPost(null)} />
+      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} />
       <ShopSheet
         shop={shop}
         onClose={() => setShop(null)}

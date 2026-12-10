@@ -666,3 +666,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed: 'still looking?' prompt on the owner's old open posts | principles: C4, C8, C9, C15 | core set: none missing
 - 2026-12-10 | OnMart On Feed search matches Sinhala and English words for the same part or vehicle | principles: UPD 155, C3, UX 91 | core set: none missing
 - 2026-12-10 | OnMart On Feed: nearest-first chip and distance on posts | principles: C3, C13, UPD 070, UX 24 | core set: none missing
+- 2026-12-10 | OnMart On Feed: its own one-screen post form (vehicle, part, photos, description), also for editing | principles: C2, C5, UX 89, UPD 199 | core set: none missing

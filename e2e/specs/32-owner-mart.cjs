@@ -139,20 +139,18 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   // Post a part of your own, find it under "my posts", then delete it
   await t.clickLabel('What part do you need?');
   await t.wait(800);
-  // Vehicle, part, details, who, then the summary.
-  await t.clickText('ඊළඟ ›');
+  t.check('writing a post is one screen, not the order form', (await t.labels('Post description')).length > 0 && (await t.labels('Part name')).length > 0 && !(await t.has('කාට යවන්නද')));
   await t.type('Part name', 'Wagon R wiper motor');
+  await t.type('Post description', 'Front motor, used is fine');
   // A voice note goes with the post
   await t.clickText('හඬ සටහනක්');
   await t.wait(2500);
   await t.clickText('/ 0:'); // the running timer is the stop button
-  await t.clickText('ඊළඟ ›');
-  await t.clickText('ඊළඟ ›');
-  await t.clickText('ඊළඟ ›');
   await t.clickText('On Feed එකට දමන්න');
   await t.wait(1500);
   await t.clickText('මගේ (');
   await t.wait(500);
+  t.check('the post carries its description', await t.has('Front motor, used is fine'));
   t.check('"my posts" shows only my post', (await t.has('Wagon R wiper motor')) && !(await t.has('Toyota Aqua headlamp')));
   t.check('the voice note can be played on the post', (await t.labels('Play voice note')).length > 0);
   await t.clickLabel('My post options');
