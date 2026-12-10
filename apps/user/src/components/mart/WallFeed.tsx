@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
 import { PhotoViewer } from './PhotoViewer';
+import { feedMatches } from '../../utils/feedSearch';
 import { openShopFor } from '../../utils/martBridge';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
@@ -462,7 +463,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   const news = { all: false, mine: scope !== 'mine' && answers > mineSeen, following: scope !== 'following' && newlyFound.length > 0 };
   const shown = all
     .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
-    .filter((p) => !query.trim() || [p.part, p.description, p.vehicle, p.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((p) => feedMatches([p.part, p.description, p.vehicle, p.author].join(' '), query))
     .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 && !p.offers?.length : !isFound(p)));
 
   return (
