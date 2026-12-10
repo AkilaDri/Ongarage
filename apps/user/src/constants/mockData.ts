@@ -133,7 +133,7 @@ export const MOCK_GARAGES: Garage[] = [
     specialization: 'Engine Overhaul & Tuning',
     rating: 4.8,
     reviews: 95,
-    distance: 2.1,
+    distance: 18.6,
     status: 'open',
     phone: '077 456 7890',
     address: 'බද්දේගම පාර, අම්බලන්ගොඩ',

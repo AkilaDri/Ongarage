@@ -12,17 +12,17 @@ const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
 
 // Garages that bid on posted jobs. Rating, review count and level come from their
-// profiles (MOCK_GARAGES), so a bid and the garage's page always agree.
+// profiles (MOCK_GARAGES), so a bid and the garage's page always agree (distance included).
 const profile = (name: string) => {
   const g = MOCK_GARAGES.find((x) => x.name === name)!;
-  return { garageId: g.id, garageName: g.name, level: g.level, rating: g.rating, reviews: g.reviews };
+  return { garageId: g.id, garageName: g.name, level: g.level, rating: g.rating, reviews: g.reviews, distanceKm: g.distance };
 };
 const BIDDING_GARAGES = [
-  { ...profile('TOPCODE Tuning & Service'), distanceKm: 1.2, bearing: 300, warrantyMonths: 3, estHours: 1 },
-  { ...profile('Apex Motors & Hybrid Hub'), distanceKm: 3.5, bearing: 40, warrantyMonths: 1, estHours: 2 },
-  { ...profile('Lanka Auto Diagnostics'), distanceKm: 2.1, bearing: 160, warrantyMonths: 2, estHours: 3 },
+  { ...profile('TOPCODE Tuning & Service'), bearing: 300, warrantyMonths: 3, estHours: 1 },
+  { ...profile('Apex Motors & Hybrid Hub'), bearing: 40, warrantyMonths: 1, estHours: 2 },
+  { ...profile('Lanka Auto Diagnostics'), bearing: 160, warrantyMonths: 2, estHours: 3 },
   // Far away (beyond FAR_JOB_KM): its bid carries a travel compensation fee, and the owner sees it marked.
-  { ...profile('Speed Works Garage'), distanceKm: 18.6, bearing: 220, warrantyMonths: 2, estHours: 3 },
+  { ...profile('Speed Works Garage'), bearing: 220, warrantyMonths: 2, estHours: 3 },
 ];
 
 /** How long the simulated garage takes to answer a requested time: 30 seconds (the same as a direct booking). */
