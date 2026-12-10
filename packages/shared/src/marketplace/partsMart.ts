@@ -306,18 +306,57 @@ export const PART_CATEGORY: Record<string, string> = {
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** What a buyer typed (English, Singlish or Sinhala) → the canonical part name, or null. */
-export const canonicalPartName = (query: string): string | null => {
-  const q = query.trim().toLowerCase();
+const exactPartName = (q: string): string | null => {
   if (!q) return null;
-  const exact = Object.keys(PART_WORDS).find((n) => n.toLowerCase() === q);
+  const exact = [...Object.keys(PART_CATEGORY), ...Object.keys(PART_WORDS)].find((n) => n.toLowerCase() === q);
   if (exact) return exact;
   for (const [name, words] of Object.entries(PART_WORDS)) {
     for (const w of words) {
       const word = w.toLowerCase();
-      if (/^[a-z0-9 ]+$/.test(word) ? new RegExp(`(^|[^a-z0-9])${escapeRe(word)}([^a-z0-9]|$)`).test(q) : q.includes(word)) return name;
+      if (/^[a-z0-9 ]+$/.test(word) ? new RegExp(`(^|[^a-z0-9])${escapeRe(word)}(s)?([^a-z0-9]|$)`).test(q) : q.includes(word)) {
+        return name === 'Brake pads (front)' && /rear|back|පිටුපස/.test(q) ? 'Brake pads (rear)' : name;
+      }
     }
   }
   return null;
+};
+
+// ---------- Misspellings ----------
+
+const MISSPELT: Record<string, string> = { break: 'brake', breake: 'brake', brek: 'brake', tire: 'tyre', batry: 'battery', battry: 'battery', filer: 'filter', shok: 'shock' };
+
+/** At most one letter added, dropped, changed or swapped with its neighbour. */
+const oneSlip = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+};
+
+const latinWords = (s: string) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+const respell = (q: string) => {
+  const known = [...new Set(Object.entries(PART_WORDS).flatMap(([name, words]) => [name, ...words]).flatMap(latinWords))];
+  return q.replace(/[a-z]+/g, (w) => MISSPELT[w] ?? (w.length < 5 || known.some((k) => k.startsWith(w)) ? w : (known.find((k) => k.length > 3 && oneSlip(w, k)) ?? w)));
+};
+
+export const canonicalPartName = (query: string): string | null => {
+  const q = query.trim().toLowerCase();
+  return exactPartName(q) ?? exactPartName(respell(q));
+};
+
+/** The parts the typed words could mean, for a pick list: every word has to start a word of the part's name or of one of its other names. */
+export const suggestParts = (query: string, max = 6): string[] => {
+  const q = respell(query.trim().toLowerCase());
+  const typed = q.split(/\s+/).filter(Boolean);
+  if (!typed.length || q.length < 3) return [];
+  const found = Object.keys(PART_CATEGORY).filter((name) => {
+    const words = [name, ...(PART_WORDS[name] ?? [])].join(' ').toLowerCase().split(/[\s()]+/);
+    return typed.every((t) => words.some((w) => w.startsWith(t)));
+  });
+  const best = exactPartName(q);
+  return (best && !found.includes(best) ? [best, ...found] : found).slice(0, max);
 };
 
 export const partCategory = (name: string): string | undefined => PART_CATEGORY[name];

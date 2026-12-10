@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DotScroll } from './DotScroll';
-import { FilterChips } from '@ongarage/shared';
+import { BusinessTag, businessKindOfGarage, FilterChips } from '@ongarage/shared';
 import { Colors, FONTS, LEVELS, themedStyles, type Garage } from '@ongarage/shared';
 import { GARAGE_COVERS } from '../../constants/home';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
@@ -116,6 +116,7 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
         <Text style={styles.name} numberOfLines={2}>
           {level ? `${level.icon} ` : ''}{g.name}
         </Text>
+        <BusinessTag kind={businessKindOfGarage(g)} />
         <Text style={styles.meta} numberOfLines={1}>
           ★ {g.rating.toFixed(1)} ({g.reviews}) · {g.distance} km
         </Text>

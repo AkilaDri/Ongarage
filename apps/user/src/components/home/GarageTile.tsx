@@ -2,7 +2,7 @@ import { outline } from '../../utils/material';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
-import { BusinessTag, Colors, FONTS, InfoChip, LEVELS, getThemeMode, marketPrice, themedStyles, type Garage } from '@ongarage/shared';
+import { BusinessTag, businessKindOfGarage, Colors, FONTS, InfoChip, LEVELS, getThemeMode, marketPrice, themedStyles, type Garage } from '@ongarage/shared';
 import { garageProfileContent } from '../../constants/garageProfile';
 import { GARAGE_COVERS, GARAGE_INFO } from '../../constants/home';
 import { MakeLogo } from '../MakeLogo';
@@ -81,8 +81,8 @@ export const GarageTile: React.FC<{
           {level ? `${level.icon} ` : ''}
           {g.name}
         </Text>
-        {/* Home lists garages, so only the exception is tagged: a garage that also sells parts in OnMart. */}
-        {!!g.partsShopId && <BusinessTag kind="garage-parts" />}
+        {/* Every card says what it is, as the OnMart cards do. */}
+        <BusinessTag kind={businessKindOfGarage(g)} />
         <View style={styles.metaRow}>
           <Text style={styles.meta}>
             <Text style={styles.star}>★ {g.rating.toFixed(1)}</Text> ({g.reviews})

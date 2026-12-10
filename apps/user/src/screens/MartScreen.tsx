@@ -1,3 +1,4 @@
+import { RangeSlider } from '../components/mart/RangeSlider';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { MartActions } from '../components/mart/MartTop';
 import { PartTiles } from '../components/mart/PartTiles';
@@ -12,6 +13,8 @@ import {
   ActionButton,
   availabilityAt,
   canonicalPartName,
+  PART_CATEGORY,
+  suggestParts,
   Colors,
   FONTS,
   pageHeaderBlue,
@@ -600,6 +603,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       <OnMartAsk label="සියල්ලෙන් අසන්න" textStyle={styles.askAllText} />
     </Pressable>
   );
+  // A group tile offers its own parts; typed words offer the parts they could mean. A chosen full name needs no list.
+  const suggestions = category ? category.parts : q && !(q in PART_CATEGORY) ? suggestParts(q) : [];
   const searchChip = (label: string, on: boolean, onPress: () => void, a11y: string) => (
     <Pressable key={a11y} style={[styles.searchChip, on && styles.searchChipOn]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
       <Text style={[styles.searchChipText, on && styles.searchChipTextOn]}>{label}</Text>
@@ -612,6 +617,20 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {searchChip('↕ පිළිවෙළ ▾', searchMenu === 'sort', () => setSearchMenu((m) => (m === 'sort' ? null : 'sort')), 'Search order')}
         {TYPES.map((t) => searchChip(t.label, partType === t.id, () => setPartType(t.id), `Type ${t.id}`))}
       </ScrollView>
+      {/* The parts the typed words could mean, so the owner picks one instead of guessing the spelling. */}
+      {suggestions.length > 0 && (
+        <View style={styles.partList}>
+          {suggestions.map((name) => (
+            <Pressable key={name} style={styles.partRow} onPress={() => { setQuery(name); toTop(); }} accessibilityRole="button" accessibilityLabel={`Part ${name}`} accessibilityState={{ selected: name === partName }}>
+              <Text style={[styles.partRowText, name === partName && styles.partRowOn]}>{name}</Text>
+              <Text style={[styles.partRowMark, name === partName && styles.partRowOn]}>{name === partName ? '✓' : '›'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {!partName && suggestions.length === 0 && q.length > 2 && (
+        <Text style={styles.sub}>“{q}” නමින් කොටසක් හඳුනාගත්තේ නැත. පහළ බොත්තමෙන් ඔබේ වචනවලින්ම වෙළඳසැල්වලින් අසන්න.</Text>
+      )}
       {searchMenu === 'range' && <View style={styles.chips}>{SEARCH_RINGS.map((r) => searchChip(r.label, ring === r.ring, () => { setRing(r.ring); setSearchMenu(null); }, `Range ${r.ring}`))}</View>}
       {searchMenu === 'sort' && (
         <View style={styles.sortBleed}>
@@ -881,7 +900,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   value={query}
                   onChangeText={(value) => {
                     setQuery(value);
-                    if (!value.trim()) setCategory(null);
+                    if (category && !category.parts.includes(value)) setCategory(null);
                     if (value.trim() && !searching) toTop();
                   }}
                   onFocus={() => setSearchFocused(true)}
@@ -958,7 +977,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               </View>
             </Reveal>
             <ShopRow
-              title="ඔබට ළඟම ගරාජ"
+              title="ඔබට ළඟම වෙළඳසැල්"
               shops={nearbyRow.slice(0, NEARBY_MAX)}
               // The row says what it is sorted by: the reply time shows only while that choice is on.
               notes={nearbySort === 'response' ? Object.fromEntries(nearbyRow.map((s) => [s.id, `පිළිතුර\u00a0මිනි.\u00a0${s.stats.avgResponseMin}`])) : undefined}
@@ -1209,14 +1228,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             })()}
             {!mapShops.some((m) => m.id === mapPick) && (
               <>
-            <Text style={styles.mapPanelTitle}>{mapShops.length} වෙළඳසැල් ළඟ</Text>
-            <View style={styles.mapRings}>
-              {SEARCH_RINGS.map((r) => (
-                <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Map range ${r.ring}`}>
-                  <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <Text style={styles.mapPanelTitle}>
+              {searching && partName ? `වෙළඳසැල් ${mapShops.length} · ${stocked.length}ක තොගයේ ඇත` : `වෙළඳසැල් ${mapShops.length}`}
+            </Text>
+            <RangeSlider
+              stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(all, r.ring).filter((s) => !category || s.categories.includes(category.serviceCategoryId)).length}ක්` }))}
+              index={SEARCH_RINGS.findIndex((r) => r.ring === ring)}
+              onChange={(i) => setRing(SEARCH_RINGS[i].ring)}
+            />
             <Pressable style={styles.mapPanelBtn} onPress={() => setMapOpen(false)} accessibilityLabel="Back to the shop list" accessibilityRole="button">
               <Text style={styles.mapPanelBtnText}>ලැයිස්තුව බලන්න</Text>
             </Pressable>
@@ -1329,6 +1348,11 @@ const styles = themedStyles(() =>
     searchBackText: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.bodyBold, color: '#111827' },
     toPost: { minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#fcd535') },
     toPostText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: martSwap('#0e2a5c') },
+    partList: { borderRadius: 8, backgroundColor: Colors.bgCard },
+    partRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder },
+    partRowText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    partRowMark: { fontSize: 16, color: Colors.textMuted },
+    partRowOn: { fontFamily: FONTS.bodyBold, color: martInk() },
     searchChips: { flexDirection: 'row', gap: 8, paddingRight: 16 },
     searchChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center', backgroundColor: softFill() },
     searchChipOn: { backgroundColor: martInk() },
@@ -1348,7 +1372,6 @@ const styles = themedStyles(() =>
     mapCloseText: { fontSize: 18, color: Colors.textMain },
     mapTitle: { flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 22, backgroundColor: Colors.bgCard, ...softShadow() },
     mapTitleText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    mapRings: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
     // Day theme: the wall sits on a light grey so each white post stands apart from the page (dark theme keeps its own surfaces).
     wallBackdrop: getThemeMode() === 'dark' ? {} : { backgroundColor: pageBg() },
     reqBand: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 },
