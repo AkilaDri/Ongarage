@@ -1,7 +1,7 @@
 import { navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, Share } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
@@ -417,6 +417,16 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   // A found part sinks below the ones still being looked for (it keeps its green tag); the newest first within each.
   const isFound = (p: FeedPost) => !!p.bought || wall.statusFor(p.id).found;
   const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(isFound(a)) - Number(isFound(b)) || b.at - a.at);
+  // A dot on a tab says there is news there: answers on the owner's own posts, or a followed part found. Opening the tab clears it.
+  const answers = myPosts.reduce((n, p) => n + (p.offers?.length ?? 0) + wall.commentsFor(p.id).filter((c) => c.author !== 'ඔබ').length, 0);
+  const { newlyFound, seenFollowing, mineSeen, seeMine } = wall;
+  useEffect(() => {
+    if (scope === 'mine' || answers < mineSeen) seeMine(answers);
+  }, [scope, answers, mineSeen, seeMine]);
+  useEffect(() => {
+    if (scope === 'following' && newlyFound.length) seenFollowing();
+  }, [scope, newlyFound, seenFollowing]);
+  const news = { all: false, mine: scope !== 'mine' && answers > mineSeen, following: scope !== 'following' && newlyFound.length > 0 };
   const shown = all
     .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
     .filter((p) => !query.trim() || [p.part, p.description, p.vehicle, p.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
@@ -441,6 +451,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
           return (
             <Pressable key={s.id} style={[styles.scopeTab, on && styles.scopeTabOn]} onPress={() => setScope(s.id as 'all' | 'mine' | 'following')} accessibilityLabel={s.label}>
               <Text style={[styles.scopeText, on && styles.scopeTextOn]} numberOfLines={1}>{s.label}</Text>
+              {news[s.id as keyof typeof news] && <View style={styles.newsDot} accessibilityLabel={`New on ${s.id}`} />}
             </Pressable>
           );
         })}
@@ -472,6 +483,7 @@ const styles = themedStyles(() =>
     addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     scope: { flexDirection: 'row', borderRadius: 8, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
     scopeTab: { flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+    newsDot: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.errorText },
     scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc') },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
@@ -516,7 +528,7 @@ const styles = themedStyles(() =>
     bookmark: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
     vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
     vehicleChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    haveBtn: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
+    haveBtn: { height: 40, paddingHorizontal: 12, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
     haveBtnSent: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     haveText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     haveTextSent: { color: Colors.success },
@@ -527,7 +539,7 @@ const styles = themedStyles(() =>
     // The word sits in the middle of the bubble's body (the part above its tail).
     onChatIcon: { width: 44, height: 26, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 5.5 },
     onChatWord: { fontSize: 7, lineHeight: 9, fontFamily: FONTS.bodyBold, letterSpacing: 0.1 },
-    action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, paddingHorizontal: 10, borderRadius: 8 },
+    action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, paddingHorizontal: 8, borderRadius: 8 },
     actionText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     actionOn: { color: Colors.primary },
     actionHave: { color: Colors.success },

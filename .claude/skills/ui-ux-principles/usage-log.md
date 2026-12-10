@@ -661,3 +661,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed: shops' offers on my own post (3 shown, reserve), shop name / badge opens the shop, simulated comment removed | principles: C1, C2, C6, C10, C3 | core set: none missing
 - 2026-12-10 | OnMart On Feed own post: edit / delete behind a ⋯ menu; 'part found' is a full-width quiet button under the offers | principles: C2, C6, C1, C7 | core set: none missing
 - 2026-12-10 | OnMart On Feed offers: cheapest then nearest lead, each labelled | principles: C13, C3, UPD 194, UX 24 | core set: none missing
+- 2026-12-10 | OnMart On Feed: followers told when a part is found; news dot on mine and following tabs | principles: C4, C8, UX 13 | core set: none missing

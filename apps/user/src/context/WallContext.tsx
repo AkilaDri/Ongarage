@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
+import { useNotice } from './NoticeContext';
 
 // The open wall for rare parts: other owners' posts (seeded here until the backend exists), plus likes,
 // comments and private "I have it" replies to the poster. The owner's own wall requests come from MartContext.
@@ -97,7 +98,15 @@ type WallState = {
   statusFor: (id: string) => { found: boolean; bestId?: string };
   markFound: (id: string, bestId?: string) => void;
   reopen: (id: string) => void;
+  /** Followed posts found since the owner last opened the following tab, and the count of answers on their own posts when they last opened "mine". */
+  newlyFound: string[];
+  seenFollowing: () => void;
+  mineSeen: number;
+  seeMine: (answers: number) => void;
 };
+
+/** Simulated until the backend: how long after the owner follows someone's open post its poster marks it found. */
+const FOLLOWED_FOUND_MS = 30000;
 
 const WallContext = createContext<WallState | null>(null);
 
@@ -109,6 +118,37 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [replies, setReplies] = useState<Record<string, WallReply>>({});
   // The posts the poster has marked found (null: reopened, so the seed's own mark no longer counts).
   const [foundMarks, setFoundMarks] = useState<Record<string, { bestId?: string } | null>>({});
+
+  const { notify } = useNotice();
+  const [newlyFound, setNewlyFound] = useState<string[]>([]);
+  const [mineSeen, setMineSeen] = useState(0);
+  const seenFollowing = useCallback(() => setNewlyFound((n) => (n.length ? [] : n)), []);
+  const seeMine = useCallback((answers: number) => setMineSeen(answers), []);
+
+  // Followers are told when a part they follow is found. Until the backend, the poster of a followed post finds it a while later;
+  // a post unfollowed in the meantime says nothing.
+  const followed = useRef(new Set<string>());
+  followed.current = new Set([...Object.keys(liked).filter((id) => liked[id]), ...Object.keys(saved).filter((id) => saved[id]), ...Object.keys(comments).filter((id) => comments[id]?.length), ...Object.keys(replies)]);
+  const marks = useRef(foundMarks);
+  marks.current = foundMarks;
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  useEffect(() => {
+    for (const post of SEED) {
+      const id = post.id;
+      if (!followed.current.has(id) || timers.current[id] || SEED_FOUND[id]) continue;
+      timers.current[id] = setTimeout(() => {
+        if (!followed.current.has(id)) {
+          delete timers.current[id];
+          return;
+        }
+        if (marks.current[id]) return;
+        setFoundMarks((m) => ({ ...m, [id]: {} }));
+        setNewlyFound((n) => [...n, id]);
+        notify({ icon: '✓', title: 'ඔබ අනුගමනය කළ කොටස හමුවුණා', body: `${post.part} · ${post.author}`, tone: 'success' });
+      }, FOLLOWED_FOUND_MS);
+    }
+  }, [liked, saved, comments, replies, notify]);
+  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
   const toggleLike = useCallback((id: string) => setLiked((l) => ({ ...l, [id]: !l[id] })), []);
   const markShared = useCallback((id: string) => setShared((m) => ({ ...m, [id]: Date.now() })), []);
@@ -148,8 +188,12 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       },
       markFound,
       reopen,
+      newlyFound,
+      seenFollowing,
+      mineSeen,
+      seeMine,
     }),
-    [liked, saved, shared, comments, replies, foundMarks, toggleLike, toggleSave, markShared, addComment, sendReply, markFound, reopen]
+    [liked, saved, shared, comments, replies, foundMarks, toggleLike, toggleSave, markShared, addComment, sendReply, markFound, reopen, newlyFound, seenFollowing, mineSeen, seeMine]
   );
   return <WallContext.Provider value={value}>{children}</WallContext.Provider>;
 };
