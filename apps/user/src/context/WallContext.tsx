@@ -4,7 +4,8 @@ import { SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
 // The open wall for rare parts: other owners' posts (seeded here until the backend exists), plus likes,
 // comments and private "I have it" replies to the poster. The owner's own wall requests come from MartContext.
 
-export type WallComment = { id: string; author: string; text: string; at: number };
+/** `role`: the answer comes from a shop or a garage (shown with a badge); `kind: 'have'`: it is an "I have this part" answer (the price stays between the two, in OnChat). */
+export type WallComment = { id: string; author: string; text: string; at: number; role?: 'shop' | 'garage'; kind?: 'have' };
 
 export type WallPost = {
   id: string;
@@ -67,6 +68,9 @@ const SEED: WallPost[] = [
 const SEED_FOUND: Record<string, { bestId?: string }> = { w3: { bestId: 'c2' } };
 
 const BASE_COMMENTS: Record<string, WallComment[]> = {
+  w2: [{ id: 'c4', author: 'Galle Auto Parts', role: 'shop', kind: 'have', text: 'Wagon R FX ECU (33920-72K10) reconditioned එකක් අපේ ළඟ තියෙනවා. Chat එකෙන් මිල කියන්නම්.', at: T0 - 2 * H }],
+  w6: [{ id: 'c6', author: 'AutoTech Motors', role: 'garage', text: 'Premio mirror එක ගන්න ගියාම අපේ garage එකෙන් සවි කරලා දෙන්නත් පුළුවන්.', at: T0 - 1 * H }],
+  w7: [{ id: 'c5', author: 'Matara Radiators', role: 'shop', kind: 'have', text: 'Alto K6A fan assembly එක තියෙනවා, අද ම ගන්න පුළුවන්.', at: T0 - 20 * H }],
   w1: [{ id: 'c1', author: 'කසුන් ලියනගේ', text: 'Pettah පැත්තේ ඇහුවොත් තියෙන්න ඉඩ තියෙනවා.', at: T0 - 40 * 60000 }],
   w3: [
     { id: 'c2', author: 'අජිත් ද සිල්වා', text: 'මම rebuilt battery එකක් දැකලා තියෙනවා, ගාන ටිකක් වැඩියි.', at: T0 - 6 * H },
@@ -86,7 +90,7 @@ type WallState = {
   /** The record of what the owner did on the feed: the ids of the posts they liked, commented on, shared, wrote to and saved. */
   record: () => { liked: string[]; commented: string[]; shared: string[]; messaged: string[]; saved: string[]; sharedAt: Record<string, number> };
   commentsFor: (id: string) => WallComment[];
-  addComment: (id: string, text: string) => void;
+  addComment: (id: string, text: string, extra?: Pick<WallComment, 'author' | 'role' | 'kind'>) => void;
   replyFor: (id: string) => WallReply | undefined;
   sendReply: (id: string, reply: Omit<WallReply, 'at'>) => void;
   /** Whether the poster found the part, and which answer helped (if they marked one). Only the poster marks it. */
@@ -110,7 +114,8 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const markShared = useCallback((id: string) => setShared((m) => ({ ...m, [id]: Date.now() })), []);
   const toggleSave = useCallback((id: string) => setSaved((m) => ({ ...m, [id]: !m[id] })), []);
   const addComment = useCallback(
-    (id: string, text: string) => setComments((c) => ({ ...c, [id]: [...(c[id] ?? []), { id: `${id}-${Date.now()}`, author: 'ඔබ', text, at: Date.now() }] })),
+    (id: string, text: string, extra?: Pick<WallComment, 'author' | 'role' | 'kind'>) =>
+      setComments((c) => ({ ...c, [id]: [...(c[id] ?? []), { id: `${id}-${Date.now()}`, text, at: Date.now(), ...extra, author: extra?.author ?? 'ඔබ' }] })),
     []
   );
   const markFound = useCallback((id: string, bestId?: string) => setFoundMarks((m) => ({ ...m, [id]: { bestId } })), []);

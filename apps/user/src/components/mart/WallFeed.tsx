@@ -85,12 +85,24 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   };
 
   // One reply: the answer that helped is marked; the poster can mark a reply from someone else as the one that helped.
-  const bubbleFor = (c: { id: string; author: string; text: string }, lines?: number) => {
+  const bubbleFor = (c: { id: string; author: string; text: string; role?: 'shop' | 'garage'; kind?: 'have' }, lines?: number) => {
     const best = status.found && c.id === status.bestId;
     const mine = c.author === 'ඔබ';
     return (
       <View style={[styles.bubble, best && styles.bubbleBest]}>
-        <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
+        <View style={styles.authorRow}>
+          <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
+          {!!c.role && (
+            <View style={styles.roleBadge} accessibilityLabel={c.role === 'shop' ? 'Shop' : 'Garage'}>
+              <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}</Text>
+            </View>
+          )}
+          {c.kind === 'have' && (
+            <View style={styles.haveTag} accessibilityLabel="Has this part">
+              <Text style={styles.haveTagText}>🙋 මා ළඟ තියෙනවා</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.commentText} numberOfLines={lines}>{c.text}</Text>
         {post.mine && !mine && !best && (
           <Pressable onPress={() => wall.markFound(post.id, c.id)} hitSlop={8} accessibilityLabel="Mark as the answer that helped">
@@ -110,6 +122,8 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   const submitReply = () => {
     const amount = Number(price.replace(/[^\d]/g, ''));
     wall.sendReply(post.id, { price: amount > 0 ? amount : undefined, message: message.trim() });
+    // The answer is also seen on the post as "I have it" (without the price, which stays between the two in OnChat), so the poster and others see it is being answered.
+    wall.addComment(post.id, message.trim() || 'මා ළඟ මෙම කොටස තිබේ.', { author: 'ඔබ', kind: 'have' });
     setReplying(false);
     // A direct message to the poster is a conversation: it opens in OnChat, with what was written as its first message.
     const text = ['🙋 මෙම කොටස මා ළඟ තිබේ.', amount > 0 ? `මිල LKR ${amount.toLocaleString('en-US')}` : '', message.trim()].filter(Boolean).join(' · ');
@@ -294,12 +308,11 @@ const bandChip = StyleSheet.create({
 
 /** What the owner is hunting for on the wall: everything, what fits their vehicle, what nobody has answered yet, or what is still being looked for. */
 export type WallTask = '' | 'vehicle' | 'unanswered';
-export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; category: string; onCategory: (id: string) => void }> = ({ task, onTask, category, onCategory }) => {
-  const [sheet, setSheet] = useState(false);
+export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; query: string; onQuery: (q: string) => void }> = ({ task, onTask, query, onQuery }) => {
+  const [searching, setSearching] = useState(false);
   const [picker, setPicker] = useState(false);
   const { activeVehicle, vehicles, setActiveVehicleId } = useVehicles();
   const anchor = React.useRef<View>(null);
-  const cat = SERVICE_CATEGORIES.find((c) => c.id === category);
   // Choosing nothing shows everything: the chosen chip is tapped again to clear it. The vehicle chip carries the vehicle's name; with more than one vehicle, a second tap changes it.
   const many = vehicles.length > 1;
   const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string, ref?: React.Ref<View>) => (
@@ -307,32 +320,31 @@ export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => vo
       <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>{label}</Text>
     </Pressable>
   );
+  // A part is looked for by its name ("headlamp"), so a search takes the place of the old category chips.
+  if (searching || query) {
+    return (
+      <View style={[bandChip.row, { alignItems: 'center' }]}>
+        <TextInput style={styles.searchInput} value={query} onChangeText={onQuery} autoFocus placeholder="කොටසේ නම, වාහනය…" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search the feed" returnKeyType="search" />
+        <Pressable style={styles.searchClose} onPress={() => { onQuery(''); setSearching(false); }} hitSlop={8} accessibilityLabel="Close search">
+          <Text style={styles.searchCloseText}>✕</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={bandChip.row}>
+        {chip('search', '🔍 සොයන්න', false, () => setSearching(true), 'Search the feed')}
         {chip('vehicle', `🚗 ${activeVehicle.name}${many ? ' ▾' : ''}`, task === 'vehicle', () => (many && task === 'vehicle' ? setPicker(true) : onTask(task === 'vehicle' ? '' : 'vehicle')), 'Posts for my vehicle', anchor)}
         {chip('unanswered', '💬 පිළිතුරු නැති', task === 'unanswered', () => onTask(task === 'unanswered' ? '' : 'unanswered'), 'Posts nobody has answered')}
-        {chip('cat', `${cat ? `${cat.icon} ${cat.name}` : '⚙️ අංශය'} ▾`, !!cat, () => setSheet(true), 'Filter by category')}
       </ScrollView>
       <VehiclePicker visible={picker} activeVehicle={activeVehicle.id} anchorRef={anchor} withAll={false} onSelect={(id) => setActiveVehicleId(id)} onClose={() => setPicker(false)} />
-      <Sheet visible={sheet} title="කොටසේ අංශය" onClose={() => setSheet(false)}>
-        <View style={styles.catGrid}>
-          {SERVICE_CATEGORIES.map((c) => {
-            const on = category === c.id;
-            return (
-              <Pressable key={c.id} style={[bandChip.chip, { backgroundColor: on ? navy() : softFill() }]} onPress={() => { onCategory(on ? '' : c.id); setSheet(false); }} accessibilityLabel={`Category ${c.name}`} accessibilityState={{ selected: on }}>
-                <Text style={[bandChip.text, { color: on ? '#ffffff' : Colors.textMain }]}>{c.icon} {c.name}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Sheet>
     </>
   );
 };
 
 /** The open wall, laid out like a social feed: a "what part do you need?" box, then everyone's posts, newest first. */
-export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: WallTask; now: number; onCompose: () => void }> = ({ myPosts, category, task, now, onCompose }) => {
+export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: () => void }> = ({ myPosts, query, task, now, onCompose }) => {
   const wall = useWall();
   const { posts } = wall;
   // A post is for the owner's vehicle when it names its model ("Premio", "Alto"): the make alone says little about a part.
@@ -348,7 +360,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: W
   const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(wall.statusFor(a.id).found) - Number(wall.statusFor(b.id).found) || b.at - a.at);
   const shown = all
     .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
-    .filter((p) => !category || p.categoryId === category)
+    .filter((p) => !query.trim() || [p.part, p.description, p.vehicle, p.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
     .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 : !wall.statusFor(p.id).found));
 
   return (
@@ -384,7 +396,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; task: W
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!category ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
+        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={query ? 'වෙනත් වචනයකින් සොයන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!query ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
         shown.map((p) => <PostCard key={p.id} post={p} now={now} forMyVehicle={!p.mine && fits(p)} />)
       )}
@@ -435,6 +447,9 @@ const styles = themedStyles(() =>
     photo: { width: '100%', height: 200, backgroundColor: softFill() },
     countGroup: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     counts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 10 },
+    searchInput: { flex: 1, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: softFill(), color: Colors.textMain, fontSize: 13, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
+    searchClose: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+    searchCloseText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
     catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 16 },
     bookmark: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
     vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
@@ -465,6 +480,11 @@ const styles = themedStyles(() =>
     comments: { gap: 8, paddingTop: 4, marginHorizontal: 16 },
     commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     bubble: { flex: 1, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4' },
+    authorRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+    roleBadge: { height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: martSwap('#eaf1fc') },
+    roleBadgeText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: martInk() },
+    haveTag: { height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
+    haveTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: Colors.success },
     bubbleBest: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     markBest: { marginTop: 4, fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.success },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

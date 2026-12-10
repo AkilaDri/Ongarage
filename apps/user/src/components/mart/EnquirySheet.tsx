@@ -337,6 +337,7 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
         </Pressable>
       )}
       <Text style={styles.eyebrow}>නම නොදන්නේ නම්</Text>
+      <Text style={styles.photoTip}>පරණ කොටසේ හෝ එහි කොටස් අංකයේ ඡායාරූපයක් දැමුවොත් ගැලපෙන කොටස ඉක්මනින් හමුවේ.</Text>
       <MediaAttachments photos={b.photos ?? []} voiceNotes={b.voiceNotes ?? []} onPhotos={(photos) => setCard(ci, { photos })} onVoiceNotes={(voiceNotes) => setCard(ci, { voiceNotes })} />
       {tried && !filled(b) && <Text style={styles.error}>නමක්, ඡායාරූපයක් හෝ හඬ සටහනක් දෙන්න</Text>}
     </FlowStepCard>
@@ -562,6 +563,7 @@ const styles = themedStyles(() =>
     flex1: { flex: 1 },
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    photoTip: { fontSize: 12.5, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     eyebrow: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? Colors.textMuted : '#475569' },
     big: { fontSize: 20, lineHeight: 26, fontFamily: FONTS.titleBold, color: Colors.textMain },
     strong: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },

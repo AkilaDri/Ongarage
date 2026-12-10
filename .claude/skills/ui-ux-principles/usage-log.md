@@ -656,3 +656,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed phase 1 (post card hierarchy, labelled I-have-it action, reply preview, capped photo, avatar composer) | principles: C1, C2, C6, C3, UPD 092, UPD 091 | core set: none missing
 - 2026-12-10 | OnMart On Feed phase 2 (me too, found status and best answer, task chips, for-my-vehicle tag) | principles: C1, C3, UX 24, UX 50, C14 | core set: none missing
 - 2026-12-10 | OnMart On Feed: band without vehicle row and record button, vehicle chip, 3 scope tabs (all, mine, following), found posts sink | principles: C2, UX 50, UX 24, UPD 155 | core set: none missing
+- 2026-12-10 | OnMart On Feed phase 3 (shop/garage badges, I-have-it tag on answers, search replaces category chip, simulated shop answer with notice, photo tip in the request form) | principles: C10, C3, C4, UX 34, UX 24 | core set: none missing

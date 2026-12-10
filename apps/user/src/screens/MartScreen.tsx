@@ -82,6 +82,8 @@ import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
+import { useWall } from '../context/WallContext';
+import { useNotice } from '../context/NoticeContext';
 import { WallFeed, WallFilters, type FeedPost, type WallTask } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
 import { PinnedCart } from '../components/mart/PinnedCart';
@@ -205,7 +207,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const [sort, setSort] = useState<MartSort>('distance');
   const [ring, setRing] = useState<SearchRing>('nearby');
   const [query, setQuery] = useState(searchSeed ?? '');
-  const [wallCategory, setWallCategory] = useState('');
+  const [wallQuery, setWallQuery] = useState('');
   const [wallTask, setWallTask] = useState<WallTask>('');
   const [partType, setPartType] = useState<PartType>('GarageChoice');
   const [category, setCategory] = useState<PartCategoryOption | null>(null);
@@ -571,6 +573,28 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
   const wallPosts = enquiries.filter((m) => onWall(m.enquiry.audience) && m.enquiry.status !== 'cancelled');
 
+  // A new post on the feed gets an answer from a shop after a while (until there is a backend, the other side is simulated): the poster is told with a notice,
+  // and the answer waits on the post. Posts already there when the screen opened are not answered again.
+  const wallApi = useWall();
+  const { notify: notifyOwner } = useNotice();
+  const answeredPosts = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const ids = wallPosts.map((m) => `mine-${m.enquiry.id}`);
+    if (answeredPosts.current === null) {
+      answeredPosts.current = new Set(ids);
+      return;
+    }
+    for (const id of ids) {
+      if (answeredPosts.current.has(id)) continue;
+      answeredPosts.current.add(id);
+      setTimeout(() => {
+        wallApi.addComment(id, 'ඔබ ඉල්ලූ කොටස අපේ ළඟ තියෙනවා. Chat එකෙන් මිල සහ තත්වය කියන්නම්.', { author: 'Galle Auto Parts', role: 'shop', kind: 'have' });
+        notifyOwner({ icon: '📬', title: 'ඔබේ පෝස්ට් එකට පිළිතුරක්', body: 'Galle Auto Parts: ඔබ ඉල්ලූ කොටස තියෙනවා', tone: 'primary' });
+      }, 12000);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wallPosts.length]);
+
   const card =(m: (typeof enquiries)[number]) => (
     <EnquiryCard
       key={m.enquiry.id}
@@ -708,7 +732,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             titleH={0}
             onTitleHeight={() => {}}
           >
-            <WallFilters task={wallTask} onTask={setWallTask} category={wallCategory} onCategory={setWallCategory} />
+            <WallFilters task={wallTask} onTask={setWallTask} query={wallQuery} onQuery={setWallQuery} />
           </MartBandHeader>
         </View>
       )}
@@ -963,7 +987,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} category={wallCategory} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} />
+            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} />
           </>
         )}
         {segment === 'orders' && (
