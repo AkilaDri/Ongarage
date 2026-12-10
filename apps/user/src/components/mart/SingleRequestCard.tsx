@@ -1,3 +1,4 @@
+import { FeedPostSheet } from './FeedPostSheet';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -90,6 +91,7 @@ export const SingleRequestCard: React.FC<{
   onToggleRows?: () => void;
   onOpenMap?: () => void;
 }> = ({ me, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band, onToggleRows, onOpenMap }) => {
+  const [posting, setPosting] = useState(false);
   const { offersFor, cart, addToCart, removeFromCart, searchWithin, cancelEnquiry, createEnquiry } = useMart();
   const { vehicles } = useVehicles();
   const [summary, setSummary] = useState(false);
@@ -126,7 +128,7 @@ export const SingleRequestCard: React.FC<{
   const hasRange = e.audience !== 'wall' && !me.onlyShopIds?.length;
   // A part nobody has can go to the open wall once the search has reached 100 km.
   const nobody = open && !me.searching && have.length === 0 && checking.length === 0;
-  const canPost = open && !onWall && have.length === 0 && (currentKm === 'all' || currentKm >= 100);
+  const canPost = open && !onWall && have.length === 0 && currentKm === 'all';
   const myCart = cart.filter((l) => l.enquiryId === e.id);
   const left = e.quoteUntil - now;
   const urgent = left < 3600000;
@@ -333,7 +335,8 @@ export const SingleRequestCard: React.FC<{
         <View style={requestStyles.none}>
           <Text style={requestStyles.noneTitle}>{e.ring === 'nationwide' ? 'තවම පිළිතුරු නැත · වෙළඳසැල් පිළිතුරු දෙන තෙක් රැඳී සිටී' : 'තවම කොටස හමු වී නැත'}</Text>
           {hasRange && e.ring !== 'nationwide' && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
-          {canPost && <ActionButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" compact onPress={onOpenDetails} />}
+          {canPost && <ActionButton label="On Feed එකට දමන්න" icon="📣" variant="ghost" compact onPress={() => setPosting(true)} />}
+          <FeedPostSheet visible={posting} request={posting ? me : null} onClose={() => setPosting(false)} />
         </View>
       )}
 

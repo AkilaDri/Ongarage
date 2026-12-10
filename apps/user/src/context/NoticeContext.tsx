@@ -1,3 +1,4 @@
+import { flyLeft } from '../utils/fly';
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { Notice } from '@ongarage/shared';
 
@@ -15,7 +16,11 @@ const NoticeContext = createContext<NoticeState | null>(null);
 export const NoticeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [notice, setNotice] = useState<Notice | null>(null);
   const id = useRef(0);
-  const notify = useCallback((n: Omit<Notice, 'id'>) => setNotice({ ...n, id: ++id.current }), []);
+  // The notice is often raised a moment before its flying token takes off, so look on the next tick and wait for the landing.
+  const notify = useCallback((n: Omit<Notice, 'id'>) => {
+    const show = () => setNotice({ ...n, id: ++id.current });
+    setTimeout(() => setTimeout(show, flyLeft()), 0);
+  }, []);
   const dismissNotice = useCallback(() => setNotice(null), []);
   return <NoticeContext.Provider value={{ notice, notify, dismissNotice }}>{children}</NoticeContext.Provider>;
 };

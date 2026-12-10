@@ -6,7 +6,17 @@ export type FlyKind = 'posted' | 'bidReady' | 'booked' | 'done' | 'partAsked' | 
 type Listener = (kind: FlyKind) => void;
 const listeners = new Set<Listener>();
 
-export const flyTo = (kind: FlyKind) => listeners.forEach((l) => l(kind));
+/** How long after take-off the token has landed and its ripple has spread out (FlyLayer's 3 s timeline, plus a breath). */
+const LANDS_MS = 3200;
+let landsAt = 0;
+
+/** How much longer a token is still in the air: notices wait for it, so they do not cover where it lands. */
+export const flyLeft = () => Math.max(0, landsAt - Date.now());
+
+export const flyTo = (kind: FlyKind) => {
+  landsAt = Date.now() + LANDS_MS;
+  listeners.forEach((l) => l(kind));
+};
 
 export const onFly = (l: Listener) => {
   listeners.add(l);

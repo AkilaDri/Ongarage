@@ -160,7 +160,7 @@ type MartState = {
   /** Ask these shops directly (the ones a shop that has none pointed to). */
   askShops: (enquiryId: string, shopIds: string[]) => void;
   /** Nothing found: also post it on the open wall that every shop in the country sees. */
-  postToWall: (enquiryId: string, description?: string) => void;
+  postToWall: (enquiryId: string, change?: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
   cancelEnquiry: (enquiryId: string) => void;
   /** Add to or change the description, photos and voice notes of one's own request while it is open (the shops see the change). */
   editEnquiry: (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
@@ -417,7 +417,9 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const basePlan: ReplyPlan | null = catalogue ? planReply(shop.id, brief.name, has) : has ? { kind: 'have', priced: true } : mode === 'wall' || !shop.liveStock ? null : { kind: 'none', priced: false };
         // The simulation: of the shops asked (nearest first) several have the parts, some all of a basket, some only a few, so the comparison has something to compare.
         const demo = mode === 'shops' && !me.onlyShopIds ? demoCoverage(rank, e.batchIndex ?? 0, e.batchSize ?? 1) : undefined;
-        const plan: ReplyPlan | null = demo === undefined ? basePlan : demo ? { kind: 'have', priced: true } : { kind: 'none', priced: false };
+        // A name with "xyz" in it is the demo's part that nobody has, so the path after an empty search can be tried.
+        const madeUp = /xyz/i.test(brief.name);
+        const plan: ReplyPlan | null = madeUp ? (mode === 'shops' && shop.liveStock ? { kind: 'none', priced: false } : null) : demo === undefined ? basePlan : demo ? { kind: 'have', priced: true } : { kind: 'none', priced: false };
         // The shop sees the request (the second tick) before it answers; a shop that would stay silent sees it only when it is online (it publishes live stock).
         const seenAfter = plan ? Math.max(1500, Math.min(6000, shop.stats.avgResponseMin * 350 * 0.45)) : shop.liveStock ? 6000 : null;
         if (seenAfter != null) later(() => patch(e.id, (m) => ({ ...m, seenBy: { ...m.seenBy, [shop.id]: Date.now() } })), seenAfter);
@@ -587,12 +589,11 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const postToWall = useCallback(
-    (enquiryId: string, description?: string) => {
+    (enquiryId: string, change?: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => {
       const me = live.current.enquiries.find((m) => m.enquiry.id === enquiryId);
       if (!me || onWall(me.enquiry.audience)) return;
-      // A part of a basket posted on the wall on its own carries a description of its own.
-      const extra = description?.trim();
-      const briefs = extra ? me.enquiry.briefs.map((b, i) => (i === 0 ? { ...b, note: [b.note, extra].filter(Boolean).join(' · ') } : b)) : me.enquiry.briefs;
+      // What the owner added or changed while writing the post.
+      const briefs = change ? me.enquiry.briefs.map((b, i) => (i === 0 ? { ...b, ...change } : b)) : me.enquiry.briefs;
       const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, briefs, audience: 'both' } };
       patch(enquiryId, () => updated);
       runRound(updated, 'wall', me.askedShopIds);

@@ -21,8 +21,8 @@ const OPEN_DAYS = 7;
  * It is not the order form: type, quantity, range and recipients are not asked (they can be said in the description).
  * With `item` it edits that post; the vehicle and the part stay, since answers were given for them.
  */
-export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void; /** Leaves for the shops that stock the part. */ onSeeShops?: (part: string) => void }> = ({ visible, item, onClose, onPosted, onSeeShops }) => {
-  const { createEnquiry, editEnquiry } = useMart();
+export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void; /** Leaves for the shops that stock the part. */ onSeeShops?: (part: string) => void; /** A request no shop could fill, to be posted with what it already says. */ request?: MartEnquiry | null }> = ({ visible, item, onClose, onPosted, onSeeShops, request }) => {
+  const { createEnquiry, editEnquiry, postToWall } = useMart();
   const { vehicles, activeVehicleId, findVehicle } = useVehicles();
   const [carId, setCarId] = useState(activeVehicleId);
   // Null: one of the owner's own vehicles. Set: another vehicle, typed in.
@@ -36,7 +36,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const editing = item?.enquiry.briefs[0];
+  const editing = (item ?? request)?.enquiry.briefs[0];
   const { coords } = useUserLocation();
   // Set when the owner left to look at the shops: what was written is still there when they come back.
   const keep = useRef(false);
@@ -63,7 +63,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     setError(null);
     setBusy(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, item?.enquiry.id]);
+  }, [visible, item?.enquiry.id, request?.enquiry.id]);
 
   const named = !!editing || name.trim().length > 0 || photos.length > 0;
   const vehicleOk = !!editing || !other || otherOk(other);
@@ -87,7 +87,11 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       setBusy(false);
       return;
     }
-    if (item) {
+    if (request) {
+      postToWall(request.enquiry.id, { note: note.trim() || undefined, photos, voiceNotes });
+      flyTo('partPosted');
+      onPosted?.();
+    } else if (item) {
       editEnquiry(item.enquiry.id, { note: note.trim() || undefined, photos, voiceNotes });
     } else {
       const v = findVehicle(carId);
@@ -114,11 +118,11 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     <Sheet
       visible={visible}
       title={item ? 'පෝස්ට් එක සංස්කරණය' : 'On Feed පෝස්ට් එක'}
-      subtitle={editing ? [editing.name, editing.vehicle.name, editing.vehicle.plate].filter(Boolean).join(' · ') : 'මුළු ලංකාවටම පෙනේ'}
+      subtitle={editing ? [editing.name, editing.vehicle.name, request ? '' : editing.vehicle.plate].filter(Boolean).join(' · ') : 'මුළු ලංකාවටම පෙනේ'}
       onClose={onClose}
       footer={
         <View style={styles.footer}>
-          {!item && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
+          {!item && !request && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
           <ActionButton label={busy ? 'යවමින්…' : item ? 'සුරකින්න' : 'On Feed එකට දමන්න'} icon="✓" variant="primary" disabled={busy} onPress={send} />
         </View>
       }

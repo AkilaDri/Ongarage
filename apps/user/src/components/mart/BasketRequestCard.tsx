@@ -1,3 +1,4 @@
+import { FeedPostSheet } from './FeedPostSheet';
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { ActionButton, ago, hoursText, requestHours, cheapestMix, Colors, countdown, DEFAULT_COMMISSION_PERCENT, directionsUrl, LkPlate, martShop, mixSavings, money, partCategoryOfBrief, PurchaseCode, ReferralBadge, referralDisclosureOf, ringKm, shopCoverage, SwipeCard, type ShopCoverage, type ShopOffer } from '@ongarage/shared';
@@ -39,7 +40,8 @@ export const BasketRequestCard: React.FC<{
   onToggleRows?: () => void;
   onOpenMap?: () => void;
 }> = ({ items: unordered, now, sort, onOpenShop, onChat, onWindow, onEdit, onResent, onOpenDetails, onOpenCart, rows, band, onToggleRows, onOpenMap }) => {
-  const { offers, purchases, cart, addToCart, removeFromCart, askShops, postToWall, searchWithin, cancelEnquiry, createBatch } = useMart();
+  const { offers, purchases, cart, addToCart, removeFromCart, askShops, searchWithin, cancelEnquiry, createBatch } = useMart();
+  const [posting, setPosting] = useState<MartEnquiry | null>(null);
   // In the order the parts were asked (the list of requests holds the newest first).
   const items = [...unordered].sort((a, b) => (a.enquiry.batchIndex ?? 0) - (b.enquiry.batchIndex ?? 0));
   const user = useUserLocation();
@@ -111,7 +113,7 @@ export const BasketRequestCard: React.FC<{
   const live = ranged[0]?.enquiry;
   const currentKm: number | 'all' = !live ? 10 : live.radiusKm ?? (ringKm(live.ring) === Infinity ? 'all' : ringKm(live.ring));
   const kmLabel = currentKm === 'all' ? 'මුළු ලංකාව' : `${currentKm} km`;
-  const wide = currentKm === 'all' || currentKm >= 100;
+  const wide = currentKm === 'all';
   const wallable = wide ? unfound.filter((m) => m.enquiry.audience === 'shops') : [];
   const range: Record<string, 'good' | 'bad' | 'look' | 'wait'> = {};
   for (const id of asked) {
@@ -438,7 +440,10 @@ export const BasketRequestCard: React.FC<{
         <View style={styles.none}>
           <Text style={styles.noneTitle}>නැති කොටස් {unfound.length} · {unfound.map((m) => m.enquiry.briefs[0].name).join(', ')}</Text>
           {ranged.some((m) => m.enquiry.ring !== 'nationwide') && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
-          {wallable.length > 0 && <ActionButton label={`නැති කොටස් ${wallable.length} On Feed එකට`} icon="📣" variant="ghost" compact onPress={() => wallable.forEach((m) => postToWall(m.enquiry.id))} />}
+          {wallable.map((m) => (
+            <ActionButton key={m.enquiry.id} label={`${m.enquiry.briefs[0].name} · On Feed එකට`} icon="📣" variant="ghost" compact onPress={() => setPosting(m)} />
+          ))}
+          <FeedPostSheet visible={!!posting} request={posting} onClose={() => setPosting(null)} />
         </View>
       )}
 

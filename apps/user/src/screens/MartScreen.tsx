@@ -427,7 +427,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   }, [openShopRequest]);
 
   const q = query.trim();
-  const searching = q.length > 0;
+  // Deleting the last letter stays on the search page; only the back button leaves it.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    if (q) setSearchOpen(true);
+  }, [q]);
+  const searching = searchOpen || q.length > 0;
   const partName = searching ? canonicalPartName(q) : null;
   const inRing = useMemo(() => shopsInRing(all, ring), [all, ring]);
   const categoryShops = useMemo(
@@ -531,6 +536,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   };
   const clearSearch = () => {
     setQuery('');
+    setSearchOpen(false);
     setCategory(null);
     setFromPost(false);
     setSearchMenu(null);
@@ -612,22 +618,17 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   );
   const searchControls = (
     <>
+      {/* The parts the typed words could mean, on one sideways row so the shops stay in view. */}
+      {suggestions.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.searchChips} keyboardShouldPersistTaps="handled">
+          {suggestions.map((name) => searchChip(name, name === partName, () => setQuery(name), `Part ${name}`))}
+        </ScrollView>
+      )}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.searchChips} keyboardShouldPersistTaps="handled">
         {searchChip(`📍 ${RING_SHORT[ring]} ▾`, searchMenu === 'range', () => setSearchMenu((m) => (m === 'range' ? null : 'range')), 'Search distance')}
         {searchChip('↕ පිළිවෙළ ▾', searchMenu === 'sort', () => setSearchMenu((m) => (m === 'sort' ? null : 'sort')), 'Search order')}
         {TYPES.map((t) => searchChip(t.label, partType === t.id, () => setPartType(t.id), `Type ${t.id}`))}
       </ScrollView>
-      {/* The parts the typed words could mean, so the owner picks one instead of guessing the spelling. */}
-      {suggestions.length > 0 && (
-        <View style={styles.partList}>
-          {suggestions.map((name) => (
-            <Pressable key={name} style={styles.partRow} onPress={() => { setQuery(name); toTop(); }} accessibilityRole="button" accessibilityLabel={`Part ${name}`} accessibilityState={{ selected: name === partName }}>
-              <Text style={[styles.partRowText, name === partName && styles.partRowOn]}>{name}</Text>
-              <Text style={[styles.partRowMark, name === partName && styles.partRowOn]}>{name === partName ? '✓' : '›'}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
       {!partName && suggestions.length === 0 && q.length > 2 && (
         <Text style={styles.sub}>“{q}” නමින් කොටසක් හඳුනාගත්තේ නැත. පහළ බොත්තමෙන් ඔබේ වචනවලින්ම වෙළඳසැල්වලින් අසන්න.</Text>
       )}
@@ -651,7 +652,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         </Pressable>
       )}
       {/* With the cart bar at the bottom the button sits here instead of over it. */}
-      {cartCount > 0 && askAll}
+      {cartCount > 0 && !!q && askAll}
     </>
   );
 
@@ -909,8 +910,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                   placeholderTextColor={Colors.textMuted}
                   accessibilityLabel="Search parts"
                 />
-                {searching && (
-                  <Pressable style={styles.clear} onPress={clearSearch} hitSlop={6} accessibilityRole="button" accessibilityLabel="Clear search">
+                {!!q && (
+                  <Pressable style={styles.clear} onPress={() => { setQuery(''); setCategory(null); }} hitSlop={6} accessibilityRole="button" accessibilityLabel="Clear search">
                     <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={Colors.textMuted} strokeWidth={3} strokeLinecap="round">
                       <Path d="M6 6l12 12M18 6L6 18" />
                     </Svg>
@@ -1095,7 +1096,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         )}
       </ScrollView>
       {/* The one main action of a search, near the thumb; it stops short of the chat button at the right. */}
-      {segment === 'shops' && searching && cartCount === 0 && <View style={styles.askDock}>{askAll}</View>}
+      {segment === 'shops' && !!q && cartCount === 0 && <View style={styles.askDock}>{askAll}</View>}
       <PinnedCart open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} />
 
       {segment === 'shops' && !searching && (tabsGone || stuck) && (
@@ -1348,11 +1349,6 @@ const styles = themedStyles(() =>
     searchBackText: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.bodyBold, color: '#111827' },
     toPost: { minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#fcd535') },
     toPostText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: martSwap('#0e2a5c') },
-    partList: { borderRadius: 8, backgroundColor: Colors.bgCard },
-    partRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: Colors.subtleBorder },
-    partRowText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
-    partRowMark: { fontSize: 16, color: Colors.textMuted },
-    partRowOn: { fontFamily: FONTS.bodyBold, color: martInk() },
     searchChips: { flexDirection: 'row', gap: 8, paddingRight: 16 },
     searchChip: { height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center', backgroundColor: softFill() },
     searchChipOn: { backgroundColor: martInk() },

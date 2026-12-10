@@ -1,6 +1,7 @@
+import { FeedPostSheet } from './FeedPostSheet';
 import React, { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ActionButton, ago, hoursText, requestHours, cartLeftMin, Colors, directionsUrl, FONTS, getAi, getThemeMode, GoogleMap, martShop, money, partCategoryOfBrief, PhotoStrip, ringKm, SEARCH_RINGS, shopCoverage, SUGGEST_MIN_CONFIDENCE, themedStyles, VoiceNotePlayer, zoomToFit, type ShopCoverage } from '@ongarage/shared';
+import { ActionButton, ago, hoursText, requestHours, cartLeftMin, Colors, directionsUrl, FONTS, getThemeMode, GoogleMap, martShop, money, partCategoryOfBrief, PhotoStrip, ringKm, SEARCH_RINGS, shopCoverage, themedStyles, VoiceNotePlayer, zoomToFit, type ShopCoverage } from '@ongarage/shared';
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { useVehicles } from '../../context/VehiclesContext';
@@ -31,7 +32,7 @@ export const RequestDetailView: React.FC<{
   onEdit: (prefill: EnquiryPrefill) => void;
   onResent: (wallOnly: boolean) => void;
 }> = ({ requestKey, onClose, onOpenShop, onEdit, onResent }) => {
-  const { enquiries, offers, cart, addToCart, removeFromCart, cancelEnquiry, postToWall, searchWithin, createEnquiry, createBatch } = useMart();
+  const { enquiries, offers, cart, addToCart, removeFromCart, cancelEnquiry, searchWithin, createEnquiry, createBatch } = useMart();
   const { vehicles } = useVehicles();
   const user = useUserLocation();
   const live = requestKey ? rowsOf(enquiries.filter((m) => (m.enquiry.batchId ?? m.enquiry.id) === requestKey)) : [];
@@ -51,8 +52,7 @@ export const RequestDetailView: React.FC<{
   const [rowsView, setRowsView] = useState(false);
   const [rangeOpen, setRangeOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [wallText, setWallText] = useState('');
-  const [wallError, setWallError] = useState<string | null>(null);
+  const [posting, setPosting] = useState<MartEnquiry | null>(null);
 
   // A request that was sent again (or whose parts left for Orders) is gone from the list: the view closes.
   React.useEffect(() => {
@@ -103,7 +103,7 @@ export const RequestDetailView: React.FC<{
   const photos = items.flatMap((m) => m.enquiry.briefs[0].photos ?? []);
   const voices = items.flatMap((m) => m.enquiry.briefs[0].voiceNotes ?? []);
   const currentKm: number | 'all' = first.radiusKm ?? (ringKm(first.ring) === Infinity ? 'all' : ringKm(first.ring));
-  const wide = currentKm === 'all' || currentKm >= 100;
+  const wide = currentKm === 'all';
   const unfound = openItems.filter((m) => !m.searching && !mine.some((o) => o.enquiryId === m.enquiry.id && (hasIt(o) || o.reply === 'check')));
   const wallable = wide ? unfound.filter((m) => m.enquiry.audience === 'shops') : [];
   const ranged = openItems.filter((m) => m.enquiry.audience !== 'wall' && !m.onlyShopIds?.length);
@@ -147,19 +147,6 @@ export const RequestDetailView: React.FC<{
     }
     onResent(items.every((m) => m.enquiry.audience === 'wall'));
   };
-  const post = async (m: MartEnquiry) => {
-    if (wallText.trim()) {
-      const off = await getAi().checkOffPlatform(wallText);
-      if (off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged) {
-        setWallError('දුරකථන අංක, ගෙවීම් හෝ වෙනත් යෙදුම් පණිවිඩ එක් නොකරන්න.');
-        return;
-      }
-    }
-    setWallError(null);
-    setWallText('');
-    postToWall(m.enquiry.id, wallText);
-  };
-
   const shopRow = (c: ShopCoverage) => {
     const shop = shopOf(c);
     const own = c.have.map((id) => offerAt(c.shopId, id));
@@ -365,14 +352,10 @@ export const RequestDetailView: React.FC<{
             <Text style={styles.cardTitle}>නැති කොටස්{many ? ` · ${unfound.map((m) => m.enquiry.briefs[0].name).join(', ')}` : ''}</Text>
             {ranged.some((m) => m.enquiry.ring !== 'nationwide') && <ActionButton label="සෙවුම් පරාසය විශාල කරන්න" icon="🔭" variant="primary" compact onPress={() => setRangeOpen(true)} />}
             {wallable.map((m) => (
-              <View key={m.enquiry.id} style={styles.wall}>
-                <Text style={requestStyles.facts}>📣 {m.enquiry.briefs[0].name} On Feed එකට දමන්න</Text>
-                <TextInput style={styles.input} multiline placeholder="මාදිලිය, වර්ෂය, කොටස් අංකය…" placeholderTextColor={Colors.textMuted} value={wallText} onChangeText={setWallText} maxLength={200} accessibilityLabel={`Wall description ${m.enquiry.briefs[0].name}`} />
-                {!!wallError && <Text style={requestStyles.warn}>{wallError}</Text>}
-                <ActionButton label="පෝස්ට් එකක් ලෙස දමන්න" icon="📣" variant="primary" compact onPress={() => void post(m)} />
-              </View>
+              <ActionButton key={m.enquiry.id} label={many ? `${m.enquiry.briefs[0].name} · On Feed එකට` : 'On Feed එකට දමන්න'} icon="📣" variant="ghost" compact onPress={() => setPosting(m)} />
             ))}
-            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>100 km දක්වා සෙවූ පසු On Feed එකට දැමිය හැක.</Text>}
+            <FeedPostSheet visible={!!posting} request={posting} onClose={() => setPosting(null)} />
+            {unfound.length > 0 && !wide && ranged.length === 0 && <Text style={requestStyles.muted}>මුළු ලංකාවේම සෙවූ පසු On Feed එකට දැමිය හැක.</Text>}
           </View>
         )}
 
@@ -481,7 +464,6 @@ const styles = themedStyles(() => {
     pricePinText: { fontSize: 10.5, fontWeight: '800', color: '#fff' },
     card: { gap: 10, padding: 14, borderRadius: 26, borderWidth: 1, borderColor: dark ? Colors.borderColor : '#f3f4f6', backgroundColor: Colors.bgCard, shadowColor: martInk(), shadowOffset: { width: 0, height: 10 }, shadowOpacity: dark ? 0.6 : 0.16, shadowRadius: 22, elevation: 6 },
     cardTitle: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    wall: { gap: 8 },
     input: { minHeight: 72, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, color: Colors.textMain, fontSize: 14, fontFamily: FONTS.bodyRegular, textAlignVertical: 'top' },
     heading: { fontSize: 16, fontFamily: FONTS.bodyBold, color: Colors.textMain, marginTop: 12, marginBottom: 2 },
     line: { height: 1, backgroundColor: Colors.borderColor },
