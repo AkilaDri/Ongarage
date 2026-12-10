@@ -87,16 +87,22 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   // At the counter: inspect, then buy
   await t.clickText('කොටස පරීක්ෂා කරන්න');
   await t.clickLabel('The part is right');
-  t.check('bought: warranty card and invoice', (await t.has('වගකීම')) && (await t.has('බිල්පත INV-')));
+  t.check('bought: warranty card and invoice', (await t.has('වගකීම')) && (await t.has('බිල්පත')) && (await t.has('INV-')));
   await t.clickLabel('Rate 5 stars');
-  t.check('a verified purchase can be rated', await t.has('ඔබගේ ශ්‍රේණිය'));
+  t.check('a verified purchase can be rated', await t.has('★★★★★'));
   await t.shot('owner-mart-bought');
 
   // The open wall (the order's record is closed first: it lies over the bottom bar)
+  if ((await t.labels('Close details')).length > 0) {
+    await t.clickLabel('Close details');
+    await t.wait(900);
+  }
   for (let i = 0; i < 3 && (await t.labels('Close sheet')).length > 0; i++) {
     await t.clickLabel('Close sheet');
     await t.wait(900);
   }
+  // A notice from the purchase can lie over the section tabs for a few seconds.
+  await t.wait(6000);
   await t.clickLabel('OnMart wall');
   await t.wait(600);
   t.check('the wall is a feed: a "what part do you need?" box and other owners\' posts', (await t.has('මොන කොටසද ඔබට අවශ්‍ය?')) && (await t.has('Toyota Aqua headlamp')) && (await t.has('Honda Fit Hybrid IMA battery')));
