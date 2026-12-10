@@ -1,3 +1,4 @@
+import { FEED_OPEN_MS } from '../constants/feed';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   availabilityAt,
@@ -89,6 +90,10 @@ export type MartEnquiry = {
   searching: boolean;
   /** When each shop opened the request (shop id → time): the second tick, like a message read. Before that it is only sent. */
   seenBy?: Record<string, number>;
+  /** When it went on On Feed: the post's age and its week are counted from here, not from the request. */
+  postedAt?: number;
+  /** The owner said the part was found: the request is closed, and its post stays on the feed marked found. */
+  found?: boolean;
 };
 
 export type NewEnquiry = {
@@ -162,6 +167,8 @@ type MartState = {
   /** Nothing found: also post it on the open wall that every shop in the country sees. */
   postToWall: (enquiryId: string, change?: Partial<PartBrief>) => void;
   cancelEnquiry: (enquiryId: string) => void;
+  closeFound: (enquiryId: string) => void;
+  renewPost: (enquiryId: string) => void;
   /** Add to or change the description, photos and voice notes of one's own request while it is open (the shops see the change). */
   editEnquiry: (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
   /** Reserve an offer: the shop holds the part for the owner, who gets a purchase code. */
@@ -512,7 +519,8 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         quoteUntil: now + input.validDays * DAY,
         status: 'open',
       };
-      const me: MartEnquiry = { enquiry, onlyShopIds: input.onlyShopIds, askedShopIds: [], searching: true };
+      if (onWall(input.audience)) enquiry.quoteUntil = now + FEED_OPEN_MS;
+      const me: MartEnquiry = { enquiry, onlyShopIds: input.onlyShopIds, askedShopIds: [], searching: true, postedAt: onWall(input.audience) ? now : undefined };
       const replaced: (string | undefined)[] = [input.replaces].flat();
       setEnquiries((prev) => [me, ...prev.filter((x) => !replaced.includes(x.enquiry.id))]);
       if (input.replaces) setCart((prev) => prev.filter((l) => !replaced.includes(l.enquiryId)));
@@ -540,7 +548,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const me = live.current.enquiries.find((m) => m.enquiry.id === enquiryId);
       const next = me && nextRing(me.enquiry.ring);
       if (!me || !next) return;
-      const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, ring: next } };
+      const updated: MartEnquiry = { ...me, postedAt: Date.now(), enquiry: { ...me.enquiry, ring: next } };
       patch(enquiryId, () => updated);
       runRound(updated, 'shops', me.askedShopIds);
     },
@@ -595,7 +603,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // What the owner added or changed while writing the post.
       const briefs = change ? me.enquiry.briefs.map((b, i) => (i === 0 ? { ...b, ...change } : b)) : me.enquiry.briefs;
       // A post written on the post screen runs for the week that screen promises.
-      const quoteUntil = change ? Math.max(me.enquiry.quoteUntil, Date.now() + 7 * 86400000) : me.enquiry.quoteUntil;
+      const quoteUntil = Date.now() + FEED_OPEN_MS;
       const updated: MartEnquiry = { ...me, enquiry: { ...me.enquiry, briefs, audience: 'both', quoteUntil } };
       patch(enquiryId, () => updated);
       runRound(updated, 'wall', me.askedShopIds);
@@ -604,7 +612,34 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [notify, patch, runRound]
   );
 
-  const cancelEnquiry = useCallback((enquiryId: string) => setStatus(enquiryId, 'cancelled'), [setStatus]);
+  // Found: the request closes so no more offers come. Looking again (or "still looking") opens it for another week.
+  const closeFound = useCallback((enquiryId: string) => patch(enquiryId, (m) => (m.enquiry.status === 'open' ? { ...m, found: true, searching: false, enquiry: { ...m.enquiry, status: 'cancelled' } } : m)), [patch]);
+  const renewPost = useCallback(
+    (enquiryId: string) => patch(enquiryId, (m) => ({ ...m, found: false, postedAt: Date.now(), enquiry: { ...m.enquiry, status: 'open', quoteUntil: Date.now() + FEED_OPEN_MS } })),
+    [patch]
+  );
+  // A post whose time has run out is asked about once.
+  const askedEnded = useRef(new Set<string>());
+  useEffect(() => {
+    const t = setInterval(() => {
+      for (const m of live.current.enquiries) {
+        const key = `${m.enquiry.id}:${m.enquiry.quoteUntil}`;
+        if (!m.postedAt || m.enquiry.status !== 'open' || m.enquiry.quoteUntil > Date.now() || askedEnded.current.has(key)) continue;
+        askedEnded.current.add(key);
+        notify({ icon: '⏳', title: 'තවමත් මේ කොටස හොයනවද?', body: `${m.enquiry.briefs[0].name} · පෝස්ට් එකේ කාලය ඉවරයි. On Feed → මගේ`, tone: 'primary' });
+      }
+    }, 5000);
+    return () => clearInterval(t);
+  }, [notify]);
+
+  const cancelEnquiry = useCallback(
+    (enquiryId: string) => {
+      // Deleting a post already marked found takes it off the feed too.
+      patch(enquiryId, (m) => ({ ...m, found: false }));
+      setStatus(enquiryId, 'cancelled');
+    },
+    [patch, setStatus]
+  );
 
   const editEnquiry = useCallback(
     (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => {
@@ -982,7 +1017,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <MartContext.Provider
-      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, editEnquiry, reserve, payTransfer, bookedFlash, reserveMany, cart, addToCart, removeFromCart, restoreToCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
+      value={{ enquiries, offers, purchases, threads, offersFor, purchaseFor, threadFor, createEnquiry, createBatch, widen, askMore, askShops, postToWall, searchWithin, cancelEnquiry, closeFound, renewPost, editEnquiry, reserve, payTransfer, bookedFlash, reserveMany, cart, addToCart, removeFromCart, restoreToCart, confirmCart, buy, reject, cancelReservation, returnPart, rate, sendMessage, editMessage, removeMessage, attention, markSeen }}
     >
       {children}
     </MartContext.Provider>

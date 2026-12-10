@@ -116,9 +116,6 @@ type WallState = {
   seenFollowing: () => void;
   mineSeen: number;
   seeMine: (answers: number) => void;
-  /** When the owner last said they are still looking for their own post's part, and saying so now. */
-  stillAt: (id: string) => number | undefined;
-  keepLooking: (id: string) => void;
 };
 
 /** Simulated until the backend: how long after the owner follows someone's open post its poster marks it found. */
@@ -166,8 +163,6 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [liked, saved, comments, replies, notify]);
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
 
-  const [still, setStill] = useState<Record<string, number>>({});
-  const keepLooking = useCallback((id: string) => setStill((m) => ({ ...m, [id]: Date.now() })), []);
 
   const toggleLike = useCallback((id: string) => setLiked((l) => ({ ...l, [id]: !l[id] })), []);
   const markShared = useCallback((id: string) => setShared((m) => ({ ...m, [id]: Date.now() })), []);
@@ -211,10 +206,8 @@ export const WallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       seenFollowing,
       mineSeen,
       seeMine,
-      stillAt: (id) => still[id],
-      keepLooking,
     }),
-    [liked, saved, shared, comments, replies, foundMarks, toggleLike, toggleSave, markShared, addComment, sendReply, markFound, reopen, newlyFound, seenFollowing, mineSeen, seeMine, still, keepLooking]
+    [liked, saved, shared, comments, replies, foundMarks, toggleLike, toggleSave, markShared, addComment, sendReply, markFound, reopen, newlyFound, seenFollowing, mineSeen, seeMine]
   );
   return <WallContext.Provider value={value}>{children}</WallContext.Provider>;
 };

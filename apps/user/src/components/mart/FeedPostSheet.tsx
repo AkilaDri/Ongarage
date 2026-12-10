@@ -1,3 +1,4 @@
+import { FeedRulesChip, useFeedRulesGate } from './FeedRules';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionButton, availabilityAt, canonicalPartName, Colors, FONTS, getAi, partCategory, shopsInRing, shopsNear, SUGGEST_MIN_CONFIDENCE, themedStyles, type PartVehicle, type VoiceNote } from '@ongarage/shared';
@@ -21,8 +22,9 @@ const OPEN_DAYS = 7;
  * It is not the order form: type, quantity, range and recipients are not asked (they can be said in the description).
  * With `item` it edits that post; the vehicle and the part stay, since answers were given for them.
  */
-export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void; /** Leaves for the shops that stock the part. */ onSeeShops?: (part: string) => void; /** A request no shop could fill, to be posted with what it already says. */ request?: MartEnquiry | null }> = ({ visible, item, onClose, onPosted, onSeeShops, request }) => {
+export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | null; onClose: () => void; onPosted?: () => void; /** Leaves for the shops that stock the part. */ onSeeShops?: (part: string) => void; /** A request no shop could fill, to be posted with what it already says. */ request?: MartEnquiry | null; /** Photos taken before the window opened (the feed's camera). */ startPhotos?: string[] }> = ({ visible, item, onClose, onPosted, onSeeShops, request, startPhotos }) => {
   const { createEnquiry, editEnquiry, postToWall } = useMart();
+  const rules = useFeedRulesGate();
   const { vehicles, activeVehicleId, findVehicle } = useVehicles();
   const [carId, setCarId] = useState(activeVehicleId);
   // Null: one of the owner's own vehicles. Set: another vehicle, typed in.
@@ -61,7 +63,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     const start = editing ?? from;
     setName(start && start.name !== UNKNOWN_PART ? start.name : '');
     setNote(start?.note ?? '');
-    setPhotos(start?.photos ?? []);
+    setPhotos(start?.photos ?? startPhotos ?? []);
     setVoiceNotes(start?.voiceNotes ?? []);
     setTried(false);
     setError(null);
@@ -109,6 +111,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     onClose();
   };
 
+  const post = () => rules.run(() => void send());
   const missing = !vehicleOk ? 'වාහන වර්ගය, brand, model සහ වර්ෂය දෙන්න' : 'කොටසේ නමක් හෝ ඡායාරූපයක් දෙන්න';
 
   return (
@@ -120,7 +123,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       footer={
         <View style={styles.footer}>
           {!item && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
-          <ActionButton label={busy ? 'යවමින්…' : item ? 'සුරකින්න' : 'On Feed එකට දමන්න'} icon="✓" variant="primary" disabled={busy} onPress={send} />
+          <ActionButton label={busy ? 'යවමින්…' : item ? 'සුරකින්න' : 'On Feed එකට දමන්න'} icon="✓" variant="primary" disabled={busy} onPress={post} />
         </View>
       }
     >
@@ -153,6 +156,8 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       <FlowField value={note} onChangeText={(t) => { setNote(t); setError(null); }} multiline maxLength={300} placeholder="කුමන පැත්තද, කුමන තත්ත්වයේ එකක්ද, මොකද වුණේ…" accessibilityLabel="Post description" />
       {tried && (!named || !vehicleOk) && <Text style={styles.error}>{missing}</Text>}
       {!!error && <Text style={styles.error}>{error}</Text>}
+      <FeedRulesChip />
+      {rules.sheet}
     </Sheet>
   );
 };

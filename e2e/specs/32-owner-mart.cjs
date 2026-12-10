@@ -125,6 +125,8 @@ module.exports = spec('Owner · OnMart search, reserve and buy', 'user', async (
   await t.clickLabel('I have this part');
   t.check('"I have it" opens a private reply to the poster', await t.has('පෝස්ට් කළ අයට පෞද්ගලිකව දැනුම් දෙන්න'));
   await t.clickLabel('Send reply to poster');
+  await t.clickLabel('Accept feed rules');
+  await t.wait(900);
   t.check('the poster is told directly', await t.has('සෘජුවම දැනුම් දුන්නා'));
   // The reply opens a private chat with the poster: back to the feed.
   await t.wait(1500);

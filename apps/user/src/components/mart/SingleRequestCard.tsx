@@ -132,7 +132,7 @@ export const SingleRequestCard: React.FC<{
   const myCart = cart.filter((l) => l.enquiryId === e.id);
   const left = e.quoteUntil - now;
   const urgent = left < 3600000;
-  const status: Record<string, string> = { reserved: 'වෙන් කළා', bought: 'මිලදී ගත්තා', cancelled: 'අවලංගු කළා', expired: 'කල් ඉකුත් විය' };
+  const status: Record<string, string> = { reserved: 'වෙන් කළා', bought: 'මිලදී ගත්තා', cancelled: me.found ? '✓ හමුවුණා' : 'අවලංගු කළා', expired: 'කල් ඉකුත් විය' };
   const ended = !open ? status[e.status] ?? status.expired : null;
   const range: Record<string, 'good' | 'bad' | 'look' | 'wait'> = {};
   for (const id of asked) {

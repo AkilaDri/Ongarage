@@ -674,3 +674,6 @@ Entry format:
 - 2026-12-10 owner OnMart map, part search, Home cards: UPD 035, UPD 155, C3, UX 24
 - 2026-12-10 owner part search and request-to-feed: UX 13, UX 49, UX 50, C2, C5
 - 2026-12-10 owner part request form, recipient step removed: C2, UX 45, UX 89, UPD 148
+- 2026-12-10 owner On Feed rules button and own-post offers: C2, UX 50, UPD 035
+- 2026-12-10 · Owner On Feed: full-width post box, rules as a filter chip, camera-first post, money icon, offers open in place, shop profile over the feed · UPD 005, 035, 152, UX 13, 50
+- 2026-12-10 · Owner On Feed offers: add to cart replaces reserve, same as Requests · UPD 035, UX 92

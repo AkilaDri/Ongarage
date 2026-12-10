@@ -1,16 +1,19 @@
+import { MoneyText } from '@ongarage/shared';
+import { pickPhotos } from '@ongarage/shared';
+import { getAi, SUGGEST_MIN_CONFIDENCE } from '@ongarage/shared';
+import { FeedRulesChip, useFeedRulesGate } from './FeedRules';
 import { ConfirmSheet } from '../ConfirmSheet';
 import { distanceKm, navy, OnChatIcon, VoiceNotePlayer, type VoiceNote } from '@ongarage/shared';
 import { elevation1, outline } from '../../utils/material';
 import { EmptyPage } from '../EmptyPage';
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, Share } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, Share } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
 import { PhotoViewer } from './PhotoViewer';
 import { feedMatches } from '../../utils/feedSearch';
 import { useUserLocation } from '../../context/LocationContext';
-import { openShopFor } from '../../utils/martBridge';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
 import { VehiclePicker } from '../Header';
@@ -19,16 +22,18 @@ import { useChat } from '../../context/chatApi';
 import { martInk, martSwap } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
-/** A shop's priced answer to the owner's own request: a real offer, reserved the same way as on the Requests tab. */
-export type FeedOffer = { id: string; shopId: string; shopName: string; detail: string; price: string; /** Why it leads the list: cheapest, nearest. */ tags?: string[]; onReserve?: () => void };
-
-/** An open post of the owner's is asked about after this long. The real wait is meant to be about 3 days; shortened until the backend so it can be seen. */
-const STILL_ASK_MS = 60000;
+/** A shop's priced answer to the owner's own request: a real offer, put in the cart the same way as on the Requests tab. */
+export type FeedOffer = { /** Shown when the row is opened: brand, warranty, delivery, fitment. */ facts: string[]; directions: string; id: string; shopId: string; shopName: string; detail: string; price: string; /** Why it leads the list: cheapest, nearest. */ tags?: string[]; /** Absent once the post is closed. `press` adds it to the cart, or opens the cart when it is already there. */ cart?: { added: boolean; press: () => void } };
 
 export type FeedPost = WallPost & {
   offers?: FeedOffer[];
   /** The part was reserved or bought, so the post is found without the owner saying so. */
   bought?: boolean;
+  /** The owner's own post: closed as found, or out of time (hidden from everyone else). */
+  closedFound?: boolean;
+  ended?: boolean;
+  onFound?: () => void;
+  onLookAgain?: () => void;
   mine?: boolean;
   /** Voice notes recorded with the request (a part is often easier to describe than to name). */
   voiceNotes?: VoiceNote[];
@@ -62,15 +67,38 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
   </View>
 );
 
-const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }> = ({ post, now, forMyVehicle }) => {
+const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; onOpenShop: (shopId: string) => void; shopOpen: boolean }> = ({ post, now, forMyVehicle, onOpenShop, shopOpen }) => {
+  // The offer row opened to its details, one at a time.
+  const [openOffer, setOpenOffer] = useState<string | null>(null);
+  // A shop opened from the list closes back to the list.
+  const backToList = React.useRef(false);
+  const visit = (shopId: string) => {
+    backToList.current = allOffers;
+    setAllOffers(false);
+    onOpenShop(shopId);
+  };
+  useEffect(() => {
+    if (shopOpen || !backToList.current) return;
+    backToList.current = false;
+    setAllOffers(true);
+  }, [shopOpen]);
   const wall = useWall();
   const [allOffers, setAllOffers] = useState(false);
   const { coords } = useUserLocation();
   const km = !post.mine && post.coords ? distanceKm(coords, post.coords) : undefined;
   const [menu, setMenu] = useState(false);
   const marked = wall.statusFor(post.id);
-  const status = { ...marked, found: marked.found || !!post.bought };
-  const askStill = !!post.mine && !status.found && now - (wall.stillAt(post.id) ?? post.at) >= STILL_ASK_MS;
+  const status = { ...marked, found: post.mine ? !!post.bought || !!post.closedFound : marked.found };
+  const markFound = (bestId?: string) => {
+    wall.markFound(post.id, bestId);
+    post.onFound?.();
+  };
+  const lookAgain = () => {
+    wall.reopen(post.id);
+    post.onLookAgain?.();
+  };
+  const askRules = useFeedRulesGate();
+  const askStill = !!post.mine && !!post.ended && !status.found;
   const { notify } = useNotice();
   const chat = useChat();
   const { count, liked } = wall.likes(post.id, post.baseLikes);
@@ -83,10 +111,10 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   const [replying, setReplying] = useState(false);
   const [price, setPrice] = useState('');
   const [message, setMessage] = useState('');
-  const [showDetails, setShowDetails] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A photo that cannot load (offline) is dropped rather than left as an empty grey box.
-  const [photoFailed, setPhotoFailed] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
+  const photos = post.photos.filter((p) => !failed.includes(p));
   const [viewing, setViewing] = useState(false);
   const [more, setMore] = useState(false);
 
@@ -116,7 +144,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <View style={styles.authorRow}>
           <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
           {!!c.role && (
-            <Pressable style={styles.roleBadge} onPress={c.shopId ? () => openShopFor(c.shopId!) : undefined} disabled={!c.shopId} hitSlop={10} accessibilityLabel={c.shopId ? `Open ${c.author}` : c.role === 'shop' ? 'Shop' : 'Garage'}>
+            <Pressable style={styles.roleBadge} onPress={c.shopId ? () => visit(c.shopId!) : undefined} disabled={!c.shopId} hitSlop={10} accessibilityLabel={c.shopId ? `Open ${c.author}` : c.role === 'shop' ? 'Shop' : 'Garage'}>
               <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}{c.shopId ? ' ›' : ''}</Text>
             </Pressable>
           )}
@@ -128,7 +156,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         </View>
         <Text style={styles.commentText} numberOfLines={lines}>{c.text}</Text>
         {post.mine && !mine && !best && (
-          <Pressable onPress={() => wall.markFound(post.id, c.id)} hitSlop={8} accessibilityLabel="Mark as the answer that helped">
+          <Pressable onPress={() => markFound(c.id)} hitSlop={8} accessibilityLabel="Mark as the answer that helped">
             <Text style={styles.markBest}>✓ මෙය උදව් වුණා</Text>
           </Pressable>
         )}
@@ -136,13 +164,75 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
     );
   };
 
+  const allowed = async (text: string) => {
+    if (!text.trim()) return true;
+    const [off, mod] = await Promise.all([getAi().checkOffPlatform(text), getAi().moderate(text)]);
+    const away = off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged;
+    const rude = mod.confidence >= SUGGEST_MIN_CONFIDENCE && !mod.value.ok;
+    if (away || rude) notify({ icon: '⚠️', title: 'යැවිය නොහැක', body: away ? 'දුරකථන අංක හෝ පිටත ගෙවීම් එක් නොකරන්න — OnChat භාවිතා කරන්න.' : 'වචන අනුමත නොවේ — ආචාරශීලීව ලියන්න.', tone: 'primary' });
+    return !away && !rude;
+  };
+  // One offer, compact; a tap on the row opens its details in place.
+  const offerRow = (o: FeedOffer) => {
+    const open = openOffer === o.id;
+    return (
+      <Pressable key={o.id} style={styles.offer} onPress={() => setOpenOffer(open ? null : o.id)} accessibilityLabel={`Offer from ${o.shopName}`} accessibilityState={{ expanded: open }}>
+        <View style={styles.offerHead}>
+          <View style={styles.flex1}>
+            <Text style={styles.offerShop} numberOfLines={1}>{o.shopName} {open ? '▴' : '▾'}</Text>
+            <Text style={styles.offerDetail} numberOfLines={2}>{[...(o.tags ?? []), ...o.detail.split(' · ').slice(0, 3)].join(' · ')}</Text>
+            <MoneyText icon={o.price.startsWith('LKR')} iconSize={16} style={styles.offerPrice}>{o.price}</MoneyText>
+            {o.cart?.added && <Text style={styles.offerDetail}>✓ Cart එකේ · තවම වෙන් කර නැත</Text>}
+          </View>
+          {o.cart && !status.found && (
+            <Pressable
+              style={styles.haveBtn}
+              onPress={() => {
+                if (o.cart?.added) setAllOffers(false);
+                o.cart?.press();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={o.cart.added ? `Confirm ${o.shopName} in cart` : `Add ${o.shopName} to cart`}
+            >
+              <Text style={styles.haveText}>{o.cart.added ? 'තහවුරු කරන්න ›' : 'Cart එකට දමන්න'}</Text>
+            </Pressable>
+          )}
+        </View>
+        {open && (
+          <View>
+            {o.facts.map((f) => (
+              <Text key={f} style={styles.offerDetail}>{f}</Text>
+            ))}
+            <View style={styles.offerLinks}>
+              {!!o.directions && (
+                <Pressable style={styles.offerLink} onPress={() => Linking.openURL(o.directions)} accessibilityRole="button" accessibilityLabel={`Directions to ${o.shopName}`}>
+                  <Text style={styles.offersMoreText}>🗺️ දිශාවන්</Text>
+                </Pressable>
+              )}
+              <Pressable style={styles.offerLink} onPress={() => visit(o.shopId)} accessibilityRole="button" accessibilityLabel={`Open ${o.shopName}`}>
+                <Text style={styles.offersMoreText}>වෙළඳසැල බලන්න ›</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+      </Pressable>
+    );
+  };
   const submitComment = () => {
     const text = comment.trim();
     if (!text) return;
-    wall.addComment(post.id, text);
-    setComment('');
+    askRules.run(async () => {
+      if (!(await allowed(text))) return;
+      wall.addComment(post.id, text);
+      setComment('');
+    });
   };
   const submitReply = () => {
+    askRules.run(async () => {
+      if (await allowed(message)) deliverReply();
+    });
+  };
+  const deliverReply = () => {
     const amount = Number(price.replace(/[^\d]/g, ''));
     wall.sendReply(post.id, { price: amount > 0 ? amount : undefined, message: message.trim() });
     // The answer is also seen on the post as "I have it" (without the price, which stays between the two in OnChat), so the poster and others see it is being answered.
@@ -220,8 +310,8 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
               <Text style={[styles.vehicleChipText, styles.mineChipText]}>ඔබේ වාහනයට</Text>
             </View>
           )}
-          <View style={[styles.vehicleChip, status.found ? styles.foundChip : styles.lookingChip]} accessibilityLabel={status.found ? 'Found' : 'Still looking'}>
-            <Text style={[styles.vehicleChipText, status.found ? styles.foundChipText : styles.lookingChipText]}>{status.found ? '✓ හමුවුණා' : 'හොයනවා'}</Text>
+          <View style={[styles.vehicleChip, status.found ? styles.foundChip : styles.lookingChip]} accessibilityLabel={status.found ? 'Found' : post.ended ? 'Ended' : 'Still looking'}>
+            <Text style={[styles.vehicleChipText, status.found ? styles.foundChipText : styles.lookingChipText]}>{status.found ? '✓ හමුවුණා' : post.ended ? '⏳ කල් ඉකුත් විය' : 'හොයනවා'}</Text>
           </View>
         </View>
         {!!post.description && (
@@ -231,16 +321,16 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         )}
         {post.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} compact />)}
       </View>
-      {post.photos.length > 0 && !photoFailed && (
+      {photos.length > 0 && (
         <Pressable onPress={() => setViewing(true)} accessibilityRole="button" accessibilityLabel={`View ${post.part} photos`}>
-          <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
+          <Image source={{ uri: photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setFailed((f) => [...f, photos[0]])} accessibilityLabel={`${post.part} photo`} />
           {/* The card crops the photo, so it says there is more to see: all of it, and any further photos. */}
           <View style={styles.photoTag} pointerEvents="none">
-            <Text style={styles.photoTagText}>{post.photos.length > 1 ? `⤢ ඡායාරූප ${post.photos.length}` : '⤢ විශාලව'}</Text>
+            <Text style={styles.photoTagText}>{photos.length > 1 ? `⤢ ඡායාරූප ${photos.length}` : '⤢ විශාලව'}</Text>
           </View>
         </Pressable>
       )}
-      {viewing && <PhotoViewer photos={post.photos} title={post.part} open onClose={() => setViewing(false)} />}
+      {viewing && <PhotoViewer photos={photos} title={post.part} open onClose={() => setViewing(false)} />}
 
       <View style={styles.actions}>
         {/* Each icon carries its own count; the answer button is the one labelled, filled action. */}
@@ -256,11 +346,11 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <View style={styles.flex1} />
         {post.mine ? (
           <>
-            {post.details ? (
-              <Pressable style={styles.action} onPress={() => setShowDetails((s) => !s)} accessibilityLabel="Show answers">
-                <ActionIcon name="inbox" color={showDetails ? Colors.primary : Colors.textMuted} />
+            {!!post.offers?.length && (
+              <Pressable style={styles.action} onPress={() => setAllOffers(true)} accessibilityRole="button" accessibilityLabel="All offers">
+                <Text style={styles.countText}>☰ {post.offers.length}</Text>
               </Pressable>
-            ) : null}
+            )}
           </>
         ) : status.found ? (
           <View style={[styles.haveBtn, styles.haveBtnSent]} accessibilityLabel="Found already">
@@ -293,43 +383,22 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         </View>
       )}
 
-      {post.mine && showDetails && post.details}
+      {askRules.sheet}
 
-      {/* The shops' priced answers to the owner's own request, cheapest first as given: the shop's name opens its page, the button reserves the part. */}
+      {/* The shops' priced answers to the owner's own request: only the leading one on the post, so the feed stays short; all of them in a sheet, one short row each. */}
       {!!post.offers?.length && (
         <View style={styles.offers}>
-          {(allOffers ? post.offers : post.offers.slice(0, 3)).map((o) => (
-            <View key={o.id} style={styles.offer} accessibilityLabel={`Offer from ${o.shopName}`}>
-              {!!o.tags?.length && (
-                <View style={styles.offerTags}>
-                  {o.tags.map((t) => (
-                    <View key={t} style={styles.offerTag}>
-                      <Text style={styles.offerTagText}>{t}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-              <Pressable onPress={() => openShopFor(o.shopId)} hitSlop={6} accessibilityLabel={`Open ${o.shopName}`}>
-                <Text style={styles.offerShop} numberOfLines={1}>🏪 {o.shopName} ›</Text>
-              </Pressable>
-              <Text style={styles.offerDetail} numberOfLines={2}>{o.detail}</Text>
-              <View style={styles.offerFoot}>
-                <Text style={styles.offerPrice}>{o.price}</Text>
-                {o.onReserve && (
-                  <Pressable style={styles.haveBtn} onPress={o.onReserve} accessibilityLabel={`Reserve from ${o.shopName}`}>
-                    <Text style={styles.haveText}>වෙන් කරන්න</Text>
-                  </Pressable>
-                )}
-              </View>
-            </View>
-          ))}
-          {post.offers.length > 3 && (
-            <Pressable style={styles.offersMore} onPress={() => setAllOffers(!allOffers)} accessibilityLabel={allOffers ? 'Fewer offers' : 'All offers'}>
-              <Text style={styles.offersMoreText}>{allOffers ? 'අඩුවෙන් පෙන්වන්න' : `තවත් පිළිතුරු ${post.offers.length - 3}ක් බලන්න`}</Text>
+          {!status.found && offerRow(post.offers[0])}
+          {(status.found || post.offers.length > 1) && (
+            <Pressable style={styles.offersMore} onPress={() => setAllOffers(true)} accessibilityRole="button" accessibilityLabel="See all offers">
+              <Text style={styles.offersMoreText}>{status.found ? `පිළිතුරු ${post.offers.length}ක් ලැබුණා ›` : `පිළිතුරු ${post.offers.length}ම බලන්න ›`}</Text>
             </Pressable>
           )}
         </View>
       )}
+      <Sheet visible={allOffers} title={`පිළිතුරු ${post.offers?.length ?? 0}`} subtitle={post.part} onClose={() => setAllOffers(false)}>
+        {post.offers?.map((o) => offerRow(o))}
+      </Sheet>
 
       {/* Only the poster says the part was found: asked after the offers, quieter than reserving. A reserved or bought post needs no asking. */}
       {askStill ? (
@@ -337,13 +406,13 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <View style={styles.still} accessibilityLabel="Still looking question">
           <Text style={styles.stillText}>තවමත් මේ කොටස හොයනවද?</Text>
           <View style={styles.stillRow}>
-            <Pressable style={[styles.foundBtn, styles.stillBtn]} onPress={() => wall.markFound(post.id)} accessibilityLabel="Mark as found">
+            <Pressable style={[styles.foundBtn, styles.stillBtn]} onPress={() => markFound()} accessibilityLabel="Mark as found">
               <Text style={styles.foundBtnText}>✓ හමුවුණා</Text>
             </Pressable>
             <Pressable
               style={[styles.foundBtn, styles.stillBtn, styles.stillYes]}
               onPress={() => {
-                wall.keepLooking(post.id);
+                lookAgain();
                 notify({ icon: '🔍', title: 'තවම හොයනවා ලෙස තබා ඇත', body: post.part, tone: 'primary' });
               }}
               accessibilityLabel="Still looking for this part"
@@ -353,7 +422,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
           </View>
         </View>
       ) : post.mine && !post.bought && (
-        <Pressable style={styles.foundBtn} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
+        <Pressable style={styles.foundBtn} onPress={() => (status.found ? lookAgain() : markFound())} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
           <Text style={styles.foundBtnText}>{status.found ? '↺ නැවත හොයන්න' : '✓ කොටස හමුවුණා'}</Text>
         </Pressable>
       )}
@@ -430,6 +499,7 @@ export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => vo
         {chip('unanswered', '💬 පිළිතුරු නැති', task === 'unanswered', () => onTask(task === 'unanswered' ? '' : 'unanswered'), 'Posts nobody has answered')}
         {/* An order, not a filter: it stays on beside whichever filter is chosen. */}
         {chip('nearest', '📍 ළඟම', nearest, () => onNearest(!nearest), 'Nearest posts first')}
+        <FeedRulesChip />
       </ScrollView>
       <VehiclePicker visible={picker} activeVehicle={activeVehicle.id} anchorRef={anchor} withAll={false} onSelect={(id) => setActiveVehicleId(id)} onClose={() => setPicker(false)} />
     </>
@@ -437,7 +507,7 @@ export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => vo
 };
 
 /** The open wall, laid out like a social feed: a "what part do you need?" box, then everyone's posts, newest first. */
-export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: () => void; nearest: boolean }> = ({ myPosts, query, task, now, onCompose, nearest }) => {
+export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: (photos?: string[]) => void; nearest: boolean; onOpenShop: (shopId: string) => void; shopOpen: boolean }> = ({ myPosts, query, task, now, onCompose, nearest, onOpenShop, shopOpen }) => {
   const wall = useWall();
   const { posts } = wall;
   // A post is for the owner's vehicle when it names its model ("Premio", "Alto"): the make alone says little about a part.
@@ -453,7 +523,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   // when that is chosen (the owner's own posts count as here).
   const { coords } = useUserLocation();
   const away = (p: FeedPost) => (p.mine ? 0 : p.coords ? distanceKm(coords, p.coords) : Number.MAX_SAFE_INTEGER);
-  const isFound = (p: FeedPost) => !!p.bought || wall.statusFor(p.id).found;
+  const isFound = (p: FeedPost) => (p.mine ? !!p.bought || !!p.closedFound : wall.statusFor(p.id).found);
   const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(isFound(a)) - Number(isFound(b)) || (nearest ? away(a) - away(b) : 0) || b.at - a.at);
   // A dot on a tab says there is news there: answers on the owner's own posts, or a followed part found. Opening the tab clears it.
   const answers = myPosts.reduce((n, p) => n + (p.offers?.length ?? 0) + wall.commentsFor(p.id).filter((c) => c.author !== 'ඔබ').length, 0);
@@ -466,7 +536,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   }, [scope, newlyFound, seenFollowing]);
   const news = { all: false, mine: scope !== 'mine' && answers > mineSeen, following: scope !== 'following' && newlyFound.length > 0 };
   const shown = all
-    .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
+    .filter((p) => (scope === 'all' ? !p.ended : scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
     .filter((p) => feedMatches([p.part, p.description, p.vehicle, p.author].join(' '), query))
     .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 && !p.offers?.length : !isFound(p)));
 
@@ -474,9 +544,12 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
     <>
       <View style={styles.compose}>
         <Avatar name="ඔබ" mine />
-        <Pressable style={styles.composeBox} onPress={onCompose} accessibilityLabel="What part do you need?">
+        <Pressable style={styles.composeBox} onPress={() => onCompose()} accessibilityLabel="What part do you need?">
           <Text style={styles.composeText} numberOfLines={1}>මොන කොටසද ඔබට අවශ්‍ය?</Text>
-          <Text style={styles.composePhoto}>📷</Text>
+          {/* The camera takes the photo first, for a part the owner cannot name; the post then opens with it. */}
+          <Pressable hitSlop={10} onPress={() => void pickPhotos(5).then((ph) => ph.length && onCompose(ph))} accessibilityRole="button" accessibilityLabel="Post with a photo">
+            <Text style={styles.composePhoto}>📷</Text>
+          </Pressable>
         </Pressable>
       </View>
       <View style={styles.scope}>
@@ -496,7 +569,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
       </View>
       {/* On my posts: a question that offers to add another rare part (it opens the same form as the box above). */}
       {scope === 'mine' && (
-        <Pressable style={styles.addChip} onPress={onCompose} accessibilityLabel="Add a new rare part">
+        <Pressable style={styles.addChip} onPress={() => onCompose()} accessibilityLabel="Add a new rare part">
           <Text style={styles.addChipPlus}>＋</Text>
           <Text style={styles.addChipText} numberOfLines={1}>
             අලුතින් දුර්ලභ කොටසක් එකතු කරන්නද?
@@ -504,9 +577,9 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={query ? 'වෙනත් වචනයකින් සොයන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!query ? onCompose : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
+        <EmptyPage inline icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={query ? 'වෙනත් වචනයකින් සොයන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} post={scope === 'mine' || !!query ? () => onCompose() : undefined} postLabel="කොටසක් පෝස්ට් කරන්න" />
       ) : (
-        shown.map((p) => <PostCard key={p.id} post={p} now={now} forMyVehicle={!p.mine && fits(p)} />)
+        shown.map((p) => <PostCard key={p.id} post={p} now={now} forMyVehicle={!p.mine && fits(p)} onOpenShop={onOpenShop} shopOpen={shopOpen} />)
       )}
     </>
   );
@@ -599,11 +672,10 @@ const styles = themedStyles(() =>
     haveTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: Colors.success },
     offers: { gap: 8, marginHorizontal: 16, paddingTop: 4 },
     // No gap here: the house card rule widens a card's gap to 24, and these lines belong together.
-    offer: { padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#eef8e3' },
-    offerFoot: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-    offerTags: { flexDirection: 'row', gap: 4, marginBottom: 4 },
-    offerTag: { height: 22, paddingHorizontal: 8, borderRadius: 11, justifyContent: 'center', backgroundColor: martInk() },
-    offerTagText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    offerHead: { flexDirection: 'row', alignItems: 'center' },
+    offerLinks: { flexDirection: 'row', justifyContent: 'space-between' },
+    offerLink: { minHeight: 44, justifyContent: 'center' },
+    offer: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, backgroundColor: softFill() },
     offerShop: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     offerDetail: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     offerPrice: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.success },

@@ -206,13 +206,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   useEffect(() => () => { if (reqSettle.current) clearTimeout(reqSettle.current); }, []);
   // Adding to one's own wall post (description, photos).
   const [editingPost, setEditingPost] = useState<MartEnquiry | null>(null);
+  const [postPhotos, setPostPhotos] = useState<string[] | undefined>(undefined);
   // Writing a new On Feed post (its own screen, not the order form).
   const [writingPost, setWritingPost] = useState(false);
   // The search was opened from a post being written: back returns there.
   const [fromPost, setFromPost] = useState(false);
   // Distance and order stay folded behind two small chips while searching.
   const [searchMenu, setSearchMenu] = useState<'range' | 'sort' | null>(null);
-  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor, purchases, cart } = useMart();
+  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, closeFound, renewPost, purchaseFor, purchases, cart, addToCart } = useMart();
   const cartCount = cart.length;
   const { progress: edge, scrollProps } = usePinnedEdge();
   const [sort, setSort] = useState<MartSort>('distance');
@@ -656,7 +657,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     </>
   );
 
-  const wallPosts = enquiries.filter((m) => onWall(m.enquiry.audience) && m.enquiry.status !== 'cancelled');
+  const wallPosts = enquiries.filter((m) => onWall(m.enquiry.audience) && (m.enquiry.status !== 'cancelled' || m.found));
 
   const card =(m: (typeof enquiries)[number]) => (
     <EnquiryCard
@@ -684,7 +685,12 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       id: `mine-${m.enquiry.id}`,
       author: 'ඔබ',
       place: '',
-      at: m.enquiry.createdAt,
+      at: m.postedAt ?? m.enquiry.createdAt,
+      bought: m.enquiry.status === 'reserved' || m.enquiry.status === 'bought',
+      closedFound: m.found,
+      ended: m.enquiry.status === 'open' && m.enquiry.quoteUntil <= now,
+      onFound: () => closeFound(m.enquiry.id),
+      onLookAgain: () => renewPost(m.enquiry.id),
       part: brief.name,
       description: brief.note ?? '',
       // A post is read by the whole country: make, model and year find a part, the number plate is nobody's business.
@@ -692,7 +698,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       photos: brief.photos ?? [],
       voiceNotes: brief.voiceNotes,
       baseLikes: 0,
-      bought: m.enquiry.status === 'reserved' || m.enquiry.status === 'bought',
       // The cheapest leads and the nearest follows, each labelled; the rest run by price. An unpriced answer is never the cheapest.
       // With several parts in one request the offers are for different things, so nothing is labelled.
       offers: (() => {
@@ -710,10 +715,20 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             id: o.id,
             shopId: o.shop.id,
             shopName: o.shop.name,
+            facts: [
+              [o.brand, o.partType].filter(Boolean).join(' · '),
+              o.warrantyMonths ? `🛡️ මාස ${o.warrantyMonths} වගකීම` : '🛡️ වගකීම් නැත',
+              o.delivery ? `🛵 බෙදාහැරීම ${o.delivery.fee ? money(o.delivery.fee) : 'නොමිලේ'} · මිනි. ${o.delivery.etaMin}` : '🏪 වෙළඳසැලෙන් පමණි',
+              o.fitmentConfirmed ? '✓ ඔබගේ වාහනයට ගැළපෙන බව තහවුරුයි' : 'ගැළපීම වෙළඳසැලෙන් තහවුරු කරගන්න',
+            ],
+            directions: ((x) => (x ? directionsUrl(x.coords, coords) : ''))(all.find((x) => x.id === o.shop.id)),
             detail: [`★ ${o.shop.rating.toFixed(1)} · ${o.shop.distanceKm.toFixed(1)} km`, o.partType, o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : '', o.fitmentConfirmed ? '✓ ගැළපීම තහවුරුයි' : ''].filter(Boolean).join(' · '),
             price: o.total ? money(o.total) : 'මිල කවුන්ටරයේදී',
             tags: [o === cheapest ? 'ලාභම' : '', o === nearest ? 'ළඟම' : ''].filter(Boolean),
-            onReserve: m.enquiry.status === 'open' ? () => setReserving({ offer: o, brief: wanted }) : undefined,
+            cart:
+              m.enquiry.status === 'open' && m.enquiry.quoteUntil > now
+                ? ((added) => ({ added, press: () => (added ? setCartOpen(true) : addToCart([o.id], { silent: true })) }))(cart.some((l) => l.offerId === o.id))
+                : undefined,
           };
         });
       })(),
@@ -1069,7 +1084,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => setWritingPost(true)} nearest={wallNearest} />
+            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={(photos) => { setPostPhotos(photos); setWritingPost(true); }} nearest={wallNearest} onOpenShop={openShop} shopOpen={!!shop} />
           </>
         )}
         {segment === 'orders' && (
@@ -1245,7 +1260,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </View>
         </View>
       </Modal>
-      <FeedPostSheet visible={writingPost || !!editingPost} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} onSeeShops={(part) => { setFromPost(true); setQuery(part); setRing('nearby'); setSegment('shops'); }} />
+      <FeedPostSheet visible={writingPost || !!editingPost} startPhotos={postPhotos} item={editingPost} onClose={() => { setWritingPost(false); setEditingPost(null); }} onSeeShops={(part) => { setFromPost(true); setQuery(part); setRing('nearby'); setSegment('shops'); }} />
       <ShopSheet
         shop={shop}
         onClose={() => setShop(null)}

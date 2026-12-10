@@ -115,3 +115,5 @@ Every owner flow has a garage counterpart: SOS request → accept/quote → assi
 Owner: an unanswered part request can be posted to On Feed only after the whole island has been searched. The post screen opens filled with the request (photos, voice note, note); a several-part request makes one post per missing part. Deleting the search text stays on the search page; only the back button leaves it (2026-12-10).
 
 Owner part request form (2026-12-10): four steps (vehicle, part, details, summary). A new request always goes to shops, 10 km by default, changed on the summary; there is no recipient choice. On Feed comes from an unanswered request, or directly from the On Feed tab.
+
+On Feed (2026-12-10): a post is open 7 days from when it was posted (3 minutes in development builds); then others no longer see it and the owner is asked whether they are still looking. "Found" closes the request; looking again reopens it. Feed rules are accepted before the first post, comment or reply, and comments and replies get the same check as posts.
