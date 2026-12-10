@@ -527,9 +527,9 @@ export const EnquirySheet: React.FC<{ visible: boolean; vehicleId: string; prefi
               { label: 'වාහනය', value: `${shared.make !== '—' ? `${shared.make} ` : ''}${shared.model}${vehicle.year ? ` · ${vehicle.year}` : ''}`, onEdit: () => editFromSummary('vehicle') },
               {
                 label: total > 1 ? `කොටස් (${total})` : 'කොටස',
+                // One line per part: the name, then only what is not the default (a chosen type, a quantity above 1, a part number, attachments).
                 items: cards.map((p) => ({
-                  text: p.name.trim() || UNKNOWN_PART,
-                  sub: [typeLabel(p.partType), `×${p.qty}`, p.partNo ? `අංකය ${p.partNo}` : '', p.photos?.length ? `🖼 ඡායාරූප ${p.photos.length}` : '', p.voiceNotes?.length ? '🎙️ හඬ සටහන' : '', p.note ? '📝 සටහනක්' : ''].filter(Boolean).join(' · '),
+                  text: [p.name.trim() || UNKNOWN_PART, p.partType === 'GarageChoice' ? '' : typeLabel(p.partType), p.qty > 1 ? `×${p.qty}` : '', p.partNo ? `අංකය ${p.partNo}` : '', p.photos?.length ? `🖼 ${p.photos.length}` : '', p.voiceNotes?.length ? '🎙️' : '', p.note ? '📝' : ''].filter(Boolean).join(' · '),
                 })),
                 onEdit: () => {
                   setOpenIdx(0);
