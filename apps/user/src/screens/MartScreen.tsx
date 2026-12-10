@@ -58,6 +58,7 @@ import {
   type ServiceKit,
   type ShopListing,
   type ShopOffer,
+  money,
 } from '@ongarage/shared';
 import { useUserLocation } from '../context/LocationContext';
 import { useVehicles } from '../context/VehiclesContext';
@@ -82,8 +83,6 @@ import { OnMartAsk } from '@ongarage/shared';
 import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList, currentOrderCards, orderKindOf, orderTabOf, type OrderKind, type OrderTab } from '../components/mart/OrdersList';
-import { useWall } from '../context/WallContext';
-import { useNotice } from '../context/NoticeContext';
 import { WallFeed, WallFilters, type FeedPost, type WallTask } from '../components/mart/WallFeed';
 import { MartWaiting, type WaitingRow } from '../components/mart/MartWaiting';
 import { PinnedCart } from '../components/mart/PinnedCart';
@@ -573,28 +572,6 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
 
   const wallPosts = enquiries.filter((m) => onWall(m.enquiry.audience) && m.enquiry.status !== 'cancelled');
 
-  // A new post on the feed gets an answer from a shop after a while (until there is a backend, the other side is simulated): the poster is told with a notice,
-  // and the answer waits on the post. Posts already there when the screen opened are not answered again.
-  const wallApi = useWall();
-  const { notify: notifyOwner } = useNotice();
-  const answeredPosts = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    const ids = wallPosts.map((m) => `mine-${m.enquiry.id}`);
-    if (answeredPosts.current === null) {
-      answeredPosts.current = new Set(ids);
-      return;
-    }
-    for (const id of ids) {
-      if (answeredPosts.current.has(id)) continue;
-      answeredPosts.current.add(id);
-      setTimeout(() => {
-        wallApi.addComment(id, 'ඔබ ඉල්ලූ කොටස අපේ ළඟ තියෙනවා. Chat එකෙන් මිල සහ තත්වය කියන්නම්.', { author: 'Galle Auto Parts', role: 'shop', kind: 'have' });
-        notifyOwner({ icon: '📬', title: 'ඔබේ පෝස්ට් එකට පිළිතුරක්', body: 'Galle Auto Parts: ඔබ ඉල්ලූ කොටස තියෙනවා', tone: 'primary' });
-      }, 12000);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallPosts.length]);
-
   const card =(m: (typeof enquiries)[number]) => (
     <EnquiryCard
       key={m.enquiry.id}
@@ -628,6 +605,21 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       photos: brief.photos ?? [],
       voiceNotes: brief.voiceNotes,
       baseLikes: 0,
+      bought: m.enquiry.status === 'reserved' || m.enquiry.status === 'bought',
+      offers: offersFor(m.enquiry.id)
+        .filter((o) => o.available && o.reply !== 'check' && o.reply !== 'none')
+        .sort((a, b) => a.total - b.total)
+        .map((o) => {
+          const wanted = m.enquiry.briefs.find((x) => x.id === o.briefId) ?? brief;
+          return {
+            id: o.id,
+            shopId: o.shop.id,
+            shopName: o.shop.name,
+            detail: [`★ ${o.shop.rating.toFixed(1)} · ${o.shop.distanceKm.toFixed(1)} km`, o.partType, o.warrantyMonths ? `මාස ${o.warrantyMonths} වගකීම` : '', o.fitmentConfirmed ? '✓ ගැළපීම තහවුරුයි' : ''].filter(Boolean).join(' · '),
+            price: o.total ? money(o.total) : 'මිල කවුන්ටරයේදී',
+            onReserve: m.enquiry.status === 'open' ? () => setReserving({ offer: o, brief: wanted }) : undefined,
+          };
+        }),
       categoryId: brief.categoryId,
       mine: true,
       // A reserved or bought part is a live order, so it cannot be deleted from the wall.

@@ -5,7 +5,7 @@ import { SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
 // comments and private "I have it" replies to the poster. The owner's own wall requests come from MartContext.
 
 /** `role`: the answer comes from a shop or a garage (shown with a badge); `kind: 'have'`: it is an "I have this part" answer (the price stays between the two, in OnChat). */
-export type WallComment = { id: string; author: string; text: string; at: number; role?: 'shop' | 'garage'; kind?: 'have' };
+export type WallComment = { id: string; author: string; text: string; at: number; role?: 'shop' | 'garage'; kind?: 'have'; /** The shop's id, so its badge opens its page. */ shopId?: string };
 
 export type WallPost = {
   id: string;
@@ -68,9 +68,9 @@ const SEED: WallPost[] = [
 const SEED_FOUND: Record<string, { bestId?: string }> = { w3: { bestId: 'c2' } };
 
 const BASE_COMMENTS: Record<string, WallComment[]> = {
-  w2: [{ id: 'c4', author: 'Galle Auto Parts', role: 'shop', kind: 'have', text: 'Wagon R FX ECU (33920-72K10) reconditioned එකක් අපේ ළඟ තියෙනවා. Chat එකෙන් මිල කියන්නම්.', at: T0 - 2 * H }],
+  w2: [{ id: 'c4', author: 'Galle Auto Parts', shopId: 'ps1', role: 'shop', kind: 'have', text: 'Wagon R FX ECU (33920-72K10) reconditioned එකක් අපේ ළඟ තියෙනවා. Chat එකෙන් මිල කියන්නම්.', at: T0 - 2 * H }],
   w6: [{ id: 'c6', author: 'AutoTech Motors', role: 'garage', text: 'Premio mirror එක ගන්න ගියාම අපේ garage එකෙන් සවි කරලා දෙන්නත් පුළුවන්.', at: T0 - 1 * H }],
-  w7: [{ id: 'c5', author: 'Matara Radiators', role: 'shop', kind: 'have', text: 'Alto K6A fan assembly එක තියෙනවා, අද ම ගන්න පුළුවන්.', at: T0 - 20 * H }],
+  w7: [{ id: 'c5', author: 'Lanka Genuine Parts', shopId: 'ps4', role: 'shop', kind: 'have', text: 'Alto K6A fan assembly එක තියෙනවා, අද ම ගන්න පුළුවන්.', at: T0 - 20 * H }],
   w1: [{ id: 'c1', author: 'කසුන් ලියනගේ', text: 'Pettah පැත්තේ ඇහුවොත් තියෙන්න ඉඩ තියෙනවා.', at: T0 - 40 * 60000 }],
   w3: [
     { id: 'c2', author: 'අජිත් ද සිල්වා', text: 'මම rebuilt battery එකක් දැකලා තියෙනවා, ගාන ටිකක් වැඩියි.', at: T0 - 6 * H },

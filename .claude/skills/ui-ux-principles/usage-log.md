@@ -658,3 +658,4 @@ Entry format:
 - 2026-12-10 | OnMart On Feed: band without vehicle row and record button, vehicle chip, 3 scope tabs (all, mine, following), found posts sink | principles: C2, UX 50, UX 24, UPD 155 | core set: none missing
 - 2026-12-10 | OnMart On Feed phase 3 (shop/garage badges, I-have-it tag on answers, search replaces category chip, simulated shop answer with notice, photo tip in the request form) | principles: C10, C3, C4, UX 34, UX 24 | core set: none missing
 - 2026-12-10 | OnMart On Feed: voice note plays on the post; browser spec updated for the new feed | principles: C4, C14 | core set: none missing
+- 2026-12-10 | OnMart On Feed: shops' offers on my own post (3 shown, reserve), shop name / badge opens the shop, simulated comment removed | principles: C1, C2, C6, C10, C3 | core set: none missing

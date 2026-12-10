@@ -6,6 +6,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platfo
 import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
+import { openShopFor } from '../../utils/martBridge';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
 import { VehiclePicker } from '../Header';
@@ -14,7 +15,13 @@ import { useChat } from '../../context/chatApi';
 import { martInk, martSwap } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
+/** A shop's priced answer to the owner's own request: a real offer, reserved the same way as on the Requests tab. */
+export type FeedOffer = { id: string; shopId: string; shopName: string; detail: string; price: string; onReserve?: () => void };
+
 export type FeedPost = WallPost & {
+  offers?: FeedOffer[];
+  /** The part was reserved or bought, so the post is found without the owner saying so. */
+  bought?: boolean;
   mine?: boolean;
   /** Voice notes recorded with the request (a part is often easier to describe than to name). */
   voiceNotes?: VoiceNote[];
@@ -50,7 +57,9 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
 
 const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }> = ({ post, now, forMyVehicle }) => {
   const wall = useWall();
-  const status = wall.statusFor(post.id);
+  const [allOffers, setAllOffers] = useState(false);
+  const marked = wall.statusFor(post.id);
+  const status = { ...marked, found: marked.found || !!post.bought };
   const { notify } = useNotice();
   const chat = useChat();
   const { count, liked } = wall.likes(post.id, post.baseLikes);
@@ -87,7 +96,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   };
 
   // One reply: the answer that helped is marked; the poster can mark a reply from someone else as the one that helped.
-  const bubbleFor = (c: { id: string; author: string; text: string; role?: 'shop' | 'garage'; kind?: 'have' }, lines?: number) => {
+  const bubbleFor = (c: { id: string; author: string; text: string; role?: 'shop' | 'garage'; kind?: 'have'; shopId?: string }, lines?: number) => {
     const best = status.found && c.id === status.bestId;
     const mine = c.author === 'ඔබ';
     return (
@@ -95,9 +104,9 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         <View style={styles.authorRow}>
           <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
           {!!c.role && (
-            <View style={styles.roleBadge} accessibilityLabel={c.role === 'shop' ? 'Shop' : 'Garage'}>
-              <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}</Text>
-            </View>
+            <Pressable style={styles.roleBadge} onPress={c.shopId ? () => openShopFor(c.shopId!) : undefined} disabled={!c.shopId} hitSlop={10} accessibilityLabel={c.shopId ? `Open ${c.author}` : c.role === 'shop' ? 'Shop' : 'Garage'}>
+              <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}{c.shopId ? ' ›' : ''}</Text>
+            </Pressable>
           )}
           {c.kind === 'have' && (
             <View style={styles.haveTag} accessibilityLabel="Has this part">
@@ -233,9 +242,9 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
               </Pressable>
             ) : null}
             {/* Only the poster says the part was found. */}
-            <Pressable style={[styles.haveBtn, status.found && styles.haveBtnSent]} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
+            {!post.bought && <Pressable style={[styles.haveBtn, status.found && styles.haveBtnSent]} onPress={() => (status.found ? wall.reopen(post.id) : wall.markFound(post.id))} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
               <Text style={[styles.haveText, status.found && styles.haveTextSent]} numberOfLines={1}>{status.found ? '↺ නැවත හොයන්න' : '✓ හමුවුණා'}</Text>
-            </Pressable>
+            </Pressable>}
           </>
         ) : status.found ? (
           <View style={[styles.haveBtn, styles.haveBtnSent]} accessibilityLabel="Found already">
@@ -269,6 +278,33 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
       )}
 
       {post.mine && showDetails && post.details}
+
+      {/* The shops' priced answers to the owner's own request, cheapest first as given: the shop's name opens its page, the button reserves the part. */}
+      {!!post.offers?.length && (
+        <View style={styles.offers}>
+          {(allOffers ? post.offers : post.offers.slice(0, 3)).map((o) => (
+            <View key={o.id} style={styles.offer} accessibilityLabel={`Offer from ${o.shopName}`}>
+              <Pressable onPress={() => openShopFor(o.shopId)} hitSlop={6} accessibilityLabel={`Open ${o.shopName}`}>
+                <Text style={styles.offerShop} numberOfLines={1}>🏪 {o.shopName} ›</Text>
+              </Pressable>
+              <Text style={styles.offerDetail} numberOfLines={2}>{o.detail}</Text>
+              <View style={styles.offerFoot}>
+                <Text style={styles.offerPrice}>{o.price}</Text>
+                {o.onReserve && (
+                  <Pressable style={styles.haveBtn} onPress={o.onReserve} accessibilityLabel={`Reserve from ${o.shopName}`}>
+                    <Text style={styles.haveText}>වෙන් කරන්න</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          ))}
+          {post.offers.length > 3 && (
+            <Pressable style={styles.offersMore} onPress={() => setAllOffers(!allOffers)} accessibilityLabel={allOffers ? 'Fewer offers' : 'All offers'}>
+              <Text style={styles.offersMoreText}>{allOffers ? 'අඩුවෙන් පෙන්වන්න' : `තවත් පිළිතුරු ${post.offers.length - 3}ක් බලන්න`}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
       {!showComments && comments.length > 0 && (
         <Pressable style={styles.comments} onPress={() => setShowComments(true)} accessibilityLabel="Show all comments">
@@ -360,11 +396,12 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
   const rec = wall.record();
   const followed = new Set([...rec.liked, ...rec.commented, ...rec.messaged, ...rec.saved]);
   // A found part sinks below the ones still being looked for (it keeps its green tag); the newest first within each.
-  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(wall.statusFor(a.id).found) - Number(wall.statusFor(b.id).found) || b.at - a.at);
+  const isFound = (p: FeedPost) => !!p.bought || wall.statusFor(p.id).found;
+  const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => Number(isFound(a)) - Number(isFound(b)) || b.at - a.at);
   const shown = all
     .filter((p) => scope === 'all' || (scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
     .filter((p) => !query.trim() || [p.part, p.description, p.vehicle, p.author].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-    .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 : !wall.statusFor(p.id).found));
+    .filter((p) => task === '' || (task === 'vehicle' ? fits(p) : task === 'unanswered' ? wall.commentsFor(p.id).length === 0 && !p.offers?.length : !isFound(p)));
 
   return (
     <>
@@ -463,7 +500,7 @@ const styles = themedStyles(() =>
     haveTextSent: { color: Colors.success },
     moreComments: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
     countText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
+    actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
     // The icons sit together at the left (no longer spread over the whole width), with a small space between them.
     // The word sits in the middle of the bubble's body (the part above its tail).
     onChatIcon: { width: 44, height: 26, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 5.5 },
@@ -488,6 +525,15 @@ const styles = themedStyles(() =>
     roleBadgeText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: martInk() },
     haveTag: { height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     haveTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: Colors.success },
+    offers: { gap: 8, marginHorizontal: 16, paddingTop: 4 },
+    // No gap here: the house card rule widens a card's gap to 24, and these lines belong together.
+    offer: { padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#eef8e3' },
+    offerFoot: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    offerShop: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    offerDetail: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    offerPrice: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.success },
+    offersMore: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    offersMoreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     bubbleBest: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     markBest: { marginTop: 4, fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.success },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
