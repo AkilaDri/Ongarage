@@ -6,6 +6,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platfo
 import Svg, { Path } from 'react-native-svg';
 import { ago, Colors, FONTS, getThemeMode, money, SERVICE_CATEGORIES, softEdge, softFill, softShadow, themedStyles } from '@ongarage/shared';
 import { useWall, type WallPost } from '../../context/WallContext';
+import { PhotoViewer } from './PhotoViewer';
 import { openShopFor } from '../../utils/martBridge';
 import { useVehicles } from '../../context/VehiclesContext';
 import { Sheet } from '../Sheet';
@@ -77,6 +78,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A photo that cannot load (offline) is dropped rather than left as an empty grey box.
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [more, setMore] = useState(false);
 
   // Share: the phone's own share sheet (or the browser's); where there is none the post is copied, so it can be pasted into a message.
@@ -226,8 +228,15 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean }
         {post.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} compact />)}
       </View>
       {post.photos.length > 0 && !photoFailed && (
-        <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
+        <Pressable onPress={() => setViewing(true)} accessibilityRole="button" accessibilityLabel={`View ${post.part} photos`}>
+          <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
+          {/* The card crops the photo, so it says there is more to see: all of it, and any further photos. */}
+          <View style={styles.photoTag} pointerEvents="none">
+            <Text style={styles.photoTagText}>{post.photos.length > 1 ? `⤢ ඡායාරූප ${post.photos.length}` : '⤢ විශාලව'}</Text>
+          </View>
+        </Pressable>
       )}
+      {viewing && <PhotoViewer photos={post.photos} title={post.part} open onClose={() => setViewing(false)} />}
 
       <View style={styles.actions}>
         {/* Each icon carries its own count; the answer button is the one labelled, filled action. */}
@@ -519,6 +528,8 @@ const styles = themedStyles(() =>
     body: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     photo: { width: '100%', height: 200, backgroundColor: softFill() },
+    photoTag: { position: 'absolute', right: 8, bottom: 8, height: 26, paddingHorizontal: 12, borderRadius: 13, justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
+    photoTagText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     countGroup: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     counts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 10 },
     searchInput: { flex: 1, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: softFill(), color: Colors.textMain, fontSize: 13, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,

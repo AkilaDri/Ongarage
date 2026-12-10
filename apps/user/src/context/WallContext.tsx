@@ -31,7 +31,7 @@ const SEED: WallPost[] = [
   {
     id: 'w1', author: 'නිමල් පෙරේරා', place: 'කොළඹ 05', at: T0 - 1 * H, categoryId: '2', part: 'Toyota Aqua headlamp (වම)',
     description: 'ගිය සතියේ අනතුරකින් වම් headlamp එක කැඩුණා. Genuine හෝ හොඳ used එකක් හොයනවා. කාටහරි තියෙනවද?',
-    vehicle: 'Toyota Aqua 2014', photos: [SAMPLE_UPLOAD_PHOTOS[2]], baseLikes: 12,
+    vehicle: 'Toyota Aqua 2014', photos: [SAMPLE_UPLOAD_PHOTOS[2], SAMPLE_UPLOAD_PHOTOS[1]], baseLikes: 12,
   },
   {
     id: 'w2', author: 'සුනිල් ප්‍රනාන්දු', place: 'ගම්පහ', at: T0 - 5 * H, categoryId: '2', part: 'Suzuki Wagon R ECU',
