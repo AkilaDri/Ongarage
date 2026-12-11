@@ -65,9 +65,9 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     row: { gap: 8 },
     photo: { borderRadius: 12, backgroundColor: Colors.subtleFill },
-    add: { borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.subtleBorder, justifyContent: 'center', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8 },
+    add: { borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.subtleBorder, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 },
     addIcon: { fontSize: 20 },
-    addText: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    addText: { marginTop: 4, fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     empty: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     // The viewer is always dark, like a photo app.
     lightbox: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.94)', justifyContent: 'center' },
