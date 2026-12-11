@@ -71,7 +71,10 @@ const urgencyOf = (text: string): { urgency: Urgency; evidence: string[] } => {
   return { urgency: low.length ? 'low' : 'normal', evidence: low };
 };
 
-const PHONE = /(?:\+94|0)\s?7\d(?:[\s-]?\d){7}/;
+// Mobiles and Sri Lankan area codes only, so a part number such as 04465-12592 is not taken for a phone.
+const PHONE = /(?<!\d)(?:\+94|0094|0)(?:7\d|11|2[134567]|3[1-8]|4[157]|5[12457]|6[3567]|81|91)\d{7}(?!\d)/;
+/** Spaces, dots, dashes and brackets between digits are taken out, so a spaced-out number is still seen. */
+const joinDigits = (s: string) => s.replace(/(?<=\d)[\s.\-–_()\/]+(?=\d)/g, '');
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
 const LINK = /(https?:\/\/|www\.)\S+/;
 
@@ -101,7 +104,7 @@ export const rulesProvider: AiProvider = {
     const text = normalise(raw);
     const signals: OffPlatformCheck['signals'] = [];
     const evidence: string[] = [];
-    const phone = raw.match(PHONE);
+    const phone = joinDigits(raw).match(PHONE);
     if (phone) {
       signals.push('phone');
       evidence.push(phone[0]);

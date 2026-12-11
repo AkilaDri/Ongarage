@@ -84,7 +84,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     const text = [name, note, other?.make ?? '', other?.model ?? ''].join(' ').trim();
     const [off, mod] = await Promise.all([getAi().checkOffPlatform(text), getAi().moderate(text)]);
     if (off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged) {
-      setError('දුරකථන අංක, ගෙවීම් හෝ වෙනත් යෙදුම් පණිවිඩ එක් නොකරන්න — OnMart තුළම වෙළඳසැල් සමඟ සම්බන්ධ වන්න.');
+      setError('මෙහි දුරකථන අංක හෝ ගෙවීම් එපා — හැමෝටම පෙනේ. අංකය පිළිතුරු දෙන අයට පෞද්ගලිකව යවන්න.');
       setBusy(false);
       return;
     }
@@ -111,6 +111,15 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
     onClose();
   };
 
+  // Started from the camera: the photo is shown first, so it is seen to be there.
+  const photoFirst = !!startPhotos?.length && !item && !request;
+  const media = (
+    <>
+        <Text style={styles.label}>ඡායාරූප සහ හඬ සටහන</Text>
+        <Text style={styles.help}>පරණ කොටස, හානිය හෝ කොටස් අංකය පෙන්වන්න.</Text>
+        <MediaAttachments photos={photos} voiceNotes={voiceNotes} onPhotos={setPhotos} onVoiceNotes={setVoiceNotes} />
+    </>
+  );
   const post = () => rules.run(() => void send());
   const missing = !vehicleOk ? 'වාහන වර්ගය, brand, model සහ වර්ෂය දෙන්න' : 'කොටසේ නමක් හෝ ඡායාරූපයක් දෙන්න';
 
@@ -122,11 +131,12 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
       onClose={onClose}
       footer={
         <View style={styles.footer}>
-          {!item && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතව පවතී`}</Text>}
+          {!item && <Text style={styles.openFor}>{`දින ${OPEN_DAYS}ක් විවෘතයි · ඉන්පසු තවමත් ඕනේදැයි අසයි`}</Text>}
           <ActionButton label={busy ? 'යවමින්…' : item ? 'සුරකින්න' : 'On Feed එකට දමන්න'} icon="✓" variant="primary" disabled={busy} onPress={post} />
         </View>
       }
     >
+      {photoFirst && media}
       {!editing && (
         <>
           <VehicleSection
@@ -139,7 +149,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
           >
             <FlowField style={styles.line} value={year} onChangeText={(t) => setYear(t.replace(/[^0-9]/g, '').slice(0, 4))} placeholder="නිෂ්පාදන වර්ෂය (විකල්පයි) · උදා: 2016" keyboardType="number-pad" accessibilityLabel="Vehicle year" />
           </VehicleSection>
-          <Text style={styles.label}>කොටසේ නම</Text>
+          <Text style={styles.label}>{photos.length ? 'කොටසේ නම (ඡායාරූපයක් ඇති නිසා හිස්ව තැබිය හැක)' : 'කොටසේ නම'}</Text>
           <FlowField style={styles.line} value={name} onChangeText={(t) => { setName(t); setError(null); }} placeholder="උදා: Headlamp (වම)" accessibilityLabel="Part name" />
           {!!known && stocked > 0 && !!onSeeShops && (
             <Pressable style={styles.stocked} onPress={() => { keep.current = true; onClose(); onSeeShops(known); }} accessibilityRole="button" accessibilityLabel="See shops with this part">
@@ -149,9 +159,7 @@ export const FeedPostSheet: React.FC<{ visible: boolean; item?: MartEnquiry | nu
           )}
         </>
       )}
-      <Text style={styles.label}>ඡායාරූප සහ හඬ සටහන</Text>
-      <Text style={styles.help}>පරණ කොටස, හානිය හෝ කොටස් අංකය පෙන්වන්න.</Text>
-      <MediaAttachments photos={photos} voiceNotes={voiceNotes} onPhotos={setPhotos} onVoiceNotes={setVoiceNotes} />
+      {!photoFirst && media}
       <Text style={styles.label}>විස්තරය</Text>
       <FlowField value={note} onChangeText={(t) => { setNote(t); setError(null); }} multiline maxLength={300} placeholder="කුමන පැත්තද, කුමන තත්ත්වයේ එකක්ද, මොකද වුණේ…" accessibilityLabel="Post description" />
       {tried && (!named || !vehicleOk) && <Text style={styles.error}>{missing}</Text>}

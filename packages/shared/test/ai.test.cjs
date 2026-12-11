@@ -53,6 +53,11 @@ test('checkOffPlatform: payment and contact attempts, normal chat passes', async
   assert.equal((await ai.checkOffPlatform('ස්තූතියි, හෙට උදේ 9ට එන්නම්')).value.flagged, false);
 });
 
+test('checkOffPlatform: spaced-out numbers, landlines and paying into an account; part numbers pass', async () => {
+  for (const text of ['077.123.4567', '07-71-23-45-67 ගන්න', '091 223 4567', 'මගේ account එකට මුදල් දාන්න']) assert.ok((await ai.checkOffPlatform(text)).value.flagged, text);
+  for (const text of ['part no 04465-12592', 'Premio 2015, 84800 km']) assert.equal((await ai.checkOffPlatform(text)).value.flagged, false, text);
+});
+
 test('triageComplaint: topic, refund, needs a person', async () => {
   const damage = await ai.triageComplaint('Car came back with a scratch on the door, I want my money back');
   assert.equal(damage.value.topic, 'damage');

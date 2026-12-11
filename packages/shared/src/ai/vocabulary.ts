@@ -86,7 +86,7 @@ export const REFUND_WORDS = ['refund', 'money back', 'return my money', 'ආප�
 export const ESCALATE_WORDS = ['police', 'court', 'lawyer', 'consumer affairs', 'පොලිසිය', 'නඩු', 'නීතිඥ', 'පාරිභෝගික අධිකාරිය'];
 
 /** Moving the deal off the app. */
-export const OFF_PLATFORM_PAYMENT_WORDS = ['pay cash directly', 'pay me directly', 'outside the app', 'without the app', 'bank transfer to me', 'cheaper without', 'කෙලින්ම ගෙවන්න', 'ඇප් එකෙන් නොවී', 'ඇප් එක නැතුව', 'app eken nathuwa', 'kelinma gewanna'];
+export const OFF_PLATFORM_PAYMENT_WORDS = ['pay cash directly', 'pay me directly', 'outside the app', 'without the app', 'bank transfer to me', 'cheaper without', 'කෙලින්ම ගෙවන්න', 'ඇප් එකෙන් නොවී', 'ඇප් එක නැතුව', 'app eken nathuwa', 'kelinma gewanna', 'my account', 'account number', 'account එකට', 'account ekata', 'ගිණුමට', 'ගිණුම් අංක'];
 export const OFF_PLATFORM_CHAT_WORDS = ['whatsapp', 'viber', 'imo', 'call me on', 'my number', 'වට්සැප්', 'වයිබර්', 'මගේ අංකය', 'මට කෝල් කරන්න', 'mage number eka'];
 
 /** Kept short on purpose: these route a review to a person, they don't reject it on their own. */

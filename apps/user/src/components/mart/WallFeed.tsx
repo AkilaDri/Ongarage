@@ -1,3 +1,5 @@
+import { MOCK_GARAGES } from '../../constants/mockData';
+import { Icon } from '@ongarage/shared';
 import { MoneyText } from '@ongarage/shared';
 import { pickPhotos } from '@ongarage/shared';
 import { getAi, SUGGEST_MIN_CONFIDENCE } from '@ongarage/shared';
@@ -19,13 +21,17 @@ import { Sheet } from '../Sheet';
 import { VehiclePicker } from '../Header';
 import { useNotice } from '../../context/NoticeContext';
 import { useChat } from '../../context/chatApi';
-import { martInk, martSwap } from '../../utils/martInk';
+import { martInk, martSwap, MART_GREEN } from '../../utils/martInk';
 
 /** A post on the wall, whether another owner's or the signed-in owner's own request. */
 /** A shop's priced answer to the owner's own request: a real offer, put in the cart the same way as on the Requests tab. */
 export type FeedOffer = { /** Shown when the row is opened: brand, warranty, delivery, fitment. */ facts: string[]; directions: string; id: string; shopId: string; shopName: string; detail: string; price: string; /** Why it leads the list: cheapest, nearest. */ tags?: string[]; /** Absent once the post is closed. `press` adds it to the cart, or opens the cart when it is already there. */ cart?: { added: boolean; press: () => void } };
 
 export type FeedPost = WallPost & {
+  /** When the owner's own open post runs out. */
+  endsAt?: number;
+  /** The shop holding (or having sold) the part, and the way to the order. */
+  held?: { shopName: string; bought: boolean; open: () => void };
   offers?: FeedOffer[];
   /** The part was reserved or bought, so the post is found without the owner saying so. */
   bought?: boolean;
@@ -70,7 +76,9 @@ const Avatar: React.FC<{ name: string; mine?: boolean; big?: boolean }> = ({ nam
 const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; onOpenShop: (shopId: string) => void; shopOpen: boolean }> = ({ post, now, forMyVehicle, onOpenShop, shopOpen }) => {
   // The offer row opened to its details, one at a time.
   const [openOffer, setOpenOffer] = useState<string | null>(null);
-  // A shop opened from the list closes back to the list.
+  // A shop opened from the list closes back to the list, at the offer that was open.
+  const rowY = React.useRef<Record<string, number>>({});
+  const [scrollTo, setScrollTo] = useState<{ y: number; key: number } | undefined>(undefined);
   const backToList = React.useRef(false);
   const visit = (shopId: string) => {
     backToList.current = allOffers;
@@ -81,6 +89,9 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
     if (shopOpen || !backToList.current) return;
     backToList.current = false;
     setAllOffers(true);
+    // The list has to be on screen before it can scroll.
+    const t = setTimeout(() => setScrollTo({ y: openOffer ? rowY.current[openOffer] ?? 0 : 0, key: Date.now() }), 350);
+    return () => clearTimeout(t);
   }, [shopOpen]);
   const wall = useWall();
   const [allOffers, setAllOffers] = useState(false);
@@ -107,8 +118,19 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
   const comments = [...allComments].sort((a, b) => Number(b.id === status.bestId) - Number(a.id === status.bestId));
   const sent = wall.replyFor(post.id);
   const [showComments, setShowComments] = useState(false);
+  // Demo, until the backend: another owner comments on the owner's own open post, so messaging them privately can be tried.
+  const awaitsDemo = __DEV__ && !!post.mine && !!post.endsAt && allComments.length === 0;
+  useEffect(() => {
+    if (!awaitsDemo) return;
+    const t = setTimeout(() => wall.addComment(post.id, 'මගේ ළඟ පරණ එකක් තියෙනවා. ඕනේ නම් කියන්න.', { author: 'නුවන් පෙරේරා' }), 5000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaitsDemo]);
   const [comment, setComment] = useState('');
+  const commentBox = React.useRef<TextInput>(null);
   const [replying, setReplying] = useState(false);
+  // Why a comment or reply was refused; it stays by the box until the text changes.
+  const [blocked, setBlocked] = useState<{ box: 'comment' | 'reply'; why: string } | null>(null);
   const [price, setPrice] = useState('');
   const [message, setMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -135,41 +157,101 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
     }
   };
 
+  // Each kind of commenter has its own chat: a garage's (with booking), a shop's, or the private one between two owners. Businesses reached from here are screened.
+  const messageThem = (c: { author: string; role?: 'shop' | 'garage'; shopId?: string }) => {
+    const garage = c.role === 'garage' ? MOCK_GARAGES.find((g) => g.name === c.author) : undefined;
+    if (garage) chat.open({ id: `garage:${garage.id}`, title: garage.name, subtitle: 'On Feed', phone: garage.phone, profile: 'garage', screened: true });
+    else if (c.role) chat.open({ id: c.shopId ? `shop:${c.shopId}` : `biz:${c.author}`, title: c.author, subtitle: 'On Feed', profile: 'shop', screened: true });
+    else chat.open({ id: `feed:${post.id}:${c.author}`, title: c.author, subtitle: 'On Feed', profile: 'shop' });
+  };
+
   // One reply: the answer that helped is marked; the poster can mark a reply from someone else as the one that helped.
-  const bubbleFor = (c: { id: string; author: string; text: string; role?: 'shop' | 'garage'; kind?: 'have'; shopId?: string }, lines?: number) => {
+  const bubbleFor = (c: { id: string; at: number; author: string; text: string; role?: 'shop' | 'garage'; kind?: 'have'; shopId?: string }, lines?: number) => {
     const best = status.found && c.id === status.bestId;
     const mine = c.author === 'ඔබ';
+    // The message is in the bubble; what can be done with it sits in a quiet row under it. The two-line preview on the post has no row (a tap there opens the replies).
     return (
+      <View style={styles.flex1}>
       <View style={[styles.bubble, best && styles.bubbleBest]}>
+        {/* Who and when, then what marks the reply out, then the message, each with its own space. */}
         <View style={styles.authorRow}>
-          <Text style={styles.commentAuthor}>{c.author}{best ? '  ✓ හොඳම පිළිතුර' : ''}</Text>
-          {!!c.role && (
-            <Pressable style={styles.roleBadge} onPress={c.shopId ? () => visit(c.shopId!) : undefined} disabled={!c.shopId} hitSlop={10} accessibilityLabel={c.shopId ? `Open ${c.author}` : c.role === 'shop' ? 'Shop' : 'Garage'}>
-              <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}{c.shopId ? ' ›' : ''}</Text>
-            </Pressable>
-          )}
-          {c.kind === 'have' && (
-            <View style={styles.haveTag} accessibilityLabel="Has this part">
-              <Text style={styles.haveTagText}>🙋 මා ළඟ තියෙනවා</Text>
-            </View>
-          )}
+          <Text style={styles.commentAuthor}>{c.author}</Text>
+          <Text style={styles.commentTime}>· {ago(now - c.at)}</Text>
         </View>
+        {(best || !!c.role || c.kind === 'have') && (
+          <View style={styles.tagRow}>
+            {best && (
+              <View style={styles.bestTag}>
+                <Text style={styles.bestTagText}>✓ උදව් වූ පිළිතුර</Text>
+              </View>
+            )}
+            {!!c.role && (
+              <Pressable style={styles.roleBadge} onPress={c.shopId ? () => visit(c.shopId!) : undefined} disabled={!c.shopId} hitSlop={10} accessibilityLabel={c.shopId ? `Open ${c.author}` : c.role === 'shop' ? 'Shop' : 'Garage'}>
+                <Text style={styles.roleBadgeText}>{c.role === 'shop' ? '🏪 වෙළඳසැල' : '🔧 ගරාජය'}{c.shopId ? ' ›' : ''}</Text>
+              </Pressable>
+            )}
+            {c.kind === 'have' && (
+              <View style={styles.haveTag} accessibilityLabel="Has this part">
+                <Text style={styles.haveTagText}>🙋 මා ළඟ තියෙනවා</Text>
+              </View>
+            )}
+          </View>
+        )}
         <Text style={styles.commentText} numberOfLines={lines}>{c.text}</Text>
-        {post.mine && !mine && !best && (
-          <Pressable onPress={() => markFound(c.id)} hitSlop={8} accessibilityLabel="Mark as the answer that helped">
-            <Text style={styles.markBest}>✓ මෙය උදව් වුණා</Text>
-          </Pressable>
+      </View>
+        {!lines && !mine && (
+          <View style={styles.commentActions}>
+            <Pressable
+              style={styles.commentAction}
+              onPress={() => {
+                setComment(`@${c.role ? c.author : c.author.split(' ')[0]} `);
+                commentBox.current?.focus();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Reply to ${c.author}`}
+            >
+              <Svg width={16} height={16} viewBox="0 0 24 24">
+                <Path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v4" stroke={Colors.textMuted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </Svg>
+              <Text style={styles.commentActionText}>Reply</Text>
+            </Pressable>
+            <Pressable style={styles.commentAction} onPress={() => messageThem(c)} accessibilityRole="button" accessibilityLabel={`Message ${c.author} privately`}>
+              <Icon name="send" size={16} color={Colors.textMuted} />
+              <Text style={styles.commentActionText}>Message</Text>
+            </Pressable>
+            {post.mine && !best && (
+              <Pressable style={[styles.commentAction, styles.commentHelped]} onPress={() => markFound(c.id)} accessibilityRole="button" accessibilityLabel="Mark as the answer that helped">
+                <Icon name="check-circle" size={16} color={Colors.textMuted} />
+                <Text style={styles.commentActionText}>උදව් වුණා</Text>
+              </Pressable>
+            )}
+            {post.mine && best && (
+              <Pressable style={[styles.commentAction, styles.commentHelped]} onPress={lookAgain} accessibilityRole="button" accessibilityLabel="Undo found">
+                <Svg width={16} height={16} viewBox="0 0 24 24">
+                  <Path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5" stroke={MART_GREEN} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                </Svg>
+                <Text style={[styles.commentActionText, { color: MART_GREEN }]}>Undo</Text>
+              </Pressable>
+            )}
+          </View>
         )}
       </View>
     );
   };
 
-  const allowed = async (text: string) => {
+  const allowed = async (text: string, box: 'comment' | 'reply') => {
     if (!text.trim()) return true;
     const [off, mod] = await Promise.all([getAi().checkOffPlatform(text), getAi().moderate(text)]);
-    const away = off.confidence >= SUGGEST_MIN_CONFIDENCE && off.value.flagged;
+    // A public comment may carry no way off the app. The private reply may carry a number, between the two of them; asking to be paid elsewhere is refused in both.
+    const away = off.confidence >= SUGGEST_MIN_CONFIDENCE && (box === 'reply' ? off.value.signals.includes('payment') : off.value.flagged);
     const rude = mod.confidence >= SUGGEST_MIN_CONFIDENCE && !mod.value.ok;
-    if (away || rude) notify({ icon: '⚠️', title: 'යැවිය නොහැක', body: away ? 'දුරකථන අංක හෝ පිටත ගෙවීම් එක් නොකරන්න — OnChat භාවිතා කරන්න.' : 'වචන අනුමත නොවේ — ආචාරශීලීව ලියන්න.', tone: 'primary' });
+    const why = away
+      ? box === 'reply'
+        ? 'ගිණුමකට හෝ app එකෙන් පිටත ගෙවන්න ඉල්ලන්න එපා.'
+        : `මෙහි දුරකථන අංක හෝ ගෙවීම් එපා — හැමෝටම පෙනේ. අංකය පෞද්ගලිකව යවන්න: ${post.mine ? 'ඔවුන්ගේ comment එක යට “Message”' : '“මා ළඟ තියෙනවා” හෝ comment එක යට “Message”'}.`
+      : rude ? 'වචන අනුමත නොවේ — ආචාරශීලීව ලියන්න.' : '';
+    setBlocked(why ? { box, why } : null);
+    if (why) notify({ icon: '⚠️', title: 'යැවිය නොහැක', body: why, tone: 'primary' });
     return !away && !rude;
   };
   // One offer, compact; a tap on the row opens its details in place.
@@ -177,16 +259,25 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
     const open = openOffer === o.id;
     return (
       <Pressable key={o.id} style={styles.offer} onPress={() => setOpenOffer(open ? null : o.id)} accessibilityLabel={`Offer from ${o.shopName}`} accessibilityState={{ expanded: open }}>
-        <View style={styles.offerHead}>
-          <View style={styles.flex1}>
-            <Text style={styles.offerShop} numberOfLines={1}>{o.shopName} {open ? '▴' : '▾'}</Text>
-            <Text style={styles.offerDetail} numberOfLines={2}>{[...(o.tags ?? []), ...o.detail.split(' · ').slice(0, 3)].join(' · ')}</Text>
+        <View>
+          <Text style={styles.offerShop} numberOfLines={1}>{o.shopName} {open ? '▴' : '▾'}</Text>
+          <View style={styles.offerPriceRow}>
             <MoneyText icon={o.price.startsWith('LKR')} iconSize={16} style={styles.offerPrice}>{o.price}</MoneyText>
-            {o.cart?.added && <Text style={styles.offerDetail}>✓ Cart එකේ · තවම වෙන් කර නැත</Text>}
           </View>
+          {!!o.tags?.length && (
+            <View style={styles.tagRow}>
+              {o.tags.map((t) => (
+                <View key={t} style={styles.roleBadge}>
+                  <Text style={styles.roleBadgeText}>{t}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          <Text style={styles.offerDetail}>{o.detail}</Text>
+          {o.cart?.added && <Text style={styles.offerDetail}>✓ Cart එකේ · තවම වෙන් කර නැත</Text>}
           {o.cart && !status.found && (
             <Pressable
-              style={styles.haveBtn}
+              style={[styles.haveBtn, styles.offerCart]}
               onPress={() => {
                 if (o.cart?.added) setAllOffers(false);
                 o.cart?.press();
@@ -199,7 +290,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
           )}
         </View>
         {open && (
-          <View>
+          <View style={styles.offerFacts}>
             {o.facts.map((f) => (
               <Text key={f} style={styles.offerDetail}>{f}</Text>
             ))}
@@ -222,21 +313,21 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
     const text = comment.trim();
     if (!text) return;
     askRules.run(async () => {
-      if (!(await allowed(text))) return;
+      if (!(await allowed(text, 'comment'))) return;
       wall.addComment(post.id, text);
       setComment('');
     });
   };
   const submitReply = () => {
     askRules.run(async () => {
-      if (await allowed(message)) deliverReply();
+      if (await allowed(message, 'reply')) deliverReply();
     });
   };
   const deliverReply = () => {
     const amount = Number(price.replace(/[^\d]/g, ''));
     wall.sendReply(post.id, { price: amount > 0 ? amount : undefined, message: message.trim() });
-    // The answer is also seen on the post as "I have it" (without the price, which stays between the two in OnChat), so the poster and others see it is being answered.
-    wall.addComment(post.id, message.trim() || 'මා ළඟ මෙම කොටස තිබේ.', { author: 'ඔබ', kind: 'have' });
+    // The post only shows that someone has it, so it is seen as being answered; what was written and the price stay between the two in OnChat.
+    wall.addComment(post.id, 'මා ළඟ මෙම කොටස තිබේ.', { author: 'ඔබ', kind: 'have' });
     setReplying(false);
     // A direct message to the poster is a conversation: it opens in OnChat, with what was written as its first message.
     const text = ['🙋 මෙම කොටස මා ළඟ තිබේ.', amount > 0 ? `මිල LKR ${amount.toLocaleString('en-US')}` : '', message.trim()].filter(Boolean).join(' · ');
@@ -252,7 +343,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
             {post.mine ? 'ඔබ' : post.author}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {post.place ? `${post.place} · ` : ''}{km !== undefined ? `${km < 10 ? km.toFixed(1) : Math.round(km)} km · ` : ''}{ago(now - post.at)} · 🌐
+            {post.place ? `${post.place} · ` : ''}{km !== undefined ? `${km < 10 ? km.toFixed(1) : Math.round(km)} km · ` : ''}{ago(now - post.at)}
           </Text>
         </View>
         {/* Share sits at the head's right, as on a social post, which leaves the action row to the answers. */}
@@ -314,6 +405,16 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
             <Text style={[styles.vehicleChipText, status.found ? styles.foundChipText : styles.lookingChipText]}>{status.found ? '✓ හමුවුණා' : post.ended ? '⏳ කල් ඉකුත් විය' : 'හොයනවා'}</Text>
           </View>
         </View>
+        {!!post.endsAt && !status.found && (
+          <Text style={styles.meta}>
+            {post.endsAt - now >= 86400000 ? `⏳ තවත් දින ${Math.ceil((post.endsAt - now) / 86400000)}ක් විවෘතයි` : `⏳ තවත් මිනිත්තු ${Math.max(1, Math.ceil((post.endsAt - now) / 60000))}ක් විවෘතයි`}
+          </Text>
+        )}
+        {!!post.held && (
+          <Pressable style={styles.offerLink} onPress={post.held.open} accessibilityRole="button" accessibilityLabel="See the order">
+            <Text style={styles.offersMoreText}>{post.held.bought ? `🛍️ ${post.held.shopName} වෙතින් මිලදී ගත්තා` : `🔒 ${post.held.shopName} හි වෙන් කළා`} · ඇණවුම බලන්න ›</Text>
+          </Pressable>
+        )}
         {!!post.description && (
           <Pressable onPress={() => setMore((m) => !m)} accessibilityLabel={more ? 'Show less of the post' : 'Show all of the post'}>
             <Text style={styles.body} numberOfLines={more ? undefined : 3}>{post.description}</Text>
@@ -333,7 +434,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
       {viewing && <PhotoViewer photos={photos} title={post.part} open onClose={() => setViewing(false)} />}
 
       <View style={styles.actions}>
-        {/* Each icon carries its own count; the answer button is the one labelled, filled action. */}
+        {/* Each icon carries its own count; the answer button is the one labelled button, softly filled. */}
         {/* A need is not liked, it is shared: "me too" tells the poster and the shops how many people want this part. */}
         <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Me too" accessibilityState={{ selected: liked }}>
           <ActionIcon name="metoo" color={liked ? Colors.primary : Colors.textMuted} filled={false} />
@@ -357,8 +458,8 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
             <Text style={[styles.haveText, styles.haveTextSent]}>හමුවුණා ✓</Text>
           </View>
         ) : (
-          <Pressable style={[styles.haveBtn, sent && styles.haveBtnSent]} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
-            <Text style={[styles.haveText, sent && styles.haveTextSent]} numberOfLines={1}>{sent ? '✓ දැනුම් දුන්නා' : 'මා ළඟ තියෙනවා'}</Text>
+          <Pressable style={[styles.haveBtn, styles.haveSoft, sent && styles.haveBtnSent]} hitSlop={4} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
+            <Text style={[styles.haveText, styles.haveSoftText, sent && styles.haveTextSent]} numberOfLines={1}>{sent ? '✓ දැනුම් දුන්නා' : '🙋 මා ළඟ තියෙනවා'}</Text>
           </Pressable>
         )}
       </View>
@@ -376,7 +477,8 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
         <View style={styles.reply}>
           <Text style={styles.replyTitle}>මෙම කොටස ඔබ ළඟ තිබේද? පෝස්ට් කළ අයට පෞද්ගලිකව දැනුම් දෙන්න.</Text>
           <TextInput style={styles.input} value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="ඔබේ මිල (LKR ) — අත්‍යවශ්‍ය නැත" placeholderTextColor={Colors.textMuted} />
-          <TextInput style={[styles.input, styles.inputTall]} value={message} onChangeText={setMessage} multiline placeholder="තත්වය, ස්ථානය, වෙනත් විස්තර…" placeholderTextColor={Colors.textMuted} />
+          <TextInput style={[styles.input, styles.inputTall]} value={message} onChangeText={(t) => { setMessage(t); setBlocked(null); }} multiline placeholder="තත්වය, ස්ථානය, වෙනත් විස්තර…" placeholderTextColor={Colors.textMuted} />
+          {blocked?.box === 'reply' && <Text style={styles.blocked}>{blocked.why}</Text>}
           <Pressable style={styles.send} onPress={submitReply} accessibilityLabel="Send reply to poster">
             <Text style={styles.sendText}>සෘජුවම දැනුම් දෙන්න</Text>
           </Pressable>
@@ -396,8 +498,14 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
           )}
         </View>
       )}
-      <Sheet visible={allOffers} title={`පිළිතුරු ${post.offers?.length ?? 0}`} subtitle={post.part} onClose={() => setAllOffers(false)}>
-        {post.offers?.map((o) => offerRow(o))}
+      <Sheet visible={allOffers} title={`පිළිතුරු ${post.offers?.length ?? 0}`} subtitle={post.part} onClose={() => setAllOffers(false)} scrollTarget={scrollTo}>
+        <View>
+          {post.offers?.map((o) => (
+            <View key={o.id} onLayout={(e) => { rowY.current[o.id] = e.nativeEvent.layout.y; }}>
+              {offerRow(o)}
+            </View>
+          ))}
+        </View>
       </Sheet>
 
       {/* Only the poster says the part was found: asked after the offers, quieter than reserving. A reserved or bought post needs no asking. */}
@@ -421,7 +529,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
             </Pressable>
           </View>
         </View>
-      ) : post.mine && !post.bought && (
+      ) : post.mine && !post.bought && !(showComments && status.found && status.bestId) && (
         <Pressable style={styles.foundBtn} onPress={() => (status.found ? lookAgain() : markFound())} accessibilityLabel={status.found ? 'Look again for this part' : 'Mark as found'}>
           <Text style={styles.foundBtnText}>{status.found ? '↺ නැවත හොයන්න' : '✓ කොටස හමුවුණා'}</Text>
         </Pressable>
@@ -445,8 +553,9 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
               {bubbleFor(c)}
             </View>
           ))}
+          {blocked?.box === 'comment' && <Text style={styles.blocked}>{blocked.why}</Text>}
           <View style={styles.commentInputRow}>
-            <TextInput style={[styles.input, styles.flex1]} value={comment} onChangeText={setComment} onSubmitEditing={submitComment} accessibilityLabel="Write a comment" placeholder="Comment" placeholderTextColor={Colors.textMuted} />
+            <TextInput ref={commentBox} style={[styles.input, styles.flex1]} value={comment} onChangeText={(t) => { setComment(t); setBlocked(null); }} onSubmitEditing={submitComment} accessibilityLabel="Write a comment" placeholder="Comment" placeholderTextColor={Colors.textMuted} />
             <Pressable style={styles.commentSend} onPress={submitComment} accessibilityLabel="Post comment">
               <Text style={styles.sendText}>➤</Text>
             </Pressable>
@@ -588,7 +697,7 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: Wall
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    compose: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    compose: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : martSwap('#eaf1fc'), borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : martSwap('#bcd3f4') },
     addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
     addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : martInk() },
@@ -603,7 +712,7 @@ const styles = themedStyles(() =>
     composeText: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     // A Material post card: 16px of inner padding for text, the photo full width, a reactions row and equal action buttons.
     card: { paddingTop: 16, paddingBottom: 8, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
-    textBlock: { paddingHorizontal: 16, gap: 6, paddingBottom: 12 },
+    textBlock: { paddingHorizontal: 16, gap: 12, paddingBottom: 16 },
     rule: { height: 1, marginHorizontal: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     avatarBig: { width: 40, height: 40, borderRadius: 20 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
@@ -611,21 +720,21 @@ const styles = themedStyles(() =>
     avatarMine: { backgroundColor: softFill() },
     avatarText: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#ffffff' },
     author: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    meta: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 2 },
+    meta: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 4, lineHeight: 18 },
     moreDots: { fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMuted },
     menu: { alignSelf: 'flex-end', minWidth: 180, marginRight: 16, marginBottom: 8, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     menuRow: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
     menuText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     menuDanger: { color: Colors.errorText },
-    foundBtn: { height: 44, marginHorizontal: 16, marginTop: 8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
-    still: { marginHorizontal: 16, marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0' },
+    foundBtn: { height: 44, marginHorizontal: 16, marginTop: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    still: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fef7e0' },
     stillText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    stillRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+    stillRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
     stillBtn: { flex: 1, marginHorizontal: 0, marginTop: 0 },
     stillYes: { backgroundColor: martInk() },
     foundBtnText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     part: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    body: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
+    body: { fontSize: 14, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     photo: { width: '100%', height: 200, backgroundColor: softFill() },
     photoTag: { position: 'absolute', right: 8, bottom: 8, height: 26, paddingHorizontal: 12, borderRadius: 13, justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
@@ -639,13 +748,16 @@ const styles = themedStyles(() =>
     bookmark: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
     vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
     vehicleChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    haveBtn: { height: 40, paddingHorizontal: 12, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: martInk() },
+    haveBtn: { height: 40, paddingHorizontal: 12, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: MART_GREEN },
+    // Answering someone else's post is offered, not pushed: solid green is kept for the steps of a purchase.
+    haveSoft: { height: 36, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#eef8e3' },
+    haveSoftText: { color: getThemeMode() === 'dark' ? Colors.success : MART_GREEN },
     haveBtnSent: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     haveText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     haveTextSent: { color: Colors.success },
-    moreComments: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
+    moreComments: { marginTop: 8, fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
     countText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
+    actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap', gap: 4, paddingHorizontal: 8, paddingVertical: 4 },
     // The icons sit together at the left (no longer spread over the whole width), with a small space between them.
     // The word sits in the middle of the bubble's body (the part above its tail).
     onChatIcon: { width: 44, height: 26, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 5.5 },
@@ -654,44 +766,55 @@ const styles = themedStyles(() =>
     actionText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     actionOn: { color: Colors.primary },
     actionHave: { color: Colors.success },
-    sent: { padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea', marginHorizontal: 16 },
-    sentText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.success },
-    reply: { gap: 8, padding: 12, borderRadius: 8, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4', marginHorizontal: 16 },
-    replyTitle: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    input: { minHeight: 40, paddingHorizontal: 12, borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 13.5, fontFamily: FONTS.bodyRegular },
+    sent: { padding: 16, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea', marginHorizontal: 16 },
+    sentText: { lineHeight: 20, fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.success },
+    reply: { gap: 12, padding: 16, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4', marginHorizontal: 16 },
+    replyTitle: { lineHeight: 20, fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    input: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), color: Colors.textMain, fontSize: 13.5, fontFamily: FONTS.bodyRegular },
     inputTall: { minHeight: 64, paddingTop: 8, textAlignVertical: 'top' },
     send: { height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.success },
     sendText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    comments: { gap: 8, paddingTop: 4, marginHorizontal: 16 },
+    comments: { gap: 12, paddingTop: 8, marginHorizontal: 16 },
     commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-    bubble: { flex: 1, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4' },
+    bubble: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f3f4' },
     authorRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-    roleBadge: { height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: martSwap('#eaf1fc') },
+    roleBadge: { marginRight: 8, height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: martSwap('#eaf1fc') },
     roleBadgeText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: martInk() },
-    haveTag: { height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
+    haveTag: { marginRight: 8, height: 20, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     haveTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: Colors.success },
-    offers: { gap: 8, marginHorizontal: 16, paddingTop: 4 },
+    offers: { gap: 8, marginHorizontal: 16, paddingTop: 12 },
     // No gap here: the house card rule widens a card's gap to 24, and these lines belong together.
-    offerHead: { flexDirection: 'row', alignItems: 'center' },
+    blocked: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
+    offerCart: { height: 44, marginTop: 12 },
     offerLinks: { flexDirection: 'row', justifyContent: 'space-between' },
     offerLink: { minHeight: 44, justifyContent: 'center' },
-    offer: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, backgroundColor: softFill() },
+    offerPriceRow: { marginTop: 8 },
+    offerFacts: { marginTop: 12 },
+    offer: { paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: softFill() },
     offerShop: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    offerDetail: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    offerDetail: { marginTop: 8, fontSize: 12.5, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     offerPrice: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.success },
     offersMore: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     offersMoreText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     bubbleBest: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     markBest: { marginTop: 4, fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.success },
-    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     mineChip: { backgroundColor: martSwap('#eaf1fc') },
     mineChipText: { color: martInk() },
     foundChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#e6f4ea' },
     foundChipText: { color: Colors.success },
     lookingChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fff4d6' },
     lookingChipText: { color: getThemeMode() === 'dark' ? '#fcd535' : '#8a5a00' },
-    commentAuthor: { fontSize: 11.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    commentText: { fontSize: 13, lineHeight: 19, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    commentTime: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    tagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 8 },
+    bestTag: { height: 20, paddingHorizontal: 8, marginRight: 8, borderRadius: 10, justifyContent: 'center', backgroundColor: MART_GREEN },
+    bestTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    commentActions: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 },
+    commentAction: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: 8 },
+    commentActionText: { marginLeft: 4, fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    commentHelped: { marginLeft: 'auto' },
+    commentAuthor: { fontSize: 12.5, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    commentText: { marginTop: 8, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
     commentInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     commentSend: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary },
   })

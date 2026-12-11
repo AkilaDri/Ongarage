@@ -677,3 +677,11 @@ Entry format:
 - 2026-12-10 owner On Feed rules button and own-post offers: C2, UX 50, UPD 035
 - 2026-12-10 · Owner On Feed: full-width post box, rules as a filter chip, camera-first post, money icon, offers open in place, shop profile over the feed · UPD 005, 035, 152, UX 13, 50
 - 2026-12-10 · Owner On Feed offers: add to cart replaces reserve, same as Requests · UPD 035, UX 92
+- 2026-12-11 · Owner On Feed persona fixes F1-F13: private reply, offer drawbacks on closed rows, time left, held shop, scroll kept, reason by the box · UX 13, 05, 89, 90, UPD 155
+- 2026-12-11 · Owner On Feed phone numbers: blocked in public, allowed owner to owner in private, safety line, message a commenter · UX 05, 90, UPD 035
+- 2026-12-11 · Owner On Feed comments: action row under the bubble (Reply, Message, helped), time by the name · UPD 035, 067, 005, UX 11, 13
+- 2026-12-11 · Owner On Feed: Message on every comment, screened business chats, undo after helped, part quick messages in owner chats · UPD 035, UX 10, 14
+- 2026-12-11 · Owner On Feed: soft 'I have it' button, solid OnMart green kept for cart steps, 🌐 removed (DESIGN.md palette) · UPD 067, 091, 194, UX 11
+- 2026-12-11 · Owner On Feed comments: name, tags, message in order with space; Undo with its icon replaces the sentence and the repeated actions · UPD 067, 152, 005, UX 11
+- 2026-12-11 · Owner On Feed: the reply card's spacing and hierarchy applied to posts, offers, still-looking, reply form · UPD 035, 152, 067
+- 2026-12-11 · Owner On Feed offer: cart button under the details, details no longer cut off · UPD 168, 069, UX 05

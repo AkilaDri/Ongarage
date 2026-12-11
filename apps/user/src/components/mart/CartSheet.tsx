@@ -14,7 +14,7 @@ import { martInk } from '../../utils/martInk';
  * its price. The parts that came from the "cheapest for every part" quotation are shown apart, in a light green box of their own. Every shop's parts are confirmed on their own
  * within the hour; confirming reserves them there and opens the chat with that shop, where the part details and that it is really there are checked.
  */
-export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
+export const CartPanel: React.FC<{ items: MartEnquiry[]; /** The chat after the last confirmation was closed: nothing is left to show. */ onDone?: () => void }> = ({ items, onDone }) => {
   const { cart, offers, removeFromCart, restoreToCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
   // The box being checked out: its parts are asked about where they go, one step at a time.
@@ -52,7 +52,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
       <View key={key} style={[styles.card, cheapest && styles.cardMix]} accessibilityLabel={`Cart ${shop?.name ?? g.shopId}`}>
         <Text style={styles.shop} numberOfLines={1}>{shop?.name ?? g.shopId}</Text>
         {/* What happens at the end of the hour: the part drops out of the cart. */}
-        <Text style={[styles.timer, left <= 10 && styles.timerLate]}>{`⏳\u00a0මිනි.\u00a0${left}\u00a0කින්\u00a0ඉවත්\u00a0වේ`}</Text>
+        <Text style={[styles.timer, left <= 10 && styles.timerLate]}>{`⏳\u00a0මිනි.\u00a0${left}\u00a0කින්\u00a0ඉවත්\u00a0වේ · තවම\u00a0වෙන්\u00a0කර\u00a0නැත`}</Text>
         {g.lines.map((l) => {
           const o = offers.find((x) => x.id === l.offerId);
           return (
@@ -114,7 +114,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
             </Pressable>
           </View>
         )}
-        {mine.length === 0 && <EmptyPage inline icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nAdd\u00a0to\u00a0cart ඔබන්න.'} />}
+        {mine.length === 0 && <EmptyPage inline icon="🛒" title="Cart එක හිස්" text={'වෙළඳසැලක පිළිතුරක\nCart\u00a0එකට\u00a0දමන්න ඔබන්න.'} />}
         {cheapGroups.length > 0 && (
           <View style={styles.mixWrap} accessibilityLabel="Cheapest for every part">
             <Text style={styles.mixHead}>💰 හැම කොටසකටම අඩුම මිල</Text>
@@ -160,7 +160,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
           />
         );
       })()}
-      <ThreadSheet target={thread} onClose={() => setThread(null)} />
+      <ThreadSheet target={thread} onClose={() => { setThread(null); if (!mine.length) onDone?.(); }} />
     </>
   );
 };

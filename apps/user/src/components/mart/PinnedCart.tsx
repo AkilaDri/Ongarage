@@ -74,7 +74,7 @@ export const PinnedCart: React.FC<{ open: boolean; onOpen: () => void; onClose: 
         </View>
       )}
       <Sheet visible={open} title="Cart" onClose={onClose}>
-        <CartPanel items={enquiries.filter((m) => cart.some((l) => l.enquiryId === m.enquiry.id))} />
+        <CartPanel items={enquiries.filter((m) => cart.some((l) => l.enquiryId === m.enquiry.id))} onDone={onClose} />
       </Sheet>
     </>
   );

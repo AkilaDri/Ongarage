@@ -1,3 +1,4 @@
+import { getAi, SUGGEST_MIN_CONFIDENCE } from '@ongarage/shared';
 import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openMartFor, openMartSegment, openShopFor } from '../utils/martBridge';
@@ -17,10 +18,15 @@ import { ChatJobCards } from '../components/ChatJobCards';
 import { ChatCancelAction } from '../components/ChatCancelAction';
 import { canAskToFit, FitPartSheet } from '../components/ChatFitAction';
 
+// Private On Feed chats: asking someone who may have the part, or answering the poster as the one who has it.
+const FEED_ASK = ['තවම තියෙනවද?', 'මිල කීයද?', 'ඡායාරූපයක් එවන්න', 'කොහෙන්ද ගන්න පුළුවන්?'];
+const FEED_HAVE = ['තවම තියෙනවා', 'මිල මම කියන්නම්', 'ඡායාරූපය මෙන්න', 'ඇවිත් ගන්න පුළුවන්'];
+
 // Ready-made owner replies that fit the stage of the job (the usual ones when nothing is specific).
 const ownerQuick = (stage?: string): string[] | undefined =>
   stage === 'awaitingApproval' ? ['පේළි ගැන විස්තර කියන්න', 'කොපමණ වෙලාවක් යයිද?', 'මිල අඩු කළ හැකිද?'] : stage === 'repairing' ? ['වැඩේ කොහොමද?', 'කවදා වෙද්දී ඉවර වෙයිද?'] : stage === 'readyForHandover' ? ['වාහනය ගන්න එන්නද?', 'ස්තූතියි!'] : undefined;
 import { ChatAskShopChip } from '../components/mart/ChatAskShopChip';
+import { FeedChatNote } from '../components/mart/FeedChatNote';
 import { CancelJobSheet } from '../components/workshop/CancelJobSheet';
 import { ApprovalSheet } from '../components/workshop/ApprovalSheet';
 import { ReconSheet } from '../components/workshop/ReconSheet';
@@ -33,7 +39,7 @@ import { useSOSRecords } from './SOSRecordsContext';
 import { useWorkshops } from './WorkshopContext';
 
 /** One conversation: the job's id (a booking or an accepted bid's job) and who the owner is talking to. */
-export type ChatTarget = { id: string; title: string; subtitle?: string; phone?: string; vehicle?: ChatVehicle; /** For a chat not tied to a job (a garage's or a shop's profile): which inbox filter it sits under. */ profile?: 'garage' | 'shop' | 'sos'; /** The job's record, put in the chat when it opens. */ record?: string; /** A chat with a garage opened from its card: the service the owner was browsing, and whether the inquiry form opens at once. */ inquiry?: { categoryId?: string; compose?: boolean } };
+export type ChatTarget = { id: string; title: string; subtitle?: string; phone?: string; vehicle?: ChatVehicle; /** For a chat not tied to a job (a garage's or a shop's profile): which inbox filter it sits under. */ profile?: 'garage' | 'shop' | 'sos'; /** A business reached from On Feed: phone numbers and outside payment are held back in this chat. */ screened?: boolean; /** The job's record, put in the chat when it opens. */ record?: string; /** A chat with a garage opened from its card: the service the owner was browsing, and whether the inquiry form opens at once. */ inquiry?: { categoryId?: string; compose?: boolean } };
 
 /** One row of the inbox. An OnMart row opens the shop's own conversation. */
 export type ChatThreadInfo = InboxThread & { mart?: ThreadTarget };
@@ -128,6 +134,15 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const [martTarget, setMartTarget] = useState<ThreadTarget | null>(null);
   const [martSeen, setMartSeen] = useState<Record<string, number>>({});
   const names = useRef<Record<string, string>>({});
+  // Chats opened with a business from On Feed, also when reopened from the inbox.
+  const screened = useRef(new Set<string>());
+  const heldBack = async (id: string, text?: string) => {
+    if (!text || !screened.current.has(id)) return false;
+    const off = await getAi().checkOffPlatform(text);
+    if (off.confidence < SUGGEST_MIN_CONFIDENCE || !off.value.flagged) return false;
+    notify({ icon: '⚠️', title: 'යැවිය නොහැක', body: 'දුරකථන අංක හෝ පිටත ගෙවීම් එපා — app එකෙන් පිටත වැඩවලට වගකීමක් නැත.', tone: 'primary' });
+    return true;
+  };
   // Chats started from a garage's or a shop's profile: not tied to a booking, so the inbox lists them once they have messages.
   const [extras, setExtras] = useState<Record<string, ChatTarget & { listed?: boolean }>>({});
   // A job whose chat is not listed yet still names its garage in the notice.
@@ -304,6 +319,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const open = useCallback(
     (t: ChatTarget) => {
       names.current[t.id] = t.title;
+      if (t.screened) screened.current.add(t.id);
       const record = t.record ?? threads.find((x) => x.id === t.id)?.record;
       if (record) store.note(t.id, record);
       setExtras((m) => (m[t.id] ? m : { ...m, [t.id]: t }));
@@ -385,14 +401,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
         phone={target?.phone}
         vehicle={target?.vehicle}
         messages={target ? store.messages(target.id) : []}
-        onSend={(msg) => (target ? store.send(target.id, msg) : Promise.resolve(true))}
+        onSend={async (msg) => (!target ? true : (await heldBack(target.id, msg.text)) ? false : store.send(target.id, msg))}
         onDelete={(id) => target && store.remove(target.id, id)}
-        onEdit={(id, text) => target && store.edit(target.id, id, text)}
+        onEdit={(id, text) => target && void heldBack(target.id, text).then((held) => { if (!held) store.edit(target.id, id, text); })}
         onCall={() => target && logCall(target.id)}
         newSince={newSince}
         onOpenReport={(m) => target && m.report && setReport({ id: target.id, kind: m.report.kind })}
         composerLocked={receiptLocked ? '🔒 ගරාජයේ පණිවිඩ කියවන්න පුළුවන්. වාහනය භාර දුන් බව තහවුරු කරන තෙක් පිළිතුරු දීමට හෝ පණිවිඩ යැවීමට නොහැක.' : undefined}
-        cards={target ? <ChatJobCards id={target.id} onUpdate={(text) => store.postUpdate(target.id, text, 'owner')} onOpenMart={openMartFromChat} onOpenBasket={setBasketFor} /> : undefined}
+        cards={target?.id.startsWith('feed:') ? <FeedChatNote /> : target ? <ChatJobCards id={target.id} onUpdate={(text) => store.postUpdate(target.id, text, 'owner')} onOpenMart={openMartFromChat} onOpenBasket={setBasketFor} /> : undefined}
         callRound
         compactRecord
         sinhalaLabels
@@ -415,10 +431,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
           return (lines ?? []).some((l) => l.kind === 'part' && l.source === 'owner');
         }}
         onOpenMart={openMartFromChat}
-        shopTagging
-        tagBarExtra={target ? target.profile === 'shop' ? <ChatAskShopChip onPress={() => { fromInbox.current = false; setTarget(null); openShopFor(target.id.slice(5), true); }} /> : target.profile === 'garage' ? <GarageInquiryActions onInquire={() => setComposeInquiry(true)} onBook={bookFromChat} /> : undefined : undefined}
+        // A private On Feed chat opens with its safety line alone.
+        hideEmpty={target?.id.startsWith('feed:')}
+        // Tagging parts shops has no place between two owners.
+        shopTagging={!target?.id.startsWith('feed:')}
+        tagBarExtra={target ? target.profile === 'shop' && target.id.startsWith('shop:') ? <ChatAskShopChip onPress={() => { fromInbox.current = false; setTarget(null); openShopFor(target.id.slice(5), true); }} /> : target.profile === 'garage' ? <GarageInquiryActions onInquire={() => setComposeInquiry(true)} onBook={bookFromChat} /> : undefined : undefined}
         moreExtra={target && target.profile !== 'shop' && target.profile !== 'garage' && canAskToFit(workshops[target.id]) ? [{ key: 'fit', icon: '🔩', label: 'අලුත් කොටසක් සවි කරන්න', run: () => setFitFor(target.id) }] : undefined}
-        quickReplies={target && target.profile !== 'shop' && target.profile !== 'garage' ? ownerQuick(workshops[target.id]?.progress.stage) : undefined}
+        quickReplies={target?.id.startsWith('feed:') ? (target.id.split(':').length > 2 ? FEED_ASK : FEED_HAVE) : target && target.profile !== 'shop' && target.profile !== 'garage' ? ownerQuick(workshops[target.id]?.progress.stage) : undefined}
         onOpenShop={(shopId) => {
           fromInbox.current = false;
           setTarget(null);
