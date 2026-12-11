@@ -29,7 +29,7 @@ export const PhotoStrip: React.FC<{ photos: string[]; height?: number; onAdd?: (
           </Pressable>
         ))}
         {onAdd && (
-          <Pressable style={({ pressed }) => [styles.add, { width: w, height }, pressed && { opacity: 0.7 }]} onPress={onAdd} accessibilityLabel="Add photo">
+          <Pressable style={({ pressed }) => [styles.add, { minWidth: w, minHeight: height }, pressed && { opacity: 0.7 }]} onPress={onAdd} accessibilityLabel="Add photo">
             <Text style={styles.addIcon}>📷</Text>
             <Text style={styles.addText}>+ {addLabel}</Text>
           </Pressable>
@@ -65,7 +65,7 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     row: { gap: 8 },
     photo: { borderRadius: 12, backgroundColor: Colors.subtleFill },
-    add: { borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.subtleBorder, justifyContent: 'center', alignItems: 'center', gap: 4 },
+    add: { borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: Colors.subtleBorder, justifyContent: 'center', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8 },
     addIcon: { fontSize: 20 },
     addText: { fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     empty: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
