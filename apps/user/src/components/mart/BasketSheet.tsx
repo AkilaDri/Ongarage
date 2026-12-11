@@ -20,13 +20,13 @@ import { RangeSlider } from './RangeSlider';
 import { RING_SHORT, TYPE_CHIPS, typeLabel } from './EnquirySheet';
 
 /** The parts of a job the owner still has to buy: not bought yet, and not already asked for in OnMart. */
-export const useBasketParts = (workshopId?: string): DiagnosisLine[] => {
+export const useBasketParts = (workshopId?: string, /** Parts not agreed to yet, whose prices the owner wants first. */ proposed?: DiagnosisLine[]): DiagnosisLine[] => {
   const { workshops, } = useWorkshops();
   const { enquiries } = useMart();
   const w = workshopId ? workshops[workshopId] : undefined;
   if (!w || w.progress.cancelled || w.progress.cancelRequest) return [];
   const asked = new Set(enquiries.filter((m) => m.enquiry.status !== 'cancelled' && m.enquiry.status !== 'expired' && m.enquiry.jobRef?.bookingId === w.id).map((m) => m.enquiry.jobRef?.lineId));
-  return jobPartLines(w).filter((l) => !w.partsBought?.[l.id] && !w.partDisputes?.[l.id] && !asked.has(l.id));
+  return (proposed ?? jobPartLines(w)).filter((l) => !w.partsBought?.[l.id] && !w.partDisputes?.[l.id] && !asked.has(l.id));
 };
 
 /** What the owner may add to a part of the report. The name, quantity and part number stay the garage's. */
@@ -41,7 +41,7 @@ const STEP_NAMES: Record<Step, string> = { parts: 'කොටස්', who: 'ක�
  * The parts of a job, asked of OnMart in one go (one request group, one answer each): a short form of the OnMart part request, with the same frame, cards and
  * buttons. Every part the garage told the owner to buy starts ticked, with the garage's quantity, type and part number.
  */
-export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => void; onSent?: (count: number) => void }> = ({ workshopId, onClose, onSent }) => {
+export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => void; onSent?: (count: number) => void; lines?: DiagnosisLine[] }> = ({ workshopId, onClose, onSent, lines }) => {
   const { workshops } = useWorkshops();
   const { createBatch } = useMart();
   const { findVehicle } = useVehicles();
@@ -56,7 +56,7 @@ export const BasketSheet: React.FC<{ workshopId: string | null; onClose: () => v
   const [hours, setHours] = useState(24);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const parts = useBasketParts(shownId ?? undefined);
+  const parts = useBasketParts(shownId ?? undefined, lines);
 
   useEffect(() => {
     if (!workshopId) return;

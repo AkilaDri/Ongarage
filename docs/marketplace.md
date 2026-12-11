@@ -119,3 +119,15 @@ Owner part request form (2026-12-10): four steps (vehicle, part, details, summar
 On Feed (2026-12-10): a post is open 7 days from when it was posted (3 minutes in development builds); then others no longer see it and the owner is asked whether they are still looking. "Found" closes the request; looking again reopens it. Feed rules are accepted before the first post, comment or reply, and comments and replies get the same check as posts.
 
 **On Feed contact rules (2026-12-11, owner app):** public posts and comments take no phone numbers and no requests to pay outside the app. Between two owners, in private ("මා ළඟ තියෙනවා" and its chat, or "Message" on a comment), numbers are allowed and the chat carries a safety line; asking to be paid elsewhere is still refused in the reply form. A garage or shop messaged from a comment gets its own chat, where numbers are held back. Ongoing job chats are not screened. The number check (`ai/rulesProvider.ts`) reads spaced-out mobiles and landlines and leaves part numbers alone.
+
+**Linked lines and unknown part prices (2026-12-11, owner app):** lines that can't be done without each other share `DiagnosisLine.linkId` and are approved or declined together. A part's price may be exact, a range or unknown (`priceKind`); a garage-supplied part without a price can't be approved. A linked job whose part the owner buys can be cancelled free while that part is not reserved or bought. This free cancellation applies only to that case.
+
+**Parts the owner buys, on the finished job (2026-12-11, owner app):** two payments on one record. The garage's bill and its PDF never carry the part's price (the PDF names it as supplied by the customer). The record shows what the owner paid the shop (from the completed OnMart purchase) and their total spend. The shop warrants the part and the garage only its fitting; the garage does not run the shop claim. When the cause is unclear the owner shows the garage first, and can share a record that the garage fitted the part.
+
+## A new payment date does not lift the limit
+
+When the customer (or the garage) moves a date that has already come, lateness is still counted from that day (`JobPayment.firstPromisedAt`, `marketplace/payment.ts`), so new bookings stay held until the balance is paid. Otherwise a customer could name a new day, book another garage, and repeat.
+
+## An accepted new date opens one garage
+
+A late customer's new date goes to the garage (`newDate: 'pending'`). If it accepts (`answerNewDate`, `acceptedUntil`), `onlyGarage` (`marketplace/reliability.ts`) lets the customer book that garage and accept its bids, nothing else; posting a quote request stays held. Not while a second garage is also owed late; once per balance; ends when the day passes. At the handover of a new job there, the earlier balance shows as its own line. The owner app simulates the garage accepting.

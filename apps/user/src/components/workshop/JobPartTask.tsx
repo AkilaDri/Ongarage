@@ -21,8 +21,10 @@ import { Sheet } from '../Sheet';
  */
 export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w }) => {
   const statusesOf = useJobPartStatuses();
-  const { disputePart } = useWorkshops();
-  const { purchases } = useMart();
+  const { disputePart, changeExtraDecision, changeDiagnosisDecision } = useWorkshops();
+  const { purchases, cancelEnquiry } = useMart();
+  // The part whose job the owner is about to cancel (asked once more first).
+  const [cancelling, setCancelling] = useState<string | null>(null);
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
   const orderOf = (s: JobPartStatus) => purchases.find((p) => p.purchase.jobRef?.bookingId === w.id && p.purchase.jobRef.lineId === s.line.id && ACTIVE_STAGES.includes(p.stage));
   const { openBasket, say } = useChat();
@@ -37,6 +39,23 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
   const dispute = (s: JobPartStatus, disputed: boolean) => {
     disputePart(w.id, s.line.id, disputed);
     say(w.id, disputed ? `✋ අයිතිකරු කියනවා “${s.line.name}” ගැන එකඟ වුණේ නැත. කරුණාකර පරීක්ෂා කරන්න.` : `↩️ “${s.line.name}” ගැන දැනුම්දීම අයිතිකරු ආපසු ගත්තා.`);
+  };
+
+  // A job linked to a part the owner buys costs nothing to cancel while the part has not been reserved or bought: the garage cannot have started it.
+  const freeCancel = (s: JobPartStatus): (() => void) | null => {
+    if (!s.line.linkId || !['toAsk', 'waiting', 'offers', 'held'].includes(s.state) || w.progress.stage !== 'repairing' || w.progress.cancelRequest) return null;
+    const x = w.progress.extras?.find((e) => e.lines.some((l) => l.id === s.line.id));
+    const decision = x ? x.decision : w.progress.decision;
+    const lines = x ? x.lines : w.progress.diagnosis?.lines;
+    if (!decision || decision.via === 'inPerson' || !lines) return null;
+    const keep = decision.approvedLineIds.filter((id) => lines.find((l) => l.id === id)?.linkId !== s.line.linkId);
+    return () => {
+      if (x) changeExtraDecision(w.id, x.id, keep);
+      else changeDiagnosisDecision(w.id, keep);
+      if (s.enquiryId) cancelEnquiry(s.enquiryId);
+      say(w.id, `✖ අයිතිකරු “${s.line.linkName ?? s.line.name}” අවලංගු කළා: කොටස ලබා ගත නොහැක. ගාස්තුවක් නැත.`);
+      setCancelling(null);
+    };
   };
 
   return (
@@ -72,6 +91,18 @@ export const JobPartTask: React.FC<{ workshop: OwnerWorkshop }> = ({ workshop: w
           {!['toAsk', 'held', 'done', 'reserved', 'checking', 'toReceive'].includes(s.state) && (
             <FlowButton label={PART_ACTION[s.state] ?? 'විස්තර බලන්න'} variant={s.state === 'waiting' ? 'ghost' : 'primary'} onPress={() => setOpenId(s.line.id)} a11y={`Open the part ${s.line.name}`} />
           )}
+          {!!freeCancel(s) &&
+            (cancelling === s.line.id ? (
+              <>
+                <Text style={styles.status}>“{s.line.linkName ?? s.line.name}” අවලංගු කරන්නද? ගාස්තුවක් නැත.</Text>
+                <FlowButton label="ඔව්, නොමිලේ අවලංගු කරන්න" variant="danger" onPress={freeCancel(s)!} a11y="Confirm free cancellation" />
+                <FlowButton label="නැත" variant="ghost" onPress={() => setCancelling(null)} />
+              </>
+            ) : (
+              <Pressable style={styles.linkRow} onPress={() => setCancelling(s.line.id)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`Cannot get ${s.line.name}`}>
+                <Text style={styles.link}>කොටස ලබාගත නොහැකිද? නොමිලේ අවලංගු කරන්න</Text>
+              </Pressable>
+            ))}
           {/* A safeguard against a wrong record: only for what was agreed face to face, and only until it is bought. */}
           {agreedHere.has(s.line.id) && ['toAsk', 'waiting', 'offers', 'reserved', 'held'].includes(s.state) && (
             <Pressable style={styles.linkRow} onPress={() => dispute(s, s.state !== 'held')} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${s.state === 'held' ? 'Take back the disagreement about' : 'I did not agree to'} ${s.line.name}`}>

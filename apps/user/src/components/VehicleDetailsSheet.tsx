@@ -7,12 +7,13 @@ import { outline } from '../utils/material';
 import { Sheet } from './Sheet';
 
 /** The details an owner can keep about a vehicle (the progress in Profile counts these). */
-export const VEHICLE_DETAIL_FIELDS: { id: 'registrationNo' | 'chassisNo' | 'engineNo' | 'make' | 'model' | 'color' | 'insuranceNo'; label: string; placeholder: string }[] = [
+export const VEHICLE_DETAIL_FIELDS: { id: 'registrationNo' | 'chassisNo' | 'engineNo' | 'make' | 'model' | 'makeYear' | 'color' | 'insuranceNo'; label: string; placeholder: string }[] = [
   { id: 'registrationNo', label: 'ලියාපදිංචි අංකය (Reg No)', placeholder: 'උදා: CAD-8821' },
   { id: 'chassisNo', label: 'චැසි අංකය (Chassis No)', placeholder: 'උදා: JMBF05090D6226789' },
   { id: 'engineNo', label: 'එන්ජින් අංකය (Engine No)', placeholder: 'උදා: 3AZFE-2235601' },
   { id: 'make', label: 'නිෂ්පාදකයා (Make)', placeholder: 'උදා: Toyota' },
   { id: 'model', label: 'මාදිලිය (Model)', placeholder: 'උදා: Premio' },
+  { id: 'makeYear', label: 'නිෂ්පාදිත වර්ෂය (Year)', placeholder: 'උදා: 2012' },
   { id: 'color', label: 'වර්ණය (Color)', placeholder: 'උදා: Silver' },
   { id: 'insuranceNo', label: 'රක්ෂණ අංකය (Insurance No)', placeholder: 'උදා: INS-2024-001' },
 ];
@@ -52,6 +53,7 @@ export const VehicleDetailsSheet: React.FC<{ vehicle: Vehicle | null; onClose: (
           placeholder={f.placeholder}
           placeholderTextColor={Colors.textMuted}
           autoCapitalize={f.id === 'make' || f.id === 'model' || f.id === 'color' ? 'words' : 'characters'}
+          keyboardType={f.id === 'makeYear' ? 'number-pad' : 'default'}
           accessibilityLabel={f.label}
         />
       </View>
@@ -59,7 +61,7 @@ export const VehicleDetailsSheet: React.FC<{ vehicle: Vehicle | null; onClose: (
   };
   const groups: { title: string; hint?: string; ids: (typeof VEHICLE_DETAIL_FIELDS)[number]['id'][] }[] = [
     { title: 'හඳුනාගැනීම', hint: 'ලියාපදිංචි සහතිකයේ (රෙවනිව් ලයිසන්) හෝ වාහන ලියාපදිංචි පොතේ ඇත.', ids: ['registrationNo', 'chassisNo', 'engineNo'] },
-    { title: 'වාහනය', ids: ['make', 'model', 'color'] },
+    { title: 'වාහනය', ids: ['make', 'model', 'makeYear', 'color'] },
     { title: 'රක්ෂණය', hint: 'රක්ෂණ සහතිකයේ ඇති අංකය.', ids: ['insuranceNo'] },
   ];
 

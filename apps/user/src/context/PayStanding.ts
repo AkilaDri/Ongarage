@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { payStanding, type PayStanding } from '@ongarage/shared';
+import { onlyGarage, payStanding, type PayStanding } from '@ongarage/shared';
 import { useWorkshops } from './WorkshopContext';
 
 /**
@@ -13,7 +13,11 @@ const HIDE_IN_DEV = __DEV__ && process.env.EXPO_PUBLIC_SHOW_LATE_PAYMENT !== '1'
 export const hideLatePayments = HIDE_IN_DEV;
 
 /** How reliably the owner pays garages, from the payment records of their jobs (marketplace/reliability.ts); recomputed when a record changes. */
-export const usePayStanding = (): PayStanding => {
+export const usePayStanding = (): PayStanding & { /** While limited: the one garage that agreed to wait, and so can still be booked. */ only?: string } => {
   const { workshops } = useWorkshops();
-  return useMemo(() => payStanding(HIDE_IN_DEV ? [] : Object.values(workshops).map((w) => w.progress.payment)), [workshops]);
+  return useMemo(() => {
+    const list = HIDE_IN_DEV ? [] : Object.values(workshops);
+    const standing = payStanding(list.map((w) => w.progress.payment));
+    return { ...standing, only: standing.limited ? onlyGarage(list.map((w) => ({ garage: w.garageName, payment: w.progress.payment }))) : undefined };
+  }, [workshops]);
 };

@@ -20,7 +20,9 @@ export const MediaAttachments: React.FC<{
   onVoiceNotes: (v: VoiceNote[]) => void;
   /** The one-line note under the buttons (on by default; a form that explains it elsewhere turns it off). */
   hint?: boolean;
-}> = ({ photos, voiceNotes, onPhotos, onVoiceNotes, hint = true }) => {
+  /** The voice button comes first, for a form about something heard or felt rather than seen. */
+  voiceFirst?: boolean;
+}> = ({ photos, voiceNotes, onPhotos, onVoiceNotes, hint = true, voiceFirst }) => {
   const [recording, setRecording] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -51,7 +53,7 @@ export const MediaAttachments: React.FC<{
   return (
     <View style={styles.wrap}>
       {/* Two equal buttons, the same as the flows' footers: a photo or a voice note (either one is enough to describe the problem). */}
-      <View style={styles.btnRow}>
+      <View style={[styles.btnRow, voiceFirst && styles.btnRowReverse]}>
         <View style={styles.flex1}>
           <FlowButton
             label="ඡායාරූපයක්"
@@ -110,18 +112,19 @@ export const MediaAttachments: React.FC<{
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    wrap: { gap: 10 },
-    thumbs: { gap: 10, paddingTop: 8, paddingRight: 8 },
+    wrap: { gap: 12 },
+    thumbs: { gap: 12, paddingTop: 8, paddingRight: 8 },
     thumbWrap: { width: 88, height: 72 },
     thumb: { width: 88, height: 72, borderRadius: 16, backgroundColor: Colors.subtleFill },
     thumbX: { position: 'absolute', top: -8, right: -8, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#0e2a5c'), borderWidth: 2, borderColor: '#ffffff' },
-    thumbXText: { fontSize: 11, lineHeight: 14, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    thumbXText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     lightbox: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.9)' },
     full: { width: '100%', height: '80%' },
     voiceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    removeBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: Colors.subtleFill, borderWidth: 1, borderColor: Colors.borderColor, justifyContent: 'center', alignItems: 'center' },
-    removeText: { fontSize: 11, color: Colors.textMuted },
-    btnRow: { flexDirection: 'row', gap: 10 },
-    hint: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    removeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.subtleFill, borderWidth: 1, borderColor: Colors.borderColor, justifyContent: 'center', alignItems: 'center' },
+    removeText: { fontSize: 12, color: Colors.textMuted },
+    btnRow: { flexDirection: 'row', gap: 12 },
+    btnRowReverse: { flexDirection: 'row-reverse' },
+    hint: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
   })
 );

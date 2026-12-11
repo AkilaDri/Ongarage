@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { approvedLines, getThemeMode, Colors, FONTS, themedStyles, formatDateYear, guaranteeOffered, paymentDue, PhotoStrip, warrantyReplyDue } from '@ongarage/shared';
+import { approvedLines, getThemeMode, Colors, FONTS, themedStyles, formatDateYear, guaranteeOffered, paymentDue, PhotoStrip, printBill, warrantyReplyDue } from '@ongarage/shared';
 import { FlowButton } from './FlowButton';
 import { PaymentStatus } from './workshop/PaymentStatus';
 import { CustomerRatingView } from './workshop/CustomerRatingView';
@@ -10,7 +10,13 @@ import { WarrantySheet } from './workshop/WarrantySheet';
 import { GuaranteeSheet } from './workshop/GuaranteeSheet';
 import { outline } from '../utils/material';
 import { useWorkshops } from '../context/WorkshopContext';
+import { useMart } from '../context/MartContext';
+import { useNotice } from '../context/NoticeContext';
+import { useProfile } from '../context/ProfileContext';
+import { printJobBill } from '../utils/jobBill';
+import { useVehicles } from '../context/VehiclesContext';
 import { JobTimelineSheet } from './JobTimelineSheet';
+import { approvalGroups } from './ApprovalProof';
 import { countdown, formatDate, formatTime, money } from '../utils/format';
 
 /**
@@ -19,6 +25,10 @@ import { countdown, formatDate, formatTime, money } from '../utils/format';
  */
 export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
   const { workshops, acknowledgeClosed } = useWorkshops();
+  const { purchases } = useMart();
+  const { notify } = useNotice();
+  const { fullName } = useProfile();
+  const { findVehicle } = useVehicles();
   const [timeline, setTimeline] = React.useState(false);
   const [history, setHistory] = React.useState(false);
   const [sheet, setSheet] = React.useState<'rate' | 'receipt' | 'warranty' | 'guarantee' | null>(null);
@@ -38,6 +48,38 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
   const claim = p.warrantyClaim;
   const gc = p.guaranteeClaim;
   const inWarranty = !!p.warrantyUntil && p.warrantyUntil > Date.now();
+  // What the garage's warranty covers comes from what was approved and fitted; a part the owner bought is the shop's to warrant.
+  const covered = ['වැඩ ගාස්තුව', ...lines.filter((l) => l.source !== 'owner').map((l) => l.name)];
+  const shopCovered = lines.filter((l) => l.source === 'owner').map((l) => l.name);
+  const declined = [
+    ...(p.diagnosis?.lines.filter((l) => p.decision?.declinedLineIds.includes(l.id)) ?? []),
+    ...extras.flatMap((x) => x.lines.filter((l) => x.decision?.declinedLineIds.includes(l.id))),
+  ].map((l) => l.name);
+  // Parts the owner bought: a payment to the shop, kept apart from the garage's bill, with what the shop needs for a warranty claim.
+  const ownParts = lines.filter((l) => l.source === 'owner').map((l) => {
+    const bought = w.partsBought?.[l.id];
+    const order = purchases.find((m) => m.purchase.jobRef?.bookingId === w.id && m.purchase.jobRef.lineId === l.id && m.stage === 'bought');
+    return { line: l, bought, warrantyUntil: order?.warrantyUntil };
+  });
+  const shopPaid = ownParts.reduce((sum, o) => sum + (o.bought?.amount ?? 0), 0);
+  const shareProof = () => {
+    const v = w.vehicleId ? findVehicle(w.vehicleId) : undefined;
+    return printBill({
+      heading: 'කොටස සවි කළ බවට වාර්තාව',
+      number: w.receiptNo ?? w.id,
+      issuedAt: p.closedAt!,
+      garage: { name: w.garageName },
+      customer: { name: '' },
+      vehicle: v ? [v.make, v.model, v.plate].filter(Boolean).join(' ') : '',
+      title: w.title ?? '',
+      sections: [{ title: `${w.garageName} සවි කළ, පාරිභෝගිකයා මිලදී ගත් කොටස්`, lines: ownParts.map((o) => ({ name: o.line.name, qty: o.line.qty, amount: o.bought?.amount ?? 0, amountText: o.bought ? undefined : 'මිල සටහන් වී නැත', note: o.bought ? `${o.bought.shopName} · ${formatDateYear(o.bought.at)}` : undefined })) }],
+      labour: 0,
+      parts: 0,
+      total: 0,
+      noTotals: true,
+      footnotes: ['කොටසේ වගකීම කඩයෙනි; සවි කිරීමේ වගකීම ගරාජයෙනි.'],
+    }, (why) => notify({ icon: '⚠️', title: 'PDF එක විවෘත කළ නොහැකි විය', body: why, tone: 'danger' }));
+  };
   const close = () => setSheet(null);
   const stamp = (t?: number) => (t ? `${formatDate(t)} · ${formatTime(t)}` : '');
   const claimText = !claim
@@ -68,15 +110,30 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
         <>
           <Text style={styles.section}>බිල සහ ගෙවීම</Text>
           <View style={styles.card}>
-            <Row label="එකඟ වූ වැඩ ගාස්තුව" value={money(w.agreedPrice)} />
-            {lines.map((l) => (
-              <Row key={l.id} label={`${l.name}${l.qty > 1 ? ` ×${l.qty}` : ''}`} value={money(l.price)} />
+            {/* The bill by approval: each item once, under the yes that allowed it. */}
+            {approvalGroups(w).map((g) => (
+              <View key={g.title} style={styles.group} accessibilityLabel="Approval record">
+                <View>
+                  <Text style={styles.stepLabel}>{g.title}</Text>
+                  {!!g.proof && <Text style={styles.proof}>{g.proof}</Text>}
+                </View>
+                {g.items.map((i) => (
+                  <Row key={i.id} label={i.label} value={money(i.price)} />
+                ))}
+              </View>
             ))}
             <View style={styles.line} />
-            <Row label="මුළු බිල" value={money(bill.total)} strong />
+            <Row label={ownParts.length ? `ගරාජ බිල · ${w.garageName}` : 'මුළු බිල'} value={money(bill.total)} strong />
+            {/* Labour and parts totalled apart, as the trade's estimate form has them. */}
+            <Text style={styles.proof}>වැඩ ගාස්තු {money(bill.labour)} · කොටස් {money(bill.parts)}</Text>
+            <Text style={styles.proof}>✓ ඔබගේ කේතයෙන් තහවුරු කළා</Text>
             {!!pay && <PaymentStatus workshop={w} />}
             {!!pay?.installments?.length && <Text style={styles.sub}>ඉතිරි ගෙවීම්: {pay.installments.map((x) => `${money(x.amount)} (${formatDate(x.at)})`).join(' · ')}</Text>}
             <View style={styles.line} />
+            <Pressable style={styles.linkRow} onPress={() => printJobBill(w, fullName, w.vehicleId ? findVehicle(w.vehicleId) : undefined, (why) => notify({ icon: '⚠️', title: 'PDF එක විවෘත කළ නොහැකි විය', body: why, tone: 'danger' }))} accessibilityRole="button" accessibilityLabel="Print the bill">
+              <Text style={styles.link}>📄 බිල්පත (PDF)</Text>
+              <Text style={styles.link}>›</Text>
+            </Pressable>
             <Pressable style={styles.linkRow} onPress={() => setSheet('receipt')} accessibilityRole="button" accessibilityLabel="Open receipt">
               <Text style={styles.link}>🧾 රිසිට්පත{w.receiptNo ? ` ${w.receiptNo}` : ''}</Text>
               <Text style={styles.link}>›</Text>
@@ -85,12 +142,43 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
         </>
       )}
 
+      {ownParts.length > 0 && (
+        <>
+          <Text style={styles.section}>ඔබ මිලදී ගත් කොටස්</Text>
+          <View style={styles.card} accessibilityLabel="Parts you bought">
+            {ownParts.map((o) => (
+              <View key={o.line.id}>
+                <Row label={`${o.line.name}${o.line.qty > 1 ? ` ×${o.line.qty}` : ''}`} value={o.bought ? money(o.bought.amount) : 'මිල සටහන් වී නැත'} />
+                <Text style={styles.proof}>{[o.bought?.shopName, o.warrantyUntil ? `🛡️ ${formatDateYear(o.warrantyUntil)} දක්වා` : 'වගකීම කඩයෙන් විමසන්න'].filter(Boolean).join(' · ')}</Text>
+              </View>
+            ))}
+            {!!bill && shopPaid > 0 && (
+              <>
+                <View style={styles.line} />
+                <Row label="ඔබගේ මුළු වියදම" value={money(bill.total + shopPaid)} strong />
+              </>
+            )}
+            <View style={styles.line} />
+            {/* Who to turn to when the fault returns. */}
+            <Text style={styles.sub}>කොටසේ දෝෂයක් නම් කඩයට. සවි කිරීමේ නම් ගරාජයට. නොදන්නේ නම් පළමුව ගරාජයට පෙන්වන්න.</Text>
+            <Pressable style={styles.linkRow} onPress={shareProof} accessibilityRole="button" accessibilityLabel="Print proof of fitting">
+              <Text style={styles.link}>සවි කළ බවට වාර්තාව (PDF)</Text>
+              <Text style={styles.link}>›</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
+
       <Text style={styles.section}>වගකීම</Text>
       <View style={styles.card}>
-        <Text style={[styles.stepLabel, { color: inWarranty ? Colors.successText : Colors.textMuted }]}>
-          🛡️ මාස {w.warrantyMonths}
-          {p.warrantyUntil ? (inWarranty ? ` · ${formatDateYear(p.warrantyUntil)} දක්වා` : ' · අවසන්') : ''}
-        </Text>
+        {/* Am I still covered, then who to turn to, then the action, then what the cover includes. */}
+        <View>
+          <Text style={[styles.cover, { color: inWarranty ? Colors.successText : Colors.textMuted }]}>
+            🛡️ මාස {w.warrantyMonths}
+            {p.warrantyUntil ? (inWarranty ? ` · ${formatDateYear(p.warrantyUntil)} දක්වා` : ' · අවසන්') : ''}
+          </Text>
+          <Text style={styles.sub}>{w.garageName} වගකීම දෙයි</Text>
+        </View>
         {p.protected && (
           <View accessibilityLabel="Protected job">
             <Text style={styles.sub}>ආරක්ෂිත රැකියාවක් · OnGarage Guarantee</Text>
@@ -105,16 +193,10 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
             {gc.split ? `\nOnGarage ${money(gc.split.guaranteePays)} · ගරාජය ${money(gc.split.garagePays)}` : ''}
           </Text>
         )}
-        {!!p.handover && (
-          <>
-            <View style={styles.line} />
-            <Text style={styles.stepLabel}>භාර දීමේදී පරීක්ෂා කළ දේ</Text>
-            {checklist.map((c) => (
-              <Text key={c.label} style={styles.sub}>✓ {c.label}</Text>
-            ))}
-            <Row label="ගැලවූ පරණ කොටස්" value={p.handover.oldPartsKept ? 'ඔබට ලබා දුන්නා' : 'තබා නැත'} />
-          </>
-        )}
+        <View style={styles.line} />
+        <Text style={styles.sub}>✓ <Text style={styles.strong}>ආවරණය:</Text> {covered.join(', ')}</Text>
+        {shopCovered.length > 0 && <Text style={styles.sub}>🛍️ <Text style={styles.strong}>කඩයේ වගකීම:</Text> {shopCovered.join(', ')}</Text>}
+        {declined.length > 0 && <Text style={styles.sub}>✕ <Text style={styles.strong}>නැත:</Text> {declined.join(', ')} (ඔබ ප්‍රතික්ෂේප කළා)</Text>}
       </View>
 
       {!!service && (
@@ -168,6 +250,16 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
             {!!w.technician && <Row label="කාර්මිකයා" value={w.technician} />}
             {!!w.subService && <Row label="සේවාව" value={w.subService} />}
             <Row label="සේවා ස්ථානය" value={w.doorstep ? 'නිවසටම පැමිණීම' : 'ගරාජයේදී'} />
+            {!!p.handover && (
+              <>
+                <View style={styles.line} />
+                <Text style={styles.stepLabel}>භාර දීමේදී පරීක්ෂා කළ දේ</Text>
+                {checklist.map((c) => (
+                  <Text key={c.label} style={styles.sub}>✓ {c.label}</Text>
+                ))}
+                <Row label="ගැලවූ පරණ කොටස්" value={p.handover.oldPartsKept ? 'ඔබට ලබා දුන්නා' : 'තබා නැත'} />
+              </>
+            )}
             <View style={styles.line} />
             <View>
               {steps.map((s, i) => (
@@ -236,6 +328,9 @@ const styles = themedStyles(() =>
     linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 32 },
     link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.primary },
     value: { textAlign: 'right', color: Colors.textMain },
+    cover: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold },
+    group: { gap: 8, marginBottom: 8 },
+    proof: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     stepLabel: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   })
 );

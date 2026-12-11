@@ -65,6 +65,9 @@ export const paymentDue = (p?: JobPayment, now = Date.now()): PaymentDue => {
   return due > today ? 'upcoming' : due === today ? 'today' : 'overdue';
 };
 
+/** The day that had already come when the date was moved: lateness is still counted from it, so naming a new day never lifts the limit on new work. */
+const lateSince = (p: JobPayment, now: number) => p.firstPromisedAt ?? (p.promisedAt && dayStartOf(p.promisedAt) <= dayStartOf(now) ? p.promisedAt : undefined);
+
 /** The garage received `amount` more (capped at the balance); the rest, if any, is promised for `nextAt`. */
 export const collectPayment = (p: JobPayment, amount: number, opts: { nextAt?: number; now?: number } = {}): JobPayment => {
   const now = opts.now ?? Date.now();
@@ -74,14 +77,21 @@ export const collectPayment = (p: JobPayment, amount: number, opts: { nextAt?: n
   const installments = got > 0 ? [...(p.installments ?? []), { amount: got, at: now }] : p.installments;
   if (balance <= 0) return { ...p, received: p.total, balance: 0, status: 'paid', promisedAt: undefined, missedAt: undefined, installments, confirm: 'confirmed' };
   const nextAt = opts.nextAt ? Math.min(opts.nextAt, promiseAt(MAX_PROMISE_DAYS, now)) : p.promisedAt;
-  return { ...p, received, balance, installments, promisedAt: nextAt, missedAt: opts.nextAt ? undefined : p.missedAt };
+  return { ...p, received, balance, installments, promisedAt: nextAt, firstPromisedAt: opts.nextAt ? lateSince(p, now) : p.firstPromisedAt, missedAt: opts.nextAt ? undefined : p.missedAt };
 };
 
 /** The garage says the promised payment did not arrive: the customer has to name a new day. */
 export const markPaymentMissed = (p: JobPayment, now = Date.now()): JobPayment => ({ ...p, missedCount: (p.missedCount ?? 0) + 1, missedAt: now });
 
 /** The customer names a new day for the balance. */
-export const reschedulePayment = (p: JobPayment, at: number, now = Date.now()): JobPayment => ({ ...p, promisedAt: Math.min(at, promiseAt(MAX_PROMISE_DAYS, now)), missedAt: undefined });
+export const reschedulePayment = (p: JobPayment, at: number, now = Date.now()): JobPayment => {
+  const since = lateSince(p, now);
+  return { ...p, promisedAt: Math.min(at, promiseAt(MAX_PROMISE_DAYS, now)), firstPromisedAt: since, missedAt: undefined, newDate: since && !p.acceptedUntil ? 'pending' : undefined };
+};
+
+/** The garage answers a late customer's new date. */
+export const answerNewDate = (p: JobPayment, ok: boolean): JobPayment =>
+  p.newDate !== 'pending' ? p : ok ? { ...p, newDate: undefined, acceptedUntil: p.promisedAt } : { ...p, newDate: 'refused' };
 
 /** The customer says they paid `amount`; the garage confirms or denies it. */
 export const claimPayment = (p: JobPayment, amount: number, now = Date.now()): JobPayment => ({ ...p, claim: { amount: Math.min(Math.max(0, Math.round(amount)), p.balance), at: now, status: 'pending' } });

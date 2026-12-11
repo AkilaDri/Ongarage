@@ -21,7 +21,7 @@ export const MOCK_USER = {
 };
 
 export const MOCK_VEHICLES: Vehicle[] = [
-  { id: 'premio', name: 'Premio', plate: 'CAD-8821', type: 'Sedan', registrationNo: 'CAD-8821', chassisNo: 'JMBF05090D6226789', engineNo: '3AZFE-2235601', make: 'Toyota', model: 'Premio', color: 'Silver', insuranceNo: 'INS-2024-001', fuelType: 'Petrol' },
+  { id: 'premio', name: 'Premio', plate: 'CAD-8821', type: 'Sedan', registrationNo: 'CAD-8821', chassisNo: 'JMBF05090D6226789', engineNo: '3AZFE-2235601', make: 'Toyota', model: 'Premio', color: 'Silver', makeYear: '2012', insuranceNo: 'INS-2024-001', fuelType: 'Petrol' },
   { id: 'alto', name: 'Alto K6A', plate: 'KV-4412', type: 'Hatchback', registrationNo: 'KV-4412', chassisNo: 'MA3FG50P8KF123456', engineNo: 'F6A-1234567', make: 'Suzuki', model: 'Alto K6A', color: 'White', insuranceNo: 'INS-2024-002', fuelType: 'Petrol' },
   { id: 'march', name: 'March K11', plate: 'WP-1029', type: 'Hatchback', registrationNo: 'WP-1029', chassisNo: 'FN10P000100789012', engineNo: 'CK10-7654321', make: 'Nissan', model: 'March K11', color: 'Blue', insuranceNo: 'INS-2024-003', fuelType: 'Petrol' },
   { id: 'vezel', name: 'Vezel', plate: 'CAB-5510', type: 'SUV', registrationNo: 'CAB-5510', chassisNo: 'JHMZE3H56BM100234', engineNo: 'R18A-9876543', make: 'Honda', model: 'Vezel', color: 'Red', insuranceNo: 'INS-2024-004', fuelType: 'Hybrid' },
@@ -208,6 +208,23 @@ export const MOCK_GARAGES: Garage[] = [
     address: 'මාතර පාර, ගාල්ල',
     coords: { latitude: 6.0301, longitude: 80.2352 },
     reviews_text: 'වීල් ඇලයින්මන්ට් එක හරියටම කළා, ඉක්මනින්.',
+    photos: GARAGE_PHOTOS,
+  },
+  {
+    id: '10',
+    name: 'City Brake Center',
+    level: 'verified',
+    dimensions: { quality: 4.5, pricing: 4.6, onTime: 4.4, communication: 4.5 },
+    recentReviews: [review('cb1', 'සඳුන් විජේසිංහ', 5, 'බ්‍රේක් වැඩේ හොඳට කළා.', 20)],
+    specialization: 'Brakes & Suspension',
+    rating: 4.5,
+    reviews: 63,
+    distance: 3.6,
+    status: 'open',
+    phone: '077 012 3456',
+    address: 'වක්වැල්ල පාර, ගාල්ල',
+    coords: { latitude: 6.0455, longitude: 80.2101 },
+    reviews_text: 'බ්‍රේක් වැඩේ හොඳට කළා.',
     photos: GARAGE_PHOTOS,
   },
 ];

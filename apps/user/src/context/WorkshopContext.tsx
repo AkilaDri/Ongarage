@@ -28,7 +28,7 @@ import {
   claimPayment as claimPay,
   reschedulePayment as reschedulePay,
   markPaymentMissed,
-  answerClaim,
+  answerClaim, answerNewDate,
   collectPayment,
   canRateCustomer,
   canRequestFit,
@@ -49,7 +49,7 @@ import {
   type ExtraWorkRequest,
   type OwnerDecision,
   type WorkshopProgress,
-} from '@ongarage/shared';
+  type VoiceNote } from '@ongarage/shared';
 import { useNotice } from './NoticeContext';
 import { MOCK_GARAGES, SPEED_WORKS, SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
 
@@ -249,7 +249,7 @@ type WorkshopState = {
   reportProblem: (id: string, topic: DisputeTopic, text: string, photos?: string[]) => void;
   /** Rework didn't fix it, or the garage won't: OnGarage steps in (admin app). */
   escalate: (id: string) => void;
-  claimWarranty: (id: string, text: string, photos?: string[]) => void;
+  claimWarranty: (id: string, text: string, photos?: string[], voiceNotes?: VoiceNote[]) => void;
   /** A part the garage asked the owner to buy was bought at a shop (the shop verified the purchase code). */
   markPartBought: (id: string, lineId: string, info: { shopName: string; amount: number; partType?: PartType; atGarage?: boolean }) => void;
   /** The part went back to the shop: the job needs it again. */
@@ -279,7 +279,7 @@ const simulatedDiagnosis = (w: OwnerWorkshop): DiagnosisReport => {
   // The garage quotes the type the owner asked for (garage's choice → OEM).
   const t: PartType = w.partType && w.partType !== 'GarageChoice' ? w.partType : 'OEM';
   const lines: DiagnosisLine[] = [{ id: `${w.id}-l1`, kind: 'part', name: f.part, qty: 1, partType: t, source: 'order', price: partMarketPrice(f.part, t) }];
-  if (f.labour) lines.push({ id: `${w.id}-l2`, kind: 'labour', name: f.labour[0], qty: 1, price: f.labour[1] });
+  if (f.labour) lines.push({ id: `${w.id}-l2`, kind: 'labour', name: f.labour[0], qty: 1, price: f.labour[1], ...(__DEV__ ? { hours: 2, hourlyRate: f.labour[1] / 2 } : {}) });
   return {
     findings: f.findings,
     photos: [SAMPLE_UPLOAD_PHOTOS[0]],
@@ -358,7 +358,24 @@ const pastJob = (o: {
   };
 };
 
+// Dev server only: one closed job that shows what the other demo jobs do not: extra work approved by phone, a declined line and a part the owner bought.
+const approvalDemo = (): OwnerWorkshop => {
+  const job = pastJob({ id: 'h9', title: 'ටයිමිං බෙල්ට් මාරුව', icon: '⚙️', garageName: 'AutoTech Motors', categoryId: '14', vehicleId: 'premio', daysAgo: 5, warrantyMonths: 6, labour: 8500, parts: [{ name: 'Timing belt kit', type: 'Genuine', price: 14500 }] });
+  const p = job.progress;
+  const closedAt = p.closedAt!;
+  const declined: DiagnosisLine = { id: 'h9-no', kind: 'part', name: 'Water pump', qty: 1, partType: 'OEM', source: 'stock', price: 9800 };
+  const own: DiagnosisLine = { id: 'h9-own', kind: 'part', name: 'Drive belt', qty: 1, partType: 'OEM', source: 'owner', price: 3200 };
+  const seal: DiagnosisLine = { id: 'h9-x', kind: 'part', name: 'Crankshaft oil seal', qty: 1, partType: 'OEM', source: 'stock', price: 1900 };
+  p.diagnosis = { ...p.diagnosis!, lines: [...p.diagnosis!.lines, own, declined] };
+  p.decision = { ...p.decision!, approvedLineIds: [...p.decision!.approvedLineIds, own.id], declinedLineIds: [declined.id] };
+  p.extras = [{ id: 'h9-extra', reason: 'තෙල් කාන්දුවක්', lines: [seal], sentAt: closedAt - 3 * HOUR, decision: { approvedLineIds: [seal.id], declinedLineIds: [], decidedAt: closedAt - 2 * HOUR, via: 'phone' } }];
+  p.handover = { ...p.handover!, bill: workshopBill(job.agreedPrice, p) };
+  job.partsBought = { [own.id]: { shopName: 'Galle Auto Parts', amount: 3200, at: closedAt - 5 * HOUR } };
+  return job;
+};
+
 const HISTORY: OwnerWorkshop[] = [
+  ...(__DEV__ ? [approvalDemo()] : []),
   pastJob({
     id: 'h3', title: 'Full service', icon: '🛠️', garageName: 'AutoTech Motors', categoryId: '14', vehicleId: 'premio',
     service: { kind: 'full', fluids: ['engineOil', 'transmission', 'brakeFluid', 'powerSteering'], mileageKm: 70200, nextServiceKm: 80200, nextServiceAt: Date.now() - 12 * DAY, notes: 'සියලු තරල මාරු කළා, ගුවන් පෙරහන පිරිසිදු කළා.' },
@@ -405,6 +422,13 @@ const HISTORY: OwnerWorkshop[] = [
 ];
 
 /** Seed: a direct booking (see BookingsContext) whose diagnosis waits for the owner. */
+/** Demo, with late payments switched on: a new job at the garage that is owed, ready to hand over, so the old balance line can be seen. */
+const oldBalanceDemo = (): OwnerWorkshop => {
+  const job = pastJob({ id: 'h10', title: 'බ්‍රේක් ඔයිල් මාරුව', icon: '🛑', garageName: 'City Brake Center', categoryId: '7', vehicleId: 'premio', daysAgo: 0, warrantyMonths: 1, labour: 1500, parts: [{ name: 'Brake fluid', type: 'OEM', price: 1800 }] });
+  return { ...job, acknowledged: false, receiptNo: undefined, receiptConfirmed: true, progress: { ...job.progress, stage: 'readyForHandover', closedAt: undefined, warrantyUntil: undefined, billSharedAt: Date.now() } };
+};
+const LATE_DEMO = __DEV__ && process.env.EXPO_PUBLIC_SHOW_LATE_PAYMENT === '1';
+
 export const SEED_WORKSHOP_ID = 'db-seed';
 const seedWorkshop = (): OwnerWorkshop => {
   const base: OwnerWorkshop = {
@@ -429,7 +453,7 @@ const seedWorkshop = (): OwnerWorkshop => {
       stage: 'awaitingApproval',
       receivedAt: Date.now() - 100 * MIN,
       checkInPhotos: SAMPLE_UPLOAD_PHOTOS.slice(1),
-      diagnosis: { ...simulatedDiagnosis(base), sentAt: Date.now() - 20 * MIN },
+      diagnosis: { ...simulatedDiagnosis(base), sentAt: Date.now() - 20 * MIN, mileageKm: SEED_MILEAGE.premio },
     },
   };
 };
@@ -444,6 +468,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [workshops, setWorkshops] = useState<Record<string, OwnerWorkshop>>(() => ({
     [SEED_WORKSHOP_ID]: seedWorkshop(),
     ...Object.fromEntries(HISTORY.map((h) => [h.id, h])),
+    ...(LATE_DEMO ? { h10: oldBalanceDemo() } : {}),
   }));
   const live = useRef(workshops);
   live.current = workshops;
@@ -571,10 +596,21 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const w = live.current[id];
       const pay = w?.progress.payment;
       if (!w || !pay || pay.balance <= 0) return;
-      patch(id, { payment: reschedulePay(pay, at) });
+      const moved = reschedulePay(pay, at);
+      patch(id, { payment: moved });
+      // Simulated garage: agrees to wait a few seconds later.
+      if (moved.newDate === 'pending') {
+        later(() => {
+          const cur = live.current[id]?.progress.payment;
+          if (cur?.newDate !== 'pending') return;
+          patch(id, { payment: answerNewDate(cur, true) });
+          notify({ icon: '🤝', title: `${w.garageName} නව දිනයට එකඟ විය`, body: 'එදින දක්වා ඔබට මෙම ගරාජයෙන් පමණක් වෙන් කළ හැකියි.', tone: 'primary' });
+        }, 6000);
+      }
       notify({ icon: '📅', title: 'නව ගෙවීම් දිනය දැනුම් දුන්නා', body: `${w.garageName} ට ඉතිරි රු. ${pay.balance.toLocaleString('en-US')} ක් එදින ගෙවන බව දැන්වුවා.`, tone: 'primary' });
     },
-    [notify, patch]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [later, notify, patch]
   );
 
   // Simulated garage: a balance whose promised day has passed without payment is reported as not received (the garage owner marks it at the end of the day).
@@ -706,8 +742,8 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             photos: [SAMPLE_UPLOAD_PHOTOS[0]],
             lines: [
               // The garage can't fetch the discs itself: the owner buys them in OnMart, from shops it recommends.
-              { id: `x-${id}-l1`, kind: 'part', name: 'Brake disc', qty: 2, partType: 'OEM', source: 'owner', photos: [WORN_DISC], neededBy: Date.now() + 6 * 3_600_000, partNo: '43512-20180', recommendedShopIds: ['ps1', 'ps3'], price: partMarketPrice('Brake disc', 'OEM') * 2 },
-              { id: `x-${id}-l2`, kind: 'labour', name: 'Disc fitting', qty: 1, price: 1500 },
+              { id: `x-${id}-l1`, kind: 'part', name: 'Brake disc', qty: 2, partType: 'OEM', source: 'owner', photos: [WORN_DISC], neededBy: Date.now() + 6 * 3_600_000, partNo: '43512-20180', recommendedShopIds: ['ps1', 'ps3'], price: 0, priceKind: 'unknown', linkId: 'disc', linkName: 'බ්‍රේක් ඩිස්ක් මාරු කිරීම' },
+              { id: `x-${id}-l2`, kind: 'labour', name: 'Disc fitting', qty: 1, price: 1500, linkId: 'disc', linkName: 'බ්‍රේක් ඩිස්ක් මාරු කිරීම' },
             ],
             sentAt: Date.now(),
           };
@@ -1299,11 +1335,11 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const claimWarranty = useCallback(
-    (id: string, text: string, photos?: string[]) => {
+    (id: string, text: string, photos?: string[], voiceNotes?: VoiceNote[]) => {
       const w = live.current[id];
       const p = w?.progress;
       if (!w || !p || p.stage !== 'closed' || !p.warrantyUntil || p.warrantyUntil < Date.now() || p.warrantyClaim?.status === 'open') return;
-      patch(id, { warrantyClaim: { id: `wc-${id}-${Date.now()}`, text, photos, raisedAt: Date.now(), status: 'open' } });
+      patch(id, { warrantyClaim: { id: `wc-${id}-${Date.now()}`, text, photos, voiceNotes, raisedAt: Date.now(), status: 'open' } });
       notify({ icon: '🛡️', title: 'ඉල්ලීම යැව්වා', body: `${w.garageName} පැය 24ක් ඇතුළත පිළිතුරු දෙනු ඇත.`, tone: 'primary' });
       later(() => {
         const claim = live.current[id]?.progress.warrantyClaim;

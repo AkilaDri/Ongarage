@@ -23,6 +23,8 @@ const BIDDING_GARAGES = [
   { ...profile('Lanka Auto Diagnostics'), bearing: 160, warrantyMonths: 2, estHours: 3 },
   // Far away (beyond FAR_JOB_KM): its bid carries a travel compensation fee, and the owner sees it marked.
   { ...profile('Speed Works Garage'), bearing: 220, warrantyMonths: 2, estHours: 3 },
+  // Only in the late-payment demo's first job: the garage that is owed.
+  { ...profile('City Brake Center'), bearing: 100, warrantyMonths: 1, estHours: 2 },
 ];
 
 /** How long the simulated garage takes to answer a requested time: 30 seconds (the same as a direct booking). */
@@ -32,7 +34,7 @@ const PRICE_FACTORS = [1.0, 0.82, 1.18];
 const SIMULATED_BID_DELAYS_MS = [6000, 14000, 24000, 36000];
 
 const makeBid = (job: Pick<RepairJob, 'categoryId' | 'coords'>, index: number, submittedAt: number): Bid => {
-  const g = BIDDING_GARAGES[index % BIDDING_GARAGES.length];
+  const g = BIDDING_GARAGES[index === 4 ? 4 : index % 4];
   const base = marketPrice(job.categoryId);
   const travelFee = travelFeeFor(g.distanceKm);
   return {
@@ -64,7 +66,7 @@ const seedJobs = (now: number): RepairJob[] => {
     submittedAt: now - 15 * MIN,
     bids: [],
   };
-  received.bids = [makeBid(received, 0, now - 10 * MIN), makeBid(received, 1, now - 6 * MIN)];
+  received.bids = [makeBid(received, 0, now - 10 * MIN), makeBid(received, 1, now - 6 * MIN), ...(__DEV__ && process.env.EXPO_PUBLIC_SHOW_LATE_PAYMENT === '1' ? [makeBid(received, 4, now - 3 * MIN)] : [])];
   const list: RepairJob[] = [
     received,
     {

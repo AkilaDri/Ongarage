@@ -4,7 +4,7 @@ import { categoryInfo, DEFAULT_WARRANTY_MONTHS, marketPrice } from '@ongarage/sh
 import { useNotice } from './NoticeContext';
 import { useVehicles } from './VehiclesContext';
 import { SEED_WORKSHOP_ID, useWorkshops } from './WorkshopContext';
-import { SPEED_WORKS } from '../constants/mockData';
+import { MOCK_GARAGES, SPEED_WORKS } from '../constants/mockData';
 import type { DirectBooking, DirectBookingInput } from '../types';
 
 /** What a booking's offer takes off the garage's estimate, and the work's start details with it applied. */
@@ -61,6 +61,10 @@ const seedBookings = (): DirectBooking[] => {
       scheduledAt: at,
       estimate: 3800,
     },
+    // Demo, with late payments switched on: the job at the garage that is owed, ready to hand over (WorkshopContext, h10).
+    ...(__DEV__ && process.env.EXPO_PUBLIC_SHOW_LATE_PAYMENT === '1'
+      ? [{ id: 'h10', garage: MOCK_GARAGES.find((g) => g.id === '10')!, categoryId: '7', service: 'Brake fluid', vehicleId: 'premio', preferredAt: at, description: 'බ්‍රේක් ඔයිල් මාරුව', doorstep: false, photos: [], voiceNotes: [], requestedAt: at - 20 * HOUR, respondBy: at - 18 * HOUR, status: 'confirmed' as const, scheduledAt: at, estimate: 1500 }]
+      : []),
   ];
 };
 

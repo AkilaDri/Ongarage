@@ -688,3 +688,20 @@ Entry format:
 - 2026-12-11 owner completed job record: C2 / UPD 148 (each fact once, duplicate workshop block removed), UPD 099 (bill first, history last), UX 50 (history closed until tapped), C1 (receipt number is the receipt link), UX 06 ("අයිතම" for "රේඛා").
 - 2026-12-11 · Owner warranty claim form: task before rules, rules as quiet bullets, no dividers, add-photo box fits its label (shared) · UPD 091, 099, 152, UX 11
 - 2026-12-11 · Owner warranty claim form: 8 within a group, 24 between, photo box without a hole, hanging bullets, button aligned (DESIGN.md scale) · UPD 152, 006
+- 2026-12-11 · Owner warranty claim form: voice note and photo buttons, any one is enough, one heading; garage shows them · UX 19, 82, 91, UPD 035
+- 2026-12-11 · Owner spend card: donut + list from the Animation Lab (layout 1), one tour then rest, reduce-motion respected · UPD 087, 091, UX 13
+- 2026-12-11 · Owner spend card: total as hero, small donut, one line per part with aligned amounts, unpaid on its own · UPD 091, 006, 168, UX 11
+- 2026-12-11 · Owner completed record: approval proof under the total; warranty as date, giver, action, coverage; checklist to history · UPD 091, 099, UX 50, C15
+- 2026-12-11 · Owner completed record bill: grouped by approval, each item once, labour and parts subtotals · UPD 155, 152, UX 06, C13
+- 2026-12-11 · Owner estimate approval: total and vehicle first, labour and parts grouped with subtotals, button says what it approves, PDF share · C4, C6, C10, C13, UPD 152 · missing: none
+- 2026-12-11 · Owner estimate: lines on the first screen, one live total over the button, labour and parts apart, stop link away from the thumb; PDF copy before share · UPD 099, 069, C2, C4, C10, UX 05 · missing: none
+- 2026-12-11 · Owner estimate: one reading path (headline, why, one box to choose, quiet agreed line, total), three text levels · UPD 067, 091, 099, C2, C13 · missing: none
+- 2026-12-11 · Owner estimate: linked part and fitting as one tick, unknown price said as unknown, ask OnMart before deciding, free cancel with confirm · UX 90, C9, C10, C15 · missing: none
+- 2026-12-11 · Owner estimate: headline removed, finding with its photo is the opening, bottom paragraph became fact rows · UPD 168, 152, C5, C10 · missing: none
+- 2026-12-11 · Owner linked job box as name/figure rows by payee; finished record keeps garage bill and shop purchase apart, proof of fitting · UPD 152, 006, C2, C10 · missing: none
+- 2026-12-11 · Owner handover: amount checked against approvals first, one list to inspect, labelled photos, one wide action; bill PDF at handover and on the record · C10, C2, C6, UPD 152 · missing: none
+- 2026-12-11 · owner PayFirstSheet (booking held by overdue balance) · C4, C6, C10, UPD 091, UPD 155
+- 2026-12-11 · owner Activity owed-balance card · C2, C4, C6, C9, C10, UPD 091
+- 2026-12-11 · owner late-payment banner motion (user's lab variant 1) · C8, UPD 091
+- 2026-12-11 · owner owed-balance card simplified, three-beat mark · C2, C6, C8
+- 2026-12-11 · owner accepted-date states, pay-first, handover old balance · C4, C10, C5

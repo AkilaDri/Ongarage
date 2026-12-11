@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, FONTS, Icon, PhotoStrip, themedStyles, type DiagnosisLine, type OwnerDecision } from '@ongarage/shared';
+import { Colors, FONTS, Icon, PhotoStrip, themedStyles, linePriceText, type DiagnosisLine, type OwnerDecision } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import { useWorkshops } from '../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../utils/format';
@@ -52,7 +52,7 @@ export const JobTimelineSheet: React.FC<{ id: string | null; onClose: () => void
             )}
             {l.source === 'owner' && !bought && <Text style={styles.sub}>OnMart ගැනුම ගැන වාර්තාවක් නැත</Text>}
           </View>
-          <Text style={[styles.linePrice, state === 'declined' && styles.struck]}>{money(l.price)}</Text>
+          <Text style={[styles.linePrice, state === 'declined' && styles.struck]}>{linePriceText(l)}</Text>
         </View>
       );
     });
@@ -203,7 +203,7 @@ export const JobTimelineSheet: React.FC<{ id: string | null; onClose: () => void
   for (const x of p.payment?.installments ?? [])
     events.push({ icon: '💵', title: 'ඉතිරි මුදලින් කොටසක් ගෙවුවා', at: x.at, body: <Text style={styles.sub}>{money(x.amount)}</Text> });
   if (p.warrantyClaim)
-    events.push({ icon: '⚠️', title: 'වගකීම් ඉල්ලීමක්', at: p.warrantyClaim.raisedAt, body: <Text style={styles.sub}>{p.warrantyClaim.text} · {CLAIM[p.warrantyClaim.status]}</Text> });
+    events.push({ icon: '⚠️', title: 'වගකීම් ඉල්ලීමක්', at: p.warrantyClaim.raisedAt, body: <Text style={styles.sub}>{[p.warrantyClaim.text, p.warrantyClaim.voiceNotes?.length ? '🎙️ හඬ සටහනක්' : '', p.warrantyClaim.photos?.length ? '📷 ඡායාරූප' : '', CLAIM[p.warrantyClaim.status]].filter(Boolean).join(' · ')}</Text> });
   if (w.review)
     events.push({
       icon: '⭐',

@@ -22,7 +22,7 @@ import {
   stayingStepIndex,
   STAYING_STEPS,
   type WorkshopStage,
-  getThemeMode, guaranteeOffered, MoneyText, warrantyReplyDue } from '@ongarage/shared';
+  getThemeMode, guaranteeOffered, MoneyText, warrantyReplyDue, linePriceText } from '@ongarage/shared';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { waitingText } from '../../utils/ownerNeed';
 import { countdown, formatDate, formatTime, money } from '../../utils/format';
@@ -364,7 +364,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
                     <Text style={[styles.sub, p.decision && !ok && styles.struck]} numberOfLines={1}>
                       {p.decision ? (ok ? '✓' : '✕') : '•'} {l.kind === 'part' ? '🔩' : '🔧'} {l.name}
                     </Text>
-                    <Text style={[styles.sub, p.decision && !ok && styles.struck]}>{money(l.price)}</Text>
+                    <Text style={[styles.sub, p.decision && !ok && styles.struck]}>{linePriceText(l)}</Text>
                   </View>
                 );
               })}
@@ -383,7 +383,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
                     <Text style={[styles.sub, x.decision && !ok && styles.struck]} numberOfLines={1}>
                       {x.decision ? (ok ? '✓' : '✕') : '•'} {l.kind === 'part' ? '🔩' : '🔧'} {l.name}
                     </Text>
-                    <Text style={[styles.sub, x.decision && !ok && styles.struck]}>{money(l.price)}</Text>
+                    <Text style={[styles.sub, x.decision && !ok && styles.struck]}>{linePriceText(l)}</Text>
                   </View>
                 );
               })}

@@ -1,10 +1,14 @@
 import { FlowButton } from '../FlowButton';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { CloseCode, Colors, FONTS, getThemeMode, inPersonLines, LATE_VIA_LABEL, PhotoStrip, themedStyles } from '@ongarage/shared';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { approvedLines, CloseCode, Colors, FONTS, getThemeMode, inPersonLines, LATE_VIA_LABEL, PhotoStrip, themedStyles, workshopBill } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate, money } from '../../utils/format';
 import { Sheet } from '../Sheet';
+import { useNotice } from '../../context/NoticeContext';
+import { useProfile } from '../../context/ProfileContext';
+import { useVehicles } from '../../context/VehiclesContext';
+import { printJobBill } from '../../utils/jobBill';
 
 /**
  * Collecting the vehicle: the garage's handover report and bill first. Only when the owner
@@ -12,9 +16,13 @@ import { Sheet } from '../Sheet';
  * warranty. Not happy → report a problem instead.
  */
 export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: () => void; onProblem: () => void; onRate?: () => void }> = ({ workshop, onClose, onProblem, onRate }) => {
-  const { showCloseCode, acknowledgeClosed, openBill } = useWorkshops();
+  const { workshops, showCloseCode, acknowledgeClosed, openBill } = useWorkshops();
   const [shown, setShown] = useState(workshop);
   const [codeShown, setCodeShown] = useState(false);
+  const [checksOpen, setChecksOpen] = useState(false);
+  const { notify } = useNotice();
+  const { fullName } = useProfile();
+  const { findVehicle } = useVehicles();
 
   // This sheet shows the bill: opening it is what lets the owner's code be made.
   useEffect(() => {
@@ -28,7 +36,10 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workshop]);
   useEffect(() => {
-    if (!workshop) setCodeShown(false);
+    if (!workshop) {
+      setCodeShown(false);
+      setChecksOpen(false);
+    }
   }, [workshop]);
 
   const w = workshop ?? shown;
@@ -36,6 +47,17 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
   if (!w || !h) return null;
   const closed = w.progress.stage === 'closed';
   const inPerson = inPersonLines(w.progress);
+  const v = w.vehicleId ? findVehicle(w.vehicleId) : undefined;
+  // What the owner said yes to, against what is asked for now.
+  const approved = workshopBill(w.agreedPrice, w.progress).total;
+  const difference = h.bill.total - approved;
+  // What is still owed to this garage for earlier jobs: due now, kept apart from this bill so the approved figure does not change.
+  const earlier = Object.values(workshops).reduce((sum, o) => sum + (o.id !== w.id && o.garageName === w.garageName && o.progress.payment?.confirm !== 'disputed' ? o.progress.payment?.balance ?? 0 : 0), 0);
+  // What the owner can check on the vehicle; the rest of the garage's list is routine and folds away.
+  const fitted = [...approvedLines(w.progress), ...(h.lateLines ?? [])];
+  const done = new Set(h.checklist.filter((c) => c.done).map((c) => c.label));
+  const routine = h.checklist.filter((c) => !fitted.some((l) => l.name === c.label));
+  const print = () => printJobBill(w, fullName, v, (why) => notify({ icon: '⚠️', title: 'PDF එක විවෘත කළ නොහැකි විය', body: why, tone: 'danger' }));
   const dismiss = () => {
     if (closed) acknowledgeClosed(w.id);
     onClose();
@@ -45,7 +67,15 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
     <Sheet
       visible={!!workshop}
       title={closed ? 'රැකියාව අවසන්' : 'වාහනය භාරගන්න'}
-      subtitle={w.garageName}
+      subtitle={[w.garageName, v ? `${v.name} ${v.plate}` : ''].filter(Boolean).join(' · ')}
+      headerRight={
+        w.progress.billSharedAt && !codeShown ? (
+          <Pressable style={styles.pdf} onPress={print} accessibilityRole="button" accessibilityLabel="Print the bill">
+            <Text style={styles.link}>PDF</Text>
+          </Pressable>
+        ) : undefined
+      }
+      noDividers
       onClose={dismiss}
       footer={
         closed ? (
@@ -58,21 +88,21 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
             </View>
           </View>
         ) : codeShown ? undefined : (
-          <View style={styles.row}>
-            <View style={styles.flex1}>
-              <FlowButton label="ගැටලුවක් ඇත" icon="⚠️" variant="ghost" onPress={onProblem} />
-            </View>
-            <View style={styles.flex2}>
-              <FlowButton
-                label={w.progress.billSharedAt ? 'හරි — කේතය පෙන්වන්න' : 'ගරාජය බිල්පත එවන තුරු'}
-                variant="success"
-                disabled={!w.progress.billSharedAt}
-                onPress={() => {
-                  setCodeShown(true);
-                  showCloseCode(w.id);
-                }}
-              />
-            </View>
+          // One wide main action; saying something is wrong stands under it.
+          <View style={styles.footer}>
+            <FlowButton
+              label={w.progress.billSharedAt ? 'හරි — කේතය පෙන්වන්න' : 'ගරාජය බිල්පත එවන තුරු'}
+              icon="✓"
+              variant="success"
+              disabled={!w.progress.billSharedAt}
+              onPress={() => {
+                setCodeShown(true);
+                showCloseCode(w.id);
+              }}
+            />
+            <Pressable style={styles.linkRow} onPress={onProblem} accessibilityRole="button">
+              <Text style={styles.problem}>ගැටලුවක් ඇත</Text>
+            </Pressable>
           </View>
         )
       }
@@ -90,8 +120,6 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
         <CloseCode code={w.progress.closeCode} title="මෙම කේතය ගරාජයට පෙන්වන්න" caption="ඔවුන් QR එක ස්කෑන් කරයි, නැත්නම් ඉලක්කම් 6 කියන්න. වාහනය පරීක්ෂා කිරීමට පෙර පෙන්වන්න එපා." />
       ) : (
         <>
-          {/* What to do comes first: look at the vehicle, then give the code only when everything is right. */}
-          <Text style={styles.lead}>වාහනය පරීක්ෂා කරන්න (ධාවනය කර බලන්න). සියල්ල හරි නම් පමණක් කේතය පෙන්වන්න.</Text>
           {w.progress.dispute?.status === 'rework' && <Text style={styles.note}>ඔබ වාර්තා කළ ගැටලුව නැවත හදා ඇත: “{w.progress.dispute.text}”</Text>}
           {/* Anything added at handover that the owner never approved comes first: it decides whether to show the code at all. */}
           {!!h.lateLines?.length && (
@@ -120,28 +148,82 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
               <Text style={styles.note}>ඔබ එකඟ නොවූ දෙයක් ඇත්නම්, කේතය නොදී “ගැටලුවක් ඇත” තෝරන්න.</Text>
             </View>
           )}
-          {/* The money, like the approval's receipt: the total last and largest. */}
-          <View style={styles.card} accessibilityLabel="Bill">
-            <Row label="වැඩ ගාස්තුව" value={money(h.bill.labour)} />
-            <Row label="කොටස් (වෙනම බිල්පත)" value={money(h.bill.parts)} />
-            <View style={styles.rule} />
-            <Row label="ගෙවිය යුතු මුළු මුදල" value={money(h.bill.total)} strong />
+          {/* 1. The amount, already checked against what was approved. */}
+          <View style={styles.amount} accessibilityLabel="Bill">
+            <Text style={styles.label}>ගෙවිය යුතු මුදල</Text>
+            <Text style={styles.total}>{money(h.bill.total)}</Text>
+            <Text style={difference ? styles.differs : styles.note}>
+              {difference ? `⚠️ ඔබ අනුමත කළ මුදලට වඩා ${money(Math.abs(difference))} ${difference > 0 ? 'වැඩියි' : 'අඩුයි'}` : '✓ ඔබ අනුමත කළ මුදලමයි'}
+            </Text>
+            <Text style={styles.label}>වැඩ ගාස්තු {money(h.bill.labour)} · කොටස් {money(h.bill.parts)}</Text>
           </View>
-          <Text style={styles.label}>පෙර / පසු</Text>
-          <PhotoStrip photos={[...(h.beforePhotos ?? []), ...(h.afterPhotos ?? [])]} height={84} />
-          <View style={styles.box}>
-            <Text style={styles.label}>ගරාජයේ පරීක්ෂා ලැයිස්තුව</Text>
-            {h.checklist.map((c) => (
-              <Text key={c.label} style={styles.text}>
-                {c.done ? '✓' : '•'} {c.label}
-              </Text>
-            ))}
-            {h.oldPartsKept && <Text style={styles.note}>♻️ ඉවත් කළ පැරණි කොටස් ඔබට බැලීමට තබා ඇත.</Text>}
+          {earlier > 0 && (
+            <View style={styles.earlier} accessibilityLabel="Earlier balance">
+              <View style={styles.earlierRow}>
+                <Text style={styles.earlierText}>කලින් හිඟ මුදල</Text>
+                <Text style={styles.earlierText}>{money(earlier)}</Text>
+              </View>
+              <Text style={styles.label}>මෙම බිලට අමතරව, දැන් {w.garageName} ට ගෙවන්න.</Text>
+            </View>
+          )}
+
+          {/* 2. What to look at before giving the code. */}
+          <View style={styles.block}>
+            <Text style={styles.heading}>කේතය දීමට පෙර බලන්න</Text>
+            <View style={styles.card}>
+              <View style={styles.check}>
+                <Text style={styles.name}>ධාවනය කර බලන්න</Text>
+              </View>
+              {fitted.map((l) => (
+                <View key={l.id} style={[styles.check, styles.divided]}>
+                  <Text style={styles.name}>
+                    {l.name}
+                    {l.qty > 1 ? ` ×${l.qty}` : ''}
+                  </Text>
+                  {done.has(l.name) && <Text style={styles.note}>✓ කළා</Text>}
+                </View>
+              ))}
+              {h.oldPartsKept && (
+                <View style={[styles.check, styles.divided]}>
+                  <Text style={styles.name}>පැරණි කොටස් බලන්න</Text>
+                  <Text style={styles.label}>තබා ඇත</Text>
+                </View>
+              )}
+            </View>
             {(w.progress.recon ?? []).filter((r) => r.status === 'approved').map((r) => (
-              <Text key={r.id} style={styles.note}>
-                ♻️ ඔබගේ අවසරයෙන් Recon යෙදුවා: {r.partNames.join(', ')} · රු. {(r.genuinePrice - r.reconPrice).toLocaleString()} ක් අඩු විය
+              <Text key={r.id} style={styles.label}>
+                ♻️ ඔබගේ අවසරයෙන් Recon යෙදුවා: {r.partNames.join(', ')} · {money(r.genuinePrice - r.reconPrice)} ක් අඩු විය
               </Text>
             ))}
+          </View>
+
+          {/* 3. The proof, then the garage's routine checks. */}
+          <View style={styles.block}>
+            {[
+              { name: 'පෙර', photos: h.beforePhotos ?? w.progress.checkInPhotos ?? [] },
+              { name: 'පසු', photos: h.afterPhotos ?? [] },
+            ]
+              .filter((g) => g.photos.length)
+              .map((g) => (
+                <View key={g.name} style={styles.photos}>
+                  <Text style={styles.photoName}>{g.name}</Text>
+                  <View style={styles.flex1}>
+                    <PhotoStrip photos={g.photos} height={64} />
+                  </View>
+                </View>
+              ))}
+            {routine.length > 0 && (
+              <Pressable style={styles.check} onPress={() => setChecksOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: checksOpen }} accessibilityLabel="Garage checks">
+                <Text style={styles.label}>ගරාජයේ අනෙක් පරීක්ෂා ({routine.length})</Text>
+                <Text style={styles.link}>{checksOpen ? '⌃' : '›'}</Text>
+              </Pressable>
+            )}
+            {checksOpen &&
+              routine.map((c) => (
+                <Text key={c.label} style={styles.label}>
+                  {c.done ? '✓' : '•'} {c.label}
+                </Text>
+              ))}
           </View>
         </>
       )}
@@ -161,18 +243,34 @@ const styles = themedStyles(() =>
     flex1: { flex: 1 },
     flex2: { flex: 2 },
     row: { flexDirection: 'row', gap: 8 },
-    lead: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, lineHeight: 22 },
-    box: { padding: 14, borderRadius: 22, backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#f1f1f2', gap: 5 },
-    card: { gap: 8, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 22, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#f3f4f6', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.1, shadowRadius: 14, elevation: 3 },
-    rule: { height: 1.5, backgroundColor: Colors.textMuted, opacity: 0.35 },
-    label: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    text: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 19 },
-    note: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.successText, lineHeight: 20 },
+    footer: { gap: 4 },
+    linkRow: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    problem: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.errorText },
+    pdf: { minHeight: 44, minWidth: 56, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
+    link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    // 24 between blocks (the sheet's own 12 plus 12), 8 within them.
+    earlier: { gap: 4, padding: 12, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.16)' : '#fef7e0' },
+    earlierRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+    earlierText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    amount: { gap: 4 },
+    block: { gap: 8, marginTop: 12 },
+    box: { padding: 16, borderRadius: 16, backgroundColor: Colors.subtleFill, gap: 4 },
+    heading: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    card: { borderRadius: 16, borderWidth: 1, borderColor: Colors.borderColor, backgroundColor: Colors.bgCard, paddingHorizontal: 16 },
+    check: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
+    divided: { borderTopWidth: 1, borderTopColor: Colors.borderColor },
+    name: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.successText },
+    differs: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.warning },
+    total: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.titleBold, color: Colors.success },
+    photos: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    photoName: { width: 40, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    sumStrong: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    text: { fontSize: 15, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, lineHeight: 22 },
     sumRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
     sumValue: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    sumStrong: { fontSize: 16, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    total: { fontSize: 22, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.success },
-    done: { padding: 14, borderRadius: 16, backgroundColor: 'rgba(16, 185, 129, 0.08)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.4)', gap: 8 },
+    done: { padding: 16, borderRadius: 16, backgroundColor: 'rgba(16, 185, 129, 0.08)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.4)', gap: 8 },
     doneTitle: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
   })
 );

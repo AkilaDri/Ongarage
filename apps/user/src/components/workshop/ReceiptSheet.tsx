@@ -5,6 +5,7 @@ import { useVehicles } from '../../context/VehiclesContext';
 import type { OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../../utils/format';
 import { Sheet } from '../Sheet';
+import { ApprovalProof } from '../ApprovalProof';
 import { ProfileName } from '../ProfileName';
 
 /**
@@ -23,7 +24,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
   const p = w.progress;
   const lines = approvedLines(p);
   const labourLines = lines.filter((l) => l.kind === 'labour');
-  const partLines = lines.filter((l) => l.kind === 'part');
+  const partLines = lines.filter((l) => l.kind === 'part' && l.source !== 'owner');
   const bill = p.handover?.bill ?? workshopBill(w.agreedPrice, p);
   const v = w.vehicleId ? findVehicle(w.vehicleId) : undefined;
   const title = w.title ?? categoryInfo(w.categoryId).name;
@@ -75,6 +76,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
             </View>
           </>
         )}
+        <ApprovalProof workshop={w} />
         <View style={styles.rule} />
         <Text style={styles.ok}>✓ ඔබගේ කේතයෙන් තහවුරු කළා — OnGarage වාර්තාවේ සටහන් විය</Text>
         {!!p.warrantyUntil && (

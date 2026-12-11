@@ -3,7 +3,7 @@ import { useJobPartStatuses } from '../utils/jobParts';
 import { InspectionBox } from './workshop/InspectionBox';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { reconDecisionText, canRequestCancel, Colors, FONTS, getThemeMode, pendingExtra, pendingRecon, PhotoStrip, themedStyles, type DiagnosisLine, MoneyText } from '@ongarage/shared';
+import { reconDecisionText, canRequestCancel, Colors, FONTS, getThemeMode, pendingExtra, pendingRecon, PhotoStrip, themedStyles, type DiagnosisLine, MoneyText, estimateNumber, estimateTotals, labourRateText, linePriceText, awaitsPrice } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
 import { RatingSheet } from './workshop/RatingSheet';
 import { ProblemSheet } from './workshop/ProblemSheet';
@@ -43,7 +43,7 @@ const Section: React.FC<{ title: string; lines: DiagnosisLine[]; hidePrice?: boo
       {lines.map((l) => (
         <Pressable key={l.id} style={styles.lineBlock} disabled={!onToggle} onPress={() => onToggle?.(l.id)} accessibilityLabel={`Line ${l.name}`} accessibilityState={onToggle ? { checked: !!picked?.includes(l.id) } : undefined}>
           <Text style={[styles.line, !!onToggle && !picked?.includes(l.id) && styles.lineOff]}>
-            {onToggle ? (picked?.includes(l.id) ? '☑ ' : '☐ ') : ''}{hidePrice ? names(l) : `${names(l)} · ${money(l.price)}`}
+            {onToggle ? (picked?.includes(l.id) ? '☑ ' : '☐ ') : ''}{hidePrice ? names(l) : `${names(l)} · ${linePriceText(l)}`}{!hidePrice && labourRateText(l) ? ` (${labourRateText(l)})` : ''}
           </Text>
           {!!l.photos?.length && <PhotoStrip photos={l.photos} height={40} />}
         </Pressable>
@@ -145,8 +145,14 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
   const inWarranty = p.stage === 'closed' && !!p.warrantyUntil && p.warrantyUntil > Date.now() && !p.warrantyClaim;
   const extraBoth = !!extra && extra.lines.some((l) => l.kind === 'part') && extra.lines.some((l) => l.kind === 'labour');
   const asked = !p.stays && p.stage === 'awaitingApproval' && p.diagnosis;
-  const dxPicked = asked ? p.diagnosis!.lines.map((l) => l.id).filter((x) => !off.includes(x)) : [];
-  const toggleLine = (lineId: string) => setOff((o) => (o.includes(lineId) ? o.filter((x) => x !== lineId) : [...o, lineId]));
+  const dxPicked = asked ? p.diagnosis!.lines.filter((l) => !awaitsPrice(l) && !off.includes(l.id)).map((l) => l.id) : [];
+  // Linked lines (a part and its fitting) are taken or left together.
+  const toggleLine = (lineId: string) => {
+    const all = p.diagnosis?.lines ?? [];
+    const key = all.find((l) => l.id === lineId)?.linkId;
+    const ids = key ? all.filter((l) => l.linkId === key).map((l) => l.id) : [lineId];
+    setOff((o) => (o.includes(lineId) ? o.filter((x) => !ids.includes(x)) : [...o, ...ids]));
+  };
   const toConfirm = !!p.receivedAt && !w.receiptConfirmed && p.stage !== 'closed' && p.stage !== 'declined';
 
   return (
@@ -285,7 +291,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
 
       {!toConfirm && asked && (
         <View style={styles.card} accessibilityLabel="Approve diagnosis">
-          <Text style={styles.head}>📋 පරීක්ෂා වාර්තාව — ඔබගේ අනුමැතිය</Text>
+          <Text style={styles.head}>📋 ඇස්තමේන්තුව {estimateNumber(id, p.diagnosis!.estimateNo)} — ඔබගේ අනුමැතිය</Text>
           {!!p.diagnosis!.photos?.length && <PhotoStrip photos={p.diagnosis!.photos} height={46} />}
           {/* Folded to a summary (the Bids card's shape): the total in green, the lines one tap away, the main action in its own row. */}
           <Text style={styles.text}>පේළි {p.diagnosis!.lines.length} ක් · ඔබට අවශ්‍ය නැති ඒවා ඉවත් කළ හැක.</Text>
@@ -299,9 +305,12 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
             </>
           )}
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>{dxPicked.length === p.diagnosis!.lines.length ? 'මුළු අගය' : 'තෝරපු අගය'}</Text>
-            <MoneyText icon style={styles.bigTotal}>{money(dxPicked.length === p.diagnosis!.lines.length ? p.diagnosis!.revisedTotal : p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)).reduce((sum, l) => sum + l.price, 0))}</MoneyText>
+            <Text style={styles.totalLabel}>{dxPicked.length === p.diagnosis!.lines.length ? 'මුළු මුදල' : 'තෝරපු මුළු මුදල'}</Text>
+            <MoneyText icon style={styles.bigTotal}>{money(estimateTotals(w.agreedPrice, p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id))).total)}</MoneyText>
           </View>
+          <Text style={styles.text}>
+            වැඩ {money(estimateTotals(w.agreedPrice, p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id))).labour)} · කොටස් {money(estimateTotals(w.agreedPrice, p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id))).parts)}
+          </Text>
           {ownerBuys(p.diagnosis!.lines.filter((l) => dxPicked.includes(l.id)))}
           <View style={styles.buttons}>
             <Pressable style={[styles.btn, styles.yes, styles.wide, !dxPicked.length && { opacity: 0.5 }]} disabled={!dxPicked.length} onPress={() => approveDiagnosis(id, dxPicked)} accessibilityLabel="Approve ticked diagnosis lines">
@@ -323,7 +332,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
           <Section title="🔧 අමතර වැඩ" lines={extra.lines.filter((l) => l.kind === 'labour')} />
           <Text style={styles.total}>මුළු අගය {money(extra.lines.reduce((s, l) => s + l.price, 0))}</Text>
           {ownerBuys(extra.lines)}
-          {extraBoth && (
+          {extraBoth && !extra.lines.some((l) => l.linkId) && (
             <View style={styles.buttons}>
               <Pressable style={[styles.btn, styles.part]} onPress={() => decideExtra(id, extra.id, extra.lines.filter((l) => l.kind === 'part').map((l) => l.id))} accessibilityLabel="Approve extra parts only">
                 <Text style={styles.partText}>✓ කොටස් පමණක්</Text>
@@ -334,7 +343,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
             </View>
           )}
           <View style={styles.buttons}>
-            <Pressable style={[styles.btn, styles.yes, styles.wide]} onPress={() => decideExtra(id, extra.id, extra.lines.map((l) => l.id))} accessibilityLabel="Approve all extra lines">
+            <Pressable style={[styles.btn, styles.yes, styles.wide]} onPress={() => decideExtra(id, extra.id, extra.lines.filter((l) => !awaitsPrice(l)).map((l) => l.id))} accessibilityLabel="Approve all extra lines">
               <Text style={styles.yesText}>{extraBoth ? '✓ දෙකම අනුමත' : '✓ අනුමත කරන්න'}</Text>
             </Pressable>
             <Pressable style={[styles.btn, styles.no]} onPress={() => decideExtra(id, extra.id, [])} accessibilityLabel="Decline extra work">

@@ -76,5 +76,6 @@ A failure there can be a stale spec rather than a regression, so check the spec 
 - Marketplace flows and rules: `docs/marketplace.md`. Read it before changing a flow or a rule.
 - What must be done or removed before a release: `docs/before-launch.md`.
 - Changes waiting for the parts shop app: `docs/parts-shop-backlog.md`. Read it before starting work in `apps/parts`.
+- Changes waiting for the garage app: `docs/garage-app-backlog.md`. Read it before starting work in `apps/garage`.
 - App architecture (how each app is built): `docs/app-architecture.md`.
 - Photos (camera and gallery): `docs/photos.md`. Use `pickPhotos(max)` for any photo.

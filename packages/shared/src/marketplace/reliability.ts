@@ -50,7 +50,7 @@ export const payStanding = (payments: (JobPayment | undefined | null)[], now = D
   const ps = payments.filter((p): p is JobPayment => !!p);
   const open = ps.filter((p) => p.balance > 0 && p.confirm !== 'disputed');
   const owed = open.reduce((s, p) => s + p.balance, 0);
-  const overdueDays = open.reduce((m, p) => (p.promisedAt ? Math.max(m, Math.round((dayStartOf(now) - dayStartOf(p.promisedAt)) / DAY)) : m), 0);
+  const overdueDays = open.reduce((m, p) => { const since = p.firstPromisedAt ?? p.promisedAt; return since ? Math.max(m, Math.round((dayStartOf(now) - dayStartOf(since)) / DAY)) : m; }, 0);
   const paidInFull = ps.filter((p) => p.status === 'paid').length;
   const paidLate = ps.filter((p) => p.status === 'paid' && (p.missedCount ?? 0) > 0).length;
   const missedTotal = ps.reduce((s, p) => s + (p.missedCount ?? 0), 0);
@@ -63,4 +63,14 @@ export const payStanding = (payments: (JobPayment | undefined | null)[], now = D
       : `ප්‍රමාද වූ ඉතිරි මුදල් රු. ${owed.toLocaleString('en-US')}`
     : undefined;
   return { level, jobs: ps.length, paidInFull, paidLate, unpaid: open.length, owed, overdueDays, limited, warn, reason };
+};
+
+/**
+ * The one garage a held-back customer may still book: every late balance is with that garage, and it has agreed to wait until a day that has not passed.
+ * A second garage owed late, or an accepted day gone by, leaves none.
+ */
+export const onlyGarage = (balances: { garage: string; payment?: JobPayment | null }[], now = Date.now()): string | undefined => {
+  const late = balances.filter((b) => payStanding([b.payment], now).overdueDays > 0);
+  const garage = late[0]?.garage;
+  return late.every((b) => b.garage === garage && !!b.payment?.acceptedUntil && dayStartOf(b.payment.acceptedUntil) >= dayStartOf(now)) ? garage : undefined;
 };

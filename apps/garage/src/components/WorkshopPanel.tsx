@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, PhotoStrip, themedStyles, workshopBill, type DiagnosisLine, getThemeMode } from '@ongarage/shared';
+import { Colors, FONTS, PhotoStrip, VoiceNotePlayer, themedStyles, workshopBill, type DiagnosisLine, getThemeMode } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
 import { WorkshopStatus } from './BookingActions';
 import { formatDate, money } from '../utils/format';
@@ -121,7 +121,9 @@ export const WorkshopPanel: React.FC<{ booking: Booking }> = ({ booking: b }) =>
       {p.warrantyClaim && (
         <View style={[styles.box, styles.boxWarn]}>
           <Text style={styles.boxTitle}>🛡️ වගකීම් ඉල්ලීම</Text>
-          <Text style={styles.text}>“{p.warrantyClaim.text}”</Text>
+          {!!p.warrantyClaim.text && <Text style={styles.text}>“{p.warrantyClaim.text}”</Text>}
+          {p.warrantyClaim.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} />)}
+          {!!p.warrantyClaim.photos?.length && <PhotoStrip photos={p.warrantyClaim.photos} height={70} />}
         </View>
       )}
     </View>

@@ -79,3 +79,25 @@ test('paying the balance lifts the limit', () => {
 test('repeatedly missed promises make the record poor even once paid', () => {
   assert.equal(rel.payStanding([paid(5000, { missedCount: 3 })], NOW).level, 'poor');
 });
+
+test('a new date after the promised day passed does not lift the limit; paying does', () => {
+  const late = owing(8000, 3000, -10);
+  const moved = pay.reschedulePayment(late, day(7), NOW);
+  assert.equal(rel.payStanding([moved], NOW).limited, true);
+  assert.equal(rel.payStanding([pay.reschedulePayment(moved, day(14), NOW)], NOW).limited, true);
+  assert.equal(rel.payStanding([pay.collectPayment(moved, 1000, { nextAt: day(7), now: NOW })], NOW).limited, true);
+  assert.equal(rel.payStanding([pay.collectPayment(moved, moved.balance, { now: NOW })], NOW).limited, false);
+});
+
+test('an accepted new date opens that garage only, once, until the day passes', () => {
+  const moved = pay.reschedulePayment(owing(8000, 3000, -10), day(3), NOW);
+  assert.equal(moved.newDate, 'pending');
+  assert.equal(rel.onlyGarage([{ garage: 'A', payment: moved }], NOW), undefined);
+  const ok = pay.answerNewDate(moved, true);
+  assert.equal(rel.onlyGarage([{ garage: 'A', payment: ok }], NOW), 'A');
+  assert.equal(rel.payStanding([ok], NOW).limited, true);
+  assert.equal(rel.onlyGarage([{ garage: 'A', payment: ok }, { garage: 'B', payment: owing(500, 0, -10) }], NOW), undefined);
+  assert.equal(rel.onlyGarage([{ garage: 'A', payment: ok }], NOW + 5 * DAY), undefined);
+  assert.equal(pay.reschedulePayment(ok, day(20), NOW + 5 * DAY).newDate, undefined);
+  assert.equal(rel.onlyGarage([{ garage: 'A', payment: pay.answerNewDate(moved, false) }], NOW), undefined);
+});

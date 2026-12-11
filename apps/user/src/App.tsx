@@ -366,7 +366,7 @@ function AppShell() {
     if (activeTab !== 'bids') setBidsUp(false);
   }, [activeTab]);
   const openPost = (draft: JobDraft | null) => (standing.limited ? setPayFirst(true) : setPostJob({ draft }));
-  const openBooking = (b: { garage: Garage; categoryId?: string; initial?: BookingInitial; offer?: AppliedOffer; back?: () => void }) => (standing.limited ? setPayFirst(true) : setBooking(b));
+  const openBooking = (b: { garage: Garage; categoryId?: string; initial?: BookingInitial; offer?: AppliedOffer; back?: () => void }) => (standing.limited && standing.only !== b.garage.name ? setPayFirst(true) : setBooking(b));
   // A chat can send the owner to OnMart with a part searched (a part the garage asks for or the owner must buy).
   useEffect(() => {
     setMartOpener((part) => {
@@ -420,7 +420,7 @@ function AppShell() {
     });
     return () => setBookingOpener(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [standing.limited]);
+  }, [standing.limited, standing.only]);
 
   // However the job ends, the owner lands on Home: a job that stepped aside to OnMart (and came back) must not leave them on the OnMart tab.
   const closeSOS = useCallback(() => {

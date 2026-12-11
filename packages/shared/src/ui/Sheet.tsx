@@ -38,7 +38,7 @@ export const Sheet: React.FC<{
   fullScreen?: boolean;
   /** Full screen only: the caller scrolls its own body, so the children fill the space between the bar and the footer. */
   bare?: boolean;
-  /** Full screen only: an action at the right end of the app bar. */
+  /** An action at the right end of the app bar, or of the title row. */
   headerRight?: React.ReactNode;
   /** Full screen only: a badge before the title in the app bar (the app's own mark). */
   titleIcon?: React.ReactNode;
@@ -133,6 +133,7 @@ export const Sheet: React.FC<{
                 <Text style={styles.title}>{title}</Text>
                 {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
               </View>
+              {headerRight}
               {!noClose && (
                 <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={8} accessibilityLabel="Close sheet">
                   <Text style={styles.closeText}>✕</Text>

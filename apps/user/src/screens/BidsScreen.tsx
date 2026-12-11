@@ -139,7 +139,7 @@ export const BidsScreen: React.FC<BidsScreenProps> = ({ tab, onTabChange, onRepu
   // The garage's offer this owner gets on a bid, applied when they accept it.
   const dealOf = (bid: Bid) => bidDeal(bid, garageProfileContent(garageForBid(bid)).offers, usedGarage(garageForBid(bid)));
   const standing = usePayStanding();
-  const askAccept = (v: { job: RepairJob; bid: Bid }) => (standing.limited ? onPayFirst() : setConfirming(v));
+  const askAccept = (v: { job: RepairJob; bid: Bid }) => (standing.limited && standing.only !== v.bid.garageName ? onPayFirst() : setConfirming(v));
   // One garage's bid, opened by tapping or swiping it inside the job card.
   // Height of the tab (the map and the sheet's expanded height).
   const [area, setArea] = useState(0);

@@ -13,6 +13,8 @@ export type Vehicle = {
   make?: string;
   model?: string;
   color?: string;
+  /** Year of manufacture, as the owner typed it. */
+  makeYear?: string;
   insuranceNo?: string;
   /** What it runs on (a fuel or an electric vehicle): the stations and chargers list starts with matching filters. */
   fuelType?: 'Petrol' | 'Diesel' | 'Hybrid' | 'Electric';
@@ -414,6 +416,15 @@ export type DiagnosisLine = {
   neededBy?: number;
   /** Estimated price for the whole line (LKR). */
   price: number;
+  /** Labour: how the price was worked out, when the garage gives it (hours × hourly rate). */
+  hours?: number;
+  hourlyRate?: number;
+  /** Lines that can't be done without each other (a part and its fitting) share a `linkId`: the owner takes both or neither. `linkName` names the job. */
+  linkId?: string;
+  linkName?: string;
+  /** A part whose price the garage can't give: `about` is a range from `price` to `priceMax`, `unknown` has none. Unset: `price` is exact. */
+  priceKind?: 'about' | 'unknown';
+  priceMax?: number;
   /** Parts: photos of this part (the worn one, the damage), so the owner sees what is meant. */
   photos?: string[];
 };
@@ -427,6 +438,10 @@ export type DiagnosisReport = {
   revisedTotal: number;
   finishBy: number;
   sentAt: number;
+  /** The garage's estimate number; made from the job's id when it gives none. */
+  estimateNo?: string;
+  /** The odometer reading when the vehicle came in. */
+  mileageKm?: number;
 };
 
 /** The owner's answer: approve all, some lines, or decline. */
@@ -503,7 +518,7 @@ export type Dispute = {
   status: 'open' | 'rework' | 'resolved' | 'escalated';
 };
 
-export type WarrantyClaim = { id: string; text: string; photos?: string[]; raisedAt: number; status: 'open' | 'accepted' | 'rejected' | 'escalated' };
+export type WarrantyClaim = { id: string; /** Empty when the owner sent only a voice note or photos. */ text: string; photos?: string[]; voiceNotes?: VoiceNote[]; raisedAt: number; status: 'open' | 'accepted' | 'rejected' | 'escalated' };
 
 /**
  * The owner asked for Genuine but it isn't available: the garage asks to use Recon
@@ -539,6 +554,12 @@ export type JobPayment = {
   status: 'paid' | 'partial';
   /** When the owner promised to pay the balance. */
   promisedAt?: number;
+  /** Set when a date that had already come was moved: lateness is counted from this day. */
+  firstPromisedAt?: number;
+  /** The garage's answer to a late customer's new date (an accepted one is kept in `acceptedUntil`). */
+  newDate?: 'pending' | 'refused';
+  /** The garage agreed to wait until this day: the customer may book that garage only. Given once per balance. */
+  acceptedUntil?: number;
   note?: string;
   recordedAt: number;
   /** The owner's answer to the garage's record: a full payment needs none (confirmed from the start). */

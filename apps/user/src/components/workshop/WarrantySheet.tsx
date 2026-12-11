@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { pickPhotos } from '@ongarage/shared';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, PhotoStrip, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, themedStyles, type VoiceNote } from '@ongarage/shared';
 import { FlowButton } from '../FlowButton';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate } from '../../utils/format';
 import { Sheet } from '../Sheet';
+import { MediaAttachments } from '../MediaAttachments';
 
 const RULES = [
   'එම රැකියාවේ කළ වැඩ සහ සවි කළ කොටස් පමණක් ආවරණය වේ.',
@@ -18,11 +18,15 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
   const { claimWarranty } = useWorkshops();
   const [text, setText] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [voiceNotes, setVoiceNotes] = useState<VoiceNote[]>([]);
+  // Any one of the three says what is wrong: some faults are only heard, and not everyone can type.
+  const ready = text.trim().length >= 5 || voiceNotes.length > 0 || photos.length > 0;
 
   useEffect(() => {
     if (!workshop) return;
     setText('');
     setPhotos([]);
+    setVoiceNotes([]);
   }, [workshop?.id, workshop]);
 
   const until = workshop?.progress.warrantyUntil;
@@ -36,11 +40,11 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
       footer={
         <View style={styles.foot}>
           <FlowButton
-            label={text.trim().length < 5 ? 'විස්තරය ලියන්න' : 'ගරාජයට යවන්න'}
+            label={ready ? 'ගරාජයට යවන්න' : 'විස්තරයක් එක් කරන්න'}
             variant="primary"
-            disabled={text.trim().length < 5}
+            disabled={!ready}
             onPress={() => {
-              if (workshop) claimWarranty(workshop.id, text.trim(), photos.length ? photos : undefined);
+              if (workshop) claimWarranty(workshop.id, text.trim(), photos.length ? photos : undefined, voiceNotes.length ? voiceNotes : undefined);
               onClose();
             }}
           />
@@ -49,7 +53,10 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
     >
       {/* The task comes first; what is covered and what happens next sit under it, just above the send button. */}
       <View style={styles.field}>
-        <Text style={styles.label}>නැවත ආපු ගැටලුව</Text>
+        <View>
+          <Text style={styles.label}>නැවත ආපු ගැටලුව</Text>
+          <Text style={styles.how}>ලියන්න, කියන්න, හෝ පෙන්වන්න. එකක් ඇති.</Text>
+        </View>
         <TextInput
           style={styles.input}
           value={text}
@@ -59,10 +66,7 @@ export const WarrantySheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
           multiline
           accessibilityLabel="Warranty claim description"
         />
-      </View>
-      <View style={styles.field}>
-        <Text style={styles.label}>ඡායාරූප (අවශ්‍ය නැත)</Text>
-        <PhotoStrip photos={photos} height={70} onAdd={photos.length < 4 ? () => void pickPhotos(4 - photos.length).then((ph) => ph.length && setPhotos((p) => [...p, ...ph])) : undefined} />
+        <MediaAttachments photos={photos} voiceNotes={voiceNotes} onPhotos={setPhotos} onVoiceNotes={setVoiceNotes} hint={false} voiceFirst />
       </View>
       <View style={styles.rules} accessibilityLabel="Warranty rules">
         {RULES.map((r) => (
@@ -93,6 +97,7 @@ const styles = themedStyles(() =>
     },
     // 8 inside a group, 24 between groups (the sheet's own 12 gap plus 12), so each heading belongs to what is under it.
     field: { gap: 8, marginBottom: 12 },
+    how: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, lineHeight: 20 },
     rules: { gap: 8 },
     ruleRow: { flexDirection: 'row', gap: 8 },
     flex1: { flex: 1 },

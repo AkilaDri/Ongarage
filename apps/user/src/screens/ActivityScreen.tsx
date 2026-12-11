@@ -40,6 +40,7 @@ import { VehicleBlock } from '../components/VehicleBlock';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { OrdersList, orderTabOf } from '../components/mart/OrdersList';
 import { PayablesCard } from '../components/PayablesCard';
+import { usePayStanding } from '../context/PayStanding';
 import { JobPartsToBuy, useJobPartsToBuy } from '../components/mart/JobPartsToBuy';
 import { EmptyPage, emptyPageBody } from '../components/EmptyPage';
 import { RecordDetailView, type RecordTarget } from '../components/RecordDetailView';
@@ -159,6 +160,8 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   // Each kind of record has its own chip: pick one to see only those records.
   // Opens on the ongoing work each time; a notice or a button may ask for another tab (utils/activityFocus).
   const [tab, setTab] = useState<'current' | 'done' | 'ended'>('current');
+  // While the late-payment card is on screen, it alone moves.
+  const payLate = usePayStanding().overdueDays > 0;
   // The top band's own height: it folds up as the page scrolls (edge 0 to 1).
   const [bandH, setBandH] = useState(0);
   // OnMart is a chip beside the kinds of record (under every tab), not a tab: when it is on it shows the OnMart records instead.
@@ -456,9 +459,10 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
       >
 
 
-        {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} owed={owed} />}
-
+        {/* Money owed needs the owner's attention, so it comes before the spending summary. */}
         {kind === 'done' && <PayablesCard />}
+
+        {kind === 'done' && <SpendCard total={totalSpent} rows={spendRows} owed={owed} still={payLate} />}
 
         {show('mart') && (
           <>
