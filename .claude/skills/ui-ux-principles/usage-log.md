@@ -705,3 +705,7 @@ Entry format:
 - 2026-12-11 · owner late-payment banner motion (user's lab variant 1) · C8, UPD 091
 - 2026-12-11 · owner owed-balance card simplified, three-beat mark · C2, C6, C8
 - 2026-12-11 · owner accepted-date states, pay-first, handover old balance · C4, C10, C5
+- 2026-12-11 · owner garage profile: makes row and your-vehicles list · UPD 155, C2, C4
+- 2026-12-11 · owner garage cards: open / closed on the photo · UPD 030, C2, C5
+- 2026-12-11 · owner garage profile header: fit and makes on one row · C2, UPD 152
+- 2026-12-11, garage profile header (phone): UX 11 / C2 removed the sentence that repeated the Garage · Parts tag; C2/C5 tag and OnMart link on one centred row, link label shortened to fit; 44px link target (C7).

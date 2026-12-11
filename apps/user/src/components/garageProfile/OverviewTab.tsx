@@ -124,7 +124,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
       {!!g.recentReviews?.length && (
         <>
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitleBare}>සමාලෝචන</Text>
+            <Text style={styles.sectionTitleBare}>Reviews</Text>
             <Pressable onPress={() => setTab('reviews')} hitSlop={8} accessibilityLabel="See all reviews">
               <Text style={styles.seeAll}>සියල්ල ›</Text>
             </Pressable>
@@ -132,8 +132,8 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={REVIEW_CARD_W + 10} decelerationRate="fast" contentContainerStyle={styles.reviewRail}>
           {g.recentReviews.slice(0, 5).map((r) => (
             <Pressable key={r.id} style={styles.reviewSlot} onPress={() => setTab('reviews')} accessibilityLabel={`Reviews: ${r.customer}`}>
-              <View pointerEvents="none">
-                <ReviewCard review={{ id: r.id, name: r.customer, rating: r.rating, at: r.at, text: r.text, meta: '✓ කේතයෙන් අවසන් කළ රැකියාවක්', reply: r.reply ? { by: g.name, text: r.reply.text, at: r.reply.at } : undefined }} />
+              <View pointerEvents="none" style={{ flex: 1 }}>
+                <ReviewCard rail review={{ id: r.id, name: r.customer, rating: r.rating, at: r.at, text: r.text, meta: '✓ කේතයෙන් අවසන් කළ රැකියාවක්', reply: r.reply ? { by: g.name, text: r.reply.text, at: r.reply.at } : undefined }} />
               </View>
             </Pressable>
           ))}

@@ -197,7 +197,7 @@ export const ShopSheet: React.FC<{
             { id: 'overview', label: 'දළ විස්තරය' },
             { id: 'info', label: 'තොරතුරු' },
             { id: 'media', label: 'මාධ්‍ය' },
-            { id: 'reviews', label: 'සමාලෝචන' },
+            { id: 'reviews', label: 'Reviews' },
           ] as { id: Tab; label: string }[]
         ).map((t) => {
           const on = tab === t.id;
@@ -218,7 +218,7 @@ export const ShopSheet: React.FC<{
       <Sheet
         visible={!!shop}
         title={s.name}
-        subtitle={`★ ${s.rating.toFixed(1)} · සමාලෝචන ${s.ratingCount}`}
+        subtitle={`★ ${s.rating.toFixed(1)} · Reviews ${s.ratingCount}`}
         onClose={onClose}
         hero={hero}
         heroSticky={heroSticky}
@@ -375,7 +375,7 @@ export const ShopSheet: React.FC<{
               {reviews.length > 0 && (
                 <>
                   <View style={styles.sectionHead}>
-                    <Text style={styles.sectionTitleBare}>සමාලෝචන</Text>
+                    <Text style={styles.sectionTitleBare}>Reviews</Text>
                     <Pressable onPress={() => setTab('reviews')} hitSlop={8} accessibilityLabel="See all reviews">
                       <Text style={styles.seeAll}>සියල්ල ›</Text>
                     </Pressable>
@@ -383,8 +383,8 @@ export const ShopSheet: React.FC<{
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={300} decelerationRate="fast" contentContainerStyle={styles.reviewRail}>
                     {reviews.slice(0, 5).map((r) => (
                       <Pressable key={r.id} style={styles.reviewSlot} onPress={() => setTab('reviews')} accessibilityLabel={`Reviews: ${r.name}`}>
-                        <View pointerEvents="none">
-                          <ReviewCard review={r} />
+                        <View pointerEvents="none" style={{ flex: 1 }}>
+                          <ReviewCard rail review={r} />
                         </View>
                       </Pressable>
                     ))}
@@ -542,7 +542,7 @@ export const ShopSheet: React.FC<{
               {reviews.map((r) => (
                 <ReviewCard key={r.id} review={r} />
               ))}
-              {reviews.length === 0 && <EmptyPage inline icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
+              {reviews.length === 0 && <EmptyPage inline icon="⭐" title="තවම reviews නැත" text="පාරිභෝගිකයන් reviews ලියූ විට ඒවා මෙහි පෙන්වයි." />}
             </>
           )}
         </View>

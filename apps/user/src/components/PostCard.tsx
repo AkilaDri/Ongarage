@@ -150,7 +150,7 @@ const styles = themedStyles(() =>
     // The picture and the corner buttons sit nearer the card's edges (only about 3px of side padding, the body keeps 16).
     head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    name: { fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    name: { fontSize: 15, lineHeight: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
     meta: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
     // The Bids tab's amber chip.
     turnPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(245, 158, 11, 0.16)' },

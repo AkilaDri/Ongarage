@@ -147,7 +147,7 @@ export const garageProfileContent = (g: Garage): GarageProfileContent => {
     { id: 'w-photos', icon: '📸', label: 'අලුත් ඡායාරූප', title: `${gallery[0].caption} ඇතුළුව ඡායාරූප ${gallery.length}ක්`, ago: 30 * HOUR + (seed % 9) * HOUR, image: gallery[0].source },
     { id: 'w-gig', icon: '⚡', label: 'අලුත් පැකේජයක්', title: `${gigs[0].title} · රු. ${gigs[0].price.toLocaleString()}`, ago: 52 * HOUR + (seed % 11) * HOUR },
     { id: 'w-reel', icon: '🎬', label: 'අලුත් වීඩියෝවක්', title: reels[0].title, ago: 76 * HOUR + (seed % 13) * HOUR, image: reels[0].thumb },
-    ...(replied ? [{ id: 'w-reply', icon: '💬', label: 'සමාලෝචනයකට පිළිතුරු', title: `${replied.customer}ට පිළිතුරු දුන්නා`, ago: 100 * HOUR + (seed % 17) * HOUR }] : []),
+    ...(replied ? [{ id: 'w-reply', icon: '💬', label: 'review එකකට පිළිතුරු', title: `${replied.customer}ට පිළිතුරු දුන්නා`, ago: 100 * HOUR + (seed % 17) * HOUR }] : []),
   ].sort((a, b) => a.ago - b.ago);
 
   return { offers, services, gigs, gallery, reels, wall, contact, hours, holiday, emergency24, vehicleTypes, brands, staff, facilities, rates, certifications };

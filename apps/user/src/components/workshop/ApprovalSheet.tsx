@@ -324,7 +324,7 @@ const styles = themedStyles(() =>
     // 24 between blocks (the sheet's own 12 plus 12), 8 within them.
     evidence: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 },
     label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    findings: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    findings: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     photo: { height: 88 },
     expand: { position: 'absolute', right: 4, bottom: 4, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.55)' },
     expandMark: { fontSize: 13, color: '#ffffff' },

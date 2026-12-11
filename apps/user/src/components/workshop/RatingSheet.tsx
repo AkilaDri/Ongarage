@@ -18,7 +18,7 @@ const ratingLabel = (r: number) => (r === 0 ? 'තරුවක් තට්ට�
 /** Why a comment can't be published as written (the AI layer's moderation reasons). */
 const BLOCKED: Record<string, string> = {
   abuse: 'අසභ්‍ය වචන ඉවත් කරන්න.',
-  contact: 'දුරකථන අංක / ඊමේල් ලිපින සමාලෝචනයේ දැමිය නොහැක.',
+  contact: 'දුරකථන අංක / ඊමේල් ලිපින review එකේ දැමිය නොහැක.',
   spam: 'සබැඳි හෝ නැවත නැවත අකුරු ඉවත් කරන්න.',
 };
 
@@ -142,7 +142,7 @@ export const RatingSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: ()
         accessibilityLabel="Review text"
       />
       {!!problem && <Text style={styles.warn}>⚠️ {problem}</Text>}
-      <Text style={styles.note}>ඔබගේ සමාලෝචනය ගරාජයේ පිටුවේ පෙනේ; ගරාජයට එයට ප්‍රසිද්ධියේ පිළිතුරු දිය හැක.</Text>
+      <Text style={styles.note}>ඔබගේ review එක ගරාජයේ පිටුවේ පෙනේ; ගරාජයට එයට ප්‍රසිද්ධියේ පිළිතුරු දිය හැක.</Text>
 
       <Pressable style={styles.moreRow} onPress={() => setDetail((d) => !d)} accessibilityLabel="Rate by detail">
         <Text style={styles.moreText}>කරුණු අනුව ශ්‍රේණිගත කරන්න {detail ? '▴' : '▾'}</Text>

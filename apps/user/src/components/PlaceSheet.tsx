@@ -185,7 +185,7 @@ export const PlaceSheet: React.FC<{ place: Place | null; distance?: number; from
       <Sheet
         visible={!!place}
         title={p.name}
-        subtitle={`${rate.count ? `★ ${rate.avg.toFixed(1)} · ` : ''}සමාලෝචන ${rate.count}`}
+        subtitle={`${rate.count ? `★ ${rate.avg.toFixed(1)} · ` : ''}Reviews ${rate.count}`}
         onClose={onClose}
         hero={hero}
         compact
@@ -198,7 +198,7 @@ export const PlaceSheet: React.FC<{ place: Place | null; distance?: number; from
               { id: 'overview', label: 'දළ විස්තරය' },
               { id: 'info', label: 'තොරතුරු' },
               { id: 'live', label: 'සජීවී' },
-              { id: 'reviews', label: 'සමාලෝචන' },
+              { id: 'reviews', label: 'Reviews' },
             ] as { id: Tab; label: string }[]
           ).map((t) => {
             const on = tab === t.id;
@@ -439,7 +439,7 @@ export const PlaceSheet: React.FC<{ place: Place | null; distance?: number; from
             {reviewViews.map((r) => (
               <ReviewCard key={r.id} review={r} />
             ))}
-            {reviews.length === 0 && <Text style={styles.sub}>තවම සමාලෝචන නැහැ.</Text>}
+            {reviews.length === 0 && <Text style={styles.sub}>තවම reviews නැහැ.</Text>}
             {writeReview}
           </>
         )}

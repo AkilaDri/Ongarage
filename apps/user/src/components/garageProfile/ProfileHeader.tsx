@@ -1,9 +1,10 @@
 import React from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, businessKindOfGarage, Colors, directionsUrl, FONTS, GoogleMap, LevelBadge, LEVELS, type Garage } from '@ongarage/shared';
+import { ActionButton, businessKindOfGarage, Colors, directionsUrl, FONTS, GoogleMap, LevelBadge, LEVELS, type Garage, type Vehicle } from '@ongarage/shared';
 import { styles } from './styles';
 import { avatarColor, initialsOf, offerEnds, REVIEW_CARD_W } from './helpers';
 import { BusinessBlock } from '../BusinessBlock';
+import { GarageFits } from './GarageFits';
 import { BookedTag } from '../BookedTag';
 import { EmptyPage } from '../EmptyPage';
 import { RatingSummary, ReviewCard, ReviewsSection } from '../ReviewCard';
@@ -15,7 +16,7 @@ export type Tab = 'overview' | 'info' | 'media' | 'reviews';
 import type { ImageSourcePropType } from 'react-native';
 export type CoverItem = { id: string; kind: 'photo' | 'video'; source?: ImageSourcePropType; caption: string; length?: string };
 
-export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; openChat: () => void; onCall?: () => void; shareGarage: () => void; fit: { ok: boolean; text: string } | null; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, userCoords, saved, toggleSave, openChat, onCall, shareGarage, fit, coverW, setCoverW, slide, setSlide, onClose }) => {
+export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number]; open: boolean; tab: Tab; content: Content; focusCat?: { name: string; icon: string }; coverMedia: CoverItem[]; userCoords: Garage['coords']; saved: boolean; toggleSave: () => void; openChat: () => void; onCall?: () => void; shareGarage: () => void; fit: { ok: boolean; text: string } | null; vehicles: Vehicle[]; coverW: number; setCoverW: (n: number) => void; slide: number; setSlide: (n: number) => void; onClose: () => void }> = ({ g, level, open, tab, content, focusCat, coverMedia, userCoords, saved, toggleSave, openChat, onCall, shareGarage, fit, vehicles, coverW, setCoverW, slide, setSlide, onClose }) => {
   const stars = Math.round(g.rating);
   return (
     <View>
@@ -98,15 +99,14 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
         <Text style={styles.placeType} numberOfLines={1}>
           {[g.specialization || 'වාහන අලුත්වැඩියා ගරාජය', `${g.distance} km`].filter(Boolean).join(' · ')}
         </Text>
-        {!!fit && (
-          <Text style={[styles.placeType, { color: fit.ok ? Colors.success : Colors.textMuted, fontFamily: FONTS.bodySemiBold }]} accessibilityLabel="Fits your vehicle">
-            {fit.ok ? '✓ ' : ''}{fit.text}
-          </Text>
-        )}
+        <GarageFits garage={content} vehicles={vehicles} fit={fit} onAsk={openChat} />
+        {/* A plain garage's page already says what it is; only one that also sells parts shows its tag and the link to its shop. */}
+        {businessKindOfGarage(g) !== 'garage' && (
         <BusinessBlock
           kind={businessKindOfGarage(g)}
-          other={g.partsShopId ? { label: 'OnMart හි මෙහි කොටස් බලන්න', onPress: () => { onClose(); openShopFor(g.partsShopId!); } } : undefined}
+          other={g.partsShopId ? { label: 'OnMart කොටස් බලන්න', onPress: () => { onClose(); openShopFor(g.partsShopId!); } } : undefined}
         />
+        )}
         {level?.id === 'premier' && (
           <View style={styles.guaranteeBadge} accessibilityLabel="OnGarage Guarantee">
             <Text style={styles.guaranteeText}>🛡️ OnGarage Guarantee · රු. 50,000 දක්වා</Text>
@@ -142,7 +142,7 @@ export const ProfileSticky: React.FC<{ tab: Tab; setTab: (t: Tab) => void }> = (
             { id: 'overview', label: 'දළ විස්තරය' },
             { id: 'info', label: 'තොරතුරු' },
             { id: 'media', label: 'මාධ්‍ය' },
-            { id: 'reviews', label: 'සමාලෝචන' },
+            { id: 'reviews', label: 'Reviews' },
           ] as { id: typeof tab; label: string }[]
         ).map((t) => {
           const on = tab === t.id;

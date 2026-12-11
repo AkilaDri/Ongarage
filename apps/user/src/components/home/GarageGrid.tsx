@@ -6,6 +6,7 @@ import { Colors, FONTS, LEVELS, themedStyles, type Garage } from '@ongarage/shar
 import { GARAGE_COVERS } from '../../constants/home';
 import { useSavedGarages } from '../../context/SavedGaragesContext';
 import { martInk } from '../../utils/martInk';
+import { OpenTag } from './OpenTag';
 
 const MAX_CARDS = 6;
 
@@ -89,6 +90,7 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
     <Pressable style={({ pressed }) => [styles.card, { width }, ad && styles.cardAd, pressed && styles.pressed]} onPress={onOpen} accessibilityLabel={`Garage ${g.name}`}>
       <View>
         <Image source={GARAGE_COVERS[g.id] ?? { uri: g.photos?.[0] }} style={styles.cover} resizeMode="cover" />
+        <OpenTag open={g.status === 'open'} />
         {ad && (
           <View style={styles.adTag}>
             <Text style={styles.adTagText}>දැන්වීම</Text>
@@ -120,10 +122,6 @@ const GridCard: React.FC<{ garage: Garage; ad?: boolean; width: number; hint?: b
         <Text style={styles.meta} numberOfLines={1}>
           ★ {g.rating.toFixed(1)} ({g.reviews}) · {g.distance} km
         </Text>
-        {/* One quiet line of what decides a tap: is it open now (the reply speed is on the profile). */}
-        <Text style={styles.meta} numberOfLines={1}>
-          <Text style={g.status === 'open' ? styles.open : undefined}>{g.status === 'open' ? '● විවෘතයි' : 'වසා ඇත'}</Text>
-        </Text>
       </View>
     </Pressable>
   );
@@ -149,14 +147,13 @@ const styles = themedStyles(() =>
     cover: { width: '100%', height: 104 },
     adTag: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, backgroundColor: '#f59e0b' },
     adTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#111827' },
-    heart: { position: 'absolute', right: 8, top: 8, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
-    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: martInk() },
+    heart: { position: 'absolute', right: 8, top: 8, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15,23,42,0.35)' },
+    hintBubble: { position: 'absolute', right: 8, top: 48, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: martInk() },
     hintText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    heartText: { fontSize: 18, color: Colors.textMuted },
+    heartText: { fontSize: 15, color: '#ffffff' },
     heartOn: { color: '#e5283c' },
     body: { padding: 12, gap: 4 },
     name: { fontSize: 14.5, lineHeight: 20, minHeight: 40, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    open: { fontFamily: FONTS.bodySemiBold, color: Colors.successText },
     reply: { fontSize: 12.5, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     endCard: { alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 16, backgroundColor: Colors.subtleFill, borderWidth: 1, borderColor: Colors.subtleBorder },
     endCount: { fontSize: 28, lineHeight: 34, fontFamily: FONTS.titleBold, color: Colors.textMain },

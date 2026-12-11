@@ -3,6 +3,7 @@ import { markShopHintSeen, toggleSavedShop, useSavedShops } from '../../utils/sa
 import { useNotice } from '../../context/NoticeContext';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { DotScroll } from '../home/DotScroll';
+import { OpenTag } from '../home/OpenTag';
 import { GARAGE_COVERS } from '../../constants/home';
 import { BusinessTag, businessKindOfShop, Colors, etaMinutes, FONTS, themedStyles, type ShopListing } from '@ongarage/shared';
 import { martInk } from '../../utils/martInk';
@@ -38,12 +39,8 @@ export const ShopTile: React.FC<{ shop: ShopListing; width: number; ad?: boolean
             <Text style={styles.adTagText}>දැන්වීම</Text>
           </View>
         )}
-        {/* Only the exception is marked: an open shop needs no tag. */}
-        {!shop.isOpen && (
-          <View style={styles.closed}>
-            <Text style={styles.closedText}>වසා ඇත</Text>
-          </View>
-        )}
+        {/* The same open / closed mark as Home's garage cards. */}
+        <OpenTag open={shop.isOpen} />
         <Pressable style={styles.heart} onPress={toggle} hitSlop={7} accessibilityLabel={`${saved ? 'Unsave' : 'Save'} ${shop.name}`} accessibilityState={{ checked: saved }}>
           <Text style={[styles.heartText, saved && styles.heartOn]}>{saved ? '♥' : '♡'}</Text>
         </Pressable>
@@ -147,12 +144,10 @@ const styles = themedStyles(() =>
     cover: { width: '100%', height: 104 },
     adTag: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, backgroundColor: '#f59e0b' },
     adTagText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#111827' },
-    closed: { position: 'absolute', left: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, backgroundColor: 'rgba(15, 23, 42, 0.75)' },
-    closedText: { fontSize: 11, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     heart: { position: 'absolute', right: 8, top: 8, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
     heartText: { fontSize: 18, color: '#6b7280' },
     heartOn: { color: '#e5283c' },
-    hintBubble: { position: 'absolute', right: 8, top: 58, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: martInk() },
+    hintBubble: { position: 'absolute', right: 8, top: 48, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: martInk() },
     hintText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     body: { padding: 12, gap: 4 },
     name: { fontSize: 14.5, lineHeight: 19, fontFamily: FONTS.bodyBold, color: Colors.textMain },

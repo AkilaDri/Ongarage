@@ -733,7 +733,6 @@ export const ServiceBrowseScreen: React.FC<ServiceBrowseScreenProps> = ({ servic
                     garage={g}
                     width="100%"
                     compact
-                    showStatus
                     showDetails
                     categoryId={service.id}
                     onOpen={() => setReviewsFor(g)}

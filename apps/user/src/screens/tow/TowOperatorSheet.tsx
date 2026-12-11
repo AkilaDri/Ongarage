@@ -74,7 +74,7 @@ export const TowOperatorSheet: React.FC<{
           </View>
           <View style={styles.ratingRow}>
             <Stars rating={o.rating} size={14} />
-            <Text style={styles.ratingText}>{`${o.rating.toFixed(1)} · සමාලෝචන ${o.reviews}`}</Text>
+            <Text style={styles.ratingText}>{`${o.rating.toFixed(1)} · Reviews ${o.reviews}`}</Text>
           </View>
           <Text style={styles.sub}>{`${km.toFixed(1)} km · ${status}`}</Text>
 
@@ -94,7 +94,7 @@ export const TowOperatorSheet: React.FC<{
               [
                 { id: 'overview', label: 'දළ විස්තරය' },
                 { id: 'info', label: 'ගාස්තු' },
-                { id: 'reviews', label: 'සමාලෝචන' },
+                { id: 'reviews', label: 'Reviews' },
               ] as { id: Tab; label: string }[]
             ).map((t) => {
               const on = tab === t.id;
@@ -137,7 +137,7 @@ export const TowOperatorSheet: React.FC<{
             <View style={styles.block}>
               <RatingSummary avg={o.rating} count={o.reviews} ratings={reviews.map((r) => r.rating)} />
               {reviews.length === 0 ? (
-                <Text style={styles.note}>තවම සමාලෝචන නැත.</Text>
+                <Text style={styles.note}>තවම reviews නැත.</Text>
               ) : (
                 reviews.map((r) => <ReviewCard key={r.id} review={r} />)
               )}

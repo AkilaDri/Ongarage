@@ -53,7 +53,7 @@ const PlaceCommunityContext = createContext<Api | null>(null);
 
 const REVIEW_BLOCKED: Record<string, string> = {
   abuse: 'අසභ්‍ය වචන ඉවත් කරන්න.',
-  contact: 'දුරකථන අංක / ඊමේල් ලිපින සමාලෝචනයේ දැමිය නොහැක.',
+  contact: 'දුරකථන අංක / ඊමේල් ලිපින review එකේ දැමිය නොහැක.',
   spam: 'සබැඳි හෝ නැවත නැවත අකුරු ඉවත් කරන්න.',
 };
 
@@ -137,7 +137,7 @@ export const PlaceCommunityProvider: React.FC<{ children: React.ReactNode }> = (
         if (m.confidence >= SUGGEST_MIN_CONFIDENCE && !m.value.ok) return { ok: false as const, reason: m.value.reasons.map((r) => REVIEW_BLOCKED[r]).filter(Boolean).join(' ') || 'මෙම සටහන ප්‍රකාශයට පත් කළ නොහැක.' };
       }
       setReviews((rs) => [...rs, { id: `rv${Date.now()}`, placeId, userId: ME, name: fullName || 'ඔබ', rating, text: text.trim() || undefined, at: Date.now() }]);
-      notify({ icon: '⭐', title: 'සමාලෝචනය එකතු කළා', body: 'ස්තූතියි!', tone: 'success' });
+      notify({ icon: '⭐', title: 'review එක එකතු කළා', body: 'ස්තූතියි!', tone: 'success' });
       return { ok: true as const };
     },
     [reviews, fullName, notify]

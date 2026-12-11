@@ -207,7 +207,7 @@ export const JobTimelineSheet: React.FC<{ id: string | null; onClose: () => void
   if (w.review)
     events.push({
       icon: '⭐',
-      title: `ඔබගේ සමාලෝචනය · ${'★'.repeat(Math.round(w.review.rating))}${'☆'.repeat(5 - Math.round(w.review.rating))}`,
+      title: `ඔබගේ review එක · ${'★'.repeat(Math.round(w.review.rating))}${'☆'.repeat(5 - Math.round(w.review.rating))}`,
       at: w.review.at,
       body: (
         <>

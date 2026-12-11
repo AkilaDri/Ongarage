@@ -23,6 +23,6 @@ export const ReviewsTab: React.FC<{ g: Garage }> = ({ g }) => (
           review={{ id: r.id, name: r.customer, rating: r.rating, at: r.at, text: r.text, meta: '✓ කේතයෙන් අවසන් කළ රැකියාවක්', reply: r.reply ? { by: g.name, text: r.reply.text, at: r.reply.at } : undefined }}
         />
       ))}
-      {!g.recentReviews?.length && <EmptyPage inline icon="⭐" title="තවම සමාලෝචන නැත" text="පාරිභෝගිකයන් සමාලෝචන ලියූ විට ඒවා මෙහි පෙන්වයි." />}
+      {!g.recentReviews?.length && <EmptyPage inline icon="⭐" title="තවම reviews නැත" text="පාරිභෝගිකයන් reviews ලියූ විට ඒවා මෙහි පෙන්වයි." />}
   </>
 );

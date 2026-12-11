@@ -17,6 +17,7 @@ import { ago, money } from '../utils/format';
 import { Sheet } from './Sheet';
 import { useUsedGarages } from './GarageHistory';
 import { useVehicles } from '../context/VehiclesContext';
+import { servesVehicle } from './garageProfile/GarageFits';
 import { styles } from './garageProfile/styles';
 import { SERVICE_TAG_ROWS, offerEnds } from './garageProfile/helpers';
 import { ProfileHero, ProfileSticky } from './garageProfile/ProfileHeader';
@@ -71,7 +72,7 @@ export const GarageReviewsSheet: React.FC<{
   }, [garage]);
   const garageId = garage?.id;
   const user = useUserLocation();
-  const { activeVehicle } = useVehicles();
+  const { activeVehicle, vehicles } = useVehicles();
   // The profile is split into four tabs so it reads one topic at a time instead of as one long scroll.
   const [tab, setTab] = useState<'overview' | 'info' | 'media' | 'reviews'>('overview');
   const [allStaff, setAllStaff] = useState(false);
@@ -153,10 +154,9 @@ export const GarageReviewsSheet: React.FC<{
     ...content.reels.map((r) => ({ id: r.id, kind: 'video' as const, source: r.thumb, caption: r.title, length: r.length })),
   ];
 
-  // Does this garage work on the make of the vehicle chosen on Home? Said only when it can be said.
-  const make = activeVehicle?.make ?? activeVehicle?.name.split(' ')[0];
-  const fit = make ? (content.brands.some((b) => b.toLowerCase() === make.toLowerCase()) ? { ok: true, text: `ඔබේ ${activeVehicle.name} සඳහා සේවා ලබාදෙයි` } : { ok: false, text: `${make} ගැන ගරාජයෙන් විමසන්න` }) : null;
-  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} openChat={openChat} onCall={onCall} shareGarage={shareGarage} fit={fit} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
+  // Does this garage take the vehicle chosen on Home (its make and its type)? Said only when it can be said.
+  const fit = activeVehicle ? (servesVehicle(content, activeVehicle) ? { ok: true, text: `ඔබේ ${activeVehicle.name} ගත හැක` } : { ok: false, text: `${activeVehicle.name} ගැන ගරාජයෙන් විමසන්න` }) : null;
+  const hero = (<ProfileHero g={g} level={level} open={open} tab={tab} content={content} focusCat={focusCat} coverMedia={coverMedia} userCoords={user.coords} saved={saves.isSaved(g.id)} toggleSave={() => saves.toggle(g.id)} openChat={openChat} onCall={onCall} shareGarage={shareGarage} fit={fit} vehicles={vehicles} coverW={coverW} setCoverW={setCoverW} slide={slide} setSlide={setSlide} onClose={onClose} />);
   const heroSticky = <ProfileSticky tab={tab} setTab={setTab} />;
 
   return (
@@ -164,7 +164,7 @@ export const GarageReviewsSheet: React.FC<{
     <Sheet
       visible={!!garage}
       title={g.name}
-      subtitle={`★ ${g.rating.toFixed(1)} · සමාලෝචන ${g.reviews}`}
+      subtitle={`★ ${g.rating.toFixed(1)} · Reviews ${g.reviews}`}
       onClose={onClose}
       hero={hero}
       heroSticky={heroSticky}

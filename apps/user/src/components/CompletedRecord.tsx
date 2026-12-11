@@ -213,7 +213,7 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
         </>
       )}
 
-      <Text style={styles.section}>සමාලෝචන</Text>
+      <Text style={styles.section}>Reviews</Text>
       <View style={styles.card}>
         {w.review ? (
           <>

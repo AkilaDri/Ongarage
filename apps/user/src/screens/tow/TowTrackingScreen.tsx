@@ -356,7 +356,7 @@ export const TowTrackingScreen: React.FC<{
               </View>
               <View style={styles.flex1}>
                 <Text style={styles.opName} numberOfLines={2}>{bid.name}</Text>
-                {op && <Text style={styles.sub}>{`★ ${op.rating.toFixed(1)} · සමාලෝචන ${op.reviews}`}</Text>}
+                {op && <Text style={styles.sub}>{`★ ${op.rating.toFixed(1)} · Reviews ${op.reviews}`}</Text>}
               </View>
             </View>
             <Text style={styles.sub}>{`${vehicle.source === 'temp' ? vehicle.plate : 'ඔබේ වාහනය'} · ගමනාන්තය: ${isCoordsText(route.drop.name) ? (isCoordsText(route.drop.address) ? 'සිතියමේ තෝරාගත් තැන' : route.drop.address) : route.drop.name}`}</Text>

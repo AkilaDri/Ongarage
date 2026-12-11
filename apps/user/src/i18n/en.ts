@@ -169,7 +169,7 @@ const EN_BASE: Record<string, string> = {
   'ඔයිල් මාරු කිරීම': 'Oil change',
   'ද්‍රව මාරු කිරීම': 'Fluids change',
   'ඔඩෝමීටරය': 'Odometer',
-  'ඔබගේ සමාලෝචනය': 'Your review',
+  'ඔබගේ review එක': 'Your review',
   'ඔබගේ යෙදුමෙන්': 'In your app',
   'දුරකථනයෙන් ගරාජයට දැන්වූවා': 'Told the garage by phone',
   'පසුවට තබා ගත්තා': 'Left for later',

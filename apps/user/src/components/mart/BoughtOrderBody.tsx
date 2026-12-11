@@ -77,7 +77,7 @@ export const BoughtOrderBody: React.FC<{ order: MartPurchase; canReturn: boolean
         {row('🧾 බිල්පත', String(p.purchase.invoiceNo))}
       </View>
 
-      <Text style={styles.section}>ඔබගේ සමාලෝචනය</Text>
+      <Text style={styles.section}>ඔබගේ review එක</Text>
       <View style={styles.card}>
         {p.rating ? (
           <Text style={styles.stars}>

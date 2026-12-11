@@ -89,7 +89,7 @@ export const TowProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const r = live.current;
       if (!r || r.approval !== 'pending') return;
       setRequest({ ...r, approval: approve ? 'approved' : 'disputed' });
-      notify(approve ? { icon: '✓', title: 'මිල අනුමත කළා', body: 'Operator ට කෙලින්ම ගෙවන්න.', tone: 'success' } : { icon: '⚠️', title: 'මිල ගැන ගැටලුවක් වාර්තා කළා', body: 'OnGarage මෙය සමාලෝචනය කරයි; ගෙවීම ස්ථිර වන තුරු ඉන්න.', tone: 'primary' });
+      notify(approve ? { icon: '✓', title: 'මිල අනුමත කළා', body: 'Operator ට කෙලින්ම ගෙවන්න.', tone: 'success' } : { icon: '⚠️', title: 'මිල ගැන ගැටලුවක් වාර්තා කළා', body: 'OnGarage මෙය පරීක්ෂා කරයි; ගෙවීම ස්ථිර වන තුරු ඉන්න.', tone: 'primary' });
     },
     [notify]
   );
