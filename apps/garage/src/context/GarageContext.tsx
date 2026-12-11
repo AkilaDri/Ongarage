@@ -818,7 +818,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             const asked = quote > 0 ? Math.round((quote * 1.3) / 50) * 50 : 2500;
             if (asked > quote) {
               patch(id, { priceApproval: { amount: asked, status: 'pending', askedAt: Date.now() } });
-              notify({ icon: '🚨', title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට LKR ${asked.toLocaleString()} ඉල්ලයි (ඇස්තමේන්තුව LKR ${quote.toLocaleString()}).`, tone: 'danger' });
+              notify({ icon: '🚨', title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට රු. ${asked.toLocaleString()} ඉල්ලයි (ඇස්තමේන්තුව රු. ${quote.toLocaleString()}).`, tone: 'danger' });
             } else {
               patch(id, { repair: { amount: asked, needed: true } });
               continueRepair(id);
@@ -1108,17 +1108,17 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const compensation = Math.max(0, Math.round(input.compensation));
       const quotedAt = Date.now();
       patchProgress(id, { cancelRequest: { ...req, status: 'quoted', compensation, workDone: input.workDone.trim() || undefined, quotedAt } });
-      notify({ icon: '💰', title: 'වන්දි යෝජනාව යැවුවා', body: `${b.customer.name} ට LKR ${compensation.toLocaleString('en-US')} ක වන්දියක් දැනුම් දුන්නා.`, tone: 'primary' });
+      notify({ icon: '💰', title: 'වන්දි යෝජනාව යැවුවා', body: `${b.customer.name} ට රු. ${compensation.toLocaleString('en-US')} ක වන්දියක් දැනුම් දුන්නා.`, tone: 'primary' });
       // Simulated owner: a fair compensation is accepted (the job is cancelled and the garage rated), a very high one is turned down and the work goes on.
       later(() => {
         const cur = findBooking(id);
         const cr = cur?.progress?.cancelRequest;
         if (!cur || !cr || cr.status !== 'quoted' || cr.quotedAt !== quotedAt) return;
         if (compensation <= cur.price * 0.6) {
-          const cancelled = { at: Date.now(), by: 'owner' as const, reason: cr.reason, note: cr.note, rating: 4, compensation, workDone: cr.workDone, feeNote: compensation ? `වන්දි LKR ${compensation.toLocaleString('en-US')} ඔබට ලැබේ.` : 'ගාස්තුවක් නැත.' };
+          const cancelled = { at: Date.now(), by: 'owner' as const, reason: cr.reason, note: cr.note, rating: 4, compensation, workDone: cr.workDone, feeNote: compensation ? `වන්දි රු. ${compensation.toLocaleString('en-US')} ඔබට ලැබේ.` : 'ගාස්තුවක් නැත.' };
           patchProgress(id, { cancelRequest: undefined, cancelled });
           setBookings((prev) => prev.map((x) => (x.id === id ? { ...x, status: 'cancelled' as const, cancelled } : x)));
-          notify({ icon: '❌', title: `${cur.customer.name} රැකියාව අවලංගු කළා`, body: `වන්දිය LKR ${compensation.toLocaleString('en-US')} ක් පිළිගත්තා.`, tone: 'primary' });
+          notify({ icon: '❌', title: `${cur.customer.name} රැකියාව අවලංගු කළා`, body: `වන්දිය රු. ${compensation.toLocaleString('en-US')} ක් පිළිගත්තා.`, tone: 'primary' });
         } else {
           patchProgress(id, { cancelRequest: undefined });
           notify({ icon: '↩️', title: `${cur.customer.name} ඉල්ලීම ඉවත් කළා`, body: 'වන්දිය වැඩි යැයි සලකා රැකියාව දිගටම කරගෙන යයි.', tone: 'primary' });
@@ -1265,8 +1265,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setPayPromptId(null);
       notify(
         payment.status === 'paid'
-          ? { icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `LKR ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
-          : { icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි LKR ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
+          ? { icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
+          : { icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
       );
       // Simulated customer: confirms the record a little later.
       if (payment.status === 'partial')
@@ -1322,7 +1322,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       notify(
         next.balance <= 0
           ? { icon: '💰', title: 'ඉතිරි ගෙවීම ලැබුණා', body: `${b.customer.name} සම්පූර්ණයෙන් ගෙවා අවසන්.`, tone: 'success' }
-          : { icon: '📝', title: 'ගෙවීමක් සටහන් කළා', body: `ඉතිරි LKR ${next.balance.toLocaleString('en-US')} ක් ${dayText(next.promisedAt ?? Date.now())} දිනට.`, tone: 'primary' }
+          : { icon: '📝', title: 'ගෙවීමක් සටහන් කළා', body: `ඉතිරි රු. ${next.balance.toLocaleString('en-US')} ක් ${dayText(next.promisedAt ?? Date.now())} දිනට.`, tone: 'primary' }
       );
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1507,7 +1507,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (id: SubscriptionPlanId) => {
       const plan = PLANS.find((p) => p.id === id)!;
       setSubscription({ plan, since: Date.now() });
-      notify({ icon: '⭐', title: `${plan.name} දායකත්වය ආරම්භ විය`, body: `මසකට LKR ${plan.fee.toLocaleString()} · ඔබ දිනූ වැඩ ගාස්තුව මෙන් 5 ගුණයකට අඩු නම් වෙනස ආපසු ලැබේ.`, tone: 'success' });
+      notify({ icon: '⭐', title: `${plan.name} දායකත්වය ආරම්භ විය`, body: `මසකට රු. ${plan.fee.toLocaleString()} · ඔබ දිනූ වැඩ ගාස්තුව මෙන් 5 ගුණයකට අඩු නම් වෙනස ආපසු ලැබේ.`, tone: 'success' });
     },
     [notify]
   );

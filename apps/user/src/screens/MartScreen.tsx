@@ -1301,7 +1301,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                 >
                   <View style={styles.stockItemTop}>
                     <Text style={styles.stockItemName}>{line.name}</Text>
-                    <Text style={styles.stockPrice}>LKR {price.toLocaleString()}</Text>
+                    <Text style={styles.stockPrice}>රු. {price.toLocaleString()}</Text>
                   </View>
                   <Text style={styles.stockItemSub}>{stockShop.name} · {stockShop.distanceKm} km · {line.partType}{line.brand ? ` · ${line.brand}` : ''}</Text>
                   <Text style={styles.stockItemSub}>තොගයේ {line.qty} ක්{deal ? ` · −${deal.discountPercent}% දීමනාව` : ''}</Text>

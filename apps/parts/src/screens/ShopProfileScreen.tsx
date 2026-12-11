@@ -114,7 +114,7 @@ export const ShopProfileScreen: React.FC = () => {
           <Text style={styles.chevron}>›</Text>
         </View>
         <Text style={styles.sub}>
-          මෙම මාසය: නිර්දේශිත විකුණුම් LKR {refTotals.partsValue.toLocaleString()} · මිලදී ගැනීම් {refTotals.purchases} · ගරාජවලට ලැබිය යුතු කොමිස් LKR {refTotals.commission.toLocaleString()}
+          මෙම මාසය: නිර්දේශිත විකුණුම් රු. {refTotals.partsValue.toLocaleString()} · මිලදී ගැනීම් {refTotals.purchases} · ගරාජවලට ලැබිය යුතු කොමිස් රු. {refTotals.commission.toLocaleString()}
         </Text>
       </Pressable>
       <View style={styles.card}>
@@ -170,7 +170,7 @@ export const ShopProfileScreen: React.FC = () => {
           <Text style={styles.chevron}>›</Text>
         </View>
         <Text style={styles.sub}>
-          දීමනා {deals.filter((d) => d.endsAt > Date.now()).length} · {promo.freeDeliveryOver ? `LKR ${promo.freeDeliveryOver.toLocaleString()}+ නොමිලේ බෙදාහැරීම` : 'නොමිලේ බෙදාහැරීමක් නැත'} · {promo.banner ? (promo.banner.status === 'live' ? 'දැන්වීම සක්‍රීයයි' : 'දැන්වීම සමාලෝචනයේ') : 'දැන්වීමක් නැත'}
+          දීමනා {deals.filter((d) => d.endsAt > Date.now()).length} · {promo.freeDeliveryOver ? `රු. ${promo.freeDeliveryOver.toLocaleString()}+ නොමිලේ බෙදාහැරීම` : 'නොමිලේ බෙදාහැරීමක් නැත'} · {promo.banner ? (promo.banner.status === 'live' ? 'දැන්වීම සක්‍රීයයි' : 'දැන්වීම සමාලෝචනයේ') : 'දැන්වීමක් නැත'}
         </Text>
       </Pressable>
 

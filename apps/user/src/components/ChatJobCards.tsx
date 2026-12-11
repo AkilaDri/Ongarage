@@ -358,7 +358,7 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
             <View style={[styles.compareCol, styles.compareRecon]}>
               <Text style={styles.compareLabel}>Recon</Text>
               <MoneyText icon style={[styles.total, { color: Colors.success }]}>{money(recon.reconPrice)}</MoneyText>
-              <Text style={styles.compareSub}>දැන් ලබා ගත හැක · LKR {(recon.genuinePrice - recon.reconPrice).toLocaleString()} අඩුයි</Text>
+              <Text style={styles.compareSub}>දැන් ලබා ගත හැක · රු. {(recon.genuinePrice - recon.reconPrice).toLocaleString()} අඩුයි</Text>
             </View>
           </View>
           <Text style={styles.compareSub}>Recon යනු භාවිත කළ, පරීක්ෂා කර නැවත සකස් කළ මුල් කොටස්ය — වගකීම සාමාන්‍යයෙන් කෙටියි. අනුමත නොකළොත් ගරාජය Genuine පමණක් යොදයි.</Text>

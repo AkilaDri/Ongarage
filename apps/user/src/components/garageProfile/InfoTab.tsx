@@ -35,7 +35,7 @@ export const InfoTab: React.FC<{ g: Garage; content: Content; allStaff: boolean;
                 <Text style={styles.rateName} numberOfLines={1}>
                   {r.icon} {r.name}
                 </Text>
-                <Text style={styles.ratePrice}>LKR {r.labour.toLocaleString()} සිට</Text>
+                <Text style={styles.ratePrice}>රු. {r.labour.toLocaleString()} සිට</Text>
               </View>
             ))}
             <View style={styles.rateNoteBox}>

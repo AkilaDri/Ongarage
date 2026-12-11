@@ -8,7 +8,7 @@ import { EmptyPage } from '../components/EmptyPage';
 import { garageProfileContent } from '../constants/garageProfile';
 import { bidDeal } from '../utils/bidDeal';
 import { useBidPrice } from '../components/useBidPrice';
-import { Gradient, LkPlate, PhotoStrip, VoiceNotePlayer, bidWork, marketPrice, MoneyText, MoneyIcon } from '@ongarage/shared';
+import { Gradient, LkPlate, PhotoStrip, VoiceNotePlayer, bidWork, marketPrice, MoneyText } from '@ongarage/shared';
 import { cardGlow, elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useRef, useState } from 'react';
 import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
@@ -105,8 +105,8 @@ const PEEK_HEIGHT = 128;
 const NAV_HEIGHT = 72;
 /** The room the pinned tab bar takes at the top of the Bids tab: the Received sheet stops below it. */
 const TABS_BLOCK_H = 66;
-/** A bid's price on its card: "LKR 12,500". */
-const lkr = (n: number) => `LKR ${Math.round(n).toLocaleString()}`;
+/** A bid's price on its card: "රු. 12,500". */
+const lkr = (n: number) => `රු. ${Math.round(n).toLocaleString()}`;
 const ZERO = new Animated.Value(0);
 const ONE = new Animated.Value(1);
 /** 3,700 → "3.7k": a price short enough for a small badge. */
@@ -1164,7 +1164,7 @@ const BidSum: React.FC<{ work: number; travel: number; /** An offer's discount, 
       <View style={styles.sumRule} />
       <View style={styles.sumLine}>
         <Text style={styles.sumLabel}>මුළු ගාස්තුව</Text>
-        <Text style={[styles.fbPrice, styles.sumGrand]}>LKR {n(total)}</Text>
+        <Text style={[styles.fbPrice, styles.sumGrand]}>රු. {n(total)}</Text>
       </View>
     </>
   );

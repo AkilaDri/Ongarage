@@ -87,7 +87,7 @@ export const GuaranteeSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose:
             multiline
             accessibilityLabel="Guarantee reason"
           />
-          <Text style={styles.label}>නිවැරදි කිරීමට වියදම (LKR)</Text>
+          <Text style={styles.label}>නිවැරදි කිරීමට වියදම (රු.)</Text>
           <TextInput
             style={styles.input}
             value={amount}

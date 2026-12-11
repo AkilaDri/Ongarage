@@ -189,7 +189,7 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
               </Pressable>
               {!!o.delivery && (
                 <Pressable style={[styles.btn, styles.offerBtn, styles.part]} onPress={() => reserve(o.id, 'delivery')} accessibilityLabel="Reserve with delivery">
-                  <Text style={styles.partText}>🛵 ගෙදරටම · LKR {o.delivery.fee.toLocaleString()}</Text>
+                  <Text style={styles.partText}>🛵 ගෙදරටම · රු. {o.delivery.fee.toLocaleString()}</Text>
                 </Pressable>
               )}
             </View>

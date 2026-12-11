@@ -166,7 +166,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
         </View>
         <Text style={styles.sub}>
           {limited
-            ? `දෛනික සීමාව ක්‍රියාත්මකයි · හෙට ඉඩ ${tomorrow.remaining === Infinity ? '∞' : `LKR ${tomorrow.remaining.toLocaleString()}`}`
+            ? `දෛනික සීමාව ක්‍රියාත්මකයි · හෙට ඉඩ ${tomorrow.remaining === Infinity ? '∞' : `රු. ${tomorrow.remaining.toLocaleString()}`}`
             : limitFrom
               ? 'සීමාව පිළිබඳ දැනුම්දීමක් ඇත'
               : 'ඔබ සීමා කර නැත'}{' '}

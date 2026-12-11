@@ -97,7 +97,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[]; /** The chat after the 
     <>
       <View style={styles.panel}>
         {/* With one box its button already says the total. */}
-        {groups.length + cheapGroups.length > 1 && <Text style={styles.sub}>කොටස් {mine.length} ක් · LKR {total.toLocaleString()}</Text>}
+        {groups.length + cheapGroups.length > 1 && <Text style={styles.sub}>කොටස් {mine.length} ක් · රු. {total.toLocaleString()}</Text>}
         {!!removed && !mine.some((l) => l.enquiryId === removed.line.enquiryId) && (
           <View style={styles.undo}>
             <Text style={[styles.rule, styles.flex1]} numberOfLines={2}>{removed.name} ඉවත් කළා</Text>

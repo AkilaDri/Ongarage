@@ -143,7 +143,7 @@ export const HandoverSheet: React.FC<{
             ))}
           </View>
           <TextInput style={styles.input} value={draft.name} onChangeText={(name) => setDraft((d) => ({ ...d, name }))} placeholder={draft.kind === 'part' ? 'කොටසේ නම' : 'කළ වැඩේ'} placeholderTextColor={Colors.textMuted} accessibilityLabel="Extra item name" />
-          <TextInput style={styles.input} value={draft.price} onChangeText={(price) => setDraft((d) => ({ ...d, price: price.replace(/[^0-9]/g, '') }))} placeholder="මිල (LKR)" keyboardType="number-pad" placeholderTextColor={Colors.textMuted} accessibilityLabel="Extra item price" />
+          <TextInput style={styles.input} value={draft.price} onChangeText={(price) => setDraft((d) => ({ ...d, price: price.replace(/[^0-9]/g, '') }))} placeholder="මිල (රු.)" keyboardType="number-pad" placeholderTextColor={Colors.textMuted} accessibilityLabel="Extra item price" />
           <Text style={styles.hint}>අයිතිකරු එකඟ වුණේ කොහොමද?</Text>
           <View style={styles.pickRow}>
             {(['phone', 'inPerson', 'other'] as const).map((v) => (

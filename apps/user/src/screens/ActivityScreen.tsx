@@ -297,7 +297,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             {!stopped && <GridRow
               left={
                 <Text style={styles.sub}>
-                🛡️ මාස {agreedBidWarranty(job, bid)} වගකීම · ⏱️ පැය {bid.estHours}{bid.travelFee ? ` · 🚗 ගමන් ගාස්තුව LKR ${bid.travelFee.toLocaleString('en-US')} ඇතුළුව` : ''}
+                🛡️ මාස {agreedBidWarranty(job, bid)} වගකීම · ⏱️ පැය {bid.estHours}{bid.travelFee ? ` · 🚗 ගමන් ගාස්තුව රු. ${bid.travelFee.toLocaleString('en-US')} ඇතුළුව` : ''}
               </Text>
               }
               right={

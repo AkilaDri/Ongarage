@@ -9,11 +9,11 @@ module.exports = spec('Owner · workshop job, extra work, problem, rating, Recon
   t.check('diagnosis waiting for approval', await t.has('පරීක්ෂා වාර්තාව අනුමත කරන්න'));
   await t.clickText('වාර්තාව බලා අනුමත කරන්න');
   const lines = (await t.labels('Approve line ')).map((l) => l.slice(13));
-  t.check('no line arrives ticked', (await t.labels('අනුමත කරන්න · LKR 10,650')).length === 0);
+  t.check('no line arrives ticked', (await t.labels('අනුමත කරන්න · රු. 10,650')).length === 0);
   await t.clickLabel('Select every line');
   await t.clickLabel(`Approve line ${lines[lines.length - 1]}`);
-  t.check('unticking a line lowers the total', (await t.labels('අනුමත කරන්න · LKR 10,650')).length > 0);
-  await t.clickText('අනුමත කරන්නLKR');
+  t.check('unticking a line lowers the total', (await t.labels('අනුමත කරන්න · රු. 10,650')).length > 0);
+  await t.clickText('අනුමත කරන්නරු.');
   await t.wait(9000);
 
   t.check('garage asks for extra work; no handover yet', (await t.has('අමතර වැඩ බලා අනුමත කරන්න')) && !(await t.has('භාරගන්න · කේතය පෙන්වන්න')));
@@ -38,7 +38,7 @@ module.exports = spec('Owner · workshop job, extra work, problem, rating, Recon
   t.check('QR with the 6-digit code', (await t.labels('Close code ')).length === 1);
   await t.wait(5800);
   await t.clickText('ශ්‍රේණිගත කරන්න');
-  t.check('technician rated separately', await t.has('LKR න් පෙරේරා'));
+  t.check('technician rated separately', await t.has('රුවන් පෙරේරා'));
   // The rating opens with one set of stars; the four detailed ones are behind "rate by detail".
   await t.clickLabel('Rate by detail');
   for (const d of ['quality', 'pricing', 'onTime', 'communication']) await t.clickLabel(`Rate ${d} 5`);
@@ -72,7 +72,7 @@ module.exports = spec('Owner · workshop job, extra work, problem, rating, Recon
   await bookToReport(t);
   await t.clickText('වාර්තාව බලා අනුමත කරන්න');
   await t.clickLabel('Select every line');
-  await t.clickText('අනුමත කරන්නLKR');
+  await t.clickText('අනුමත කරන්නරු.');
   await t.wait(3200);
   await t.clickText('Recon අවසරය ඉල්ලයි');
   await t.clickLabel('Approve Recon');

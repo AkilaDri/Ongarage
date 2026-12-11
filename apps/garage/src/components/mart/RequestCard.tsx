@@ -687,7 +687,7 @@ export const RequestCard: React.FC<{ items: MartEnquiry[]; renderFull: (m: MartE
           <View style={styles.flex1}>
             <View style={styles.cartLine}>
               <Text style={styles.cartTitle}>Cart එක</Text>
-              <Text style={styles.cartSum}>LKR {cartTotal.toLocaleString()}</Text>
+              <Text style={styles.cartSum}>රු. {cartTotal.toLocaleString()}</Text>
             </View>
             <Text style={[styles.cartTime, cartLeft <= 15 && styles.cartTimeLow]}>⏳ මිනිත්තු {cartLeft} ක් ඇතුළත shop එකෙන් තහවුරු කරන්න</Text>
             <View style={styles.cartTrack}>

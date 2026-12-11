@@ -102,7 +102,7 @@ export const OverviewTab: React.FC<{ g: Garage; content: Content; level?: (typeo
           <View key={gg.id} style={styles.gig} accessibilityLabel={`Gig ${gg.title}`}>
             <Image source={gg.image} style={styles.gigImg} resizeMode="cover" />
             <View style={styles.gigBody}>
-              <Text style={styles.gigPrice}>LKR {gg.price.toLocaleString()}</Text>
+              <Text style={styles.gigPrice}>රු. {gg.price.toLocaleString()}</Text>
               <Text style={styles.gigTitle} numberOfLines={2}>
                 {gg.title}
               </Text>

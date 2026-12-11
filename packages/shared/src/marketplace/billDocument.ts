@@ -68,7 +68,7 @@ export const buildBill = (input: {
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const lkr = (n: number) => `LKR ${Math.round(n).toLocaleString('en-US')}`;
+const lkr = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** The bill as a printable HTML page (turned into a PDF by the print dialog or expo-print). */

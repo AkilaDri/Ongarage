@@ -139,7 +139,7 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
             {h.oldPartsKept && <Text style={styles.note}>♻️ ඉවත් කළ පැරණි කොටස් ඔබට බැලීමට තබා ඇත.</Text>}
             {(w.progress.recon ?? []).filter((r) => r.status === 'approved').map((r) => (
               <Text key={r.id} style={styles.note}>
-                ♻️ ඔබගේ අවසරයෙන් Recon යෙදුවා: {r.partNames.join(', ')} · LKR {(r.genuinePrice - r.reconPrice).toLocaleString()} ක් අඩු විය
+                ♻️ ඔබගේ අවසරයෙන් Recon යෙදුවා: {r.partNames.join(', ')} · රු. {(r.genuinePrice - r.reconPrice).toLocaleString()} ක් අඩු විය
               </Text>
             ))}
           </View>

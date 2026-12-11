@@ -145,7 +145,7 @@ export const DiagnosisSheet: React.FC<{
           </>
         )}
         <View style={styles.priceBox}>
-          <Text style={styles.currency}>LKR </Text>
+          <Text style={styles.currency}>රු. </Text>
           <TextInput
             style={styles.priceInput}
             keyboardType="number-pad"
@@ -239,7 +239,7 @@ export const DiagnosisSheet: React.FC<{
           style={[styles.input, styles.labourPrice]}
           value={labourPrice}
           onChangeText={(t) => setLabourPrice(t.replace(/[^0-9]/g, ''))}
-          placeholder="LKR "
+          placeholder="රු. "
           placeholderTextColor={Colors.textMuted}
           keyboardType="number-pad"
           accessibilityLabel="New labour price"

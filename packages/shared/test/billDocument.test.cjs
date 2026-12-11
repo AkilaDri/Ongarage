@@ -31,8 +31,8 @@ test('the bill document names the garage, customer, lines, how added lines were 
   assert.equal(added.lines[0].note, LATE_VIA_LABEL.phone);
   const html = billHtml(doc);
   assert.match(html, /TOPCODE Tuning &amp; Service/);
-  assert.match(html, /LKR 7,000/);
-  assert.match(billText(doc), /LKR 7,000/);
+  assert.match(html, /රු\. 7,000/);
+  assert.match(billText(doc), /රු\. 7,000/);
 });
 
 test('html in names is escaped', () => {

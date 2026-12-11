@@ -8,6 +8,8 @@ import { EN_SOS } from './en-sos';
  * Sinhala, so a screen is never blank: add a line here to translate it.
  */
 const EN_BASE: Record<string, string> = {
+  // money
+  'රු.': 'Rs.',
   // tabs and titles
   'ඔබගේ ලංසු වල තත්ත්වය': 'Your bids',
   'ඔබගේ ගිණුම': 'Your account',

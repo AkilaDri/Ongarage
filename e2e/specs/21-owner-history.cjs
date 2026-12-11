@@ -52,10 +52,10 @@ module.exports = spec('Owner · cards, history, receipts, ratings, Guarantee', '
   t.check('all four eligibility checks met', (await t.page.evaluate(() => (document.body.innerText.match(/✓ (ප්‍රිමියර් ගරාජයක|ඔබගේ QR|පැමිණීමේ සහ|වගකීම් කාලය)/g) || []).length)) === 4);
   await t.type('Guarantee reason', 'Engine oil leak came back twice, the garage says it is the sump and cannot fix it free');
   await t.type('Guarantee amount', '30000');
-  t.check('split: garage deductible, guarantee the rest', (await t.has('LKR 5,000')) && (await t.has('LKR 25,000')));
+  t.check('split: garage deductible, guarantee the rest', (await t.has('රු. 5,000')) && (await t.has('රු. 25,000')));
   await t.clickText('ඉල්ලීම යවන්න');
   await t.wait(10000);
-  t.check('garage responded, OnGarage approved', (await t.has('අනුමතයි')) && (await t.has('OnGarage LKR 25,000')));
+  t.check('garage responded, OnGarage approved', (await t.has('අනුමතයි')) && (await t.has('OnGarage රු. 25,000')));
   await t.clickLabel('Close details');
   await t.wait(9000);
 
@@ -75,6 +75,6 @@ module.exports = spec('Owner · cards, history, receipts, ratings, Guarantee', '
   await t.wait(1200);
   await t.clickLabel('ලංසු');
   await t.wait(1200);
-  t.check('stopped: listed as stopped with only the inspection fee, not as completed work', (await t.has('ඔබ නැවැත්වූවා')) && (await t.has('රැගෙන යන්න')) && (await t.has('පරීක්ෂා ගාස්තුව පමණයි')) && (await t.has('LKR 1,500')));
+  t.check('stopped: listed as stopped with only the inspection fee, not as completed work', (await t.has('ඔබ නැවැත්වූවා')) && (await t.has('රැගෙන යන්න')) && (await t.has('පරීක්ෂා ගාස්තුව පමණයි')) && (await t.has('රු. 1,500')));
   await t.shot('owner-history');
 });

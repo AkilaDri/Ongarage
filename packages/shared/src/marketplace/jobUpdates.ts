@@ -22,7 +22,7 @@ export const cancelRequestText = (c: { reason: string; note?: string }) =>
 export const RECEIVED_PREFIX = '🚗 වාහනය ලැබුණා';
 export const isReceivedUpdate = (text?: string) => !!text && text.startsWith(RECEIVED_PREFIX);
 
-const money = (n: number) => `LKR ${Math.round(n).toLocaleString('en-US')}`;
+const money = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
 const names = (lines: DiagnosisLine[]) => lines.map((l) => (l.qty > 1 ? `${l.name} ×${l.qty}` : l.name)).join(', ');
 const total = (lines: DiagnosisLine[]) => lines.reduce((s, l) => s + l.price, 0);
 /** One line per part or job of work, with its own price. */
@@ -71,7 +71,7 @@ export const workshopUpdateTexts = (prev: WorkshopProgress | undefined, next: Wo
 
   // The diagnosis: sent, then decided.
   // Agreed face to face while the owner stayed: one record of what was agreed, nothing to answer.
-  const agreedHere = (lines: DiagnosisLine[]) => `🤝 ගරාජයේදී එකඟ වුණා: ${lines.length ? names(lines) : 'කිසිවක් නැත'} · LKR ${lines.reduce((s, l) => s + l.price, 0).toLocaleString('en-US')}`;
+  const agreedHere = (lines: DiagnosisLine[]) => `🤝 ගරාජයේදී එකඟ වුණා: ${lines.length ? names(lines) : 'කිසිවක් නැත'} · රු. ${lines.reduce((s, l) => s + l.price, 0).toLocaleString('en-US')}`;
   if (next.diagnosis && !prev.diagnosis && next.decision?.via !== 'inPerson') {
     garage(
       request('📋 පරීක්ෂා වාර්තාව', next.diagnosis.findings, [
@@ -130,7 +130,7 @@ export const workshopUpdateTexts = (prev: WorkshopProgress | undefined, next: Wo
   }
 
   // Cancelling in the middle of a job: the owner asks, the garage approves with its compensation, the owner accepts (or withdraws and the work goes on).
-  const lkr = (n: number) => `LKR ${Math.round(n).toLocaleString('en-US')}`;
+  const lkr = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
   if (next.cancelRequest && !prev.cancelRequest) {
     owner(cancelRequestText(next.cancelRequest));
   }

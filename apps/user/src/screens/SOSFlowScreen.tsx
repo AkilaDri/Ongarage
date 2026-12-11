@@ -504,7 +504,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
 
   // Step 3: search inside the radius and connect the owner to the nearest garage / technician found, straight away (no
-  // bids to compare). Nobody inside the radius: ask to widen it (+1 km, +LKR 250) and search again; if nobody answers even
+  // bids to compare). Nobody inside the radius: ask to widen it (+1 km, +රු. 250) and search again; if nobody answers even
   // at the widest radius, show the nearest registered garages and technicians with their profiles to pick from.
   const connectNearest = (pool: Workshop[]) => {
     const nearest = [...pool].sort((a, b) => a.distanceKm - b.distanceKm)[0];

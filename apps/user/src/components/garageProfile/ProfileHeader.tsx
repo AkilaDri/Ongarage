@@ -109,7 +109,7 @@ export const ProfileHero: React.FC<{ g: Garage; level?: (typeof LEVELS)[number];
         />
         {level?.id === 'premier' && (
           <View style={styles.guaranteeBadge} accessibilityLabel="OnGarage Guarantee">
-            <Text style={styles.guaranteeText}>🛡️ OnGarage Guarantee · LKR 50,000 දක්වා</Text>
+            <Text style={styles.guaranteeText}>🛡️ OnGarage Guarantee · රු. 50,000 දක්වා</Text>
           </View>
         )}
         <BookedTag garageId={g.id} />

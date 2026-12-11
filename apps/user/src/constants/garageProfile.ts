@@ -145,7 +145,7 @@ export const garageProfileContent = (g: Garage): GarageProfileContent => {
     { id: 'w-offer', icon: '🎁', label: 'අලුත් දීමනාවක්', title: offers[0].title, ago: 3 * HOUR + (seed % 5) * HOUR },
     ...(newService ? [{ id: 'w-service', icon: '🛠️', label: 'අලුත් සේවාවක්', title: newService.name, ago: 20 * HOUR + (seed % 7) * HOUR }] : []),
     { id: 'w-photos', icon: '📸', label: 'අලුත් ඡායාරූප', title: `${gallery[0].caption} ඇතුළුව ඡායාරූප ${gallery.length}ක්`, ago: 30 * HOUR + (seed % 9) * HOUR, image: gallery[0].source },
-    { id: 'w-gig', icon: '⚡', label: 'අලුත් පැකේජයක්', title: `${gigs[0].title} · LKR ${gigs[0].price.toLocaleString()}`, ago: 52 * HOUR + (seed % 11) * HOUR },
+    { id: 'w-gig', icon: '⚡', label: 'අලුත් පැකේජයක්', title: `${gigs[0].title} · රු. ${gigs[0].price.toLocaleString()}`, ago: 52 * HOUR + (seed % 11) * HOUR },
     { id: 'w-reel', icon: '🎬', label: 'අලුත් වීඩියෝවක්', title: reels[0].title, ago: 76 * HOUR + (seed % 13) * HOUR, image: reels[0].thumb },
     ...(replied ? [{ id: 'w-reply', icon: '💬', label: 'සමාලෝචනයකට පිළිතුරු', title: `${replied.customer}ට පිළිතුරු දුන්නා`, ago: 100 * HOUR + (seed % 17) * HOUR }] : []),
   ].sort((a, b) => a.ago - b.ago);

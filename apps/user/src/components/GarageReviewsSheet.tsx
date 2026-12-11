@@ -225,7 +225,7 @@ export const GarageReviewsSheet: React.FC<{
             </View>
             {!!bid.travelFee && (
               <View style={[styles.bidHeroChip, { backgroundColor: 'rgba(245, 158, 11, 0.25)' }]} accessibilityLabel="Bid includes travel fee">
-                <Text style={styles.bidHeroChipText}>🚗 ගමන් ගාස්තුව ඇතුළුව · LKR {bid.travelFee.toLocaleString()}</Text>
+                <Text style={styles.bidHeroChipText}>🚗 ගමන් ගාස්තුව ඇතුළුව · රු. {bid.travelFee.toLocaleString()}</Text>
               </View>
             )}
           </View>

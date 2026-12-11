@@ -262,7 +262,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
         <View>
           <Text style={styles.offerShop} numberOfLines={1}>{o.shopName} {open ? '▴' : '▾'}</Text>
           <View style={styles.offerPriceRow}>
-            <MoneyText icon={o.price.startsWith('LKR')} iconSize={16} style={styles.offerPrice}>{o.price}</MoneyText>
+            <MoneyText style={styles.offerPrice}>{o.price}</MoneyText>
           </View>
           {!!o.tags?.length && (
             <View style={styles.tagRow}>
@@ -330,7 +330,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
     wall.addComment(post.id, 'මා ළඟ මෙම කොටස තිබේ.', { author: 'ඔබ', kind: 'have' });
     setReplying(false);
     // A direct message to the poster is a conversation: it opens in OnChat, with what was written as its first message.
-    const text = ['🙋 මෙම කොටස මා ළඟ තිබේ.', amount > 0 ? `මිල LKR ${amount.toLocaleString('en-US')}` : '', message.trim()].filter(Boolean).join(' · ');
+    const text = ['🙋 මෙම කොටස මා ළඟ තිබේ.', amount > 0 ? `මිල රු. ${amount.toLocaleString('en-US')}` : '', message.trim()].filter(Boolean).join(' · ');
     chat.openWith({ id: `feed:${post.id}`, title: post.author, subtitle: 'On Feed', profile: 'shop' }, text);
   };
 
@@ -476,7 +476,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number; forMyVehicle?: boolean; 
       {replying && !sent && (
         <View style={styles.reply}>
           <Text style={styles.replyTitle}>මෙම කොටස ඔබ ළඟ තිබේද? පෝස්ට් කළ අයට පෞද්ගලිකව දැනුම් දෙන්න.</Text>
-          <TextInput style={styles.input} value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="ඔබේ මිල (LKR ) — අත්‍යවශ්‍ය නැත" placeholderTextColor={Colors.textMuted} />
+          <TextInput style={styles.input} value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="ඔබේ මිල (රු.) — අත්‍යවශ්‍ය නැත" placeholderTextColor={Colors.textMuted} />
           <TextInput style={[styles.input, styles.inputTall]} value={message} onChangeText={(t) => { setMessage(t); setBlocked(null); }} multiline placeholder="තත්වය, ස්ථානය, වෙනත් විස්තර…" placeholderTextColor={Colors.textMuted} />
           {blocked?.box === 'reply' && <Text style={styles.blocked}>{blocked.why}</Text>}
           <Pressable style={styles.send} onPress={submitReply} accessibilityLabel="Send reply to poster">
