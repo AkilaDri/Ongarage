@@ -685,3 +685,4 @@ Entry format:
 - 2026-12-11 · Owner On Feed comments: name, tags, message in order with space; Undo with its icon replaces the sentence and the repeated actions · UPD 067, 152, 005, UX 11
 - 2026-12-11 · Owner On Feed: the reply card's spacing and hierarchy applied to posts, offers, still-looking, reply form · UPD 035, 152, 067
 - 2026-12-11 · Owner On Feed offer: cart button under the details, details no longer cut off · UPD 168, 069, UX 05
+- 2026-12-11 owner completed job record: C2 / UPD 148 (each fact once, duplicate workshop block removed), UPD 099 (bill first, history last), UX 50 (history closed until tapped), C1 (receipt number is the receipt link), UX 06 ("අයිතම" for "රේඛා").

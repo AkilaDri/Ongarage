@@ -5,7 +5,6 @@ import { ActionButton, categoryInfo, Colors, FONTS, getThemeMode, GlassIcon, Ico
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { GarageHistoryTag } from './GarageHistory';
 import { elevation1, outline, pageBg } from '../utils/material';
-import { WorkshopTracker } from './workshop/WorkshopTracker';
 import { TxnTag } from './TxnTag';
 import { ChatButton } from './ChatButton';
 import { CompletedRecord } from './CompletedRecord';
@@ -76,32 +75,24 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
                   <MoneyText icon style={styles.price}>{money(total)}</MoneyText>
                 </View>
               </View>
-              <Text style={styles.facts}>{w ? `🛡️ මාස ${w.warrantyMonths} වගකීම` : `${'★'.repeat(r!.rating)}${'☆'.repeat(5 - r!.rating)} ඔබගේ ශ්‍රේණිගත කිරීම`}</Text>
+              {!!r && <Text style={styles.facts}>{`${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ඔබගේ ශ්‍රේණිගත කිරීම`}</Text>}
               <TxnTag kind={w ? 'JOB' : 'SOS'} source={w ? w.id : r!.id} />
             </View>
 
             {/* A past job: the bill, the cover and the history. */}
             {w && <CompletedRecord id={w.id} />}
 
-            {/* Who did the work (the garage is named at the top; its receipt number is with the cover above). */}
-            {(!w || !!w.technician || !!w.subService || w.doorstep !== undefined) && (
+            {/* Who answered the SOS (a workshop job keeps this under its history). */}
+            {r && (
               <>
-                <Text style={styles.section}>{w ? 'සේවා විස්තර' : 'සේවාව ලබා දුන්නේ'}</Text>
+                <Text style={styles.section}>සේවාව ලබා දුන්නේ</Text>
                 <View style={styles.card}>
-                  {w ? (
-                    <Rows>
-                      {!!w.technician && <Fact icon="👷" label="කාර්මිකයා" value={w.technician} />}
-                      {!!w.subService && <Fact icon="🔧" label="සේවාව" value={w.subService} />}
-                      <Fact icon="🚛" label="සේවා ස්ථානය" value={w.doorstep ? 'නිවසටම පැමිණීම' : 'ගරාජයේදී'} />
-                    </Rows>
-                  ) : (
-                    <Rows>
-                      <Fact icon={r!.responder.kind === 'garage' ? '🛠️' : '👷'} label={r!.responder.kind === 'garage' ? 'ගරාජය' : 'කාර්මිකයා'} value={r!.responder.name} />
-                      <Fact icon="🔧" label="කාර්මිකයා" value={r!.responder.mechanic} />
-                      <Fact icon="📞" label="දුරකථනය" value={r!.responder.phone} />
-                      <Fact icon="📍" label="ස්ථානය" value={r!.address} />
-                    </Rows>
-                  )}
+                  <Rows>
+                    <Fact icon={r.responder.kind === 'garage' ? '🛠️' : '👷'} label={r.responder.kind === 'garage' ? 'ගරාජය' : 'කාර්මිකයා'} value={r.responder.name} />
+                    <Fact icon="🔧" label="කාර්මිකයා" value={r.responder.mechanic} />
+                    <Fact icon="📞" label="දුරකථනය" value={r.responder.phone} />
+                    <Fact icon="📍" label="ස්ථානය" value={r.address} />
+                  </Rows>
                 </View>
               </>
             )}
@@ -126,15 +117,6 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
                     </View>
                   </>
                 )}
-              </>
-            )}
-
-            {w && (
-              <>
-                <Text style={styles.section}>වැඩපළ වාර්තාව (රිසිට්පත, වගකීම, ඡායාරූප)</Text>
-                <View style={styles.card}>
-                  <WorkshopTracker id={w.id} detailed />
-                </View>
               </>
             )}
           </ScrollView>

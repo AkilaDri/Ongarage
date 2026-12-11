@@ -1,133 +1,118 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { getThemeMode, Colors, FONTS, themedStyles, formatDateYear, MoneyText } from '@ongarage/shared';
-import { elevation1, outline } from '../utils/material';
+import { approvedLines, getThemeMode, Colors, FONTS, themedStyles, formatDateYear, guaranteeOffered, paymentDue, PhotoStrip, warrantyReplyDue } from '@ongarage/shared';
+import { FlowButton } from './FlowButton';
+import { PaymentStatus } from './workshop/PaymentStatus';
+import { CustomerRatingView } from './workshop/CustomerRatingView';
+import { RatingSheet } from './workshop/RatingSheet';
+import { ReceiptSheet } from './workshop/ReceiptSheet';
+import { WarrantySheet } from './workshop/WarrantySheet';
+import { GuaranteeSheet } from './workshop/GuaranteeSheet';
+import { outline } from '../utils/material';
 import { useWorkshops } from '../context/WorkshopContext';
 import { JobTimelineSheet } from './JobTimelineSheet';
-import { formatDate, formatTime, money } from '../utils/format';
+import { countdown, formatDate, formatTime, money } from '../utils/format';
 
 /**
- * The record of a job that was carried right through: when each step happened, what the bill was made of, what was paid, how long the
- * warranty runs, the routine-service record and what the owner said about it. It shows only what the job really has.
+ * The record of a finished job, each fact once and in the order the owner looks for it: the bill and what is owed, the warranty and what can be
+ * claimed, the service record, the reviews, and last (closed until tapped) the history of how the job went.
  */
 export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
-  const { workshops } = useWorkshops();
+  const { workshops, acknowledgeClosed } = useWorkshops();
   const [timeline, setTimeline] = React.useState(false);
+  const [history, setHistory] = React.useState(false);
+  const [sheet, setSheet] = React.useState<'rate' | 'receipt' | 'warranty' | 'guarantee' | null>(null);
   const w = workshops[id];
   if (!w || w.progress.stage !== 'closed') return null;
   const p = w.progress;
   const bill = p.handover?.bill;
-  const approvedLines = p.diagnosis ? p.diagnosis.lines.filter((l) => !p.decision || p.decision.approvedLineIds.includes(l.id)).length : 0;
+  const lines = [...approvedLines(p), ...(p.handover?.lateLines ?? [])];
+  const agreedLines = p.diagnosis ? p.diagnosis.lines.filter((l) => !p.decision || p.decision.approvedLineIds.includes(l.id)).length : 0;
   const extras = p.extras ?? [];
-  const checklist = p.handover?.checklist ?? [];
+  const checklist = (p.handover?.checklist ?? []).filter((c) => c.done);
   const service = p.handover?.service;
   const pay = p.payment;
+  const due = paymentDue(pay);
+  // A payment that needs the owner now comes before asking for a rating.
+  const payNow = !!pay && pay.balance > 0 && (pay.confirm === 'pending' || due === 'today' || due === 'overdue');
+  const claim = p.warrantyClaim;
+  const gc = p.guaranteeClaim;
+  const inWarranty = !!p.warrantyUntil && p.warrantyUntil > Date.now();
+  const close = () => setSheet(null);
   const stamp = (t?: number) => (t ? `${formatDate(t)} · ${formatTime(t)}` : '');
+  const claimText = !claim
+    ? ''
+    : claim.status === 'accepted'
+      ? '✅ ගරාජය පිළිගත්තා — නොමිලේ හදයි.'
+      : claim.status === 'open'
+        ? warrantyReplyDue(claim) > Date.now()
+          ? `⏳ ගරාජයට යවා ඇත · පැය 24 ඇතුළත පිළිතුරු දෙයි (${countdown(warrantyReplyDue(claim) - Date.now())} ඉතිරියි)`
+          : '⏳ ගරාජය පැය 24 ඇතුළත පිළිතුරු දුන්නේ නැත.'
+        : claim.status === 'rejected'
+          ? '✕ ගරාජය ප්‍රතික්ෂේප කළා.'
+          : '⚖️ OnGarage සලකා බලයි.';
 
   const steps = [
     { icon: '📅', label: 'වෙන් කළා', at: w.scheduledAt },
     { icon: '🚗', label: 'වාහනය භාර ගත්තා', at: p.receivedAt },
-    { icon: '🔍', label: `විනිශ්චය වාර්තාව${p.diagnosis ? ` · රේඛා ${p.diagnosis.lines.length}` : ''}`, at: p.diagnosis?.sentAt },
-    { icon: '✅', label: `ඔබ අනුමත කළා${p.decision ? ` · රේඛා ${approvedLines}` : ''}`, at: p.decision?.decidedAt },
+    { icon: '🔍', label: `විනිශ්චය වාර්තාව${p.diagnosis ? ` · අයිතම ${p.diagnosis.lines.length}` : ''}`, at: p.diagnosis?.sentAt },
+    { icon: '✅', label: `ඔබ අනුමත කළා${p.decision ? ` · අයිතම ${agreedLines}` : ''}`, at: p.decision?.decidedAt },
     ...extras.map((x, i) => ({ icon: '➕', label: `අමතර වැඩ ${i + 1}: ${x.reason}`, at: x.sentAt })),
     { icon: '🔧', label: 'අලුත්වැඩියා අවසන්, භාර දීමට සූදානම්', at: p.handover?.readyAt },
     { icon: '🔑', label: 'ඔබගේ කේතයෙන් වසා දැමුවා', at: p.closedAt },
   ].filter((s) => !!s.at);
 
-  const rows: { label: string; value: string; strong?: boolean }[] = [];
-  if (bill) {
-    rows.push({ label: 'වැඩ ගාස්තුව', value: money(bill.labour) }, { label: 'කොටස්', value: money(bill.parts) }, { label: 'මුළු බිල', value: money(bill.total), strong: true });
-  }
-
   return (
     <>
-      {/* What was paid and what is covered come first; the step-by-step history is looked up rarely, so it is last. */}
-      {rows.length > 0 && (
+      {!!bill && (
         <>
           <Text style={styles.section}>බිල සහ ගෙවීම</Text>
           <View style={styles.card}>
-            {rows.map((r, i) => (
-              <React.Fragment key={r.label}>
-                {i > 0 && <View style={styles.line} />}
-                <View style={styles.rowBetween}>
-                  <Text style={[styles.sub, r.strong && styles.strong]}>{r.label}</Text>
-                  <Text style={[styles.sub, r.strong && styles.strong]}>{r.value}</Text>
-                </View>
-              </React.Fragment>
+            <Row label="එකඟ වූ වැඩ ගාස්තුව" value={money(w.agreedPrice)} />
+            {lines.map((l) => (
+              <Row key={l.id} label={`${l.name}${l.qty > 1 ? ` ×${l.qty}` : ''}`} value={money(l.price)} />
             ))}
-            {!!pay && (
-              <>
-                <View style={styles.line} />
-                <View style={styles.rowBetween}>
-                  <Text style={styles.sub}>ගෙවා ඇත</Text>
-                  <MoneyText icon iconSize={14} style={[styles.sub, { color: Colors.successText }]}>{money(pay.received)}</MoneyText>
-                </View>
-                {pay.balance > 0 && (
-                  <>
-                    <View style={styles.line} />
-                    <View style={styles.rowBetween}>
-                      <Text style={styles.sub}>ඉතිරි{pay.promisedAt ? ` · ${formatDate(pay.promisedAt)} දක්වා` : ''}</Text>
-                      <MoneyText icon iconSize={14} style={[styles.sub, { color: Colors.warning }]}>{money(pay.balance)}</MoneyText>
-                    </View>
-                  </>
-                )}
-                {!!pay.installments?.length && (
-                  <>
-                    <View style={styles.line} />
-                    <Text style={styles.sub}>ඉතිරි ගෙවීම්: {pay.installments.map((x) => `${money(x.amount)} (${formatDate(x.at)})`).join(' · ')}</Text>
-                  </>
-                )}
-              </>
-            )}
+            <View style={styles.line} />
+            <Row label="මුළු බිල" value={money(bill.total)} strong />
+            {!!pay && <PaymentStatus workshop={w} />}
+            {!!pay?.installments?.length && <Text style={styles.sub}>ඉතිරි ගෙවීම්: {pay.installments.map((x) => `${money(x.amount)} (${formatDate(x.at)})`).join(' · ')}</Text>}
+            <View style={styles.line} />
+            <Pressable style={styles.linkRow} onPress={() => setSheet('receipt')} accessibilityRole="button" accessibilityLabel="Open receipt">
+              <Text style={styles.link}>🧾 රිසිට්පත{w.receiptNo ? ` ${w.receiptNo}` : ''}</Text>
+              <Text style={styles.link}>›</Text>
+            </Pressable>
           </View>
         </>
       )}
 
-      <Text style={styles.section}>වගකීම සහ භාර දීම</Text>
+      <Text style={styles.section}>වගකීම</Text>
       <View style={styles.card}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.sub}>🛡️ වගකීම</Text>
+        <Text style={[styles.stepLabel, { color: inWarranty ? Colors.successText : Colors.textMuted }]}>
+          🛡️ මාස {w.warrantyMonths}
+          {p.warrantyUntil ? (inWarranty ? ` · ${formatDateYear(p.warrantyUntil)} දක්වා` : ' · අවසන්') : ''}
+        </Text>
+        {p.protected && (
+          <View accessibilityLabel="Protected job">
+            <Text style={styles.sub}>ආරක්ෂිත රැකියාවක් · OnGarage Guarantee</Text>
+          </View>
+        )}
+        {claim ? <Text style={styles.sub}>{claimText}</Text> : inWarranty && <FlowButton label="ගැටලුව නැවත ආවා" variant="ghost" a11y="Warranty claim" onPress={() => setSheet('warranty')} />}
+        {guaranteeOffered(p, Date.now()) && <FlowButton label="OnGarage Guarantee ඉල්ලන්න" variant="ghost" a11y="Guarantee claim" onPress={() => setSheet('guarantee')} />}
+        {!!gc && (
           <Text style={styles.sub}>
-            මාස {w.warrantyMonths}
-            {p.warrantyUntil ? (p.warrantyUntil > Date.now() ? ` · ${formatDateYear(p.warrantyUntil)} දක්වා` : ' · අවසන්') : ''}
+            Guarantee ඉල්ලීම ({money(gc.amount)}): {GC_TEXT[gc.status]}
+            {gc.garageResponse ? `\n↳ ${w.garageName}: ${gc.garageResponse}` : ''}
+            {gc.split ? `\nOnGarage ${money(gc.split.guaranteePays)} · ගරාජය ${money(gc.split.garagePays)}` : ''}
           </Text>
-        </View>
-        {checklist.length > 0 && (
-          <>
-            <View style={styles.line} />
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>📋 භාර දීමේ පරීක්ෂා ලැයිස්තුව</Text>
-              <Text style={styles.sub}>
-                {checklist.filter((c) => c.done).length} / {checklist.length}
-              </Text>
-            </View>
-          </>
         )}
-        {p.handover && (
+        {!!p.handover && (
           <>
             <View style={styles.line} />
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>🔩 ගැලවූ පරණ කොටස්</Text>
-              <Text style={styles.sub}>{p.handover.oldPartsKept ? 'ඔබට ලබා දුන්නා' : 'තබා නැත'}</Text>
-            </View>
-          </>
-        )}
-        {!!w.receiptNo && (
-          <>
-            <View style={styles.line} />
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>🧾 රිසිට්පත</Text>
-              <Text style={styles.sub}>{w.receiptNo}</Text>
-            </View>
-          </>
-        )}
-        {!!p.warrantyClaim && (
-          <>
-            <View style={styles.line} />
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>⚠️ වගකීම් ඉල්ලීම</Text>
-              <Text style={styles.sub}>{{ open: 'විවෘතයි', accepted: 'පිළිගත්තා', rejected: 'ප්‍රතික්ෂේප විය', escalated: 'OnGarage වෙත' }[p.warrantyClaim.status]}</Text>
-            </View>
+            <Text style={styles.stepLabel}>භාර දීමේදී පරීක්ෂා කළ දේ</Text>
+            {checklist.map((c) => (
+              <Text key={c.label} style={styles.sub}>✓ {c.label}</Text>
+            ))}
+            <Row label="ගැලවූ පරණ කොටස්" value={p.handover.oldPartsKept ? 'ඔබට ලබා දුන්නා' : 'තබා නැත'} />
           </>
         )}
       </View>
@@ -136,80 +121,104 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
         <>
           <Text style={styles.section}>සේවා වාර්තාව</Text>
           <View style={styles.card}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>සේවා වර්ගය</Text>
-              <Text style={styles.sub}>{{ full: 'සම්පූර්ණ සේවාව', oil: 'ඔයිල් මාරු කිරීම', fluids: 'ද්‍රව මාරු කිරීම' }[service.kind]}</Text>
-            </View>
-            <View style={styles.line} />
-            <View style={styles.rowBetween}>
-              <Text style={styles.sub}>ඔඩෝමීටරය</Text>
-              <Text style={styles.sub}>{service.mileageKm.toLocaleString('en-US')} km</Text>
-            </View>
+            <Row label="සේවා වර්ගය" value={{ full: 'සම්පූර්ණ සේවාව', oil: 'ඔයිල් මාරු කිරීම', fluids: 'ද්‍රව මාරු කිරීම' }[service.kind]} />
+            <Row label="ඔඩෝමීටරය" value={`${service.mileageKm.toLocaleString('en-US')} km`} />
             {(!!service.nextServiceKm || !!service.nextServiceAt) && (
-              <>
-                <View style={styles.line} />
-                <View style={styles.rowBetween}>
-                  <Text style={styles.sub}>ඊළඟ සේවාව</Text>
-                  <Text style={styles.sub}>
-                    {[service.nextServiceKm ? `${service.nextServiceKm.toLocaleString('en-US')} km` : '', service.nextServiceAt ? formatDate(service.nextServiceAt) : ''].filter(Boolean).join(' · ')}
-                  </Text>
-                </View>
-              </>
+              <Row label="ඊළඟ සේවාව" value={[service.nextServiceKm ? `${service.nextServiceKm.toLocaleString('en-US')} km` : '', service.nextServiceAt ? formatDate(service.nextServiceAt) : ''].filter(Boolean).join(' · ')} />
             )}
-            {!!service.notes && (
-              <>
-                <View style={styles.line} />
-                <Text style={styles.sub}>{service.notes}</Text>
-              </>
-            )}
+            {!!service.notes && <Text style={styles.sub}>{service.notes}</Text>}
           </View>
         </>
       )}
 
-      {!!w.review && (
-        <>
-          <Text style={styles.section}>ඔබගේ සමාලෝචනය</Text>
-          <View style={styles.card}>
-            <Text style={[styles.stepLabel, { color: Colors.warning }]}>
-              {'★'.repeat(Math.round(w.review.rating))}
-              {'☆'.repeat(5 - Math.round(w.review.rating))}
+      <Text style={styles.section}>සමාලෝචන</Text>
+      <View style={styles.card}>
+        {w.review ? (
+          <>
+            <Text style={styles.stepLabel}>
+              ඔබ දුන්නේ <Text style={{ color: Colors.warning }}>{'★'.repeat(Math.round(w.review.rating))}{'☆'.repeat(5 - Math.round(w.review.rating))}</Text>
             </Text>
             {!!w.review.text && <Text style={styles.sub}>“{w.review.text}”</Text>}
             {!!w.review.technician && (
-              <Text style={styles.sub}>
-                👷 {w.review.technician.name} · {'★'.repeat(Math.round(w.review.technician.rating))}
-              </Text>
+              <Text style={styles.sub}>👷 {w.review.technician.name} · {'★'.repeat(Math.round(w.review.technician.rating))}</Text>
             )}
-            {!!w.review.reply && (
+            {!!w.review.reply && <Text style={styles.sub}>↳ {w.garageName}: {w.review.reply.text}</Text>}
+          </>
+        ) : payNow ? (
+          <Text style={styles.sub}>ගෙවීම අවසන් කළ පසු ශ්‍රේණිගත කළ හැක.</Text>
+        ) : (
+          <FlowButton label="ශ්‍රේණිගත කරන්න" icon="⭐" variant="primary" a11y="Rate this job" onPress={() => setSheet('rate')} />
+        )}
+        {!!p.customerRating && (
+          <>
+            <View style={styles.line} />
+            <CustomerRatingView workshop={w} />
+          </>
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <Pressable style={styles.linkRow} onPress={() => setHistory((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: history }} accessibilityLabel="Job history">
+          <Text style={styles.stepLabel}>වැඩේ ඉතිහාසය</Text>
+          <Text style={styles.link}>{history ? '▲' : '▼'}</Text>
+        </Pressable>
+        {history && (
+          <>
+            <View style={styles.line} />
+            {!!w.technician && <Row label="කාර්මිකයා" value={w.technician} />}
+            {!!w.subService && <Row label="සේවාව" value={w.subService} />}
+            <Row label="සේවා ස්ථානය" value={w.doorstep ? 'නිවසටම පැමිණීම' : 'ගරාජයේදී'} />
+            <View style={styles.line} />
+            <View>
+              {steps.map((s, i) => (
+                <View key={i} style={styles.step}>
+                  <View style={styles.rail}>
+                    <Text style={styles.stepIcon}>{s.icon}</Text>
+                    {i < steps.length - 1 && <View style={styles.railLine} />}
+                  </View>
+                  <View style={styles.flex1}>
+                    <Text style={styles.stepLabel}>{s.label}</Text>
+                    <Text style={styles.sub}>{stamp(s.at)}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+            {!!p.checkInPhotos?.length && (
               <>
-                <View style={styles.line} />
-                <Text style={styles.sub}>ගරාජයේ පිළිතුර: {w.review.reply.text}</Text>
+                <Text style={styles.stepLabel}>ලැබුණු විට තත්ත්වය</Text>
+                <PhotoStrip photos={p.checkInPhotos} height={64} />
               </>
             )}
-          </View>
-        </>
-      )}
-      <Text style={styles.section}>සම්පූර්ණ කළ වාර්තාව</Text>
-      <Pressable style={styles.card} onPress={() => setTimeline(true)} accessibilityLabel="Open full job timeline">
-        {steps.map((s, i) => (
-          <View key={i} style={styles.step}>
-            <View style={styles.rail}>
-              <Text style={styles.stepIcon}>{s.icon}</Text>
-              {i < steps.length - 1 && <View style={styles.railLine} />}
-            </View>
-            <View style={styles.flex1}>
-              <Text style={styles.stepLabel}>{s.label}</Text>
-              <Text style={styles.sub}>{stamp(s.at)}</Text>
-            </View>
-          </View>
-        ))}
-        <View style={styles.line} />
-        <Text style={styles.more}>සම්පූර්ණ කාල රේඛාව, ඉල්ලූ කොටස් සහ කාර්මික වාර්තාව බලන්න ›</Text>
-      </Pressable>
+            <Pressable style={styles.linkRow} onPress={() => setTimeline(true)} accessibilityLabel="Open full job timeline">
+              <Text style={styles.link}>සම්පූර්ණ කාල රේඛාව සහ කාර්මික වාර්තාව ›</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
+
       <JobTimelineSheet id={timeline ? id : null} onClose={() => setTimeline(false)} />
+      <RatingSheet
+        workshop={sheet === 'rate' ? w : null}
+        onClose={() => {
+          close();
+          acknowledgeClosed(id);
+        }}
+      />
+      <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={close} onClaim={() => setSheet('warranty')} />
+      <WarrantySheet workshop={sheet === 'warranty' ? w : null} onClose={close} />
+      <GuaranteeSheet workshop={sheet === 'guarantee' ? w : null} onClose={close} />
     </>
   );
 };
+
+const GC_TEXT = { submitted: '⏳ ගරාජයේ පිළිතුර බලාපොරොත්තුවෙන්', garageResponded: '⚖️ OnGarage කණ්ඩායම සලකා බලමින්', approved: '✅ අනුමතයි', rejected: '✕ ප්‍රතික්ෂේප විය' } as const;
+
+const Row: React.FC<{ label: string; value: string; strong?: boolean }> = ({ label, value, strong }) => (
+  <View style={styles.rowBetween}>
+    <Text style={[styles.sub, strong && styles.strong]}>{label}</Text>
+    <Text style={[styles.sub, styles.value, strong && styles.strong]}>{value}</Text>
+  </View>
+);
 
 const styles = themedStyles(() =>
   StyleSheet.create({
@@ -224,7 +233,9 @@ const styles = themedStyles(() =>
     rail: { alignItems: 'center', width: 24 },
     stepIcon: { fontSize: 15 },
     railLine: { flex: 1, width: 2, marginTop: 2, borderRadius: 1, backgroundColor: outline() },
-    more: { fontSize: 12, fontFamily: FONTS.bodyBold, color: Colors.primary },
+    linkRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 32 },
+    link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.primary },
+    value: { textAlign: 'right', color: Colors.textMain },
     stepLabel: { fontSize: 13.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   })
 );

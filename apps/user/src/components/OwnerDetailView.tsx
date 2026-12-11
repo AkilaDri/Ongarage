@@ -74,6 +74,8 @@ export const OwnerDetailView: React.FC<{
 }> = ({ target, onClose, onAcceptBid, onRepublish }) => {
   const { findVehicle } = useVehicles();
   const { workshops } = useWorkshops();
+  // A finished job the owner has dismissed is read from its record alone; until then the tracker keeps its handover sheets.
+  const showTracker = (id: string) => !!workshops[id] && !(workshops[id].progress.stage === 'closed' && workshops[id].acknowledged);
   const user = useUserLocation();
   const priceOf = useBidPrice();
   const { acceptProposal, declineProposal, cancelBooking } = useBookings();
@@ -401,7 +403,7 @@ export const OwnerDetailView: React.FC<{
                 />
                 {/* Once a garage is working on it, what is happening now comes before the bids. */}
 
-              {workshops[shown.kind === 'job' ? shown.job.id : shown.booking.id] && (
+              {showTracker(shown.kind === 'job' ? shown.job.id : shown.booking.id) && (
                 <>
                   <Text style={styles.section}>වැඩපළ ප්‍රගතිය</Text>
                   <View style={styles.card}>
@@ -430,7 +432,7 @@ export const OwnerDetailView: React.FC<{
               {bookingBody(booking!)}
 
 
-              {workshops[shown.kind === 'job' ? shown.job.id : shown.booking.id] && (
+              {showTracker(shown.kind === 'job' ? shown.job.id : shown.booking.id) && (
                 <>
                   <Text style={styles.section}>වැඩපළ ප්‍රගතිය</Text>
                   <View style={styles.card}>
