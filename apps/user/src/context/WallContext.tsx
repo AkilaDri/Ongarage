@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Asset } from 'expo-asset';
 import { useNotice } from './NoticeContext';
 
 // The open wall for rare parts: other owners' posts (seeded here until the backend exists), plus likes,
@@ -28,16 +29,16 @@ export type WallReply = { price?: number; message: string; at: number };
 const H = 3600000;
 const T0 = Date.now();
 
-// Demo photos of the parts themselves, from Wikimedia Commons, all public domain or CC0 (no credit needed).
-const COMMONS = 'https://upload.wikimedia.org/wikipedia/commons';
-const THUMB = 'https://thumb.wikimedia.org/wikipedia/commons/thumb';
+// Demo photos of the parts themselves, from Wikimedia Commons, all public domain or CC0 (no credit needed). They are bundled:
+// Wikimedia refuses the phone app's image requests (403), so linking to them showed nothing in Expo Go.
+const bundled = (m: number) => Asset.fromModule(m).uri;
 const PHOTO = {
-  headlamp: `${COMMONS}/b/b3/Yellowed_headlight_of_a_Toyota_car.jpg`,
-  ecu: `${COMMONS}/2/27/JECS_GA16DE_ECU.jpg`,
-  battery: `${THUMB}/4/40/Toyota_Prius_PHV_battery.jpg/960px-Toyota_Prius_PHV_battery.jpg`,
-  batteryBay: `${THUMB}/e/e4/HybridsPlusPriusBatteries.jpg/960px-HybridsPlusPriusBatteries.jpg`,
-  turbo: `${THUMB}/7/76/Turbocharger.jpg/960px-Turbocharger.jpg`,
-  mirror: `${THUMB}/7/7d/Wing_mirror_2014_%28Unsplash%29.jpg/960px-Wing_mirror_2014_%28Unsplash%29.jpg`,
+  headlamp: bundled(require('../../assets/feed/headlamp.jpg')),
+  ecu: bundled(require('../../assets/feed/ecu.jpg')),
+  battery: bundled(require('../../assets/feed/battery.jpg')),
+  batteryBay: bundled(require('../../assets/feed/battery-bay.jpg')),
+  turbo: bundled(require('../../assets/feed/turbo.jpg')),
+  mirror: bundled(require('../../assets/feed/mirror.jpg')),
 };
 
 const SEED: WallPost[] = [
