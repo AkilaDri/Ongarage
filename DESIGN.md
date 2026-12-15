@@ -1,6 +1,6 @@
 # OnGarage design system (owner app is the reference)
 
-The owner app (`apps/user`) is the standard. The garage, parts and technician apps follow later, taking their cue from it. Written 2026-12-09 after steps 0–3 of the design-scale work.
+The owner app (`apps/user`) is the standard. The garage app (`apps/garage`) follows this document from 2026-12-11; the parts and technician apps follow later. The design-scale switch and tokens are not yet in the garage app: see step 0 in `docs/garage-app-backlog.md`. Written 2026-12-09 after steps 0–3 of the design-scale work.
 
 ## Palette
 - **OnGarage**: navy `#0e2a5c` (bands, active pills, nav ink), yellow `#fcd535` (accent, nav accent), blue `#1c69d4` (primary actions, links).
