@@ -230,6 +230,10 @@ export type GarageProfile = {
   coverageKm: number;
   /** The garage also sells parts in OnMart (a Garage · Parts business); its shop tools are in the OnMart Shop app. */
   sellsParts?: boolean;
+  /** The garage's own photo (an image uri), shown on Home. */
+  photo?: string;
+  /** Labour rate per hour in rupees; 3000 where unset. */
+  hourlyRate?: number;
 };
 
 export type { Notice } from '@ongarage/shared';

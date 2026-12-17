@@ -101,3 +101,18 @@ test('an accepted new date opens that garage only, once, until the day passes', 
   assert.equal(pay.reschedulePayment(ok, day(20), NOW + 5 * DAY).newDate, undefined);
   assert.equal(rel.onlyGarage([{ garage: 'A', payment: pay.answerNewDate(moved, false) }], NOW), undefined);
 });
+
+test('the garage answer to a new date is kept once, with the reason and the overdue amount', () => {
+  const moved = pay.reschedulePayment(owing(8000, 3000, -10), day(3), NOW);
+  const no = pay.answerNewDate(moved, false, { reason: '  දැනටමත් දෙවරක් කල් දුන්නා  ', now: NOW });
+  assert.equal(no.newDate, 'refused');
+  assert.equal(no.newDateRefusedReason, 'දැනටමත් දෙවරක් කල් දුන්නා');
+  assert.equal(no.newDateOverdue, 5000);
+  assert.equal(no.acceptedUntil, undefined);
+  assert.equal(pay.answerNewDate(no, true), no);
+  const ok = pay.answerNewDate(moved, true, { now: NOW });
+  assert.equal(ok.newDate, undefined);
+  assert.equal(ok.newDateOverdue, 5000);
+  assert.equal(pay.answerNewDate(ok, false), ok);
+  assert.equal(pay.daysOverdue(moved, NOW), 10);
+});

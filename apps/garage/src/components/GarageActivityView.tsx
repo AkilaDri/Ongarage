@@ -1,4 +1,5 @@
 import { EmptyState, CalendarGridIcon, Icon, pageHeaderBlue, type IconName } from '@ongarage/shared';
+import { HomeHeaderButtons } from './HomeHeaderButtons';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, monthKey, themedStyles } from '@ongarage/shared';
@@ -71,6 +72,7 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
     <ScrollView style={styles.flex1} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
       <View style={styles.band}>
         <View style={styles.bandTitleRow}>
+          <HomeHeaderButtons />
           <Text style={styles.bandTitle}>Activity</Text>
           <Pressable onPress={onOpenCalendar} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open transactions calendar">
             <CalendarGridIcon size={28} color="#ffffff" />

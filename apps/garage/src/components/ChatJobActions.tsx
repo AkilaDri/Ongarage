@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { approvedLines, CheckInSheet, CloseJobSheet, Colors, DiagnosisSheet, ExtraByPhoneSheet, FONTS, getThemeMode, HandoverSheet, isServiceCategory, partMarketPrice, pendingExtra, themedStyles, workshopBill } from '@ongarage/shared';
+import { approvedLines, CheckInSheet, CloseJobSheet, Colors, ExtraByPhoneSheet, FONTS, getThemeMode, HandoverSheet, isServiceCategory, partMarketPrice, pendingExtra, themedStyles, workshopBill } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
 import { useParts } from '../context/PartsContext';
 import { sendJobBill } from '../utils/jobBill';
 import { chatKey, useChat } from '../context/ChatContext';
 import { callCustomer, serviceMode } from '../utils/contact';
 import { money } from '../utils/format';
+import { EstimateSheet } from './estimate/EstimateSheet';
 import { Toast } from './Toast';
 import { CancelRequestNote } from './CancelRequestNote';
 import { FitRequestNote } from './FitRequestNote';
@@ -129,7 +130,8 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
           } else receiveVehicle(b.id, photos);
         }}
       />
-      <DiagnosisSheet
+      <EstimateSheet
+        jobId={b.id}
         visible={sheet === 'diagnosis' || (editing?.kind === 'diagnosis' && canEdit)}
         initial={editing?.kind === 'diagnosis' && canEdit ? p.diagnosis : undefined}
         onClose={() => {
@@ -142,15 +144,16 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
         ownerPartType={b.job?.sparePart}
         priceFor={partMarketPrice}
         viewerCoords={profile.coords}
-        showCommission
+        hourlyRate={profile.hourlyRate}
         onSend={(r) => {
           if (editing?.kind === 'diagnosis' && canEdit) {
             if (editDiagnosis(b.id, r)) rewriteReport(id, 'diagnosis', undefined, { ...p, diagnosis: r });
           } else sendDiagnosis(b.id, r);
         }}
       />
-      <DiagnosisSheet
+      <EstimateSheet
         extra
+        jobId={b.id}
         visible={sheet === 'extra' || (!!editedExtra && canEdit)}
         initial={editedExtra && canEdit ? { findings: editedExtra.reason, photos: editedExtra.photos, voiceNotes: editedExtra.voiceNotes, lines: editedExtra.lines, revisedTotal: 0, finishBy: 0, sentAt: editedExtra.sentAt } : undefined}
         onClose={() => {
@@ -163,7 +166,7 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
         ownerPartType={b.job?.sparePart}
         priceFor={partMarketPrice}
         viewerCoords={profile.coords}
-        showCommission
+        hourlyRate={profile.hourlyRate}
         onSend={(r) => {
           if (editedExtra && canEdit) {
             const next = { ...editedExtra, reason: r.findings, photos: r.photos, voiceNotes: r.voiceNotes, lines: r.lines };

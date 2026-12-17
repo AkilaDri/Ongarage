@@ -1,14 +1,14 @@
-import { ClipboardLineIcon, GarageLineIcon, JobsLineIcon, ProfileLineIcon, ShopLineIcon, type NavItem } from '@ongarage/shared';
+import { GarageLineIcon, HomeLineIcon, JobsLineIcon, ProfileLineIcon, ShopLineIcon, type NavItem } from '@ongarage/shared';
 
-export type TabId = 'jobs' | 'schedule' | 'activity' | 'parts' | 'garage';
+export type TabId = 'home' | 'jobs' | 'schedule' | 'activity' | 'parts' | 'garage';
 
 // Same tab bar as the owner app: English labels and two-tone icons (components/NavIcons).
 export const GARAGE_TABS: NavItem<TabId>[] = [
-  // Jobs is the home screen, so it comes first.
+  // Home (the Bento tiles and the menu) is where the garage lands; every other place is one tap away from it, and the menu on its photo reaches all of them.
+  { id: 'home', label: 'Home', icon: HomeLineIcon },
   { id: 'jobs', label: 'Jobs', icon: JobsLineIcon },
   { id: 'schedule', label: 'Garage', icon: GarageLineIcon },
-  // Activity (every transaction) used to be the Schedule page's second title; it is its own tab now.
-  { id: 'activity', label: 'Activity', icon: ClipboardLineIcon },
+  // Activity (every transaction) has no bottom tab now: the menu and the Home tiles open it.
   // OnMart (formerly Parts) sits right before Profile: parts are ordered for a booked job and the whole marketplace is here.
   { id: 'parts', label: 'OnMart', icon: ShopLineIcon },
   { id: 'garage', label: 'Profile', icon: ProfileLineIcon },

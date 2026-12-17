@@ -4,6 +4,7 @@ import { ActionButton, Colors, dayText, FONTS, getThemeMode, paymentDue, Payment
 import { useGarage } from '../context/GarageContext';
 import { money } from '../utils/format';
 import { Toast } from './Toast';
+import { NewDateRow } from './payments/NewDateRow';
 import type { Booking } from '../types';
 
 /** The bill of a closed job: labour and parts together (what the customer has to pay). */
@@ -53,6 +54,7 @@ export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
       <Text style={[styles.text, { color: pay.confirm === 'confirmed' ? Colors.successText : pay.confirm === 'disputed' ? Colors.errorText : Colors.warning }]}>
         {pay.confirm === 'confirmed' ? '✓ පාරිභෝගිකයා තහවුරු කළා' : pay.confirm === 'disputed' ? `⚠️ පාරිභෝගිකයා එකඟ නොවේ${pay.disputeNote ? `: ${pay.disputeNote}` : ''}` : '⏳ පාරිභෝගිකයාගේ තහවුරු කිරීම බලාපොරොත්තුවෙන්'}
       </Text>
+      <NewDateRow booking={b} />
       {!!pay.missedCount && <Text style={styles.text}>⏰ ලැබුණේ නැති බව {pay.missedCount} වතාවක් දැනුම් දී ඇත{pay.missedAt ? ' — පාරිභෝගිකයා නව දිනයක් දන්වන තුරු' : ''}.</Text>}
 
       {pay.claim?.status === 'pending' && (

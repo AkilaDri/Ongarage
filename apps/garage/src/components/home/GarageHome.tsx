@@ -1,0 +1,379 @@
+import React, { useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Colors, FONTS, navy, softCard, themedStyles, LevelBadge } from '@ongarage/shared';
+import { useGarage } from '../../context/GarageContext';
+import { useChat } from '../../context/ChatContext';
+import { useHomeLayout } from '../../context/HomeLayoutContext';
+import { HOME_PRESETS, TILE_INFO, packTiles, type HomeDest, type HomePresetId, type HomeSize, type HomeTileId } from '../../constants/homeLayout';
+
+const GAP = 12;
+import { chatTargetOf } from '../ChatButton';
+const UNIT = 104; // one grid row
+const greetingFor = (hour: number) => (hour < 12 ? 'සුභ උදෑසනක්' : hour < 17 ? 'සුභ දහවලක්' : hour < 20 ? 'සුභ සන්ධ්‍යාවක්' : 'සුභ රාත්‍රියක්');
+const rs = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
+const timeOf = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
+const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
+
+// Tints from the approved mock-up: SOS red, Booking amber, level navy, OnMart green.
+const TINT: Partial<Record<HomeTileId, { bg: string; border: string }>> = {
+  sos: { bg: '#fdecea', border: '#f5b7b1' },
+  book: { bg: '#fff8ec', border: '#fde8c4' },
+  level: { bg: '#0e2a5c', border: '#0e2a5c' },
+  parts: { bg: '#eefbe0', border: '#d4f0b0' },
+};
+
+/** The garage's Home: a header with the garage photo (opens the menu) and a grid of tiles the garage can arrange. */
+export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: () => void }> = ({ onGo, onOpenDrawer }) => {
+  const { profile, isOpen, setOpen, requests, bookings, directs, bids, level, rating, team, reviews } = useGarage();
+  const { totalUnread, open: openChat } = useChat();
+  const { preset, tiles, editing, setEditing, choosePreset, move, resize, remove, add, missing } = useHomeLayout();
+  const [width, setWidth] = useState(0);
+  const [pickLook, setPickLook] = useState(false);
+  const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+  const now = Date.now();
+  const open = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').sort((a, b) => a.scheduledAt - b.scheduledAt);
+  const todayJobs = open.filter((b) => sameDay(b.scheduledAt, now));
+  const earnedToday = bookings.filter((b) => b.status === 'completed' && b.completedAt && sameDay(b.completedAt, now)).reduce((s, b) => s + b.price, 0);
+  const upcoming = open.reduce((s, b) => s + b.price, 0);
+  const newDirects = directs.filter((d) => d.status === 'new');
+  const week = Array.from({ length: 7 }, (_, d) => open.filter((b) => sameDay(b.scheduledAt, now + d * 86400000)).length);
+  const weekMax = Math.max(1, ...week);
+  const doneBookings = Array.from(new Map(bookings.filter((b) => b.status === 'completed').map((b) => [b.customer.phone, b])).values());
+  const doneCustomers = doneBookings.map((b) => b.customer.name);
+
+  const col = (w: number, h: number) => ({ width: w, height: h });
+  const half = Math.max(0, (width - GAP) / 2);
+
+  const Bars = ({ values, max, color, h = 40 }: { values: number[]; max: number; color: string; h?: number }) => (
+    <View style={[styles.bars, { height: h }]}>
+      {values.map((v, i) => (
+        <View key={i} style={[styles.bar, { height: Math.max(4, (v / max) * h), backgroundColor: color }]} />
+      ))}
+    </View>
+  );
+  const Row = ({ title, sub, right }: { title: string; sub?: string; right?: string }) => (
+    <View style={styles.listRow}>
+      <View style={styles.flex1}>
+        <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
+        {!!sub && <Text style={styles.small} numberOfLines={1}>{sub}</Text>}
+      </View>
+      {!!right && <Text style={styles.rowRight}>{right}</Text>}
+    </View>
+  );
+
+  const body = (id: HomeTileId, size: HomeSize) => {
+    const label = TILE_INFO[id].label;
+    const Lbl = ({ light }: { light?: boolean }) => <Text style={[styles.label, light && styles.onNavyMuted]}>{label}</Text>;
+    const wide = size[0] === '2';
+    const tall = size[1] === '2';
+    switch (id) {
+      case 'sos':
+        return (
+          <View style={styles.flex1}>
+            <View style={styles.rowC}>
+              <View style={styles.sosDisc}><Text style={styles.sosDiscText}>SOS</Text></View>
+              <View style={styles.flex1}>
+                <Text style={[styles.big, requests.length > 0 && styles.red]}>{requests.length}</Text>
+                <Text style={styles.small} numberOfLines={1}>{requests.length ? 'ඔබට ළඟම SOS ඉල්ලීම්' : isOpen ? 'ඉල්ලීම් බලාපොරොත්තුවෙන්' : 'Offline'}</Text>
+              </View>
+            </View>
+            {(tall ? requests.slice(0, 3) : requests.slice(0, wide ? 1 : 0)).map((r) => <Row key={r.id} title={r.breakdownId} sub={`${r.distanceKm.toFixed(1)} km`} right={`${Math.max(0, Math.round((r.requestedAt + 120000 - now) / 1000))}s`} />)}
+          </View>
+        );
+      case 'earn':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Text style={size === '11' ? styles.mid : styles.big}>{rs(earnedToday)}</Text>
+            {tall && <Bars values={week.map((_, i) => (i === 0 ? earnedToday : 0))} max={Math.max(1, earnedToday)} color="#1c69d4" h={56} />}
+          </View>
+        );
+      case 'bids':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Text style={[styles.big, styles.blue]}>{bids.length}</Text>
+          </View>
+        );
+      case 'book':
+        return (
+          <View style={styles.flex1}>
+            <View style={styles.between}>
+              <Text style={styles.h3}>{wide || tall ? 'Booking ඉල්ලීම්' : 'Booking'}</Text>
+              <Text style={[styles.big, styles.amber]}>{newDirects.length}</Text>
+            </View>
+            {(tall ? newDirects.slice(0, 2) : newDirects.slice(0, wide ? 1 : 0)).map((d) => <Row key={d.id} title={`${d.customer.name}${d.service ? ' · ' + d.service : ''}`} sub={timeOf(d.preferredAt)} right={`මිනි. ${Math.max(0, Math.round((d.respondBy - now) / 60000))}`} />)}
+            {!!newDirects.length && (
+              <Pressable style={styles.acceptBtn} onPress={() => onGo('jobs')} accessibilityRole="button" accessibilityLabel="Accept booking request">
+                <Text style={styles.acceptText}>පිළිගන්න</Text>
+              </Pressable>
+            )}
+            {!tall && <Text style={styles.small} numberOfLines={1}>{newDirects.length ? 'පිළිතුරු බලාපොරොත්තුවෙන්' : 'නව Booking නැත'}</Text>}
+          </View>
+        );
+      case 'jobs':
+        return (
+          <View style={styles.flex1}>
+            <View style={styles.between}>
+              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.link}>{todayJobs.length} ›</Text>
+            </View>
+            {todayJobs.slice(0, tall ? 3 : 2).map((b) => <Row key={b.id} title={b.title} sub={`${b.customer.name} · ${timeOf(b.scheduledAt)}`} />)}
+            {!todayJobs.length && <Text style={styles.small}>අද රැකියා නැත</Text>}
+          </View>
+        );
+      case 'recv':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Text style={[size === '11' ? styles.mid : styles.big, styles.amber]}>{rs(upcoming)}</Text>
+          </View>
+        );
+      case 'level':
+        return (
+          <View style={styles.flex1}>
+            <Text style={styles.onNavyMuted}>{level.icon} {level.name} · ★ {rating.average.toFixed(1)}</Text>
+            <Text style={styles.onNavyYellow}>Reviews {reviews.length}</Text>
+          </View>
+        );
+      case 'team':
+        return (
+          <View style={styles.flex1}>
+            <View style={styles.between}>
+              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.link}>{team.length}</Text>
+            </View>
+            {team.slice(0, tall ? 3 : 2).map((m) => (
+              <View key={m.id} style={styles.listRow}>
+                <View style={styles.mini}><Text style={styles.miniText}>{m.name.slice(0, 1)}</Text></View>
+                <Text style={[styles.rowTitle, styles.flex1]} numberOfLines={1}>{m.name}</Text>
+                <Text style={styles.small}>{m.role}</Text>
+              </View>
+            ))}
+          </View>
+        );
+      case 'cap':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Bars values={week} max={weekMax} color="#1c69d4" />
+          </View>
+        );
+      case 'msg':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Text style={[styles.big, totalUnread > 0 && styles.red]}>{totalUnread}</Text>
+          </View>
+        );
+      case 'cust':
+        return (
+          <View style={styles.flex1}>
+            <View style={styles.between}>
+              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.link}>{doneCustomers.length}</Text>
+            </View>
+            {doneBookings.slice(0, tall ? 3 : 2).map((b) => (
+              <View key={b.customer.phone} style={styles.between}>
+                <View style={styles.flex1}><Row title={b.customer.name} /></View>
+                <Pressable style={styles.msgPill} onPress={() => openChat(chatTargetOf(b))} accessibilityRole="button" accessibilityLabel={`Message ${b.customer.name}`}>
+                  <Text style={styles.msgText}>පණිවිඩය</Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        );
+      case 'next': {
+        const nx = open.find((b) => b.scheduledAt >= now) ?? open[0];
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            {nx ? <Row title={nx.title} sub={`${nx.customer.name} · ${timeOf(nx.scheduledAt)}`} /> : <Text style={styles.small}>රැකියා නැත</Text>}
+          </View>
+        );
+      }
+      case 'parts':
+        return (
+          <View style={styles.flex1}>
+            <Lbl />
+            <Text style={[styles.big, styles.green]}>OnMart</Text>
+          </View>
+        );
+      default:
+        return (
+          <View style={[styles.flex1, styles.quick]}>
+            {([['🚗', 'වාහනයක්', 'schedule'], ['💰', 'ගෙවීමක්', 'activity'], ['📅', 'Booking', 'schedule'], ['💬', 'පණිවිඩ', 'chat']] as [string, string, HomeDest][]).map(([e, l, d]) => (
+              <Pressable key={l} style={styles.qa} onPress={() => !editing && onGo(d)} accessibilityRole="button" accessibilityLabel={`Quick action: ${l}`}>
+                <View style={styles.qDisc}><Text style={styles.qEmoji}>{e}</Text></View>
+                <Text style={styles.small}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+        );
+    }
+  };
+
+  const packed = packTiles(tiles);
+  const gridH = packed.rows ? packed.rows * UNIT + (packed.rows - 1) * GAP : 0;
+
+  return (
+    <View style={styles.root}>
+      <View style={styles.band}>
+        <Pressable style={styles.avatar} onPress={onOpenDrawer} accessibilityRole="button" accessibilityLabel="Open menu">
+          {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatarImg} /> : <Text style={styles.avatarText}>{initials}</Text>}
+          {requests.length > 0 && <View style={styles.redDot} />}
+          <View style={styles.burger}><Text style={styles.burgerText}>≡</Text></View>
+        </Pressable>
+        <View style={styles.flex1}>
+          <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
+          <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
+          <LevelBadge level={level.id} compact />
+        </View>
+        <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
+          <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
+          <Text style={styles.onlineText}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
+        </Pressable>
+      </View>
+      <View style={styles.sheet}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <View style={styles.presetRow}>
+            <Pressable style={styles.look} onPress={() => setPickLook(!pickLook)} accessibilityRole="button" accessibilityLabel="Choose Home layout" accessibilityState={{ expanded: pickLook }}>
+              <Text style={styles.lookText} numberOfLines={1}>▦ පෙනුම: <Text style={styles.bold}>{HOME_PRESETS[preset].name}</Text></Text>
+              <Text style={styles.lookText}>{pickLook ? '⌃' : '⌄'}</Text>
+            </Pressable>
+            <Pressable style={[styles.editBtn, editing && styles.chipOn]} onPress={() => setEditing(!editing)} accessibilityRole="button" accessibilityLabel={editing ? 'Finish editing Home' : 'Edit Home'}>
+              <Text style={[styles.chipText, editing && styles.chipTextOn]}>{editing ? 'ඉවරයි' : 'සකසන්න'}</Text>
+            </Pressable>
+          </View>
+          {pickLook && (
+            <View style={styles.looks}>
+              {(Object.keys(HOME_PRESETS) as HomePresetId[]).map((p) => (
+                <Pressable key={p} style={[styles.lookOpt, preset === p && styles.lookOptOn]} onPress={() => { choosePreset(p); setPickLook(false); }} accessibilityRole="button" accessibilityLabel={`Home layout: ${HOME_PRESETS[p].name}`} accessibilityState={{ selected: preset === p }}>
+                  <Text style={styles.rowTitle}>{HOME_PRESETS[p].name}</Text>
+                  <Text style={styles.small}>{HOME_PRESETS[p].about}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          <View style={{ height: gridH }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+            {width > 0 && tiles.map((t, i) => {
+              const p = packed.at[i];
+              const tint = TINT[t.id];
+              const navyTile = t.id === 'level';
+              const meta = TILE_INFO[t.id];
+              return (
+                <View key={t.id} style={[styles.abs, { left: p.col * (half + GAP), top: p.row * (UNIT + GAP) }, col(p.c === 2 ? width : half, p.r * UNIT + (p.r - 1) * GAP)]}>
+                  <Pressable
+                    style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy]}
+                    onPress={() => !editing && onGo(meta.dest)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Home tile: ${meta.label}`}
+                  >
+                    {body(t.id, t.size)}
+                  </Pressable>
+                  {editing && (
+                    <View style={styles.tools}>
+                      {([['‹', 'Move earlier', () => move(i, -1)], ['›', 'Move later', () => move(i, 1)], ['⤢', 'Change size', () => resize(i)], ['✕', 'Remove tile', () => remove(i)]] as [string, string, () => void][]).map(([g, l, fn]) => (
+                        <Pressable key={l} style={styles.tool} hitSlop={4} onPress={fn} accessibilityRole="button" accessibilityLabel={`${l}: ${meta.label}`}>
+                          <Text style={[styles.toolText, g === '✕' && styles.red]}>{g}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+          <Pressable style={styles.addTile} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Add or rearrange tiles">
+            <Text style={styles.addTileText}>＋ ටයිල් එක් කරන්න · තැන් මාරු කරන්න</Text>
+          </Pressable>
+          {editing && missing.length > 0 && (
+            <View style={styles.addRow}>
+              {missing.map((id) => (
+                <Pressable key={id} style={styles.chip} onPress={() => add(id)} accessibilityRole="button" accessibilityLabel={`Add tile: ${TILE_INFO[id].label}`}>
+                  <Text style={styles.chipText}>+ {TILE_INFO[id].label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+const styles = themedStyles(() =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: navy() },
+    flex1: { flex: 1 },
+    bold: { fontFamily: FONTS.bodyBold },
+    abs: { position: 'absolute' },
+    band: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, backgroundColor: navy(), borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
+    avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#fcd535', borderWidth: 2, borderColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
+    avatarImg: { width: 52, height: 52, borderRadius: 26 },
+    acceptBtn: { minHeight: 44, borderRadius: 999, backgroundColor: '#16a34a', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+    acceptText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    msgPill: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#e8f0fc', alignItems: 'center', justifyContent: 'center' },
+    msgText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
+    avatarText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
+    redDot: { position: 'absolute', top: -2, right: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#d92d20', borderWidth: 2, borderColor: '#ffffff' },
+    burger: { position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: '#0e2a5c', borderWidth: 2, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+    burgerText: { fontSize: 12, lineHeight: 14, color: '#ffffff', fontFamily: FONTS.bodyBold },
+    hi: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#dbe4f5' },
+    name: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    online: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', gap: 4 },
+    sw: { width: 40, height: 24, borderRadius: 12, backgroundColor: '#64748b', padding: 2, justifyContent: 'center' },
+    swOn: { backgroundColor: '#22c55e' },
+    knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' },
+    knobOn: { alignSelf: 'flex-end' },
+    onlineText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    sheet: { flex: 1, marginTop: -20, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', backgroundColor: Colors.bgBody },
+    scroll: { padding: 16, paddingBottom: 120 },
+    presetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+    look: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, ...softCard() },
+    lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
+    looks: { gap: 8, marginBottom: 12 },
+    lookOpt: { borderRadius: 16, padding: 12, ...softCard() },
+    lookOptOn: { borderColor: '#1c69d4' },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...softCard() },
+    editBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...softCard(), borderColor: '#fcd535', borderWidth: 1.5 },
+    chipOn: { backgroundColor: '#0e2a5c', borderColor: '#0e2a5c' },
+    chipText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    chipTextOn: { color: '#ffffff' },
+    tile: { flex: 1, ...softCard(), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, overflow: 'hidden' },
+    tileNavy: { backgroundColor: '#0e2a5c' },
+    label: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    small: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    h3: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    big: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    mid: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    red: { color: '#d92d20' },
+    blue: { color: '#1c69d4' },
+    amber: { color: '#a85b00' },
+    green: { color: '#008254' },
+    link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
+    onNavyMuted: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#dbe4f5' },
+    onNavyYellow: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#fcd535', marginTop: 4 },
+    rowC: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    sosDisc: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#d92d20', alignItems: 'center', justifyContent: 'center' },
+    sosDiscText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    listRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Colors.borderColor },
+    rowTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    rowRight: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    mini: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
+    miniText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
+    bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 8 },
+    bar: { flex: 1, borderRadius: 4 },
+    quick: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
+    qa: { alignItems: 'center', minWidth: 44, minHeight: 44, gap: 4 },
+    qDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
+    qEmoji: { fontSize: 17, lineHeight: 24 },
+    tools: { position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 },
+    tool: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor, alignItems: 'center', justifyContent: 'center' },
+    toolText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    addTile: { marginTop: 12, minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#94a3b8', alignItems: 'center', justifyContent: 'center' },
+    addTileText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
+    addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  })
+);

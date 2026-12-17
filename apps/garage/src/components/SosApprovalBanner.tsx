@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { UrgentBar, UrgentBarButton } from '@ongarage/shared';
+import { UrgentBar, UrgentBarButton, themedStyles } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
 import { money } from '../utils/format';
 
@@ -40,6 +40,8 @@ export const SosApprovalBanner: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  wrap: { position: 'absolute', top: 8, left: 6, right: 6, zIndex: 80 },
-});
+const styles = themedStyles(() =>
+  StyleSheet.create({
+    wrap: { position: 'absolute', top: 8, left: 6, right: 6, zIndex: 80 },
+  })
+);

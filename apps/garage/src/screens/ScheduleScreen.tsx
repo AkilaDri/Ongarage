@@ -1,4 +1,5 @@
 import { CustomerHistoryTag } from '../components/CustomerHistory';
+import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
 import { onOpenBookingDetail, onOpenPartsRequest } from '../utils/scheduleSignal';
 import { VehicleSearchSheet } from '../components/VehicleSearchSheet';
 import { CategoryArt } from '../components/CategoryArt';
@@ -230,6 +231,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         <PinnedEdge progress={edge} />
         {/* The same top as the Jobs page: the garage's name with the Online switch, then the tabs and the chips on the blue band. */}
         <View style={styles.jobsHead}>
+          <HomeHeaderButtons />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><GarageLineIcon active={false} size={32} color="#ffffff" /><Text style={styles.jobsTitle} numberOfLines={1}>Garage</Text></View>
           <View style={{ marginLeft: 'auto' }}><CalendarGridIcon size={28} color="#ffffff" /></View>
         </View>

@@ -35,6 +35,7 @@ import {
   markPaymentMissed as markMissed,
   reschedulePayment,
   answerClaim,
+  answerNewDate as answerNewDateOn,
   promiseAt,
   dayText,
   decideExtraByPhone,
@@ -292,6 +293,8 @@ type GarageState = {
   setCoverage: (km: number) => void;
   /** Turns on or off selling parts in OnMart (the garage becomes a Garage · Parts business, or a repair-only garage again). */
   setSellsParts: (on: boolean) => void;
+  setGaragePhoto: (uri: string) => void;
+  setHourlyRate: (rate: number) => void;
 
   addMember: (member: Omit<TeamMember, 'id'>, presentToday: boolean) => void;
   removeMember: (id: string) => boolean;
@@ -333,6 +336,8 @@ type GarageState = {
   markPaymentMissed: (id: string) => void;
   /** The customer says they paid: confirm (it is received) or deny it. */
   answerPaymentClaim: (id: string, ok: boolean) => void;
+  /** The garage accepts or refuses a late customer's new payment date (a refusal may carry a short reason). */
+  answerPaymentNewDate: (id: string, ok: boolean, reason?: string) => void;
   approveRepairPrice: (approved: boolean) => void;
   /** The same for any SOS job, not only the open one: the urgent bar answers it from every screen. */
   approveRepairPriceFor: (id: string, approved: boolean) => void;
@@ -539,6 +544,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
   const setCoverage = useCallback((km: number) => setProfile((p) => ({ ...p, coverageKm: km })), []);
   const setSellsParts = useCallback((on: boolean) => setProfile((p) => ({ ...p, sellsParts: on })), []);
+  const setGaragePhoto = useCallback((uri: string) => setProfile((p) => ({ ...p, photo: uri })), []);
+  const setHourlyRate = useCallback((rate: number) => setProfile((p) => ({ ...p, hourlyRate: rate })), []);
   // The garage's own shop listing is left out of what it buys from in OnMart.
   useEffect(() => {
     setOwnBusiness({ id: profile.id, name: profile.name });
@@ -1228,8 +1235,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const markReadyForHandover = useCallback(
     (id: string, report: HandoverReport) => {
-      patchProgress(id, { stage: 'readyForHandover', handover: report, dispute: undefined });
       const b = findBooking(id);
+      // An earlier balance this customer still owes this garage (an accepted new payment date) is written on the handover.
+      const earlier = liveBookings.current
+        .filter((x) => x.id !== id && x.customer.phone === b?.customer.phone && (x.progress?.payment?.balance ?? 0) > 0 && x.progress?.payment?.acceptedUntil)
+        .reduce((sum, x) => sum + (x.progress?.payment?.balance ?? 0), 0);
+      patchProgress(id, { stage: 'readyForHandover', handover: earlier > 0 ? { ...report, earlierBalance: earlier } : report, dispute: undefined });
       notify({ icon: '🔑', title: 'භාරදීමට සූදානම්', body: `${b?.customer.name ?? 'අයිතිකරු'} පරීක්ෂා කර ඔවුන්ගේ කේතය පෙන්වයි.`, tone: 'primary' });
       // Simulated owner: the battery job comes back once with a problem, to show the rework path.
       if (b?.title === 'Battery Replacement' && !ownerDisputes.current.has(id)) {
@@ -1344,6 +1355,22 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [later, notify, patchProgress]
+  );
+
+  const answerPaymentNewDate = useCallback(
+    (id: string, ok: boolean, reason?: string) => {
+      const b = findBooking(id);
+      const pay = b?.progress?.payment;
+      if (!b?.progress || pay?.newDate !== 'pending') return;
+      patchProgress(id, { payment: answerNewDateOn(pay, ok, { reason }) });
+      notify(
+        ok
+          ? { icon: '🤝', title: 'නව දිනය පිළිගත්තා', body: `${b.customer.name} ට ${dayText(pay.promisedAt ?? Date.now())} දක්වා ඔබේ ගරාජයට පමණක් Booking කළ හැක.`, tone: 'success' }
+          : { icon: '✖', title: 'නව දිනය ප්‍රතික්ෂේප කළා', body: `${b.customer.name} ට දැනුම් දුන්නා.`, tone: 'primary' }
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notify, patchProgress]
   );
 
   const answerPaymentClaim = useCallback(
@@ -1567,6 +1594,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     toggleService,
     setCoverage,
     setSellsParts,
+    setGaragePhoto,
+    setHourlyRate,
     addMember,
     removeMember,
     confirmAttendance,
@@ -1594,6 +1623,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     collectPayment: collectPaymentOn,
     markPaymentMissed,
     answerPaymentClaim,
+    answerPaymentNewDate,
     approveRepairPrice,
     approveRepairPriceFor,
     takeOverDispatch,

@@ -15,6 +15,7 @@ export const ReceivablesCard: React.FC = () => {
     .sort((a, b) => (a.progress!.payment!.promisedAt ?? 0) - (b.progress!.payment!.promisedAt ?? 0));
   if (!owed.length) return null;
   const total = owed.reduce((s, b) => s + b.progress!.payment!.balance, 0);
+  const asked = owed.filter((b) => b.progress!.payment!.newDate === 'pending').length;
   const late = owed.filter((b) => paymentDue(b.progress!.payment) === 'overdue').length;
 
   return (
@@ -24,7 +25,7 @@ export const ReceivablesCard: React.FC = () => {
         <Text style={styles.total}>{money(total)}</Text>
       </View>
       <Text style={styles.sub}>
-        පාරිභෝගිකයන් {owed.length}ක්{late ? ` · ප්‍රමාද ${late}` : ''}
+        පාරිභෝගිකයන් {owed.length}ක්{late ? ` · ප්‍රමාද ${late}` : ''}{asked ? ` · නව දින ඉල්ලීම් ${asked}` : ''}
       </Text>
       {owed.map((b) => (
         <View key={b.id} style={styles.item}>

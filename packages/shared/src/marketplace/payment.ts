@@ -89,9 +89,24 @@ export const reschedulePayment = (p: JobPayment, at: number, now = Date.now()): 
   return { ...p, promisedAt: Math.min(at, promiseAt(MAX_PROMISE_DAYS, now)), firstPromisedAt: since, missedAt: undefined, newDate: since && !p.acceptedUntil ? 'pending' : undefined };
 };
 
-/** The garage answers a late customer's new date. */
-export const answerNewDate = (p: JobPayment, ok: boolean): JobPayment =>
-  p.newDate !== 'pending' ? p : ok ? { ...p, newDate: undefined, acceptedUntil: p.promisedAt } : { ...p, newDate: 'refused' };
+/** The garage answers a late customer's new date; a refusal may carry a short reason. The answer is kept once, and what was overdue and when it was answered are recorded. */
+export const answerNewDate = (p: JobPayment, ok: boolean, opts: { reason?: string; now?: number } = {}): JobPayment => {
+  if (p.newDate !== 'pending') return p;
+  const answered = { newDateAnsweredAt: opts.now ?? Date.now(), newDateOverdue: p.balance };
+  return ok
+    ? { ...p, ...answered, newDate: undefined, acceptedUntil: p.promisedAt, newDateRefusedReason: undefined }
+    : { ...p, ...answered, newDate: 'refused', newDateRefusedReason: opts.reason?.trim().slice(0, 120) || undefined };
+};
+
+/** Days the balance has been overdue (counted from the first promised day), 0 when not late. */
+export const daysOverdue = (p: JobPayment, now = Date.now()): number => {
+  const since = p.firstPromisedAt ?? (p.promisedAt && dayStartOf(p.promisedAt) <= dayStartOf(now) ? p.promisedAt : undefined);
+  return since ? Math.max(0, Math.round((dayStartOf(now) - dayStartOf(since)) / DAY)) : 0;
+};
+
+/** The chat lines of the garage's answer: the same words in both apps. */
+export const newDateAcceptedText = (p: JobPayment) => `🤝 ගරාජය ${dayText(p.acceptedUntil ?? p.promisedAt ?? p.recordedAt)} දක්වා රැඳී සිටීමට එකඟ විය — එතෙක් ඔබට මෙම ගරාජයට පමණක් Booking කළ හැක.`;
+export const newDateRefusedText = (p: JobPayment) => `✖ ගරාජය නව ගෙවීම් දිනය ප්‍රතික්ෂේප කළා${p.newDateRefusedReason ? `: ${p.newDateRefusedReason}` : ''}. ඉතිරි ${rs(p.balance)} ගෙවන්න.`;
 
 /** The customer says they paid `amount`; the garage confirms or denies it. */
 export const claimPayment = (p: JobPayment, amount: number, now = Date.now()): JobPayment => ({ ...p, claim: { amount: Math.min(Math.max(0, Math.round(amount)), p.balance), at: now, status: 'pending' } });

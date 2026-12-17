@@ -1,4 +1,5 @@
 import { outline } from '../utils/material';
+import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
 import { pageBg } from '../utils/pageBg';
 import React, { useState } from 'react';
 import { Animated, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -14,6 +15,7 @@ import { LevelSheet } from '../components/LevelSheet';
 import { FairShareSheet } from '../components/FairShareSheet';
 import { EarningsStats } from '../components/EarningsStats';
 import { ReceivablesCard } from '../components/ReceivablesCard';
+import { HourlyRateRow } from '../components/profile/HourlyRateRow';
 import { ProfileHero } from '../components/ProfileHero';
 import { DashboardTiles } from '../components/DashboardTiles';
 
@@ -57,6 +59,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
     <View style={styles.flex1}>
     <Animated.View style={[styles.pinned, { transform: [{ translateY: lift }] }]} onLayout={(e) => e.nativeEvent.layout.height > 0 && setHeroH(e.nativeEvent.layout.height)}>
       <PinnedEdge progress={edge} />
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 }}><HomeHeaderButtons onLight /></View>
       <ProfileHero onOpenCard={() => setSheet('profile')} />
     </Animated.View>
     <Animated.View style={[styles.listLayer, { top: heroH, bottom: -heroH, transform: [{ translateY: lift }] }]}>
@@ -71,6 +74,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
       showsVerticalScrollIndicator={false}
     >
 
+      <HourlyRateRow />
       <Text style={styles.sectionLabel}>උපකරණ පුවරුව</Text>
       <EarningsStats />
       <ReceivablesCard />

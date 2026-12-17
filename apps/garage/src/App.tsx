@@ -15,10 +15,12 @@ import {
   NotoSansSinhala_600SemiBold,
   NotoSansSinhala_700Bold,
 } from '@expo-google-fonts/noto-sans-sinhala';
-import { BottomNav, CalendarGridIcon, JobsLineIcon, ClipboardLineIcon, Icon, HeaderIconButton, pageHeaderBlue, OnMartIcon, FONTS, ScheduleLineIcon, type NavAlert, TitleBand, Colors, ThemeProvider, themedStyles, useTheme, headerBand, getThemeMode, setAppShape, setAppTone } from '@ongarage/shared';
+import { BottomNav, CalendarGridIcon, JobsLineIcon, ClipboardLineIcon, Icon, HeaderIconButton, pageHeaderBlue, OnMartIcon, FONTS, ScheduleLineIcon, type NavAlert, TitleBand, Colors, ThemeProvider, themedStyles, useTheme, headerBand, getThemeMode, setAppShape, setAppTone, setDesignScale } from '@ongarage/shared';
 
 // The garage app has PickMe's shapes (big rounded cards, pill buttons and chips, light edges, soft shadows); the other apps keep the Material shapes. Set before the first screen is drawn.
 setAppShape('pickme');
+// The garage app follows the design scale (radii, spacing, type) as the owner app does (DESIGN.md).
+setDesignScale({ radii: true, spacing: true, type: true });
 // The same navy header, nav ink and yellow accent as the owner app.
 setAppTone({ header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' });
 import { GarageProvider, useGarage } from './context/GarageContext';
@@ -36,8 +38,13 @@ import { chatDockDrop, chatDockOffset } from './utils/chatDock';
 import { WallProvider } from './context/WallContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import { ChatHeaderButton } from './components/ChatHeaderButton';
+import { HomeNavProvider } from './components/HomeHeaderButtons';
 import { AppPageHeader } from './components/AppPageHeader';
 import { GARAGE_TABS, type TabId } from './constants/tabs';
+import { GarageHome } from './components/home/GarageHome';
+import { GarageDrawer } from './components/home/GarageDrawer';
+import { HomeLayoutProvider } from './context/HomeLayoutContext';
+import type { HomeDest } from './constants/homeLayout';
 import { Toast } from './components/Toast';
 import { SOSDispatchScreen } from './screens/SOSDispatchScreen';
 import { JobFeedScreen } from './screens/JobFeedScreen';
@@ -56,7 +63,9 @@ export default function App() {
           <MartProvider>
             <WallProvider>
               <ChatProvider>
-                <AppShell />
+                <HomeLayoutProvider>
+                  <AppShell />
+                </HomeLayoutProvider>
               </ChatProvider>
             </WallProvider>
           </MartProvider>
@@ -94,9 +103,11 @@ function AppShell() {
           ? 'active'
           : undefined;
   const badges: Partial<Record<TabId, number>> = { jobs: newDirects + (pendingApprovals.length || requests.length), schedule: scheduleBadge, parts: partsBadge + attention.total };
-  const tabs = GARAGE_TABS.map((t) => ({ ...t, badge: badges[t.id], alert: t.id === 'jobs' ? sosAlert : t.id === 'parts' && attention.total > 0 ? ('enroute' as const) : undefined }));
-  // Jobs is the home screen: the garage opens on the work waiting for it.
-  const [tab, setTab] = useState<TabId>('jobs');
+  
+  // Home (the Bento tiles) is the screen the garage opens on; the menu on its photo and the tiles reach every other page.
+  const [tab, setTab] = useState<TabId>('home');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [recent, setRecent] = useState<HomeDest[]>(['jobs', 'schedule']);
   // The SOS chip on the Jobs page opens SOS full screen (no header, like the old SOS tab); the Jobs tab brings the page back.
   const [sosOpen, setSosOpen] = useState(false);
   const sosFull = tab === 'jobs' && sosOpen;
@@ -108,7 +119,7 @@ function AppShell() {
   // Schedule, Activity and OnMart all start with the same page header, so their sheet is plain (no rounded corners over a sky band) and the floating chat icon gives way to the header's ONCHAT pill.
   const plainTop = onSchedulePage || tab === 'parts';
   // On the Jobs tab, backing out of a conversation opened from the inbox returns to the inbox.
-  const { setInboxReturn } = useChat();
+  const { setInboxReturn, openInbox } = useChat();
   useEffect(() => setInboxReturn(tab === 'jobs'), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   // A booking card can open its parts request in the Parts tab.
   const [partsFocus, setPartsFocus] = useState<string | null>(null);
@@ -156,6 +167,22 @@ function AppShell() {
   useEffect(() => {
     header.reset();
   }, [tab, header.reset]);
+  // One way to a page from Home or the menu: SOS opens the Jobs page's full-screen SOS, Messages opens the inbox, OnMart opens on its Shops page.
+  const go = (d: HomeDest | 'home') => {
+    if (d !== 'home') setRecent((r) => [d, ...r.filter((x) => x !== d)].slice(0, 3));
+    if (d === 'home') setTab('home');
+    else if (d === 'chat') openInbox();
+    else if (d === 'sos') {
+      setTab('jobs');
+      setTimeout(() => setSosOpen(true), 0);
+    } else {
+      if (d === 'parts') {
+        setMartTop('mart');
+        setMartSection('shops');
+      }
+      setTab(d);
+    }
+  };
   const openParts = (requestId: string) => {
     setPartsFocus(requestId);
     setMartTop('jobs');
@@ -202,6 +229,7 @@ function AppShell() {
 
   return (
     <SafeAreaProvider>
+      <HomeNavProvider value={{ openDrawer: () => setDrawerOpen(true), goHome: () => { setSosOpen(false); go('home'); } }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <SafeAreaView style={[styles.container, (tab === 'garage' || plainTop || sosFull) && styles.containerFull, plainTop && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
         <Animated.View style={{ flex: 1, opacity: pageAnim, transform: [{ translateY: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
@@ -257,39 +285,35 @@ function AppShell() {
                 </Pressable>
               </View>
             )}
+            {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} />}
             {/* The tab's screen overlaps the header band with rounded top corners, like the owner app. */}
-            <View style={[styles.sheet, (tab === 'garage' || sosFull) && styles.sheetFull]}>
+            {tab !== 'home' && <View style={[styles.sheet, (tab === 'garage' || sosFull) && styles.sheetFull]}>
               {sosFull && <SOSInboxScreen />}
               {tab === 'garage' && <GarageProfileScreen shift={martShift} onScrollY={header.onScrollY} />}
-            </View>
+            </View>}
           </>
         )}
         </Animated.View>
-        <View style={styles.nav}>
-          {tab === 'parts' ? (
+        {/* OnMart keeps its own section bar (Shops, Requests, Home, On Feed, Orders); every other page has no bottom bar. */}
+        {tab === 'parts' && (
+          <View style={styles.nav}>
             <BottomNav
               items={martTabs}
               activeTab={(martTop === 'mart' ? martSection : '') as MartNavId}
               onTabChange={(next) => {
-                // The garage in the middle takes the garage back to its own app.
-                // OnMart always opens on its Shops tab the next time.
+                // The garage in the middle goes Home. OnMart always opens on its Shops tab the next time.
                 if (next === 'ongarage') {
                   setMartTop('mart');
                   setMartSection('shops');
-                  setTab('jobs');
+                  setTab('home');
                   return;
                 }
                 setMartTop('mart');
                 setMartSection(next);
               }}
             />
-          ) : (
-            <BottomNav items={tabs} activeTab={tab} onTabChange={(next) => {
-              if (next === 'jobs') setSosOpen(false);
-              setTab(next);
-            }} />
-          )}
-        </View>
+          </View>
+        )}
         {/* The chat icon floats at the bottom right, just above the tab bar. */}
         {!plainTop && (
         <Animated.View style={styles.floatChat} pointerEvents="box-none">
@@ -302,6 +326,7 @@ function AppShell() {
         <FlyLayer />
       </SafeAreaView>
 
+      <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} recent={recent} />
       <GarageCalendar visible={calendarOpen} onClose={() => setCalendarOpen(false)} view={scheduleView} />
       {/* The job just closed with the owner's code: what did the customer actually pay? */}
       <PaymentPrompt />
@@ -314,6 +339,7 @@ function AppShell() {
       </Modal>
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fadeColor, opacity: fade }]} />
+      </HomeNavProvider>
     </SafeAreaProvider>
   );
 }
@@ -332,6 +358,6 @@ const styles = themedStyles(() =>
     calendarBtn: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     calendarBtnMoney: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
     // The OnChat pill floats at the bottom right, just above the tab bar (72px high).
-    floatChat: { position: 'absolute', top: 'auto', bottom: 84, right: 14, zIndex: 50 },
+    floatChat: { position: 'absolute', top: 'auto', bottom: 24, right: 14, zIndex: 50 },
   })
 );

@@ -1,4 +1,5 @@
 import { onFly, registerFlyTarget } from '../utils/fly';
+import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
 import { JobsLineIcon, OrdersLineIcon, MoneyText, pageHeaderBlue, TOP_BAR, CalendarGridIcon } from '@ongarage/shared';
 import { OnlineToggle } from '../components/GarageHeader';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -623,6 +624,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       <Animated.View style={styles.tabBar} onLayout={(e) => e.nativeEvent.layout.height > 0 && setBarH(e.nativeEvent.layout.height)}>
         <PinnedEdge progress={edge} />
         <View style={styles.jobsHead}>
+          <HomeHeaderButtons />
           <View style={styles.flex1}>
             <Text style={styles.jobsTitle} numberOfLines={1} accessibilityRole="header">{profile.name}</Text>
           </View>

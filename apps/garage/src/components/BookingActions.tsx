@@ -27,6 +27,7 @@ import { useGarage } from '../context/GarageContext';
 import { useNotice } from '../context/NoticeContext';
 import { useParts } from '../context/PartsContext';
 import { Toast } from './Toast';
+import { EstimateSheet } from './estimate/EstimateSheet';
 import { WorkTimer } from './WorkTimer';
 import { sendJobBill } from '../utils/jobBill';
 import { FitRequestNote } from './FitRequestNote';
@@ -240,7 +241,8 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
       {p && (
         <>
           <CheckInSheet visible={sheet === 'checkIn'} onClose={close} overlay={<Toast topOffset={40} />} subject={subject} doorstep={b.doorstep} onConfirm={(photos) => receiveVehicle(b.id, photos)} />
-          <DiagnosisSheet
+          <EstimateSheet
+            jobId={b.id}
             visible={sheet === 'diagnosis'}
             onClose={close}
             overlay={<Toast topOffset={40} />}
@@ -249,11 +251,12 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
             ownerPartType={b.job?.sparePart}
             priceFor={partMarketPrice}
             viewerCoords={profile.coords}
-            showCommission
+            hourlyRate={profile.hourlyRate}
             onSend={(r) => sendDiagnosis(b.id, r)}
           />
-          <DiagnosisSheet
+          <EstimateSheet
             extra
+            jobId={b.id}
             visible={sheet === 'extra'}
             onClose={close}
             overlay={<Toast topOffset={40} />}
@@ -262,7 +265,7 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
             ownerPartType={b.job?.sparePart}
             priceFor={partMarketPrice}
             viewerCoords={profile.coords}
-            showCommission
+            hourlyRate={profile.hourlyRate}
             onSend={(r) => requestExtraWork(b.id, { id: `x-${Date.now()}`, reason: r.findings, photos: r.photos, voiceNotes: r.voiceNotes, lines: r.lines, sentAt: Date.now() })}
           />
           {/* A report written after the work started: with lines to approve it is an extra-work request, with none it is only a message (nothing waits for an answer). */}

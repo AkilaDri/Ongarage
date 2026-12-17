@@ -425,6 +425,8 @@ export type DiagnosisLine = {
   /** A part whose price the garage can't give: `about` is a range from `price` to `priceMax`, `unknown` has none. Unset: `price` is exact. */
   priceKind?: 'about' | 'unknown';
   priceMax?: number;
+  /** A short reason this line is needed (the garage writes it; the owner app does not show it yet). */
+  note?: string;
   /** Parts: photos of this part (the worn one, the damage), so the owner sees what is meant. */
   photos?: string[];
 };
@@ -503,6 +505,8 @@ export type HandoverReport = {
   /** Extra work or parts added at handover (not approved in the app): already part of `bill`, shown to the owner for the close code. */
   lateLines?: LateLine[];
   bill: { labour: number; parts: number; total: number };
+  /** An earlier balance this customer still owes this garage (an accepted new payment date): written on the handover, not part of `bill`. */
+  earlierBalance?: number;
   readyAt: number;
 };
 
@@ -558,6 +562,12 @@ export type JobPayment = {
   firstPromisedAt?: number;
   /** The garage's answer to a late customer's new date (an accepted one is kept in `acceptedUntil`). */
   newDate?: 'pending' | 'refused';
+  /** Why the garage refused the new date (short, optional). */
+  newDateRefusedReason?: string;
+  /** The day the late customer asked for, kept once the garage has answered (the ask itself is `promisedAt`). */
+  newDateAnsweredAt?: number;
+  /** What was overdue when the garage accepted or refused the new date. */
+  newDateOverdue?: number;
   /** The garage agreed to wait until this day: the customer may book that garage only. Given once per balance. */
   acceptedUntil?: number;
   note?: string;

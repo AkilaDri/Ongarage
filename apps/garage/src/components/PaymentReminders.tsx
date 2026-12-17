@@ -20,8 +20,13 @@ export const PaymentReminders: React.FC = () => {
       const day = dayText(now.getTime());
       for (const b of bookings) {
         const pay = b.progress?.payment;
+        const askKey = `${b.id}:newdate:${pay?.promisedAt}`;
+        if (pay?.newDate === 'pending' && !told.current.has(askKey)) {
+          told.current.add(askKey);
+          notify({ icon: '📅', title: 'නව ගෙවීම් දිනයක් ඉල්ලයි', body: `${b.customer.name} ඉතිරි රු. ${pay.balance.toLocaleString('en-US')} ක් ${dayText(pay.promisedAt ?? Date.now())} දිනට ගෙවන බව කියයි — පිළිගන්න හෝ ප්‍රතික්ෂේප කරන්න.`, tone: 'primary' });
+        }
         const due = paymentDue(pay);
-        if (!pay || (due !== 'today' && due !== 'overdue') || pay.confirm === 'disputed') continue;
+        if (!pay || pay.newDate === 'pending' || (due !== 'today' && due !== 'overdue') || pay.confirm === 'disputed') continue;
         const left = `රු. ${pay.balance.toLocaleString('en-US')}`;
         const morning = `${b.id}:${day}:m`;
         const evening = `${b.id}:${day}:e`;
