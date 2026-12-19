@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, MART_SHOPS, availabilityAt, canonicalPartName, shopsNear, themedStyles, type LatLng, type ShopListing } from '@ongarage/shared';
+import { Colors, FONTS, MART_SHOPS, availabilityAt, canonicalPartName, shopsNear, themedStyles, roundTo50, type LatLng, type ShopListing } from '@ongarage/shared';
 import { Sheet } from './Sheet';
 import { money } from '../utils/format';
 import { useMart } from '../context/MartContext';
@@ -9,11 +9,10 @@ import { ProfileName } from './ProfileName';
 /** What the owner ordered for the technician: enough for the SOS flow to carry on (the bill, the waiting time). */
 export type PartOrder = { shopId: string; shopName: string; mode: 'delivery' | 'pickup'; unit: number; fee: number; total: number; etaMin: number };
 
-const round50 = (n: number) => Math.round(n / 50) * 50;
 /** Minutes until the part is in the technician's hands: preparing it, then the road (a courier rides about 3.5 min per km in town; the owner walks to the counter and back). */
 const etaFor = (mode: 'delivery' | 'pickup', km: number) => (mode === 'delivery' ? 10 + Math.round(km * 3.5) : 5 + Math.round(km * 6));
 /** The delivery charge: a courier by distance, the shop's own driver a flat fee, the counter nothing. */
-const feeFor = (mode: 'delivery' | 'pickup', s: ShopListing) => (mode === 'pickup' ? 0 : s.courier ? round50(250 + s.distanceKm * 80) : 200);
+const feeFor = (mode: 'delivery' | 'pickup', s: ShopListing) => (mode === 'pickup' ? 0 : s.courier ? roundTo50(250 + s.distanceKm * 80) : 200);
 
 /**
  * The part the technician is waiting for, ordered without leaving the SOS job: the shops that show it in stock near the breakdown, the quickest first, either

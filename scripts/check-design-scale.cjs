@@ -3,7 +3,7 @@
 // inline or in a plain StyleSheet.create (not themed), which the run-time layer does not reach: use rad(), sp() or the tokens there.
 const fs = require('fs');
 const path = require('path');
-const root = path.join(__dirname, '..', 'apps', 'user', 'src');
+const roots = [path.join(__dirname, '..', 'apps', 'user', 'src'), path.join(__dirname, '..', 'apps', 'garage', 'src')];
 const RADII = [8, 12, 16, 22, 26];
 const SPACES = [4, 8, 12, 16, 20, 24, 32, 40, 48];
 const SIZES = [12, 13, 15, 17, 20, 24];
@@ -13,7 +13,7 @@ const offSpace = (v) => v > 3 && v <= 48 && !SPACES.includes(v);
 const offSize = (v) => v <= 26 && !SIZES.includes(v);
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
 const rows = [];
-for (const f of walk(root)) {
+for (const f of roots.flatMap(walk)) {
   const src = fs.readFileSync(f, 'utf8');
   const themed = /themedStyles\(/.test(src);
   const plain = /StyleSheet\.create\(/.test(src);

@@ -51,6 +51,9 @@ import {
   type ExtraWorkRequest,
   type HandoverReport,
   type WorkshopProgress,
+  claimSos,
+  releaseSos,
+  type SosClaims,
 } from '@ongarage/shared';
 import {
   BID_DECISION_MS,
@@ -84,6 +87,12 @@ const CUSTOMER_REPLY_MS = 3500;
 const TECH_ACCEPT_MS = 3000;
 const DRIVE_MS = 18000;
 const TECH_STEP_MS = 2500;
+// Simulated owner answer to a technician's part request (see simulatePartAnswer).
+const PART_ANSWER_MS = 6000;
+// Simulated owner rating after the technician's QR scan (see simulateOwnerRating).
+const OWNER_RATING_MS = 6000;
+// The owner app's one-tap reasons for 4-5 stars (SOSFlowScreen GOOD_TAGS).
+const OWNER_GOOD_TAGS = ['වේලාවට පැමිණියා', 'දක්ෂ සේවාව', 'මිල සාධාරණයි', 'කාරුණික හැසිරීම'];
 
 const today = () => new Date().toDateString();
 const HOUR = 60 * MIN;
@@ -309,8 +318,13 @@ type GarageState = {
   /** Leave the open job: done → closed, committed → minimised, considering → back to the inbox. */
   leaveDispatch: () => void;
   setStage: (stage: DispatchStage) => void;
-  sendQuote: (price: number, etaMin: number) => boolean;
+  /** Send the repair estimate (total of the estimate lines) from the SOS arrived step; the customer answer returns to repairing. */
+  sendSosEstimate: (repairTotal: number) => boolean;
   assignCrew: (mechanicId: string, vanId: string) => void;
+  /** Solo garage (no technicians): the owner takes the open SOS himself on his own vehicle. */
+  assignOwnSelf: () => void;
+  /** False when the garage has no technicians on its team (the SOS assign step is skipped). */
+  hasTeam: boolean;
   toggleTask: (index: number) => void;
   /** Set the final repair charge after inspection (needed=false: call-out fee only). */
   setRepair: (amount: number, needed: boolean) => void;
@@ -341,6 +355,8 @@ type GarageState = {
   approveRepairPrice: (approved: boolean) => void;
   /** The same for any SOS job, not only the open one: the urgent bar answers it from every screen. */
   approveRepairPriceFor: (id: string, approved: boolean) => void;
+  /** The technician asks the owner to approve a part during an SOS repair (one request at a time per dispatch). */
+  requestPart: (dispatchId: string, part: { id: string; name: string; price: number }) => void;
   /** Stop following the technician app and record the steps here. */
   takeOverDispatch: () => void;
 
@@ -414,6 +430,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const now = Date.now();
     return [makeRequest(0, GARAGE, now - 40 * 1000), makeRequest(1, GARAGE, now - 95 * 1000)];
   });
+  // Which garage holds each SOS request (first accept wins, final). Kept in a ref so two taps read the same record at once.
+  const sosClaimsRef = useRef<SosClaims>({});
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [payPromptId, setPayPromptId] = useState<string | null>(null);
@@ -425,11 +443,13 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reviews, setReviews] = useState<Review[]>(REVIEWS);
   const [notice, setNotice] = useState<Notice | null>(null);
 
+  // The provider sits at the app root, so these run to completion. Do not clear them in an effect
+  // cleanup: a dev hot reload (Fast Refresh) re-runs effect cleanups without remounting, and a
+  // cleared step (e.g. awaitingConfirm -> qr) would never be scheduled again.
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
   }, []);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const noticeId = useRef(0);
   const notify = useCallback((n: Omit<Notice, 'id'>) => setNotice({ ...n, id: ++noticeId.current }), []);
@@ -642,6 +662,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const returnToInbox = (d: Dispatch) => {
     setRequests((prev) => [d.request, ...prev.filter((r) => r.id !== d.request.id)].sort((a, b) => b.requestedAt - a.requestedAt));
     setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+    // Given back to the inbox: nobody holds it any more, so another garage can take it.
+    sosClaimsRef.current = releaseSos(sosClaimsRef.current, d.request.id, live.current.profile.id);
   };
 
   const openDispatch = useCallback(
@@ -656,6 +678,14 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ds.filter((d) => !isCommitted(d) && d.stage !== 'done').forEach(returnToInbox);
       const request = live.current.requests.find((r) => r.id === requestId);
       if (!request) return;
+      const claim = claimSos(sosClaimsRef.current, requestId, live.current.profile.id, Date.now());
+      if (!claim.ok) {
+        // Another garage took it first: it is no longer offered here.
+        setRequests((prev) => prev.filter((r) => r.id !== requestId));
+        notify({ icon: '⛔', title: 'නව SOS භාර ගත නොහැක', body: 'මෙම ඉල්ලීම වෙනත් ගරාජයක් දැනටමත් පිළිගත්තා', tone: 'danger' });
+        return;
+      }
+      sosClaimsRef.current = claim.claims;
       setRequests((prev) => prev.filter((r) => r.id !== requestId));
       setDispatches((list) => [...list, { id: request.id, request, stage: 'review', startedAt: Date.now(), tasks: [false, false, false] }]);
       setOpenId(request.id);
@@ -684,26 +714,28 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const setStage = useCallback(
     (stage: DispatchStage) => {
       const id = live.current.openId;
-      if (id) patch(id, { stage });
+      // SOS accept goes straight to enroute: start the trip clock the drive progress reads.
+      if (id) patch(id, stage === 'enroute' ? { stage, enrouteAt: Date.now() } : { stage });
     },
     [patch]
   );
 
-  const sendQuote = useCallback(
-    (price: number, etaMin: number) => {
+  // The repair estimate sent from the arrived step (the garage sets no call-out price on SOS).
+  // The customer's answer comes back to the repair step; the call-out fee is unchanged.
+  const sendSosEstimate = useCallback(
+    (repairTotal: number) => {
       const id = live.current.openId;
       if (!id) return false;
-      // Re-check at the moment of committing: another job may have taken the last free mechanic.
-      const reason = sosBlockReason(live.current.isOpen, live.current.crew);
-      if (reason) {
-        notify({ icon: '⛔', title: 'මිල ගණන් යැවිය නොහැක', body: reason, tone: 'danger' });
-        return false;
-      }
-      patch(id, { quote: { price, etaMin }, repair: { amount: price, needed: price > 0 }, stage: 'awaitingCustomer' });
+      patch(id, (d) => ({
+        // The arrival ETA lives on quote.etaMin and the trip is already past, so it is kept as it was.
+        quote: { price: repairTotal, etaMin: d.quote?.etaMin ?? 0 },
+        repair: { amount: repairTotal, needed: repairTotal > 0 },
+        stage: 'awaitingCustomer',
+      }));
       later(() => {
         if (findDispatch(id)?.stage !== 'awaitingCustomer') return;
-        patch(id, { stage: 'assign' });
-        notify({ icon: '🤝', title: 'පාරිභෝගිකයා ඔබව තෝරා ගත්තා!', body: 'කාර්මිකයෙකු සහ වාහනයක් පවරන්න.', tone: 'success' });
+        patch(id, { stage: 'repairing' });
+        notify({ icon: '🤝', title: 'පාරිභෝගිකයා ඇස්තමේන්තුව අනුමත කළා!', body: 'අලුත්වැඩියාව ආරම්භ කරන්න.', tone: 'success' });
       }, CUSTOMER_REPLY_MS);
       return true;
     },
@@ -711,9 +743,21 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [later, notify, patch]
   );
 
+  // No technicians on the team: the owner takes the job himself on his own vehicle, no assign step.
+  const assignOwnSelf = useCallback(() => {
+    const id = live.current.openId;
+    if (!id) return;
+    patch(id, { mechanicId: 'owner', vanId: 'own', stage: 'enroute', enrouteAt: Date.now(), techMode: 'manual' });
+  }, [patch]);
+
   const assignCrew = useCallback(
     (mechanicId: string, vanId: string) => {
       const id = live.current.openId;
+      // The owner's own row in the assign step: he goes himself, with the vehicle he picked.
+      if (id && mechanicId === 'owner') {
+        patch(id, { mechanicId, vanId, stage: 'enroute', enrouteAt: Date.now(), techMode: 'manual' });
+        return;
+      }
       const c = live.current.crew;
       if (!id || !c.presentIds.includes(mechanicId) || c.breakIds.includes(mechanicId) || c.onJobIds.includes(mechanicId)) return;
       const member = live.current.team.find((m) => m.id === mechanicId);
@@ -767,10 +811,9 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const closeWithQr = (id: string) => {
     const d = findDispatch(id);
-    if (!d?.quote) return;
+    if (!d) return; // SOS jobs have no quote stage, so QR close must not depend on one
     // The technician earns the call-out fee plus whatever repair was actually done.
     const repairCharge = d.repair?.needed ? d.repair.amount : 0;
-    const rating = Math.random() < 0.75 ? 5 : 4;
     const info = breakdownInfo(d.request.breakdownId);
     setBookings((prev) => [
       {
@@ -788,16 +831,28 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         calloutOnly: repairCharge === 0,
         status: 'completed',
         completedAt: Date.now(),
-        rating,
       },
       ...prev,
     ]);
-    setReviews((prev) => [
-      { id: `r-${d.request.id}`, customer: d.request.customer.name, rating, dimensions: { quality: rating, pricing: 5, onTime: 5, communication: rating }, text: 'ඉක්මනින් පැමිණ ගැටලුව විසඳුවා. ස්තූතියි!', at: Date.now() },
-      ...prev,
-    ]);
-    // 'done' is not committed, so the mechanic is free again.
+    // 'done' is not committed, so the mechanic is free again. The done step waits for the owner's rating.
     patch(d.id, { stage: 'done' });
+    simulateOwnerRating(d.request);
+  };
+
+  /**
+   * SIMULATED owner rating, sent after the technician's QR scan closes the job: stars, the owner's
+   * tags and a review text, which also fill the booking's rating. Replace this with the backend's review.
+   */
+  const simulateOwnerRating = (request: SOSRequest) => {
+    later(() => {
+      const rating = Math.random() < 0.75 ? 5 : 4;
+      const tags = rating === 5 ? OWNER_GOOD_TAGS.slice(0, 3) : OWNER_GOOD_TAGS.slice(0, 2);
+      setBookings((prev) => prev.map((b) => (b.id === `b-${request.id}` ? { ...b, rating } : b)));
+      setReviews((prev) => [
+        { id: `r-${request.id}`, customer: request.customer.name, rating, dimensions: { quality: rating, pricing: 5, onTime: 5, communication: rating }, tags, text: 'ඉක්මනින් පැමිණ ගැටලුව විසඳුවා. ස්තූතියි!', at: Date.now() },
+        ...prev,
+      ]);
+    }, OWNER_RATING_MS);
   };
 
   // ---------- Technician app (simulated until a backend relays it) ----------
@@ -873,6 +928,37 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (id) approveRepairPriceFor(id, approved);
     },
     [approveRepairPriceFor]
+  );
+
+  /**
+   * SIMULATED owner answer to a part request: approved after a short delay, except a part whose
+   * name starts with 'defer' (test only), which is put aside. Replace this with the backend's answer.
+   */
+  const simulatePartAnswer = (dispatchId: string, requestId: string, name: string) => {
+    later(() => {
+      const d = findDispatch(dispatchId);
+      if (!d?.partRequest || d.partRequest.id !== requestId || d.partRequest.status !== 'asked') return;
+      const deferred = name.trim().toLowerCase().startsWith('defer');
+      patch(dispatchId, (cur) => ({ partRequest: { ...(cur.partRequest as NonNullable<Dispatch['partRequest']>), status: deferred ? 'deferred' : 'approved' } }));
+      notify(
+        deferred
+          ? { icon: '⏸', title: 'පාරිභෝගිකයා පසුව කරන්න කීවා', body: `${name} · අලුත්වැඩියාව දිගටම කරගෙන යන්න.`, tone: 'primary' }
+          : { icon: '✅', title: 'කොටස අනුමත කළා', body: `${name} · පාරිභෝගිකයා අනුමත කළා.`, tone: 'success' }
+      );
+    }, PART_ANSWER_MS);
+  };
+
+  const requestPart = useCallback(
+    (dispatchId: string, part: { id: string; name: string; price: number }) => {
+      const d = findDispatch(dispatchId);
+      if (!d || d.stage !== 'repairing' || d.partRequest?.status === 'asked') return;
+      const at = Date.now();
+      patch(dispatchId, { partRequest: { id: part.id, name: part.name, price: part.price, status: 'asked', at } });
+      notify({ icon: '🔩', title: 'කොටස සඳහා පාරිභෝගික අනුමැතිය ඉල්ලුවා', body: `${part.name} · රු. ${part.price.toLocaleString('en-US')}`, tone: 'primary' });
+      simulatePartAnswer(dispatchId, part.id, part.name);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patch, notify]
   );
 
   const takeOverDispatch = useCallback(() => {
@@ -1607,8 +1693,10 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     resumeDispatch,
     leaveDispatch,
     setStage,
-    sendQuote,
+    sendSosEstimate,
     assignCrew,
+    assignOwnSelf,
+    hasTeam: team.length > 0,
     toggleTask,
     setRepair,
     completeRepair,
@@ -1626,6 +1714,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     answerPaymentNewDate,
     approveRepairPrice,
     approveRepairPriceFor,
+    requestPart,
     takeOverDispatch,
     placeBid,
     withdrawBid,

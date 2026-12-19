@@ -1,24 +1,15 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedStyles, MART_PICKUP_STEPS, MART_DELIVERY_STEPS, MART_RETURN_REASONS } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
 import { useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { CounterSheet } from './CounterSheet';
 import { Sheet } from '../Sheet';
 import { elevation1, outline } from '../../utils/material';
 
-const PICKUP_STEPS: { id: PurchaseStage; label: string }[] = [
-  { id: 'reserved', label: 'වෙන් කළා' },
-  { id: 'ready', label: 'කවුන්ටරයේ සූදානම්' },
-  { id: 'bought', label: 'මිලදී ගත්තා' },
-];
-const DELIVERY_STEPS: { id: PurchaseStage; label: string }[] = [
-  { id: 'reserved', label: 'වෙන් කළා' },
-  { id: 'dispatched', label: 'මගදී' },
-  { id: 'arrived', label: 'දොරකඩ' },
-  { id: 'bought', label: 'මිලදී ගත්තා' },
-];
-const RETURN_REASONS = ['වැරදි කොටසක්', 'සවි කළ විට නොගැළපේ', 'දෝෂ සහිතයි', 'තවදුරටත් අවශ්‍ය නැත'];
+const PICKUP_STEPS = MART_PICKUP_STEPS;
+const DELIVERY_STEPS = MART_DELIVERY_STEPS;
+const RETURN_REASONS = MART_RETURN_REASONS;
 
 /**
  * What the OnMart chat with one shop can do about the part, right under the conversation, like the job chat's cards: the shop's offer with "reserve" (collect it, or have it

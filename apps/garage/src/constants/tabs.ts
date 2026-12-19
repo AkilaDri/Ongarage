@@ -1,6 +1,6 @@
 import { GarageLineIcon, HomeLineIcon, JobsLineIcon, ProfileLineIcon, ShopLineIcon, type NavItem } from '@ongarage/shared';
 
-export type TabId = 'home' | 'jobs' | 'schedule' | 'activity' | 'parts' | 'garage';
+export type TabId = 'home' | 'jobs' | 'schedule' | 'activity' | 'parts' | 'garage' | 'shop' | 'team' | 'customers' | 'reviews' | 'offers' | 'help' | 'settings';
 
 // Same tab bar as the owner app: English labels and two-tone icons (components/NavIcons).
 export const GARAGE_TABS: NavItem<TabId>[] = [

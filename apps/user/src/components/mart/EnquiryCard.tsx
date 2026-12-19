@@ -1,13 +1,13 @@
 import { elevation1, outline } from '../../utils/material';
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosureOf, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer, MoneyText } from '@ongarage/shared';
+import { ActionButton, OnMartIcon, ANSWER_WINDOW_MIN, checkWindowText, answerOverdue, ago, Colors, countdown, dealLabel, DEFAULT_COMMISSION_PERCENT, FitmentBadge, fitmentLevel, FONTS, getThemeMode, martShop, money, nextRing, onWall as audienceOnWall, PriceTagChip, priceTag, reachesShops, ReferralBadge, referralDisclosureOf, SEARCH_RINGS, themedStyles, softEdge, softFill, softShadow, type ShopOffer, MoneyText, MART_ENQUIRY_STATUS } from '@ongarage/shared';
 import type { MartEnquiry, MartPurchase } from '../../context/MartContext';
 import { useMart } from '../../context/MartContext';
 import { TxnTag } from '../TxnTag';
 import { martInk, martSwap } from '../../utils/martInk';
 
-const STATUS: Record<string, string> = { open: 'ක්‍රියාත්මකයි', reserved: 'වෙන් කළා', bought: 'මිලදී ගත්තා', cancelled: 'අවලංගු කළා', expired: 'කල් ඉකුත් විය' };
+const STATUS = MART_ENQUIRY_STATUS;
 
 /**
  * One enquiry of the owner's: what was asked, who was asked, and the shops' answers, cheapest first, each with

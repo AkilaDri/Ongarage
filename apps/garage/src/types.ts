@@ -71,6 +71,8 @@ export type Dispatch = {
   techMode?: 'app' | 'manual';
   /** A final repair charge above the quote waits for the manager. */
   priceApproval?: { amount: number; status: 'pending' | 'approved' | 'rejected'; /** When the technician asked (for how long the customer has waited). */ askedAt?: number };
+  /** A part the technician asks the owner to approve during an SOS repair (the owner answers, as in the owner app's popup). */
+  partRequest?: { id: string; name: string; price: number; status: 'asked' | 'approved' | 'deferred'; at: number };
 };
 
 /** What an owner describes for a repair, however it reaches the garage. */
@@ -214,7 +216,8 @@ export type Attendance = {
 export type ServiceVan = { id: string; name: string; plate: string };
 
 /** An owner's review of a code-closed job (shared contract), with your public reply. */
-export type Review = GarageReview;
+/** The owner's one-tap reasons under the stars (the owner app's tags); optional, only SOS reviews carry them. */
+export type Review = GarageReview & { tags?: string[] };
 
 export type GarageProfile = {
   id: string;

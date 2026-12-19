@@ -13,7 +13,8 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
   const counts = useOwnerCounts();
   const news: Partial<Record<MartSegment, number>> = { mine: counts.mart.requests, wall: counts.mart.wall, orders: counts.mart.orders };
   return (
-    <View style={[styles.row, onYellowBand() && { borderBottomColor: bandInk(0.2) }]}>
+    <View style={styles.row}>
+      <View pointerEvents="none" style={[styles.rule, onYellowBand() && { backgroundColor: bandInk(0.2) }]} />
       {MART_TABS.filter((t) => t.id !== 'ongarage').map((t) => {
         const id = t.id as MartSegment;
         const on = id === section;
@@ -40,12 +41,14 @@ export const MartSectionTabs: React.FC<{ section: MartSegment; onSection: (next:
 
 // Always on the blue band, so the colours are fixed. One weight chosen or not, so no word moves.
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', marginHorizontal: 8, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255, 255, 255, 0.2)' },
+  row: { flexDirection: 'row', marginHorizontal: 8, marginBottom: 0, paddingBottom: 8 },
+  // The thin line sits 8 px above the foot of the green, so the open tab's line has a little green behind it.
+  rule: { position: 'absolute', left: 0, right: 0, bottom: 8, height: 1, backgroundColor: 'rgba(255, 255, 255, 0.2)' },
   tab: { flexGrow: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
   word: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   label: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: 'rgba(255, 255, 255, 0.72)' },
   labelOn: { color: '#ffffff' },
-  line: { position: 'absolute', left: 8, right: 8, bottom: -1, height: 3, borderRadius: 2, backgroundColor: martSwap('#fcd535') },
+  line: { position: 'absolute', left: 10, right: 10, bottom: 0, height: 3, borderRadius: 2, backgroundColor: martSwap('#fcd535') },
   badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: martSwap('#fcd535') },
   badgeText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#111827' },
 });

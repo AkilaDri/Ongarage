@@ -4,7 +4,8 @@ import { VehicleLine } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import Svg, { Line } from 'react-native-svg';
 import {
   ActionButton,
@@ -16,9 +17,8 @@ import {
   GlassIcon,
   glassStyle,
   GoogleMap,
-  Gradient,
-  GRADIENTS,
   Icon,
+  navy,
   Pulse,
   themedStyles,
   vehicleIcon,
@@ -29,9 +29,13 @@ import {
   softShadow,
   softFill,
   getThemeMode,
+  linesTotal,
 } from '@ongarage/shared';
 import { isCommitted, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
+import { SosPartRequest } from '../components/sos/SosPartRequest';
+import { SosAssignStep } from '../components/sos/SosAssignStep';
+import { EstimateSheet } from '../components/estimate/EstimateSheet';
 import { money } from '../utils/format';
 import type { DispatchStage } from '../types';
 
@@ -48,7 +52,36 @@ export const STAGE_LABEL: Record<DispatchStage, string> = {
   qr: 'QR ස්කෑන්',
   done: 'සම්පූර්ණයි',
 };
-const STAGES = Object.keys(STAGE_LABEL) as DispatchStage[];
+
+// The SOS path: accept -> assign (a short crew pick) -> enroute -> arrived -> repairing -> qr -> done.
+// The repair estimate (quote -> awaitingCustomer) is entered from the arrived step; it is not a numbered step.
+export const SOS_STAGES: DispatchStage[] = ['assign', 'enroute', 'arrived', 'repairing', 'qr', 'done'];
+const SOS_STAGE_LABEL: Partial<Record<DispatchStage, string>> = {
+  assign: 'කණ්ඩායම පැවරීම',
+  enroute: 'ගමනේ',
+  arrived: 'පැමිණියා',
+  quote: 'ඇස්තමේන්තුව',
+  awaitingCustomer: 'ඇස්තමේන්තුව',
+  repairing: 'අලුත්වැඩියාව',
+  qr: 'QR ස්කෑන්',
+  done: 'ශ්‍රේණිගත කිරීම',
+};
+/** Position on the SOS path. Before accept (review) it sits on the first step; every other stage maps to the step it belongs to. */
+const sosStepIndex = (stage: DispatchStage): number => {
+  const i = SOS_STAGES.indexOf(stage);
+  if (i >= 0) return i;
+  switch (stage) {
+    case 'techAccept':
+      return SOS_STAGES.indexOf('enroute'); // the technician accepts on the way out
+    case 'quote':
+    case 'awaitingCustomer':
+      return SOS_STAGES.indexOf('arrived'); // the estimate is sent after arrival
+    case 'awaitingConfirm':
+      return SOS_STAGES.indexOf('repairing');
+    default:
+      return 0; // review
+  }
+};
 
 // Typical roadside charge (LKR) per breakdown, used to suggest the quote.
 const ROADSIDE_PRICE: Record<BreakdownId, number> = {
@@ -68,16 +101,17 @@ const REPAIR_TASK_INDEX = 1; // skipped when the inspection finds nothing to rep
 const DRIVE_MS = 18000;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { dispatch, activeJobs, crew, profile, team, reviews, setStage, sendQuote, assignCrew, toggleTask, setRepair, completeRepair, confirmQrScan, closeDispatch, leaveDispatch, approveRepairPrice, takeOverDispatch } = useGarage();
+  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, confirmQrScan, closeDispatch, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  // The navy band runs up behind the status bar; its content sits below the top inset.
+  const insets = useSafeAreaInsets();
   const request = dispatch?.request;
   const info = breakdownInfo(request?.breakdownId ?? 'mechanical');
   const suggested = ROADSIDE_PRICE[info.id as BreakdownId] ?? 3500;
   const baseEta = etaMinutes(request?.distanceKm ?? 1);
 
-  const [price, setPrice] = useState(String(suggested));
-  const [eta, setEta] = useState(baseEta);
   const [mechanicId, setMechanicId] = useState<string | null>(null);
   const [vanId, setVanId] = useState<string | null>(null);
+  const [estimateOpen, setEstimateOpen] = useState(false);
   const [trip, setTrip] = useState(0);
   const scanAnim = useRef(new Animated.Value(0)).current;
   const popAnim = useRef(new Animated.Value(0)).current;
@@ -91,7 +125,7 @@ export const SOSDispatchScreen: React.FC = () => {
     sheetScroll.current?.scrollTo({ y: 0, animated: false });
   }, [stage]);
 
-  const stageIndex = STAGES.indexOf(stage);
+  const stageIndex = sosStepIndex(stage);
 
   // Trip progress comes from when the van left, so it survives closing this screen.
   const enrouteAt = dispatch?.enrouteAt;
@@ -137,7 +171,8 @@ export const SOSDispatchScreen: React.FC = () => {
 
   const mechanic = team.find((m) => m.id === (dispatch.mechanicId ?? mechanicId));
   const van = VANS_LOOKUP(dispatch.vanId ?? vanId);
-  const quotePrice = dispatch.quote?.price ?? (Number(price) || 0);
+  // The repair estimate sent to the customer (0 until the estimate is sent).
+  const quotePrice = dispatch.quote?.price ?? 0;
   // The call-out fee is the technician's travel compensation (OnGarage approved),
   // paid even when the inspection finds no repair is needed.
   const repair = dispatch.repair ?? { amount: quotePrice, needed: quotePrice > 0 };
@@ -155,6 +190,9 @@ export const SOSDispatchScreen: React.FC = () => {
   const memberStatus = (id: string) =>
     otherJobs.some((j) => j.mechanicId === id) ? 'busy' : !crew.presentIds.includes(id) ? 'absent' : crew.breakIds.includes(id) ? 'break' : 'free';
   const vanBusy = (id: string) => otherJobs.some((j) => j.vanId === id);
+  // The assign step lists only what is free now; the own bike or car never counts as busy.
+  const freeMechanics = team.filter((m) => memberStatus(m.id) === 'free');
+  const freeVans = [...VANS, OWN_VEHICLE].filter((v) => v.id === OWN_VEHICLE.id || !vanBusy(v.id));
 
   const renderMap = (height: number) => {
     const mid = {
@@ -227,15 +265,17 @@ export const SOSDispatchScreen: React.FC = () => {
     </View>
   );
 
-  const crewCard = mechanic && (
+  // The owner goes himself (solo garage, or his own row in the assign step): the card shows the garage name.
+  const ownerJob = dispatch.mechanicId === OWNER_ID;
+  const crewCard = (mechanic || ownerJob) && (
     <View style={styles.card}>
       <View style={styles.row}>
         <View style={styles.avatar}>
           <Text style={styles.avatarEmoji}>👨‍🔧</Text>
         </View>
         <View style={styles.flex1}>
-          <Text style={styles.cardTitle}>{mechanic.name}</Text>
-          <Text style={styles.sub}>{van ? `${van.name} · ${van.plate}` : mechanic.role}</Text>
+          <Text style={styles.cardTitle}>{ownerJob ? profile.name : mechanic!.name}</Text>
+          <Text style={styles.sub}>{ownerJob ? 'ඔබ විසින්ම යයි' : van ? `${van.name} · ${van.plate}` : mechanic!.role}</Text>
         </View>
       </View>
     </View>
@@ -294,46 +334,12 @@ export const SOSDispatchScreen: React.FC = () => {
         return (
           <>
             {requestCard}
-            <Text style={styles.sectionLabel}>ඇස්තමේන්තුගත අලුත්වැඩියා ගාස්තුව</Text>
+            <Text style={styles.sectionLabel}>ස්ථානයේ පරීක්ෂාවෙන් පසු</Text>
             <View style={styles.card}>
-              <View style={styles.priceRow}>
-                <Text style={styles.currency}>රු. </Text>
-                <TextInput
-                  style={styles.priceInput}
-                  keyboardType="number-pad"
-                  value={price}
-                  onChangeText={(t) => setPrice(t.replace(/[^0-9]/g, ''))}
-                  maxLength={6}
-                />
-              </View>
-              <View style={styles.chips}>
-                {[0, suggested - 500, suggested, suggested + 500].map((p) => (
-                  <Pressable key={p} style={[styles.choice, (Number(price) || 0) === p && styles.choiceActive]} onPress={() => setPrice(String(p))}>
-                    <Text style={[styles.choiceText, (Number(price) || 0) === p && styles.choiceTextActive]}>
-                      {p === 0 ? 'පරීක්ෂාවෙන් පසු' : money(p)}
-                      {p === suggested ? ' · යෝජිත' : ''}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Text style={styles.label}>අලුත්වැඩියා ඇස්තමේන්තුව</Text>
               <Text style={styles.hint}>
-                පැමිණීමේ ගාස්තුවට අමතරවයි. {info.label} සඳහා සාමාන්‍ය අලුත්වැඩියා ගාස්තුව {money(suggested)} පමණ වේ. අවසන් ගාස්තුව පරීක්ෂාවෙන් පසු තහවුරු කෙරේ.
+                ඇස්තමේන්තුව (අයිතම සහ ගාස්තු) පාරිභෝගිකයා වෙත යවයි. ඔහු අනුමත කළ පසු අලුත්වැඩියාව ආරම්භ කළ හැක. පැමිණීමේ ගාස්තුව {money(request.calloutFee)} වෙනසක් නැත.
               </Text>
-            </View>
-            <Text style={styles.sectionLabel}>පැමිණීමට ගතවන කාලය</Text>
-            <View style={styles.chips}>
-              {[baseEta, baseEta + 5, baseEta + 10].map((m) => (
-                <Pressable key={m} style={[styles.choice, eta === m && styles.choiceActive]} onPress={() => setEta(m)}>
-                  <Text style={[styles.choiceText, eta === m && styles.choiceTextActive]}>මිනි. {m}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.label}>ඔබට ලැබෙන ඇස්තමේන්තුගත මුදල</Text>
-              <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
-              <BillRow label="ඇස්තමේන්තුගත අලුත්වැඩියාව" value={Number(price) > 0 ? money(Number(price)) : 'පරීක්ෂාවෙන් පසු'} />
-              <View style={styles.divider} />
-              <BillRow label="ඇස්තමේන්තුගත එකතුව" value={money((Number(price) || 0) + request.calloutFee)} strong />
             </View>
           </>
         );
@@ -341,65 +347,20 @@ export const SOSDispatchScreen: React.FC = () => {
         return (
           <Waiting
             icon="⏳"
-            title="පාරිභෝගිකයා මිල ගණන් සසඳමින්"
-            text={`පැමිණීමේ ගාස්තුව ${money(request.calloutFee)} + අලුත්වැඩියාව ${quotePrice > 0 ? money(quotePrice) : 'පරීක්ෂාවෙන් පසු'} සහ මිනි. ${dispatch.quote?.etaMin} පැමිණීමේ කාලය ${request.customer.name} වෙත යවා ඇත.`}
+            title="පාරිභෝගිකයා ඇස්තමේන්තුව සමාලෝචනය කරමින්"
+            text={`අලුත්වැඩියා ඇස්තමේන්තුව ${quotePrice > 0 ? money(quotePrice) : 'පරීක්ෂාවෙන් පසු'} ${request.customer.name} වෙත යවා ඇත. පිළිතුර ලැබුණු පසු අලුත්වැඩියාව ආරම්භ කළ හැක.`}
           />
         );
       case 'assign':
         return (
-          <>
-            <Text style={styles.sectionLabel}>කාර්මිකයා තෝරන්න</Text>
-            {team.map((m) => {
-              const active = mechanicId === m.id;
-              const status = memberStatus(m.id);
-              const free = status === 'free';
-              return (
-                <Pressable
-                  key={m.id}
-                  disabled={!free}
-                  style={[styles.card, styles.row, active && styles.selected, !free && styles.disabledCard]}
-                  onPress={() => setMechanicId(m.id)}
-                >
-                  <View style={styles.avatar}>
-                    <Text style={styles.avatarEmoji}>👨‍🔧</Text>
-                  </View>
-                  <View style={styles.flex1}>
-                    <Text style={styles.cardTitle}>{m.name}</Text>
-                    <Text style={styles.sub}>
-                      {m.role} · {m.hasApp ? '📱 තාක්ෂණික යෙදුම' : 'යෙදුම නැත — ඔබ පියවර සටහන් කරයි'}
-                    </Text>
-                  </View>
-                  <Text style={[styles.status, { color: free ? Colors.success : status === 'busy' ? Colors.primary : Colors.textMuted }]}>
-                    {free ? (active ? '✓ තෝරා ඇත' : 'ලබා ගත හැක') : status === 'busy' ? '🚐 වෙනත් SOS රැකියාවක' : status === 'break' ? '☕ විවේකයේ' : 'අද නොපැමිණේ'}
-                  </Text>
-                </Pressable>
-              );
-            })}
-            <Text style={styles.sectionLabel}>සේවා වාහනය</Text>
-            {[...VANS, OWN_VEHICLE].map((v) => {
-              const active = vanId === v.id;
-              const busy = v.id !== OWN_VEHICLE.id && vanBusy(v.id);
-              return (
-                <Pressable
-                  key={v.id}
-                  disabled={busy}
-                  style={[styles.card, styles.row, active && styles.selected, busy && styles.disabledCard]}
-                  onPress={() => setVanId(v.id)}
-                >
-                  <GlassIcon emoji={v.id === OWN_VEHICLE.id ? '🏍️' : '🚐'} small />
-                  <View style={styles.flex1}>
-                    <Text style={styles.cardTitle}>{v.name}</Text>
-                    <Text style={styles.sub}>{v.plate}</Text>
-                  </View>
-                  {busy ? (
-                    <Text style={[styles.status, { color: Colors.primary }]}>භාවිතයේ</Text>
-                  ) : (
-                    active && <Text style={[styles.status, { color: Colors.success }]}>✓ තෝරා ඇත</Text>
-                  )}
-                </Pressable>
-              );
-            })}
-          </>
+          <SosAssignStep
+            mechanics={[OWNER_ROW, ...freeMechanics]}
+            vans={freeVans}
+            mechanicId={mechanicId}
+            vanId={vanId}
+            onMechanic={setMechanicId}
+            onVan={setVanId}
+          />
         );
       case 'techAccept':
         return (
@@ -449,6 +410,7 @@ export const SOSDispatchScreen: React.FC = () => {
         const tasks = dispatch.tasks;
         const done = tasks.filter((t, i) => t || (i === REPAIR_TASK_INDEX && !repair.needed)).length;
         return (
+          <View style={styles.stack}>
           <View pointerEvents={following ? 'none' : 'auto'} style={styles.stack}>
             <View style={styles.card}>
               <View style={styles.rowBetween}>
@@ -511,6 +473,9 @@ export const SOSDispatchScreen: React.FC = () => {
             </Text>
             {crewCard}
           </View>
+          {/* Outside the pointer-locked block above: the part request stays usable while the live view follows the technician app. */}
+          <SosPartRequest dispatch={dispatch} onRequest={(part) => requestPart(dispatch.id, part)} />
+          </View>
         );
       }
       case 'awaitingConfirm':
@@ -540,16 +505,25 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'done':
+        // The owner rates after the QR scan; the stars and tags show once they arrive.
+        if (!doneReview) return <Waiting icon="⭐" title="පාරිභෝගිකයා ශ්‍රේණිගත කරමින්" text="පාරිභෝගිකයා ශ්‍රේණිගත කළ පසු ඔබගේ ශ්‍රේණිගත කිරීම මෙහි පෙන්වේ." />;
         return (
           <>
-            <Hero anim={popAnim} icon="✓" success title="රැකියාව සාර්ථකව අවසන්!" text={`${money(total)} ඔබගේ ආදායමට එක් විය (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
-            {doneReview && (
-              <View style={[styles.card, styles.centerCard]}>
-                <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>
-                <Text style={styles.stars}>{'★'.repeat(doneReview.rating)}{'☆'.repeat(5 - doneReview.rating)}</Text>
-                <Text style={styles.note}>“{doneReview.text}”</Text>
-              </View>
-            )}
+            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`${money(total)} ඔබගේ ආදායමට එක් විය (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
+            <View style={[styles.card, styles.centerCard]}>
+              <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>
+              <Text style={styles.stars}>{'★'.repeat(doneReview.rating)}{'☆'.repeat(5 - doneReview.rating)}</Text>
+              {!!doneReview.tags?.length && (
+                <View style={styles.chips}>
+                  {doneReview.tags.map((t) => (
+                    <View key={t} style={[styles.choice, styles.choiceActive]}>
+                      <Text style={[styles.choiceText, styles.choiceTextActive]}>{t}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <Text style={styles.note}>“{doneReview.text}”</Text>
+            </View>
           </>
         );
     }
@@ -577,11 +551,17 @@ export const SOSDispatchScreen: React.FC = () => {
                 closeDispatch();
               }}
             />
-            <ActionButton label="පිළිගන්න" icon="✓" variant="sos" compact onPress={() => setStage('quote')} />
+            {/* No technicians on the team: the owner takes the job himself, so the assign step is skipped. */}
+            <ActionButton label="පිළිගන්න" icon="✓" variant="sos" compact onPress={() => (hasTeam ? setStage('assign') : assignOwnSelf())} />
           </View>
         );
       case 'quote':
-        return <ActionButton label="මිල ගණන් යවන්න" icon="📨" variant="sos" onPress={() => sendQuote(Number(price) || 0, eta)} />;
+        return (
+          <View style={styles.actions}>
+            <ActionButton label="ආපසු" variant="ghost" compact onPress={() => setStage('arrived')} />
+            <ActionButton label="ඇස්තමේන්තුව සකසන්න" icon="📨" variant="sos" compact onPress={() => setEstimateOpen(true)} />
+          </View>
+        );
       case 'awaitingCustomer':
         return (
           <ActionButton
@@ -593,13 +573,18 @@ export const SOSDispatchScreen: React.FC = () => {
           />
         );
       case 'assign':
-        return <ActionButton label="ගමන අරඹන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
+        return <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
       case 'arrived':
-        return <ActionButton label="පරීක්ෂාව අරඹන්න" icon="🔍" variant="primary" onPress={() => setStage('repairing')} />;
+        return (
+          <View style={styles.actions}>
+            <ActionButton label="ඇස්තමේන්තුව යවන්න" icon="📨" variant="ghost" compact onPress={() => setStage('quote')} />
+            <ActionButton label="පරීක්ෂාව අරඹන්න" icon="🔍" variant="primary" compact onPress={() => setStage('repairing')} />
+          </View>
+        );
       case 'repairing':
         return <ActionButton label="රැකියාව අවසන් ලෙස සලකුණු කරන්න" icon="✓" variant="success" disabled={!canComplete} onPress={completeRepair} />;
       case 'qr':
-        return <ActionButton label="QR ස්කෑන් කිරීම අනුකරණය කරන්න" icon="📷" variant="success" onPress={confirmQrScan} />;
+        return <ActionButton label="කාර්මිකයා ස්කෑන් කළා" icon="📷" variant="success" onPress={confirmQrScan} />;
       case 'done':
         return (
           <ActionButton
@@ -619,13 +604,15 @@ export const SOSDispatchScreen: React.FC = () => {
   const showMap = stage === 'review' || stage === 'enroute';
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      {/* Like the owner SOS flow: the map (or, on steps without one, a red band) fills the top; the controls float over it. */}
-      <View style={[styles.topArea, showMap ? styles.topAreaMap : styles.topAreaBand]} onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}>
-        {showMap ? renderMap(topH) : <Gradient stops={GRADIENTS.sosHeader} />}
-        <View style={styles.topBar}>
-          <Pressable style={styles.roundBtn} onPress={leave} accessibilityLabel={committed ? 'Minimize' : 'Close'}>
-            <Icon name={committed ? 'chevron-down' : 'x'} size={18} strokeWidth={2.5} color={Colors.textMain} />
+    <SafeAreaView style={styles.container} edges={['bottom']}>
+      <StatusBar style="light" />
+      {/* Like the owner SOS flow: the map (or, on steps without one, a navy band) fills the top, behind the status bar; the controls float over it. */}
+      <View style={[styles.topArea, showMap ? styles.topAreaMap : [styles.topAreaBand, { height: 130 + insets.top, backgroundColor: navy() }]]} onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}>
+        {showMap && renderMap(topH)}
+        <View style={[styles.topBar, { top: 12 + insets.top }]}>
+          {/* Same as the owner's SOS top bar: close on the left, minimise on the right, the step count in the title pill. */}
+          <Pressable style={styles.roundBtn} onPress={leave} accessibilityLabel="Close">
+            <Icon name="x" size={18} strokeWidth={2.5} color={Colors.textMain} />
           </Pressable>
           <View style={styles.stepPill}>
             <View style={styles.stepPillIcon}>
@@ -635,18 +622,38 @@ export const SOSDispatchScreen: React.FC = () => {
               <Text style={styles.stepPillTitle} numberOfLines={1}>
                 SOS රැකියාව · {request.customer.name}
               </Text>
-              <Text style={styles.stepPillSub} numberOfLines={1}>
-                පියවර {stageIndex + 1}/{STAGES.length} · {STAGE_LABEL[stage]}
-              </Text>
+              <View style={styles.stepSubRow}>
+                <View style={styles.stepChip}>
+                  <Text style={styles.stepChipText}>{stageIndex + 1}/{SOS_STAGES.length}</Text>
+                </View>
+                <Text style={styles.stepPillSub} numberOfLines={1}>{SOS_STAGE_LABEL[stage] ?? STAGE_LABEL[stage]}</Text>
+              </View>
             </View>
           </View>
+          <Pressable style={styles.roundBtn} onPress={leave} accessibilityLabel="Minimize">
+            <Icon name="chevron-down" size={18} strokeWidth={2.5} color={Colors.textMain} />
+          </Pressable>
         </View>
       </View>
+
+      <EstimateSheet
+        jobId={dispatch.id}
+        visible={estimateOpen}
+        onClose={() => setEstimateOpen(false)}
+        subject={{ title: `${info.label} · ${request.customer.name}`, vehicle: `${request.vehicle.name} · ${request.vehicle.plate}` }}
+        agreedPrice={0}
+        viewerCoords={profile.coords}
+        hourlyRate={profile.hourlyRate}
+        onSend={(r) => {
+          setEstimateOpen(false);
+          sendSosEstimate(linesTotal(r.lines));
+        }}
+      />
 
       <View style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.stepper}>
-          {STAGES.map((s, i) => (
+          {SOS_STAGES.map((s, i) => (
             <View key={s} style={[styles.stepSeg, i < stageIndex && styles.stepSegDone, i === stageIndex && styles.stepSegActive]} />
           ))}
         </View>
@@ -663,6 +670,9 @@ export const SOSDispatchScreen: React.FC = () => {
 
 // A mechanic can also go on their own bike/vehicle, so a busy van never blocks a second job.
 const OWN_VEHICLE = { id: 'own', name: 'යතුරුපැදිය / පුද්ගලික වාහනය', plate: 'කාර්මිකයාගේම වාහනය' };
+// The owner as a person in the assign step (his own row, first in the list).
+const OWNER_ID = 'owner';
+const OWNER_ROW = { id: OWNER_ID, name: 'ඔබ (ගරාජ හිමිකරු)', role: 'ගරාජ හිමිකරු', phone: '', hasApp: false };
 const VANS_LOOKUP = (id?: string | null) => [...VANS, OWN_VEHICLE].find((v) => v.id === id);
 
 const Detail: React.FC<{ icon: string; text: string }> = ({ icon, text }) => (
@@ -755,7 +765,10 @@ const styles = themedStyles(() =>
     stepPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard, ...FLOAT_SHADOW },
     stepPillIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.18)' : '#fee2e2', justifyContent: 'center', alignItems: 'center' },
     stepPillTitle: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    stepPillSub: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#dc2626' },
+    stepPillSub: { flexShrink: 1, fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#dc2626' },
+    stepSubRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    stepChip: { paddingHorizontal: 6, height: 18, borderRadius: 9, justifyContent: 'center', backgroundColor: '#fee2e2' },
+    stepChipText: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodyBold, color: '#dc2626' },
     // The step lives in a rounded sheet that overlaps the map.
     sheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },

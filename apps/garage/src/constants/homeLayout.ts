@@ -1,5 +1,5 @@
 // The garage Home: a two-column grid of tiles (Bento). A tile spans 1 or 2 columns and 1 or 2 rows ("21" = 2 wide, 1 tall); the garage picks a preset or edits its own.
-export type HomeDest = 'jobs' | 'sos' | 'schedule' | 'activity' | 'parts' | 'garage' | 'chat';
+export type HomeDest = 'jobs' | 'sos' | 'schedule' | 'activity' | 'parts' | 'garage' | 'chat' | 'shop' | 'team' | 'customers' | 'reviews' | 'offers' | 'help' | 'settings';
 export type HomeTileId = 'sos' | 'earn' | 'bids' | 'book' | 'jobs' | 'recv' | 'level' | 'team' | 'cap' | 'msg' | 'cust' | 'next' | 'parts' | 'quick';
 export type HomeSize = '11' | '21' | '12' | '22';
 export type HomeTile = { id: HomeTileId; size: HomeSize };
@@ -8,18 +8,20 @@ export type HomePresetId = 'booking' | 'sos' | 'money' | 'team' | 'simple';
 export const SIZES: HomeSize[] = ['11', '21', '22', '12'];
 export const nextSize = (s: HomeSize): HomeSize => SIZES[(SIZES.indexOf(s) + 1) % SIZES.length];
 
-export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest }> = {
+// `dest` is the screen a tap opens. null = not built yet: the tile is dimmed and a tap shows "ඉක්මනින් එනවා" (Phase 5 Team, Customers, Reviews and level).
+// Screens that exist today: home, jobs, schedule, sos, activity, parts, garage (Profile), chat (inbox). Keep the drawer (drawerItems.ts) in step.
+export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | null }> = {
   sos: { label: 'SOS ඉල්ලීම්', dest: 'sos' },
   earn: { label: 'අද ආදායම', dest: 'activity' },
   bids: { label: 'ලංසු', dest: 'jobs' },
   book: { label: 'Booking', dest: 'schedule' },
   jobs: { label: 'අද රැකියා', dest: 'schedule' },
   recv: { label: 'ලබා ගත යුතු', dest: 'activity' },
-  level: { label: 'මට්ටම සහ ★', dest: 'garage' },
-  team: { label: 'කණ්ඩායම', dest: 'garage' },
+  level: { label: 'මට්ටම සහ ★', dest: null },
+  team: { label: 'කණ්ඩායම', dest: null },
   cap: { label: 'සතියේ බර', dest: 'schedule' },
   msg: { label: 'පණිවිඩ', dest: 'chat' },
-  cust: { label: 'නැවත එන්න ඕනේ', dest: 'activity' },
+  cust: { label: 'නැවත එන්න ඕනේ', dest: null },
   next: { label: 'ඊළඟ රැකියාව', dest: 'schedule' },
   parts: { label: 'OnMart ඇණවුම්', dest: 'parts' },
   quick: { label: 'ඉක්මන් ක්‍රියා', dest: 'schedule' },

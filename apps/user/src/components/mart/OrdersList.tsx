@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TxnTag } from '../TxnTag';
 import { openFittingJob } from '../../utils/fittingBridge';
-import { ActionButton, ago, getThemeMode, Colors, countdown, directionsUrl, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow } from '@ongarage/shared';
+import { ActionButton, ago, getThemeMode, Colors, countdown, directionsUrl, FONTS, formatDate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow, MART_PICKUP_STEPS, MART_DELIVERY_STEPS, MART_RETURN_REASONS } from '@ongarage/shared';
 import { ACTIVE_STAGES, useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from './CounterSheet';
@@ -15,18 +15,9 @@ import { OrderDetailView } from './OrderDetailView';
 import { openMartSegment } from '../../utils/martBridge';
 import { Sheet } from '../Sheet';
 
-const PICKUP_STEPS: { id: PurchaseStage; label: string }[] = [
-  { id: 'reserved', label: 'වෙන් කළා' },
-  { id: 'ready', label: 'කවුන්ටරයේ සූදානම්' },
-  { id: 'bought', label: 'මිලදී ගත්තා' },
-];
-const DELIVERY_STEPS: { id: PurchaseStage; label: string }[] = [
-  { id: 'reserved', label: 'වෙන් කළා' },
-  { id: 'dispatched', label: 'මගදී' },
-  { id: 'arrived', label: 'දොරකඩ' },
-  { id: 'bought', label: 'මිලදී ගත්තා' },
-];
-const RETURN_REASONS = ['වැරදි කොටසක්', 'සවි කළ විට නොගැළපේ', 'දෝෂ සහිතයි', 'තවදුරටත් අවශ්‍ය නැත'];
+const PICKUP_STEPS = MART_PICKUP_STEPS;
+const DELIVERY_STEPS = MART_DELIVERY_STEPS;
+const RETURN_REASONS = MART_RETURN_REASONS;
 
 /** The owner's OnMart orders: reserved parts (with the purchase code to show at the counter), deliveries, and what was bought. */
 /** The Orders tabs, named as Activity's: still going, bought, and ended without a part (cancelled, turned down or returned). */

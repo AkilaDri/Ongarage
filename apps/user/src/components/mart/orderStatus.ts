@@ -1,4 +1,4 @@
-import { money } from '@ongarage/shared';
+import { money, MART_PICKUP_STAGES, MART_DELIVERY_STAGES } from '@ongarage/shared';
 import type { MartPurchase, PurchaseStage } from '../../context/MartContext';
 import { awaitsOwner, preparingText, riderText } from './TransferStep';
 
@@ -12,8 +12,8 @@ export const orderStatus = (p: MartPurchase, now = Date.now()): { text: string; 
   return { text: '⏳ වෙළඳසැල කොටස සූදානම් කරමින්', yours: false };
 };
 
-const PICKUP: PurchaseStage[] = ['reserved', 'ready', 'bought'];
-const DELIVERY: PurchaseStage[] = ['reserved', 'dispatched', 'arrived', 'bought'];
+const PICKUP: PurchaseStage[] = MART_PICKUP_STAGES;
+const DELIVERY: PurchaseStage[] = MART_DELIVERY_STAGES;
 
 /**
  * The same, laid out for Home's notice: the state as a headline, at most one hint, how far along, and the owner's action if it is their turn.

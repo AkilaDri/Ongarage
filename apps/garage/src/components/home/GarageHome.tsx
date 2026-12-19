@@ -1,13 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, navy, softCard, themedStyles, LevelBadge } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
 import { useChat } from '../../context/ChatContext';
 import { useHomeLayout } from '../../context/HomeLayoutContext';
+import { useNotice } from '../../context/NoticeContext';
 import { HOME_PRESETS, TILE_INFO, packTiles, type HomeDest, type HomePresetId, type HomeSize, type HomeTileId } from '../../constants/homeLayout';
 
 const GAP = 12;
 import { chatTargetOf } from '../ChatButton';
+import { SosRequestPopup } from '../sos/SosRequestPopup';
+import { SosRequestDetail } from '../sos/SosRequestDetail';
+import type { SOSRequest } from '../../types';
+
+// The area pop-up shows once per app session (not on every visit to Home).
+let areaPopupShown = false;
 const UNIT = 104; // one grid row
 const greetingFor = (hour: number) => (hour < 12 ? 'සුභ උදෑසනක්' : hour < 17 ? 'සුභ දහවලක්' : hour < 20 ? 'සුභ සන්ධ්‍යාවක්' : 'සුභ රාත්‍රියක්');
 const rs = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
@@ -24,10 +31,34 @@ const TINT: Partial<Record<HomeTileId, { bg: string; border: string }>> = {
 
 /** The garage's Home: a header with the garage photo (opens the menu) and a grid of tiles the garage can arrange. */
 export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: () => void }> = ({ onGo, onOpenDrawer }) => {
-  const { profile, isOpen, setOpen, requests, bookings, directs, bids, level, rating, team, reviews } = useGarage();
+  const { profile, isOpen, setOpen, requests, bookings, directs, bids, level, rating, team, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
   const { totalUnread, open: openChat } = useChat();
   const { preset, tiles, editing, setEditing, choosePreset, move, resize, remove, add, missing } = useHomeLayout();
+  const { notify } = useNotice();
+  // SOS: the requests in the garage's area pop up here, and a request opens its detail from the pop-up.
+  const [areaNow, setAreaNow] = useState(Date.now());
+  const [areaOpen, setAreaOpen] = useState(false);
+  const [detail, setDetail] = useState<SOSRequest | null>(null);
+  const inArea = requests.filter((r) => r.distanceKm <= profile.coverageKm);
+  useEffect(() => {
+    const t = setInterval(() => setAreaNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (!areaPopupShown && inArea.length > 0) {
+      areaPopupShown = true;
+      setAreaOpen(true);
+    }
+  }, [inArea.length]);
+  // A tile with no screen yet (dest null) is dimmed and says so; it never opens a blank page.
+  const tapTile = (id: HomeTileId) => {
+    const meta = TILE_INFO[id];
+    if (editing) return;
+    if (meta.dest) onGo(meta.dest);
+    else notify({ icon: '⏳', title: meta.label, body: 'ඉක්මනින් එනවා', tone: 'primary' });
+  };
   const [width, setWidth] = useState(0);
+  const [need, setNeed] = useState<Record<string, number>>({});
   const [pickLook, setPickLook] = useState(false);
   const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
   const now = Date.now();
@@ -69,7 +100,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     switch (id) {
       case 'sos':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <View style={styles.rowC}>
               <View style={styles.sosDisc}><Text style={styles.sosDiscText}>SOS</Text></View>
               <View style={styles.flex1}>
@@ -82,7 +113,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         );
       case 'earn':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Text style={size === '11' ? styles.mid : styles.big}>{rs(earnedToday)}</Text>
             {tall && <Bars values={week.map((_, i) => (i === 0 ? earnedToday : 0))} max={Math.max(1, earnedToday)} color="#1c69d4" h={56} />}
@@ -90,14 +121,14 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         );
       case 'bids':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Text style={[styles.big, styles.blue]}>{bids.length}</Text>
           </View>
         );
       case 'book':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <View style={styles.between}>
               <Text style={styles.h3}>{wide || tall ? 'Booking ඉල්ලීම්' : 'Booking'}</Text>
               <Text style={[styles.big, styles.amber]}>{newDirects.length}</Text>
@@ -108,37 +139,37 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
                 <Text style={styles.acceptText}>පිළිගන්න</Text>
               </Pressable>
             )}
-            {!tall && <Text style={styles.small} numberOfLines={1}>{newDirects.length ? 'පිළිතුරු බලාපොරොත්තුවෙන්' : 'නව Booking නැත'}</Text>}
+            {!tall && <Text style={[styles.small, { marginTop: 8 }]} numberOfLines={1}>{newDirects.length ? 'පිළිතුරු බලාපොරොත්තුවෙන්' : 'නව Booking නැත'}</Text>}
           </View>
         );
       case 'jobs':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <View style={styles.between}>
               <Text style={styles.h3}>{label}</Text>
               <Text style={styles.link}>{todayJobs.length} ›</Text>
             </View>
             {todayJobs.slice(0, tall ? 3 : 2).map((b) => <Row key={b.id} title={b.title} sub={`${b.customer.name} · ${timeOf(b.scheduledAt)}`} />)}
-            {!todayJobs.length && <Text style={styles.small}>අද රැකියා නැත</Text>}
+            {!todayJobs.length && <Text style={styles.small} numberOfLines={1}>අද රැකියා නැත</Text>}
           </View>
         );
       case 'recv':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Text style={[size === '11' ? styles.mid : styles.big, styles.amber]}>{rs(upcoming)}</Text>
           </View>
         );
       case 'level':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Text style={styles.onNavyMuted}>{level.icon} {level.name} · ★ {rating.average.toFixed(1)}</Text>
             <Text style={styles.onNavyYellow}>Reviews {reviews.length}</Text>
           </View>
         );
       case 'team':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <View style={styles.between}>
               <Text style={styles.h3}>{label}</Text>
               <Text style={styles.link}>{team.length}</Text>
@@ -147,28 +178,28 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
               <View key={m.id} style={styles.listRow}>
                 <View style={styles.mini}><Text style={styles.miniText}>{m.name.slice(0, 1)}</Text></View>
                 <Text style={[styles.rowTitle, styles.flex1]} numberOfLines={1}>{m.name}</Text>
-                <Text style={styles.small}>{m.role}</Text>
+                <Text style={styles.small} numberOfLines={1}>{m.role}</Text>
               </View>
             ))}
           </View>
         );
       case 'cap':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Bars values={week} max={weekMax} color="#1c69d4" />
           </View>
         );
       case 'msg':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Text style={[styles.big, totalUnread > 0 && styles.red]}>{totalUnread}</Text>
           </View>
         );
       case 'cust':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <View style={styles.between}>
               <Text style={styles.h3}>{label}</Text>
               <Text style={styles.link}>{doneCustomers.length}</Text>
@@ -186,7 +217,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
       case 'next': {
         const nx = open.find((b) => b.scheduledAt >= now) ?? open[0];
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             {nx ? <Row title={nx.title} sub={`${nx.customer.name} · ${timeOf(nx.scheduledAt)}`} /> : <Text style={styles.small}>රැකියා නැත</Text>}
           </View>
@@ -194,14 +225,14 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
       }
       case 'parts':
         return (
-          <View style={styles.flex1}>
+          <View style={styles.body}>
             <Lbl />
             <Text style={[styles.big, styles.green]}>OnMart</Text>
           </View>
         );
       default:
         return (
-          <View style={[styles.flex1, styles.quick]}>
+          <View style={styles.quick}>
             {([['🚗', 'වාහනයක්', 'schedule'], ['💰', 'ගෙවීමක්', 'activity'], ['📅', 'Booking', 'schedule'], ['💬', 'පණිවිඩ', 'chat']] as [string, string, HomeDest][]).map(([e, l, d]) => (
               <Pressable key={l} style={styles.qa} onPress={() => !editing && onGo(d)} accessibilityRole="button" accessibilityLabel={`Quick action: ${l}`}>
                 <View style={styles.qDisc}><Text style={styles.qEmoji}>{e}</Text></View>
@@ -214,9 +245,20 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
   };
 
   const packed = packTiles(tiles);
-  const gridH = packed.rows ? packed.rows * UNIT + (packed.rows - 1) * GAP : 0;
+  // Row heights follow content: a tile needs its measured height; spanning tiles share it across their rows.
+  const rowH: number[] = Array.from({ length: packed.rows }, () => UNIT);
+  tiles.forEach((t, i) => {
+    const p = packed.at[i];
+    const n = need[t.id] ?? 0;
+    const per = (n - (p.r - 1) * GAP) / p.r;
+    for (let k = 0; k < p.r; k++) rowH[p.row + k] = Math.max(rowH[p.row + k], Math.ceil(per));
+  });
+  const rowTop = rowH.map((_, k) => rowH.slice(0, k).reduce((a, b) => a + b + GAP, 0));
+  const tileH = (p: { row: number; r: number }) => rowH.slice(p.row, p.row + p.r).reduce((a, b) => a + b, 0) + (p.r - 1) * GAP;
+  const gridH = packed.rows ? rowH.reduce((a, b) => a + b, 0) + (packed.rows - 1) * GAP : 0;
 
   return (
+    <>
     <View style={styles.root}>
       <View style={styles.band}>
         <Pressable style={styles.avatar} onPress={onOpenDrawer} accessibilityRole="button" accessibilityLabel="Open menu">
@@ -262,14 +304,14 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
               const navyTile = t.id === 'level';
               const meta = TILE_INFO[t.id];
               return (
-                <View key={t.id} style={[styles.abs, { left: p.col * (half + GAP), top: p.row * (UNIT + GAP) }, col(p.c === 2 ? width : half, p.r * UNIT + (p.r - 1) * GAP)]}>
+                <View key={t.id} style={[styles.abs, { left: p.col * (half + GAP), top: rowTop[p.row] }, col(p.c === 2 ? width : half, tileH(p))]}>
                   <Pressable
-                    style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy]}
-                    onPress={() => !editing && onGo(meta.dest)}
+                    style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy, !meta.dest && styles.tileSoon]}
+                    onPress={() => tapTile(t.id)}
                     accessibilityRole="button"
                     accessibilityLabel={`Home tile: ${meta.label}`}
                   >
-                    {body(t.id, t.size)}
+                    <View style={editing ? styles.editPad : undefined} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height) + 24; setNeed((m) => (m[t.id] === h ? m : { ...m, [t.id]: h })); }}>{body(t.id, t.size)}</View>
                   </Pressable>
                   {editing && (
                     <View style={styles.tools}>
@@ -299,6 +341,24 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         </ScrollView>
       </View>
     </View>
+      <SosRequestPopup
+        visible={areaOpen}
+        requests={inArea}
+        now={areaNow}
+        rangeKm={profile.coverageKm}
+        onPick={(r) => { setAreaOpen(false); setTimeout(() => setDetail(r), 350); }}
+        onClose={() => setAreaOpen(false)}
+      />
+      <SosRequestDetail
+        visible={detail !== null}
+        request={detail}
+        now={areaNow}
+        blocked={!!sosBlocked}
+        onAccept={(id) => { setDetail(null); openDispatch(id); }}
+        onDecline={(id) => { setDetail(null); declineRequest(id); }}
+        onClose={() => setDetail(null)}
+      />
+    </>
   );
 };
 
@@ -306,6 +366,8 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: navy() },
     flex1: { flex: 1 },
+    body: {},
+    editPad: { paddingTop: 40 },
     bold: { fontFamily: FONTS.bodyBold },
     abs: { position: 'absolute' },
     band: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, backgroundColor: navy(), borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
@@ -340,8 +402,9 @@ const styles = themedStyles(() =>
     chipOn: { backgroundColor: '#0e2a5c', borderColor: '#0e2a5c' },
     chipText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipTextOn: { color: '#ffffff' },
-    tile: { flex: 1, ...softCard(), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, overflow: 'hidden' },
+    tile: { flex: 1, ...softCard(), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, justifyContent: 'center' },
     tileNavy: { backgroundColor: '#0e2a5c' },
+    tileSoon: { opacity: 0.55 },
     label: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     small: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     h3: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
@@ -360,7 +423,7 @@ const styles = themedStyles(() =>
     sosDiscText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     listRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: Colors.borderColor },
     rowTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    rowRight: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    rowRight: { flexShrink: 0, fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     mini: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
     miniText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 8 },
@@ -370,7 +433,7 @@ const styles = themedStyles(() =>
     qDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
     qEmoji: { fontSize: 17, lineHeight: 24 },
     tools: { position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 },
-    tool: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor, alignItems: 'center', justifyContent: 'center' },
+    tool: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor, alignItems: 'center', justifyContent: 'center' },
     toolText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     addTile: { marginTop: 12, minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#94a3b8', alignItems: 'center', justifyContent: 'center' },
     addTileText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },

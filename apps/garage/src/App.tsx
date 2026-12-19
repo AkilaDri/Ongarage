@@ -3,7 +3,7 @@ import { FlyLayer } from './components/FlyLayer';
 import { GarageActivityView } from './components/GarageActivityView';
 import { GarageCalendar } from './components/GarageCalendar';
 import { pageBg } from './utils/pageBg';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -15,10 +15,12 @@ import {
   NotoSansSinhala_600SemiBold,
   NotoSansSinhala_700Bold,
 } from '@expo-google-fonts/noto-sans-sinhala';
-import { BottomNav, CalendarGridIcon, JobsLineIcon, ClipboardLineIcon, Icon, HeaderIconButton, pageHeaderBlue, OnMartIcon, FONTS, ScheduleLineIcon, type NavAlert, TitleBand, Colors, ThemeProvider, themedStyles, useTheme, headerBand, getThemeMode, setAppShape, setAppTone, setDesignScale } from '@ongarage/shared';
+import { BottomNav, CalendarGridIcon, JobsLineIcon, ClipboardLineIcon, Icon, HeaderIconButton, pageHeaderBlue, FONTS, ScheduleLineIcon, type NavAlert, TitleBand, Colors, ThemeProvider, themedStyles, useTheme, headerBand, navy, getThemeMode, setAppShape, setAppTone, setDesignScale, setCardCorner } from '@ongarage/shared';
 
 // The garage app has PickMe's shapes (big rounded cards, pill buttons and chips, light edges, soft shadows); the other apps keep the Material shapes. Set before the first screen is drawn.
 setAppShape('pickme');
+// The same shared card corner as the owner app, so the cards of the shared look (OnMart, Home, sheets) have the same corners.
+setCardCorner(22);
 // The garage app follows the design scale (radii, spacing, type) as the owner app does (DESIGN.md).
 setDesignScale({ radii: true, spacing: true, type: true });
 // The same navy header, nav ink and yellow accent as the owner app.
@@ -26,7 +28,9 @@ setAppTone({ header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk
 import { GarageProvider, useGarage } from './context/GarageContext';
 import { PartsProvider, useParts } from './context/PartsContext';
 import { ACTIVE_STAGES, MartProvider, useMart } from './context/MartContext';
-import { MART_TABS, type MartNavId } from './constants/martTabs';
+import { MartTopTabs } from './components/mart/MartTopTabs';
+import { MartPageHeader } from './components/mart/MartPageHeader';
+import { MART_FOREST } from './components/mart/martPalette';
 import { setMartOpener, setShopOpener } from './utils/martBridge';
 import { SosApprovalBanner } from './components/SosApprovalBanner';
 import { PaymentPrompt } from './components/PaymentPrompt';
@@ -51,6 +55,13 @@ import { JobFeedScreen } from './screens/JobFeedScreen';
 import { SOSInboxScreen } from './screens/SOSInboxScreen';
 import { ScheduleScreen } from './screens/ScheduleScreen';
 import { GarageProfileScreen } from './screens/GarageProfileScreen';
+import { MyShopScreen } from './screens/MyShopScreen';
+import { TeamScreen } from './screens/TeamScreen';
+import { CustomersScreen } from './screens/CustomersScreen';
+import { ReviewsLevelScreen } from './screens/ReviewsLevelScreen';
+import { OffersScreen } from './screens/OffersScreen';
+import { HelpScreen } from './screens/HelpScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 import { OnMartScreen } from './screens/OnMartScreen';
 
 const TAB_TITLES: Partial<Record<TabId, string>> = { jobs: 'ඔබගේ රැකියා අවස්ථා', schedule: 'ඔබගේ රැකියා කාලසටහන', parts: 'OnMart · කොටස් වෙළඳපොළ' };
@@ -148,10 +159,8 @@ function AppShell() {
       setShopOpener(null);
     };
   }, []);
-  // Inside OnMart each page shows what is new on it (a shop has the part, a reply to a wall post, a shop writing back, an order that moved); opening the page clears it.
-  const martBadges: Partial<Record<MartNavId, number>> = { mine: attention.requests, wall: attention.wall, orders: attention.orders };
-  const martTabs = MART_TABS.map((t) => ({ ...t, badge: martBadges[t.id] || undefined, alert: martBadges[t.id] ? ('enroute' as const) : undefined }));
-  // The page being open counts what is on it as seen.
+  // Inside OnMart each page shows what is new on it (a shop has the part, a reply to a wall post, a shop writing back, an order that moved); opening the page clears it
+  // (the counts show on MartTopTabs). The page being open counts what is on it as seen.
   useEffect(() => {
     if (tab !== 'parts' || martTop !== 'mart') return;
     if (martSection === 'mine') markSeen('requests');
@@ -164,6 +173,17 @@ function AppShell() {
   useEffect(() => onFly((k) => k === 'bid' && header.reset()), [header.reset]);
   const martShift = header.shift;
   const [bandH, setBandH] = useState(76);
+  const [martHeadH, setMartHeadH] = useState(76);
+  // OnMart's title row leaves in one smooth glide once the list has moved a little, and returns when the list is back at the top. (Moving it with the finger, as the other pages do,
+  // made it jitter against the list's own movement.) The two thresholds keep it from flickering around one position.
+  const martHidden = useRef(false);
+  // Stable functions: OnMart's screen resets the header whenever these change, so a new one on every render (a toast, a badge) would unfold the header mid-scroll.
+  const onMartBarShown = useCallback((v: boolean) => { martHidden.current = !v; header.setShown(v); }, [header.setShown]);
+  const onMartReset = useCallback(() => { martHidden.current = false; header.reset(); }, [header.reset]);
+  const onMartScrollY = useCallback((y: number) => {
+    if (!martHidden.current && y > 24) { martHidden.current = true; header.setShown(false); }
+    else if (martHidden.current && y < 6) { martHidden.current = false; header.setShown(true); }
+  }, [header.setShown]);
   useEffect(() => {
     header.reset();
   }, [tab, header.reset]);
@@ -225,21 +245,25 @@ function AppShell() {
   if (!fontsLoaded) return null;
 
   // Jobs, Schedule and OnMart have a top header band; SOS and Profile start right at the top.
+  // On OnMart only the title header folds away; the four section words (and the page's own pinned bar) stay at the top, as in the owner app.
   const band = (tab === 'jobs' && !sosFull) || onSchedulePage || tab === 'parts' ? bandH : 0;
+  const fold = tab === 'parts' && martTop === 'mart' ? martHeadH : band;
 
   return (
     <SafeAreaProvider>
       <HomeNavProvider value={{ openDrawer: () => setDrawerOpen(true), goHome: () => { setSosOpen(false); go('home'); } }}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <SafeAreaView style={[styles.container, (tab === 'garage' || plainTop || sosFull) && styles.containerFull, plainTop && { backgroundColor: pageHeaderBlue().from }]} edges={['top']}>
-        <Animated.View style={{ flex: 1, opacity: pageAnim, transform: [{ translateY: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
+      <StatusBar style={isDark || tab === 'home' || tab === 'parts' || sosFull ? 'light' : 'dark'} />
+      <SafeAreaView style={[styles.container, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || plainTop || sosFull) && styles.containerFull, plainTop && { backgroundColor: tab === 'parts' ? MART_FOREST : pageHeaderBlue().from }, (tab === 'home' || sosFull) && { backgroundColor: navy() }]} edges={['top']}>
+        <Animated.View style={{ flex: 1, overflow: 'hidden', opacity: pageAnim, transform: [{ translateY: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
         {(tab === 'jobs' && !sosFull) || onSchedulePage || tab === 'parts' ? (
           // Jobs, Schedule and OnMart: the title band and the sheet move up together as the page's list scrolls (a transform, so
           // nothing is re-laid out). The block reaches one band-height past the bottom (under the bottom bar), so when it has
           // moved up it still fills the screen. The page's own tab bar moves with it (see the page).
-          <Animated.View style={{ flex: 1, marginBottom: -band, transform: [{ translateY: martShift.interpolate({ inputRange: [0, HEADER_SCROLL], outputRange: [0, -band], extrapolate: 'clamp' }) }] }}>
+          <Animated.View style={{ flex: 1, marginBottom: -fold, backgroundColor: tab === 'parts' ? MART_FOREST : undefined, transform: [{ translateY: martShift.interpolate({ inputRange: [0, HEADER_SCROLL], outputRange: [0, -fold], extrapolate: 'clamp' }) }] }}>
             <View onLayout={(e) => e.nativeEvent.layout.height > 0 && setBandH(e.nativeEvent.layout.height)}>
-              {tab === 'parts' && <AppPageHeader title="OnMart" subtitle="කොටස් වෙළඳපොළ" icon={<OnMartIcon size={24} color="#1c69d4" />} />}
+              {tab === 'parts' && <View onLayout={(e) => e.nativeEvent.layout.height > 0 && setMartHeadH(e.nativeEvent.layout.height)}><MartPageHeader /></View>}
+              {/* OnMart's four sections sit across the top under its header (the owner app's pattern); the Home button is in the header. */}
+              {tab === 'parts' && martTop === 'mart' && <MartTopTabs section={martSection} onSection={(next) => { setMartTop('mart'); setMartSection(next); }} />}
               {onSchedulePage && tab !== 'schedule' && tab !== 'activity' && (
                 <AppPageHeader
                   title={scheduleView === 'activity' ? 'Activity' : 'Schedule'}
@@ -271,49 +295,29 @@ function AppShell() {
               {tab === 'schedule' && <ScheduleScreen onOpenParts={openParts} shift={martShift} onScrollY={header.onScrollY} />}
               {tab === 'activity' && <GarageActivityView onOpenCalendar={() => setCalendarOpen(true)} />}
               {tab === 'parts' && (
-                <OnMartScreen shift={martShift} onScrollY={header.onScrollY} setBarShown={header.setShown} reset={header.reset} bandHeight={band} top={martTop} onTopChange={setMartTop} section={martSection} onSectionChange={setMartSection} searchSeed={martSeed} shopRequest={martShopReq} focusId={partsFocus} onFocusHandled={() => setPartsFocus(null)} />
+                <OnMartScreen shift={martShift} onScrollY={onMartScrollY} setBarShown={onMartBarShown} reset={onMartReset} bandHeight={band} top={martTop} onTopChange={setMartTop} section={martSection} onSectionChange={setMartSection} searchSeed={martSeed} shopRequest={martShopReq} focusId={partsFocus} onFocusHandled={() => setPartsFocus(null)} />
               )}
             </Animated.View>
           </Animated.View>
         ) : (
           <>
-            {/* SOS is full screen; this slim bar is the way back to the Jobs window (the Jobs tab does the same). */}
-            {sosFull && (
-              <View style={styles.sosBar}>
-                <Pressable style={styles.sosBack} onPress={() => setSosOpen(false)} accessibilityRole="button" accessibilityLabel="Back to jobs">
-                  <Text style={styles.sosBackText}>‹  රැකියා වෙත ආපසු</Text>
-                </Pressable>
-              </View>
-            )}
+            {/* SOS is full screen: its own navy header (avatar, Home button) replaces the old back bar. */}
             {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} />}
             {/* The tab's screen overlaps the header band with rounded top corners, like the owner app. */}
-            {tab !== 'home' && <View style={[styles.sheet, (tab === 'garage' || sosFull) && styles.sheetFull]}>
+            {tab !== 'home' && <View style={[styles.sheet, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || sosFull) && styles.sheetFull]}>
               {sosFull && <SOSInboxScreen />}
               {tab === 'garage' && <GarageProfileScreen shift={martShift} onScrollY={header.onScrollY} />}
+              {tab === 'shop' && <MyShopScreen />}
+              {tab === 'team' && <TeamScreen />}
+              {tab === 'customers' && <CustomersScreen />}
+              {tab === 'reviews' && <ReviewsLevelScreen />}
+              {tab === 'offers' && <OffersScreen />}
+              {tab === 'help' && <HelpScreen />}
+              {tab === 'settings' && <SettingsScreen />}
             </View>}
           </>
         )}
         </Animated.View>
-        {/* OnMart keeps its own section bar (Shops, Requests, Home, On Feed, Orders); every other page has no bottom bar. */}
-        {tab === 'parts' && (
-          <View style={styles.nav}>
-            <BottomNav
-              items={martTabs}
-              activeTab={(martTop === 'mart' ? martSection : '') as MartNavId}
-              onTabChange={(next) => {
-                // The garage in the middle goes Home. OnMart always opens on its Shops tab the next time.
-                if (next === 'ongarage') {
-                  setMartTop('mart');
-                  setMartSection('shops');
-                  setTab('home');
-                  return;
-                }
-                setMartTop('mart');
-                setMartSection(next);
-              }}
-            />
-          </View>
-        )}
         {/* The chat icon floats at the bottom right, just above the tab bar. */}
         {!plainTop && (
         <Animated.View style={styles.floatChat} pointerEvents="box-none">

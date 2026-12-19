@@ -1,4 +1,5 @@
-import { OnChatIcon } from '@ongarage/shared';
+import { pickPhotos } from '@ongarage/shared';
+import { MART_FOREST, MART_GREEN } from './martPalette';
 import { elevation1, outline } from '../../utils/material';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform, Share } from 'react-native';
@@ -26,6 +27,7 @@ const ICON_PATHS = {
   send: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
   bookmark: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
   share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98',
+  metoo: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8',
   inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
 };
 const ActionIcon: React.FC<{ name: keyof typeof ICON_PATHS; color: string; filled?: boolean }> = ({ name, color, filled }) => (
@@ -56,6 +58,7 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A photo that cannot load (offline) is dropped rather than left as an empty grey box.
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [more, setMore] = useState(false);
 
   // Share: the phone's own share sheet (or the browser's); where there is none the post is copied, so it can be pasted into a message.
   const sharePost = async () => {
@@ -98,9 +101,12 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
             {post.mine ? 'ඔබ' : post.author}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
-            {post.place} · {ago(now - post.at)} · 🌐
+            {post.place ? `${post.place} · ` : ''}{ago(now - post.at)}
           </Text>
         </View>
+        <Pressable style={styles.shareBtn} onPress={sharePost} hitSlop={4} accessibilityLabel="Share post">
+          <ActionIcon name="share" color={Colors.textMuted} />
+        </Pressable>
         {post.mine && (post.onEdit || post.onDelete) && (
           <View style={styles.postBtns}>
             {post.onEdit && (
@@ -140,59 +146,52 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
       <View style={styles.textBlock}>
         <Text style={styles.part}>🔧 {post.part}</Text>
-        {!!post.description && <Text style={styles.body}>{post.description}</Text>}
-        <Text style={styles.vehicleText}>🚗 {post.vehicle}</Text>
+        <View style={styles.chipRow}>
+          {!!post.vehicle && (
+            <View style={styles.vehicleChip} accessibilityLabel={`Vehicle ${post.vehicle}`}>
+              <Text style={styles.vehicleChipText} numberOfLines={1}>🚗 {post.vehicle}</Text>
+            </View>
+          )}
+          <View style={[styles.vehicleChip, styles.lookingChip]} accessibilityLabel="Still looking">
+            <Text style={[styles.vehicleChipText, styles.lookingChipText]}>හොයනවා</Text>
+          </View>
+        </View>
+        {!!post.description && (
+          <Pressable onPress={() => setMore((m) => !m)} accessibilityLabel={more ? 'Show less of the post' : 'Show all of the post'}>
+            <Text style={styles.body} numberOfLines={more ? undefined : 3}>{post.description}</Text>
+          </Pressable>
+        )}
       </View>
       {post.photos.length > 0 && !photoFailed && (
-        <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
+        <Pressable onPress={() => setMore(true)} accessibilityRole="button" accessibilityLabel={`View ${post.part} photos`}>
+          <Image source={{ uri: post.photos[0] }} style={styles.photo} resizeMode="cover" onError={() => setPhotoFailed(true)} accessibilityLabel={`${post.part} photo`} />
+          <View style={styles.photoTag} pointerEvents="none">
+            <Text style={styles.photoTagText}>{post.photos.length > 1 ? `⤢ ඡායාරූප ${post.photos.length}` : '⤢ විශාලව'}</Text>
+          </View>
+        </Pressable>
       )}
 
-      <View style={styles.counts}>
-        {/* the likes first, then the comments (touching the comments count opens the comments) */}
-        <View style={styles.countGroup}>
-          <Text style={styles.countText}>👍 {count}</Text>
-          <Pressable onPress={() => setShowComments((v) => !v)} hitSlop={8} accessibilityLabel="Comments">
-            <Text style={styles.countText}>💬 {comments.length}</Text>
-          </Pressable>
-        </View>
-      </View>
-
       <View style={styles.actions}>
-        <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Like post">
-          <ActionIcon name="like" color={liked ? Colors.primary : Colors.textMuted} filled={liked} />
+        <Pressable style={styles.action} onPress={() => wall.toggleLike(post.id)} accessibilityLabel="Me too" accessibilityState={{ selected: liked }}>
+          <ActionIcon name="metoo" color={liked ? Colors.primary : Colors.textMuted} />
+          <Text style={[styles.countText, liked && styles.actionOn]}>මටත් ඕනේ · {count}</Text>
         </Pressable>
-        <Pressable style={styles.action} onPress={() => setShowComments((s) => !s)} accessibilityLabel="Comment on post">
+        <Pressable style={styles.action} onPress={() => setShowComments((v) => !v)} accessibilityLabel="Comment on post">
           <ActionIcon name="comment" color={showComments ? Colors.primary : Colors.textMuted} />
+          <Text style={[styles.countText, showComments && styles.actionOn]}>{comments.length}</Text>
         </Pressable>
-        <Pressable style={styles.action} onPress={sharePost} accessibilityLabel="Share post">
-          <ActionIcon name="share" color={Colors.textMuted} />
-        </Pressable>
+        <View style={styles.flex1} />
         {post.mine ? (
           post.details ? (
-            <Pressable style={styles.action} onPress={() => setShowDetails((s) => !s)} accessibilityLabel="Show answers">
+            <Pressable style={styles.action} onPress={() => setShowDetails((x) => !x)} accessibilityLabel="Show answers">
               <ActionIcon name="inbox" color={showDetails ? Colors.primary : Colors.textMuted} />
             </Pressable>
           ) : null
         ) : (
-          <Pressable style={styles.action} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
-            {/* The direct message to the poster is named for where it goes: OnChat, in the same type as the icons beside it. */}
-            {/* A line chat icon (a speech bubble with its tail) with ON inside it. */}
-            <OnChatIcon width={32} outline short color={sent ? Colors.success : replying ? Colors.primary : Colors.textMuted} />
+          <Pressable style={[styles.haveBtn, sent && styles.haveBtnSent]} hitSlop={4} onPress={() => setReplying((r) => !r)} accessibilityLabel="I have this part">
+            <Text style={[styles.haveText, sent && styles.haveTextSent]} numberOfLines={1}>{sent ? '✓ දැනුම් දුන්නා' : '🙋 මා ළඟ තියෙනවා'}</Text>
           </Pressable>
         )}
-        {/* the bookmark: at the right end of the same line as the other icons */}
-        <View style={styles.flex1} />
-        <Pressable
-          style={styles.action}
-          onPress={() => {
-            wall.toggleSave(post.id);
-            notify({ icon: wall.isSaved(post.id) ? '🔖' : '🗑️', title: wall.isSaved(post.id) ? 'පෝස්ට් එක ඉවත් කළා' : 'පෝස්ට් එක සුරැකුවා', body: post.part, tone: 'primary' });
-          }}
-          hitSlop={8}
-          accessibilityLabel={wall.isSaved(post.id) ? 'Remove saved post' : 'Save post'}
-        >
-          <ActionIcon name="bookmark" color={wall.isSaved(post.id) ? Colors.primary : Colors.textMuted} filled={wall.isSaved(post.id)} />
-        </Pressable>
       </View>
 
       {!!sent && (
@@ -217,6 +216,19 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
 
       {post.mine && showDetails && post.details}
 
+      {!showComments && comments.length > 0 && (
+        <Pressable style={styles.comments} onPress={() => setShowComments(true)} accessibilityLabel="Show all comments">
+          <View style={styles.commentRow}>
+            <Avatar name={comments[0].author} mine={comments[0].author === 'ඔබ'} />
+            <View style={styles.bubble}>
+              <Text style={styles.commentAuthor}>{comments[0].author}</Text>
+              <Text style={styles.commentText} numberOfLines={2}>{comments[0].text}</Text>
+            </View>
+          </View>
+          {comments.length > 1 && <Text style={styles.moreComments}>සියලුම පිළිතුරු {comments.length} බලන්න</Text>}
+        </Pressable>
+      )}
+
       {showComments && (
         <View style={styles.comments}>
           {comments.map((c) => (
@@ -240,63 +252,85 @@ const PostCard: React.FC<{ post: FeedPost; now: number }> = ({ post, now }) => {
   );
 };
 
-/** The service-category buttons; MartScreen pins them under the header so they stay put while the posts scroll. */
-export const WallFilters: React.FC<{ category: string; onChange: (id: string) => void }> = ({ category, onChange }) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-    {[{ id: '', icon: '🗂️', name: 'සියල්ල' }, ...SERVICE_CATEGORIES].map((c) => {
-      const on = category === c.id;
-      return (
-        <Pressable key={c.id || 'all'} style={[styles.filter, on && styles.filterOn]} onPress={() => onChange(c.id)} accessibilityLabel={`Filter ${c.name}`}>
-          <Text style={[styles.filterText, on && styles.filterTextOn]}>
-            {c.icon} {c.name}
-          </Text>
+export type WallTask = '' | 'unanswered';
+/** The chips under the band: search, the posts nobody has answered. (No vehicle or nearest chip: the garage has no vehicle or position to compare with.) */
+export const WallFilters: React.FC<{ task: WallTask; onTask: (t: WallTask) => void; query: string; onQuery: (q: string) => void }> = ({ task, onTask, query, onQuery }) => {
+  const [searching, setSearching] = useState(false);
+  const chip = (key: string, label: string, on: boolean, onPress: () => void, a11y: string) => (
+    <Pressable key={key} style={[chipSt.chip, { backgroundColor: on ? MART_FOREST : softFill() }]} onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ selected: on }}>
+      <Text style={[chipSt.text, { color: on ? '#ffffff' : Colors.textMain }]}>{label}</Text>
+    </Pressable>
+  );
+  if (searching || query) {
+    return (
+      <View style={[chipSt.row, { alignItems: 'center' }]}>
+        <TextInput style={styles.searchInput} value={query} onChangeText={onQuery} autoFocus placeholder="කොටසේ නම, වාහනය…" placeholderTextColor={Colors.textMuted} accessibilityLabel="Search the feed" returnKeyType="search" />
+        <Pressable style={styles.searchClose} onPress={() => { onQuery(''); setSearching(false); }} hitSlop={8} accessibilityLabel="Close search">
+          <Text style={styles.searchCloseText}>✕</Text>
         </Pressable>
-      );
-    })}
-  </ScrollView>
-);
+      </View>
+    );
+  }
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={chipSt.row}>
+      {chip('search', '🔍 සොයන්න', false, () => setSearching(true), 'Search the feed')}
+      {chip('unanswered', '💬 පිළිතුරු නැති', task === 'unanswered', () => onTask(task === 'unanswered' ? '' : 'unanswered'), 'Posts nobody has answered')}
+    </ScrollView>
+  );
+};
+const chipSt = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 8, paddingTop: 10, paddingBottom: 8, paddingHorizontal: 10 },
+  chip: { height: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 18 },
+  text: { fontSize: 12, fontFamily: FONTS.bodySemiBold },
+});
 
 /** The open wall, laid out like a social feed: a "what part do you need?" box, then everyone's posts, newest first. */
-export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: number; onCompose: () => void }> = ({ myPosts, category, now, onCompose }) => {
-  const { posts } = useWall();
-  const [scope, setScope] = useState<'all' | 'mine'>('all');
+export const WallFeed: React.FC<{ myPosts: FeedPost[]; query: string; task: WallTask; now: number; onCompose: (photos?: string[]) => void }> = ({ myPosts, query, task, now, onCompose }) => {
+  const wall = useWall();
+  const { posts } = wall;
+  const [scope, setScope] = useState<'all' | 'mine' | 'following'>('all');
+  const rec = wall.record();
+  const followed = new Set([...rec.liked, ...rec.commented, ...rec.messaged, ...rec.saved]);
   const all: FeedPost[] = [...myPosts, ...posts].sort((a, b) => b.at - a.at);
+  const q = query.trim().toLowerCase();
   const shown = all
-    .filter((p) => scope === 'all' || p.mine)
-    .filter((p) => !category || p.categoryId === category);
+    .filter((p) => (scope === 'all' ? true : scope === 'mine' ? p.mine : !p.mine && followed.has(p.id)))
+    .filter((p) => !q || [p.part, p.description, p.vehicle, p.author].join(' ').toLowerCase().includes(q))
+    .filter((p) => task === '' || wall.commentsFor(p.id).length === 0);
 
   return (
     <>
       <View style={styles.compose}>
-        <Pressable style={styles.composeBox} onPress={onCompose} accessibilityLabel="What part do you need?">
-          <Text style={styles.composeText} numberOfLines={1}>ඔබට අවශ්‍ය දුර්ලභ කොටස කුමක්ද?</Text>
-          <Text style={styles.composePhoto}>🖼️</Text>
+        <Avatar name="ඔබ" mine />
+        <Pressable style={styles.composeBox} onPress={() => onCompose()} accessibilityLabel="What part do you need?">
+          <Text style={styles.composeText} numberOfLines={1}>මොන කොටසද ඔබට අවශ්‍ය?</Text>
+          <Pressable hitSlop={10} onPress={() => void pickPhotos(5).then((ph) => ph.length && onCompose(ph))} accessibilityRole="button" accessibilityLabel="Post with a photo">
+            <Text style={styles.composePhoto}>📷</Text>
+          </Pressable>
         </Pressable>
       </View>
       <View style={styles.scope}>
         {[
-          { id: 'all', label: '🌐 සියලු පෝස්ට්' },
-          { id: 'mine', label: `👤 මගේ පෝස්ට් (${myPosts.length})` },
+          { id: 'all', label: '🌐 සියලු' },
+          { id: 'mine', label: `👤 මගේ (${myPosts.length})` },
+          { id: 'following', label: `🔔 අනුගමනය (${[...followed].filter((id) => posts.some((p) => p.id === id)).length})` },
         ].map((s) => {
-          const on = (scope === 'mine') === (s.id === 'mine');
+          const on = scope === s.id;
           return (
-            <Pressable key={s.id} style={[styles.scopeTab, on && styles.scopeTabOn]} onPress={() => setScope(s.id as 'all' | 'mine')} accessibilityLabel={s.label}>
+            <Pressable key={s.id} style={[styles.scopeTab, on && styles.scopeTabOn]} onPress={() => setScope(s.id as 'all' | 'mine' | 'following')} accessibilityLabel={s.label}>
               <Text style={[styles.scopeText, on && styles.scopeTextOn]} numberOfLines={1}>{s.label}</Text>
             </Pressable>
           );
         })}
       </View>
-      {/* On my posts: a question that offers to add another rare part (it opens the same form as the box above). */}
       {scope === 'mine' && (
-        <Pressable style={styles.addChip} onPress={onCompose} accessibilityLabel="Add a new rare part">
+        <Pressable style={styles.addChip} onPress={() => onCompose()} accessibilityLabel="Add a new rare part">
           <Text style={styles.addChipPlus}>＋</Text>
-          <Text style={styles.addChipText} numberOfLines={1}>
-            අලුතින් දුර්ලභ කොටසක් එකතු කරන්නද?
-          </Text>
+          <Text style={styles.addChipText} numberOfLines={1}>අලුතින් දුර්ලභ කොටසක් එකතු කරන්නද?</Text>
         </Pressable>
       )}
       {shown.length === 0 ? (
-        <EmptyState icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={category ? 'වෙනත් අංශයක් තෝරන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ වෝල් එකට දමන කොටස් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} />
+        <EmptyState icon={scope === 'mine' ? '📭' : '🔍'} title={scope === 'mine' ? 'ඔබගේ පෝස්ට් නැත' : scope === 'following' ? 'අනුගමනය කරන පෝස්ට් නැත' : 'පෝස්ට් හමු නොවීය'} text={query ? 'වෙනත් වචනයකින් සොයන්න, නැතහොත් ඔබම පෝස්ට් එකක් දමන්න.' : scope === 'mine' ? 'ඔබ On Feed එකට දමන කොටස් මෙහි පෙන්වයි.' : scope === 'following' ? '“මටත් ඕනේ” ඔබා හෝ පිළිතුරු දුන් පෝස්ට් මෙහි පෙන්වයි.' : 'තවම පෝස්ට් නැත.'} />
       ) : (
         shown.map((p) => <PostCard key={p.id} post={p} now={now} />)
       )}
@@ -307,20 +341,31 @@ export const WallFeed: React.FC<{ myPosts: FeedPost[]; category: string; now: nu
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    compose: { flexDirection: 'row', alignItems: 'center' },
-    addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderWidth: 1, borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
-    addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
-    addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    compose: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    addChip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, height: 44, borderRadius: 22, backgroundColor: '#eef8e3' },
+    addChipPlus: { fontSize: 16, fontFamily: FONTS.bodyBold, color: MART_GREEN },
+    addChipText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: MART_GREEN },
     scope: { flexDirection: 'row', borderRadius: 8, overflow: 'hidden', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    scopeTab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-    scopeTabOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
+    scopeTab: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+    scopeTabOn: { backgroundColor: '#eef8e3' },
     scopeText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-    scopeTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
-    filters: { gap: 8, paddingHorizontal: 6 },
-    filter: { paddingHorizontal: 14, height: 32, borderRadius: 8, justifyContent: 'center', backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },
-    filterOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
-    filterText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    filterTextOn: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
+    scopeTextOn: { color: MART_GREEN },
+    searchInput: { flex: 1, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: softFill(), color: Colors.textMain, fontSize: 13, fontFamily: FONTS.bodyRegular, outlineWidth: 0 } as never,
+    searchClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+    searchCloseText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
+    shareBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    vehicleChip: { alignSelf: 'flex-start', maxWidth: '100%', height: 28, paddingHorizontal: 10, borderRadius: 14, justifyContent: 'center', backgroundColor: softFill() },
+    vehicleChipText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
+    lookingChip: { backgroundColor: getThemeMode() === 'dark' ? Colors.subtleFill : '#fff4d6' },
+    lookingChipText: { color: getThemeMode() === 'dark' ? '#fcd535' : '#8a5a00' },
+    photoTag: { position: 'absolute', right: 8, bottom: 8, height: 26, paddingHorizontal: 12, borderRadius: 13, justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.6)' },
+    photoTagText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    haveBtn: { height: 36, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#eef8e3' },
+    haveBtnSent: { backgroundColor: '#e6f4ea' },
+    haveText: { fontSize: 13, fontFamily: FONTS.bodyBold, color: MART_GREEN },
+    haveTextSent: { color: Colors.success },
+    moreComments: { marginTop: 8, fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingLeft: 38 },
     composePhoto: { fontSize: 20 },
     composeBox: { flex: 1, height: 46, borderRadius: 23, paddingLeft: 16, paddingRight: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     composeText: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
@@ -330,7 +375,7 @@ const styles = themedStyles(() =>
     rule: { height: 1, marginHorizontal: 16, backgroundColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0' },
     avatarBig: { width: 40, height: 40, borderRadius: 20 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-    avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+    avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: MART_FOREST, alignItems: 'center', justifyContent: 'center' },
     avatarMine: { backgroundColor: softFill() },
     avatarText: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#ffffff' },
     author: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -349,16 +394,16 @@ const styles = themedStyles(() =>
     part: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain },
     body: { fontSize: 14, lineHeight: 21, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     vehicleText: { fontSize: 12.5, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    photo: { width: '100%', height: 280, backgroundColor: softFill() },
+    photo: { width: '100%', height: 200, backgroundColor: softFill() },
     countGroup: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     counts: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingHorizontal: 16, paddingVertical: 10 },
-    countText: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 2, paddingHorizontal: 6, paddingVertical: 2 },
+    countText: { fontSize: 13, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4 },
     // The icons sit together at the left (no longer spread over the whole width), with a small space between them.
     // The word sits in the middle of the bubble's body (the part above its tail).
     onChatIcon: { width: 44, height: 26, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 5.5 },
     onChatWord: { fontSize: 7, lineHeight: 9, fontFamily: FONTS.bodyBold, letterSpacing: 0.1 },
-    action: { alignItems: 'center', justifyContent: 'center', height: 44, paddingHorizontal: 10, borderRadius: 8 },
+    action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, paddingHorizontal: 8, borderRadius: 8 },
     actionText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     actionOn: { color: Colors.primary },
     actionHave: { color: Colors.success },

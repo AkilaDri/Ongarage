@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { withoutOwnShop } from '../utils/ownShop';
+import { MART_SEED_ENQUIRIES, MART_SEED_OFFERS, MART_SEED_PURCHASES } from '../constants/martSeed';
 import {
   availabilityAt,
   BROADCAST_LIMIT,
@@ -262,10 +263,10 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { fullName, profile } = useProfile();
   const { coords } = useUserLocation();
   const { markPartBought } = useWorkshops();
-  const [enquiries, setEnquiries] = useState<MartEnquiry[]>([]);
+  const [enquiries, setEnquiries] = useState<MartEnquiry[]>(MART_SEED_ENQUIRIES);
   const enquirySeq = useRef(0);
-  const [offers, setOffers] = useState<ShopOffer[]>([]);
-  const [purchases, setPurchases] = useState<MartPurchase[]>([]);
+  const [offers, setOffers] = useState<ShopOffer[]>(MART_SEED_OFFERS);
+  const [purchases, setPurchases] = useState<MartPurchase[]>(MART_SEED_PURCHASES);
   const [threads, setThreads] = useState<PartsThread[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
 

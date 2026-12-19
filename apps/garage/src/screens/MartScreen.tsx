@@ -60,20 +60,24 @@ import { useUserLocation } from '../context/LocationContext';
 import { useVehicles } from '../context/VehiclesContext';
 import { useMart, type MartEnquiry } from '../context/MartContext';
 import { EnquiryCard } from '../components/mart/EnquiryCard';
-import { RequestCard } from '../components/mart/RequestCard';
+import { RequestsSection } from '../components/mart/requests/RequestsSection';
 import { EditPostSheet } from '../components/mart/EditPostSheet';
 import { groupByBatch, splitRequests } from '@ongarage/shared';
 import { OnMartAsk } from '@ongarage/shared';
-import { EnquirySheet, type EnquiryPrefill } from '../components/mart/EnquirySheet';
+import { type EnquiryPrefill } from '../components/mart/EnquirySheet';
+import { PartRequestFlow } from '../components/mart/request/PartRequestFlow';
 import { ShopSheet } from '../components/mart/ShopSheet';
 import { OrdersList } from '../components/mart/OrdersList';
-import { WallFeed, WallFilters, type FeedPost } from '../components/mart/WallFeed';
+import { WallFeed, WallFilters, type FeedPost, type WallTask } from '../components/mart/WallFeed';
 import { FeedRecordSheet } from '../components/mart/FeedRecordSheet';
 import { openFeedRecord } from '../utils/feedRecord';
 import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
 import { DealsSection } from '../components/mart/DealsSection';
 import { ShopRow } from '../components/mart/ShopRow';
+import { boughtBefore } from '../constants/martLandingSeed';
+import { MartLanding } from '../components/mart/MartLanding';
+import { useGarage } from '../context/GarageContext';
 import { Reveal } from '../components/mart/Reveal';
 import { KitCards } from '../components/mart/KitCards';
 import { OfferTiles } from '../components/home/OfferTiles';
@@ -117,30 +121,47 @@ type MartScreenProps = {
   searchSeed?: string;
   /** A shop whose page should open as soon as OnMart shows (from an order record in an SOS job). */
   openShopRequest?: { id: string; at: number; ask?: boolean } | null;
+  /** Opens a page of OnMart's top bar from the landing's garage rows: 'jobs' (Job parts) or 'referrals'. */
+  onOpenTop?: (top: 'jobs' | 'referrals') => void;
+  /** Parts waiting for the garage's choice (the Job parts row's count). */
+  jobPartsCount?: number;
+  /** Recommendations bought so far (the referrals row's count). */
+  referralsCount?: number;
 };
 
-export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onSegmentChange, onHeaderVisibilityChange, onScrollY, bottomInset = 0, searchSeed, openShopRequest }) => {
+export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onSegmentChange, onHeaderVisibilityChange, onScrollY, bottomInset = 0, searchSeed, openShopRequest, onOpenTop, jobPartsCount = 0, referralsCount = 0 }) => {
   // The chat icon sits under the pinned bar only while this screen is shown.
   useEffect(() => () => chatDockOffset.setValue(0), []);
   const { coords } = useUserLocation();
   const [reqTab, setReqTab] = useState<'current' | 'successful' | 'closed'>('current');
   // Adding to one's own wall post (description, photos).
   const [editingPost, setEditingPost] = useState<MartEnquiry | null>(null);
-  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor } = useMart();
+  const { enquiries, offersFor, widen, askMore, askShops, postToWall, cancelEnquiry, purchaseFor, attention } = useMart();
   const { progress: edge, scrollProps } = usePinnedEdge();
   const [sort, setSort] = useState<MartSort>('distance');
   const [ring, setRing] = useState<SearchRing>('nearby');
   const [query, setQuery] = useState(searchSeed ?? '');
-  const [wallCategory, setWallCategory] = useState('');
+  const [wallQuery, setWallQuery] = useState('');
+  const [wallTask, setWallTask] = useState<WallTask>('');
   const [partType, setPartType] = useState<PartType>('GarageChoice');
   const [category, setCategory] = useState<PartGroup | null>(null);
   const [shop, setShop] = useState<ShopListing | null>(null);
+  // Shops opens on its landing (the garage's line, the ask card, Quick Parts, the nearby shops); the map is a view of its own, opened from the map button or by a search.
+  const [view, setView] = useState<'landing' | 'map'>('landing');
+  useEffect(() => setView('landing'), [segment]);
   const [stockWindowOpen, setStockWindowOpen] = useState(false);
   const [composer, setComposer] = useState<{ open: boolean; prefill?: EnquiryPrefill }>({ open: false });
   const [reserving, setReserving] = useState<{ offer: ShopOffer; brief: PartBrief; jobRef?: JobPartsRef } | null>(null);
   const [thread, setThread] = useState<ThreadTarget | null>(null);
   const [kit, setKit] = useState<ServiceKit | null>(null);
   const [now, setNow] = useState(Date.now());
+  // What the Requests tab's Received list holds: the open requests that have a shop's offer, and the shops behind those offers (as the owner app counts them).
+  const received = enquiries
+    .filter((m) => m.enquiry.status === 'open' && m.enquiry.quoteUntil - now > 0)
+    .map((m) => offersFor(m.enquiry.id).filter((o) => o.available && o.reply !== 'check' && o.reply !== 'none'))
+    .filter((have) => have.length > 0);
+  const answeredRequests = received.length;
+  const answeredShops = new Set(received.flatMap((have) => have.map((o) => o.shop.id))).size;
   const all = useMemo(() => withoutOwnShop(shopsNear(coords)), [coords]);
   // The landing page's banners, offers and deals (a backend would serve them).
   const banners = useMemo(() => martBanners(Date.now()), []);
@@ -166,6 +187,8 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // The nearby-shops summary card only shows while the sheet is pulled down.
   const [sheetUp, setSheetUp] = useState(false);
   const car = useVehicles().findVehicle(activeVehicle);
+  // The garage's own name and address: the landing's line (the garage has no customer vehicle here).
+  const { profile: garage } = useGarage();
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollProps.onScroll(e);
     const y = e.nativeEvent.contentOffset.y;
@@ -397,6 +420,64 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
     };
   });
 
+  // The landing: nothing is searched and the map is not open. The map view (and any search) keeps the map and the shop sheet below.
+  if (segment === 'shops' && view === 'landing' && !searching) {
+    // The nearest shops first (the same ring the map uses).
+    const nearby = shopsInRing(all, 'wider').slice().sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 12);
+    return (
+      <>
+      <MartLanding
+        query={query}
+        onQueryChange={setQuery}
+        onSearch={() => setView('map')}
+        onPickPart={(part) => { setQuery(part); setView('map'); }}
+        onOpenMap={() => setView('map')}
+        onAsk={() => open()}
+        onWall={() => onSegmentChange('wall')}
+        onOpenRequests={() => onSegmentChange('mine')}
+        answering={answeredShops}
+        requests={answeredRequests}
+        nearby={nearby}
+        onOpenShop={setShop}
+        jobParts={jobPartsCount}
+        onOpenJobParts={() => onOpenTop?.('jobs')}
+        referrals={referralsCount}
+        onOpenReferrals={() => onOpenTop?.('referrals')}
+        onScroll={onScroll}
+        scrollProps={scrollProps}
+        banners={banners}
+        offers={offers.filter((o: any) => o.target.kind !== 'wall' && o.target.kind !== 'kit' && o.target.kind !== 'deals')}
+        deals={deals}
+        now={now}
+        kitBest={kitBest}
+        rows={rows}
+        featured={featured}
+        bought={boughtBefore(all)}
+        onOpenTarget={openTarget}
+        onOpenDeal={openDeal}
+        onOpenKit={setKit}
+        onSeeAll={() => seeAll()}
+      />
+      {/* The landing returns early, so the sheets it opens are drawn here too: the shop sheet and the ask-for-a-part form. */}
+      <ShopSheet
+        shop={shop}
+        onClose={() => setShop(null)}
+        onAsk={(s, askName) => {
+          setShop(null);
+          open({ onlyShopIds: [s.id], shopName: s.name, partType, name: askName || (partName ?? q), audience: 'shops' });
+        }}
+      />
+      <PartRequestFlow
+        visible={composer.open}
+        vehicleId={activeVehicle}
+        prefill={composer.prefill}
+        onClose={() => setComposer((c) => ({ ...c, open: false }))}
+        onSent={(_id, audience) => setSegment(audience === 'wall' ? 'wall' : 'mine')}
+      />
+      </>
+    );
+  }
+
   return (
     <View
       style={styles.flex1}
@@ -442,7 +523,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         />
       )}
       <View
-        style={styles.pinned}
+        style={[styles.pinned, (segment === 'mine' || segment === 'orders') && { paddingTop: 0, paddingBottom: 0, backgroundColor: 'transparent' }]}
         onLayout={(e) => {
           pinnedHeight.current = e.nativeEvent.layout.height;
           // Under the OnMart tab bar (56) and this page's pinned bar.
@@ -454,7 +535,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {segment === 'wall' && (
           <View style={styles.wallBar}>
             <View style={styles.flex1}>
-              <WallFilters category={wallCategory} onChange={setWallCategory} />
+              <WallFilters task={wallTask} onTask={setWallTask} query={wallQuery} onQuery={setWallQuery} />
             </View>
             {/* The hamburger menu: the record of what I liked, commented on, shared and messaged on the On Feed. */}
             <Pressable style={styles.hamburgerBtn} onPress={openFeedRecord} accessibilityLabel="Open my On Feed record">
@@ -465,6 +546,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         {segment === 'shops' && (
           <>
             <View style={styles.searchRow}>
+              {/* The map view's way back to the landing (the search is cleared). */}
+              <Pressable style={styles.backToLanding} onPress={() => { setQuery(''); setCategory(null); setView('landing'); }} accessibilityRole="button" accessibilityLabel="Back to the OnMart landing">
+                <Text style={styles.backToLandingText}>‹</Text>
+              </Pressable>
               <TextInput
                 style={styles.search}
                 value={query}
@@ -541,7 +626,22 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             </View>}
           </>
         )}
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine') && styles.wallBackdrop]} {...scrollProps} scrollEnabled={segment !== 'shops' || sheetUp} onScroll={onScroll} contentContainerStyle={segment === 'shops' ? styles.sheetBody : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {segment === 'orders' ? (
+        <OrdersList onScrollY={onScrollY} />
+      ) : segment === 'mine' ? (
+          <RequestsSection
+            enquiries={enquiries}
+            now={now}
+            offersFor={offersFor}
+            userCoords={coords}
+            onOpenShop={openShop}
+            onWall={(id) => postToWall(id)}
+            onCancel={(id) => cancelEnquiry(id)}
+            onAsk={() => open()}
+            onScrollY={onScrollY}
+          />
+        ) : (
+      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} scrollEnabled={segment !== 'shops' || sheetUp} onScroll={onScroll} contentContainerStyle={segment === 'shops' ? styles.sheetBody : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {segment === 'shops' && !searching && (
           <>
             <View style={styles.actions}>
@@ -654,48 +754,14 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </>
         )}
 
-        {segment === 'mine' &&
-          (enquiries.length === 0 ? (
-            <>
-              <EmptyState icon="📨" title="ඉල්ලීම් නැත" text="කොටසක් සොයා “අසන්න” ඔබන්න. වෙළඳසැල් පිළිතුරු දෙන විට ඒවා මිල අනුව මෙහි පෙන්වයි." />
-              <ActionButton label="කොටසක් ඉල්ලන්න" icon="＋" variant="primary" onPress={() => open()} />
-            </>
-          ) : (
-            (() => {
-              const sec = splitRequests(groupByBatch(enquiries));
-              const render = (gs: typeof sec.current) => gs.map((g) => <RequestCard key={g.batchId ?? g.items[0].enquiry.id} items={g.items} renderFull={card} />);
-              const count = (gs: typeof sec.current) => gs.reduce((t, g) => t + g.items.length, 0);
-              const tabs: { id: 'current' | 'successful' | 'closed'; label: string }[] = [
-                { id: 'current', label: '📨 පවතින' },
-                { id: 'successful', label: '✅ සාර්ථක' },
-                { id: 'closed', label: '🚫 අවලංගු' },
-              ];
-              const empty = { current: 'දැනට පවතින ඉල්ලීම් නැත.', successful: 'මිලදී ගත් ඉල්ලීම් නැත.', closed: 'අවලංගු කළ ඉල්ලීම් නැත.' };
-              return (
-                <>
-                  <View style={styles.reqTabs}>
-                    {tabs.map((t) => (
-                      <Pressable key={t.id} style={[styles.reqTab, reqTab === t.id && styles.chipOn]} onPress={() => setReqTab(t.id)} accessibilityLabel={`Requests ${t.id}`} accessibilityState={{ selected: reqTab === t.id }}>
-                        <Text style={[styles.chipText, reqTab === t.id && styles.chipTextOn]} numberOfLines={1}>{reqTab === t.id ? '✓ ' : ''}{t.label}</Text>
-                        <View style={[styles.reqCount, reqTab === t.id && styles.reqCountOn]}>
-                          <Text style={[styles.reqCountText, reqTab === t.id && styles.chipTextOn]}>{count(sec[t.id])}</Text>
-                        </View>
-                      </Pressable>
-                    ))}
-                  </View>
-                  {sec[reqTab].length === 0 ? <Text style={styles.pastEmpty}>{empty[reqTab]}</Text> : render(sec[reqTab])}
-                </>
-              );
-            })()
-          ))}
 
         {segment === 'wall' && (
           <>
-            <WallFeed myPosts={myWallPosts} category={wallCategory} now={now} onCompose={() => open({ audience: 'wall' })} />
+            <WallFeed myPosts={myWallPosts} query={wallQuery} task={wallTask} now={now} onCompose={() => open({ audience: 'wall' })} />
           </>
         )}
-        {segment === 'orders' && <OrdersList />}
       </ScrollView>
+      )}
       </Animated.View>
 
       <EditPostSheet item={editingPost} onClose={() => setEditingPost(null)} />
@@ -752,7 +818,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
       <FeedRecordSheet />
       <KitSheet kit={kit} vehicleId={activeVehicle} onClose={() => setKit(null)} onSent={() => setSegment('mine')} />
-      <EnquirySheet
+      <PartRequestFlow
         visible={composer.open}
         vehicleId={activeVehicle}
         prefill={composer.prefill}
@@ -811,6 +877,8 @@ const styles = themedStyles(() =>
     actionEmoji: { fontSize: 26 },
     clear: { position: 'absolute', right: 86, width: 26, height: 26, borderRadius: 13, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
     clearText: { fontSize: 11, color: Colors.textMuted },
+    backToLanding: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    backToLandingText: { fontSize: 24, lineHeight: 28, color: Colors.textMain },
     body: { paddingHorizontal: 6, paddingTop: 8, gap: 12, paddingBottom: 190 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline() },

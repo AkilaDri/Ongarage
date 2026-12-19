@@ -14,8 +14,8 @@ import { OrdersIcon, RequestsIcon, ShopsIcon } from '../components/MartNavIcon';
 
 /**
  * The garage's OnMart tab: the marketplace (shops, my requests, the open wall, my orders — the owner app's OnMart), "Job parts"
- * (the parts the garage orders for its booked jobs) and the referrals it has sent to shops. The marketplace's sections are
- * on OnMart's own bottom bar (App.tsx), which replaces the main one while this tab is open.
+ * (the parts the garage orders for its booked jobs) and the referrals it has sent to shops. The marketplace's four sections
+ * (Shops, Requests, On Feed, Orders) are across the top under the OnMart header (MartTopTabs, rendered by App.tsx); there is no bottom bar.
  */
 export type OnMartTop = 'mart' | 'jobs' | 'referrals';
 
@@ -65,6 +65,8 @@ export const OnMartScreen: React.FC<{
 
   return (
     <View style={styles.flex1}>
+      {/* On Shops the four sections are across the header (MartTopTabs), so this bar is for the other two pages only, to get back to Shops. */}
+      {top !== 'mart' && (
       <Animated.View style={styles.barLayer}>
         <View style={styles.track}>
           {tops.map((t) => {
@@ -86,8 +88,9 @@ export const OnMartScreen: React.FC<{
           })}
         </View>
       </Animated.View>
-      <Animated.View style={styles.listLayer}>
-        {top === 'mart' && <MartScreen activeVehicle={vehicles[0]?.id ?? 'none'} segment={section} onSegmentChange={onSectionChange} onHeaderVisibilityChange={setBarShown} onScrollY={onScrollY} bottomInset={bandHeight} searchSeed={searchSeed} openShopRequest={shopRequest} />}
+      )}
+      <Animated.View style={[styles.listLayer, top === 'mart' && styles.listLayerFull]}>
+        {top === 'mart' && <MartScreen activeVehicle={vehicles[0]?.id ?? 'none'} segment={section} onSegmentChange={onSectionChange} onHeaderVisibilityChange={setBarShown} onScrollY={onScrollY} bottomInset={bandHeight} searchSeed={searchSeed} openShopRequest={shopRequest} onOpenTop={onTopChange} jobPartsCount={awaitingChoice.length} referralsCount={referrals.filter((r) => r.status === 'purchased').length} />}
         {top === 'jobs' && <PartsScreen focusId={focusId} onFocusHandled={onFocusHandled} onScrollY={onScrollY} />}
         {top === 'referrals' && <GarageReferralsView onScrollY={onScrollY} />}
       </Animated.View>
@@ -103,6 +106,8 @@ const styles = themedStyles(() =>
     // The tab bar sits on top of the list layer, which starts under it and reaches one bar-height past the bottom.
     barLayer: { position: 'absolute', top: 0, left: 0, right: 0, height: TOP_BAR_H, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 0, zIndex: 6, backgroundColor: pageBg() },
     listLayer: { position: 'absolute', top: TOP_BAR_H, left: 0, right: 0, bottom: 0 },
+    // On Shops there is no bar of this screen's own: the list starts at the top (the header and MartTopTabs are above it in App).
+    listLayerFull: { top: 0 },
     track: { flexDirection: 'row', borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 48, paddingHorizontal: 6 },
     tabText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, flexShrink: 1 },

@@ -1,10 +1,9 @@
 import { elevation1, outline } from '../../utils/material';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, countdown, dealLabel, FONTS, money, themedStyles, softEdge, softShadow, type DealView } from '@ongarage/shared';
+import { Colors, countdown, dealLabel, FONTS, money, themedStyles, softEdge, softShadow, type DealView, dealEmojiFor } from '@ongarage/shared';
 
-const EMOJI: Record<string, string> = { Brake: '🛑', Battery: '🔋', Engine: '🛢️', Oil: '🛢️', Alternator: '⚡', Radiator: '🌡️', Timing: '⚙️', Spark: '🔌', Headlight: '💡', Wiper: '🧽' };
-const emojiFor = (name: string) => EMOJI[Object.keys(EMOJI).find((k) => name.startsWith(k)) ?? ''] ?? '🔩';
+const emojiFor = dealEmojiFor;
 
 /** One deal as a product card: the −% badge, how long is left, the part, the shop, and the old and new price. */
 const DealCard: React.FC<{ d: DealView; now: number; onOpen: (d: DealView) => void; wide?: boolean }> = ({ d, now, onOpen, wide }) => {
