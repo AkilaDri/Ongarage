@@ -162,3 +162,5 @@ Not claimed by anyone:
 - 2026-12-20, garage Phase 6b profile publishing: `ProfilePublishSheet.tsx` (per-day hours, vehicle types, publish switch; row in the garage profile settings), optional profile fields weekHours/vehicleTypes/published, `updateProfile` in GarageContext, `constants/profileOptions.ts`. Session only. Typecheck clean.
 
 - 2026-12-20, garage Phase 8: Settings gets a Home-layout row (opens Home in edit mode) and the dimmed profile-edit row now opens the garage profile; `useHomeNav` + `goTo` added to HomeNavContext. Help screen unchanged (already built; support phone is still a placeholder). Typecheck clean.
+
+- 2026-12-20, garage Phase 7 (OnMart sync, option 1 started): `components/mart/PinnedCart.tsx` ported and mounted in the garage `MartScreen.tsx`. Still to bring over: baskets, checkout (PartCheckout, PartDestination), order cards. See docs/garage-home-variations/onmart-sync-list.md. Typecheck clean.

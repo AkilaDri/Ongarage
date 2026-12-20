@@ -2,6 +2,7 @@ import { elevation1, outline, pageBg } from '../utils/material';
 import { withoutOwnShop } from '../utils/ownShop';
 import { chatDockOffset } from '../utils/chatDock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PinnedCart } from '../components/mart/PinnedCart';
 import { Animated, Easing, Linking, Platform, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import {
   ActionButton,
@@ -133,6 +134,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   // The chat icon sits under the pinned bar only while this screen is shown.
   useEffect(() => () => chatDockOffset.setValue(0), []);
   const { coords } = useUserLocation();
+  const [cartOpen, setCartOpen] = useState(false);
   const [reqTab, setReqTab] = useState<'current' | 'successful' | 'closed'>('current');
   // Adding to one's own wall post (description, photos).
   const [editingPost, setEditingPost] = useState<MartEnquiry | null>(null);
@@ -825,6 +827,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
         onClose={() => setComposer((c) => ({ ...c, open: false }))}
         onSent={(_id, audience) => setSegment(audience === 'wall' ? 'wall' : 'mine')}
       />
+      <PinnedCart open={cartOpen} onOpen={() => setCartOpen(true)} onClose={() => setCartOpen(false)} bottomInset={bottomInset} />
     </View>
   );
 };
