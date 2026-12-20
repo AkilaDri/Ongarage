@@ -5,7 +5,7 @@ import { useGarage } from '../context/GarageContext';
 import { formatDate, formatTime } from '../utils/format';
 
 /** A booking the garage records itself (a walk-in or a phone call): who, which vehicle, which service and the price, at the hour tapped on the day plan. */
-export const NewBookingSheet: React.FC<{ at: number | null; onClose: () => void }> = ({ at, onClose }) => {
+export const NewBookingSheet: React.FC<{ at: number | null; onClose: () => void; prefill?: { name: string; phone: string; plate: string; vehicle: string } | null }> = ({ at, onClose, prefill }) => {
   const { profile, addWalkIn } = useGarage();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -15,10 +15,10 @@ export const NewBookingSheet: React.FC<{ at: number | null; onClose: () => void 
   const [price, setPrice] = useState('');
   useEffect(() => {
     if (at !== null) {
-      setName('');
-      setPhone('');
-      setPlate('');
-      setVehicle('');
+      setName(prefill?.name ?? '');
+      setPhone(prefill?.phone ?? '');
+      setPlate(prefill?.plate ?? '');
+      setVehicle(prefill?.vehicle ?? '');
       setPrice('');
       setCat(profile.services[0] ?? '');
     }

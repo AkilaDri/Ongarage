@@ -152,3 +152,5 @@ Not claimed by anyone:
 - 2026-12-20, garage slice D: `NewBookingSheet.tsx` (walk-in booking via `addWalkIn` in GarageContext, opened from a free hour in DayPlanner) and `AssignSheet.tsx` (assign a mechanic via the existing `assignTech`, a chip on each non-SOS Schedule card). Not typechecked or seen on a phone.
 
 - 2026-12-20, garage Team screen: skills tags, current job, unassigned-jobs list (opens AssignSheet), working add-member sheet (`TeamScreen.tsx`, optional `skills` on TeamMember). Also fixed softFill() spreads in NewBookingSheet/AssignSheet/ScheduleScreen. Not typechecked.
+
+- 2026-12-20, garage Customers screen: All/Regular tabs, tappable rows opening a customer sheet (call, job history, book via NewBookingSheet with prefill). Garage typecheck clean.
