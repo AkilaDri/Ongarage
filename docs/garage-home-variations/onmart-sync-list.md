@@ -28,3 +28,4 @@ The repo rule says to change the owner OnMart and its garage copy together, but 
 ## Done so far
 - `PinnedCart` ported (2026-12-20).
 - Baskets: nothing to port; see the table.
+- Order cards: not ported (2026-12-20). The owner's cards (`OrderPickupCard`, `orderStatus`, `TransferStep`) read a richer delivery model in `MartContext` (`payWay`, `paidAt`, PickMe `flash`, `toGarage`, packed and booked times: 52 mentions in the owner context). The garage context keeps only `{ courier, fee, rider, etaAt }`, and its own `OrdersList` (stages, counter sheet, spend card, return reasons) already works with that. Porting the cards means first porting the delivery model and its simulation into the garage `MartContext`, which changes what a garage order is. Needs an owner decision.
