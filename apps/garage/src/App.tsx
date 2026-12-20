@@ -251,7 +251,7 @@ function AppShell() {
 
   return (
     <SafeAreaProvider>
-      <HomeNavProvider value={{ openDrawer: () => setDrawerOpen(true), goHome: () => { setSosOpen(false); go('home'); } }}>
+      <HomeNavProvider value={{ openDrawer: () => setDrawerOpen(true), goHome: () => { setSosOpen(false); go('home'); }, goTo: (t) => go(t) }}>
       <StatusBar style={isDark || tab === 'home' || tab === 'parts' || sosFull ? 'light' : 'dark'} />
       <SafeAreaView style={[styles.container, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || plainTop || sosFull) && styles.containerFull, plainTop && { backgroundColor: tab === 'parts' ? MART_FOREST : pageHeaderBlue().from }, (tab === 'home' || sosFull) && { backgroundColor: navy() }]} edges={['top']}>
         <Animated.View style={{ flex: 1, overflow: 'hidden', opacity: pageAnim, transform: [{ translateY: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>

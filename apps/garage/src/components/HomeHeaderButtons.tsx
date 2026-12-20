@@ -1,10 +1,12 @@
 import React, { createContext, useContext } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONTS, HomeLineIcon, themedStyles } from '@ongarage/shared';
+import type { TabId } from '../constants/tabs';
 import { useGarage } from '../context/GarageContext';
 
 /** What the header buttons do: App provides these (open the menu drawer, go to Home). */
-const HomeNavContext = createContext<{ openDrawer: () => void; goHome: () => void }>({ openDrawer: () => {}, goHome: () => {} });
+const HomeNavContext = createContext<{ openDrawer: () => void; goHome: () => void; goTo: (tab: TabId) => void }>({ openDrawer: () => {}, goHome: () => {}, goTo: () => {} });
+export const useHomeNav = () => useContext(HomeNavContext);
 export const HomeNavProvider = HomeNavContext.Provider;
 
 /** The start of every page header except Home: the garage avatar with the menu badge, then a round Home button. */

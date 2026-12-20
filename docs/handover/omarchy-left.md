@@ -160,3 +160,5 @@ Not claimed by anyone:
 - 2026-12-20, garage Phase 6a Offers: working offers and packages (create sheet, switches, long-press delete) in `OffersScreen.tsx`; state in GarageContext (`offers`, `packages`, session only); optional types GarageOffer/ServicePackage in the garage app. Typecheck clean.
 
 - 2026-12-20, garage Phase 6b profile publishing: `ProfilePublishSheet.tsx` (per-day hours, vehicle types, publish switch; row in the garage profile settings), optional profile fields weekHours/vehicleTypes/published, `updateProfile` in GarageContext, `constants/profileOptions.ts`. Session only. Typecheck clean.
+
+- 2026-12-20, garage Phase 8: Settings gets a Home-layout row (opens Home in edit mode) and the dimmed profile-edit row now opens the garage profile; `useHomeNav` + `goTo` added to HomeNavContext. Help screen unchanged (already built; support phone is still a placeholder). Typecheck clean.

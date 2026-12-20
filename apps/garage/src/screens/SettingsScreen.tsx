@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { Colors, FONTS, pageHeaderBlue, softCard, softFill, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { HomeHeaderButtons, useHomeNav } from '../components/HomeHeaderButtons';
+import { useHomeLayout } from '../context/HomeLayoutContext';
 import { useGarage } from '../context/GarageContext';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -18,6 +19,8 @@ const NOTIFS: { key: NotifKey; label: string; accessibilityLabel: string }[] = [
 export const SettingsScreen: React.FC = () => {
   const { profile } = useGarage();
   const { isDark, toggle } = useTheme();
+  const { goHome, goTo } = useHomeNav();
+  const { setEditing } = useHomeLayout();
   // NOT SAVED YET: the notification switches live only in this screen's state; no backend or storage persists them.
   const [notifs, setNotifs] = useState<Record<NotifKey, boolean>>({ sos: true, booking: true, payment: true });
 
@@ -48,10 +51,10 @@ export const SettingsScreen: React.FC = () => {
               <Text style={styles.value}>{profile.address}</Text>
             </View>
           </View>
-          <View style={[styles.row, styles.divider, styles.dim]} accessible accessibilityLabel="Editing profile, coming soon">
-            <Text style={styles.label}>සංස්කරණය</Text>
-            <Text style={styles.soon}>ඉක්මනින්</Text>
-          </View>
+          <Pressable style={({ pressed }) => [styles.row, styles.divider, pressed && styles.pressed]} onPress={() => goTo('garage')} accessibilityRole="button" accessibilityLabel="Edit garage profile">
+            <Text style={styles.label}>ගරාජ පැතිකඩ සංස්කරණය</Text>
+            <Text style={styles.check}>›</Text>
+          </Pressable>
         </View>
 
         <Text style={styles.section}>පෙනුම</Text>
@@ -65,6 +68,14 @@ export const SettingsScreen: React.FC = () => {
           >
             <Text style={styles.label}>{isDark ? 'අඳුරු මාදිලිය' : 'ආලෝක මාදිලිය'}</Text>
             <ThemeToggle isDark={isDark} onToggle={toggle} />
+          </Pressable>
+        </View>
+
+        <Text style={styles.section}>මුල් පිටුව</Text>
+        <View style={styles.card}>
+          <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => { setEditing(true); goHome(); }} accessibilityRole="button" accessibilityLabel="Change Home layout">
+            <Text style={styles.label}>මුල් පිටුවේ පිරිසැලසුම වෙනස් කරන්න</Text>
+            <Text style={styles.check}>›</Text>
           </Pressable>
         </View>
 
