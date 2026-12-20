@@ -22,6 +22,8 @@ import { CustomerRatingNote } from '../components/CustomerRatingNote';
 import { CustomerBadge } from '../components/CustomerBadge';
 import { BookingActions, ServiceModeNote, WorkshopStatus } from '../components/BookingActions';
 import { JobDetailView, type DetailTarget } from '../components/JobDetailView';
+import { NewBookingSheet } from '../components/NewBookingSheet';
+import { AssignSheet } from '../components/AssignSheet';
 import { DayPlanner } from '../components/DayPlanner';
 import { PartsStatusLine } from '../components/PartsStatusLine';
 import { PartsRequestSheet } from '../components/PartsRequestSheet';
@@ -51,7 +53,9 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
     chatDockOffset.setValue(barH);
     return () => chatDockOffset.setValue(0);
   }, [barH]);
-  const { bookings, profile, notify } = useGarage();
+  const { bookings, profile, team } = useGarage();
+  const [newAt, setNewAt] = useState<number | null>(null);
+  const [assignFor, setAssignFor] = useState<Booking | null>(null);
   const { requestFor, toOrderFor } = useParts();
   // Parts only for lines the owner approved (or named in the post), or once a request exists.
   // SOS parts are handled after the roadside job.
@@ -209,6 +213,11 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
             <CancelRequestNote booking={b} />
             <WorkshopStatus booking={b} />
             <ServiceModeNote booking={b} />
+            {b.source !== 'sos' && (
+              <Pressable style={styles.assignRow} onPress={() => setAssignFor(b)} accessibilityLabel={`Assign mechanic ${b.title}`}>
+                <Text style={styles.assignText}>👷 {team.find((m) => m.id === b.assignedTechId)?.name ?? 'කාර්මිකයා පවරන්න'}</Text>
+              </Pressable>
+            )}
             {showParts(b) && <PartsStatusLine booking={b} onRequest={() => setPartsFor(b)} onOpen={onOpenParts} />}
             <BookingActions booking={b} timer={false} />
           </View>
@@ -267,7 +276,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         <DayPlanner
           bookings={bookings}
           onOpen={setDetailId}
-          onAdd={() => notify({ icon: '📅', title: 'වෙන් කිරීම් එක් කිරීම', body: 'දුරකථනයෙන් හෝ කඩේට පැමිණ වෙන් කිරීම් එක් කිරීම ඉක්මනින් එයි.', tone: 'primary' })}
+          onAdd={setNewAt}
         />
       )}
       {list.length === 0 ? (
@@ -284,6 +293,8 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         list.map(card)
       )}
       <VehicleSearchSheet visible={searchOpen} onClose={() => setSearchOpen(false)} bookings={bookings} onOpen={setDetailId} />
+      <NewBookingSheet at={newAt} onClose={() => setNewAt(null)} />
+      <AssignSheet booking={assignFor} onClose={() => setAssignFor(null)} />
       <PartsRequestSheet booking={partsFor} onClose={() => setPartsFor(null)} />
       <JobReportSheet visible={!!reportFor} onClose={() => setReportFor(null)} subject={{ title: reportFor?.title ?? '', vehicle: reportFor ? `${reportFor.vehicle.name} · ${reportFor.vehicle.plate}` : undefined }} progress={reportFor?.progress} />
       <JobDetailView target={detail} onClose={() => setDetailId(null)} renderActions={(t) => (t.kind === 'booking' ? <BookingActions booking={t.booking} /> : null)} />
@@ -307,6 +318,8 @@ const KIND_TONE = {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
+    assignRow: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, ...softFill() },
+    assignText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     searchChipIcon: { fontSize: 13 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     chatCorner: { position: 'absolute', top: 6, right: 8, zIndex: 2 },

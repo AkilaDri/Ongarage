@@ -414,6 +414,8 @@ type GarageState = {
   /** The final bill was sent to the customer: closing with the owner's code is allowed from now on. */
   markBillShared: (id: string) => void;
   assignTech: (id: string, memberId: string) => void;
+  /** A walk-in or phone booking the garage records itself (no owner request): customer, vehicle, service, time and price. */
+  addWalkIn: (input: { name: string; phone: string; plate: string; vehicleName: string; categoryId: string; at: number; price: number }) => void;
 
   replyReview: (id: string, text: string) => void;
 
@@ -1576,6 +1578,27 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [later, notify]
   );
 
+  const addWalkIn = useCallback(
+    (i: { name: string; phone: string; plate: string; vehicleName: string; categoryId: string; at: number; price: number }) => {
+      const id = `walkin-${Date.now()}`;
+      const g = live.current.profile;
+      const job: JobDetails = {
+        id,
+        categoryId: i.categoryId,
+        description: 'ගරාජය විසින් සටහන් කළ වෙන් කිරීම',
+        customer: { name: i.name, phone: i.phone },
+        vehicle: { name: i.vehicleName || i.plate, plate: i.plate, type: 'Car' },
+        sparePart: 'GarageChoice',
+        doorstep: false,
+        location: { address: g.address, coords: g.coords },
+        distanceKm: 0,
+      };
+      setBookings((prev) => [bookingFrom(job, 'direct', i.at, i.price), ...prev]);
+      notify({ icon: '📅', title: 'වෙන් කිරීම සටහන් කළා', body: `${i.name} · ${i.plate}`, tone: 'success' });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
   const assignTech = useCallback((id: string, memberId: string) => setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, assignedTechId: memberId } : b))), []);
 
   const rating = useMemo(() => {
@@ -1778,6 +1801,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     closeWorkshopJob,
     markBillShared,
     assignTech,
+    addWalkIn,
     dismissNotice,
   };
 
