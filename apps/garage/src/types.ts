@@ -56,6 +56,8 @@ export type Dispatch = {
   quote?: { price: number; etaMin: number };
   /** Final repair charge, settled after inspection. needed=false: call-out fee only. */
   repair?: { amount: number; needed: boolean };
+  /** The customer turned the repair estimate down: only the call-out fee is paid (platform rule). */
+  estimateDeclined?: boolean;
   mechanicId?: string;
   /** A service van, or 'own' when the mechanic rides their own bike/vehicle. */
   vanId?: string;

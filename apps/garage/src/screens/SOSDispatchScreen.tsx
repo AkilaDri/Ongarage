@@ -344,6 +344,14 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'awaitingCustomer':
+        if (dispatch.estimateDeclined) {
+          return (
+            <>
+              <Hero anim={popAnim} icon="🙅" title="පාරිභෝගිකයා ඇස්තමේන්තුව ප්‍රතික්ෂේප කළා" text={`අලුත්වැඩියාව නොකෙරේ. ${request.customer.name} පැමිණීමේ ගාස්තුව ${money(request.calloutFee)} පමණක් ගෙවයි. ඔබට එය සමඟ රැකියාව අවසන් කළ හැක, නැතහොත් වෙනත් ඇස්තමේන්තුවක් යැවිය හැක.`} />
+              {requestCard}
+            </>
+          );
+        }
         return (
           <Waiting
             icon="⏳"
@@ -563,15 +571,15 @@ export const SOSDispatchScreen: React.FC = () => {
           </View>
         );
       case 'awaitingCustomer':
-        return (
-          <ActionButton
-            label="මිල ගණන් ඉවත් කරන්න"
-            variant="ghost"
-            onPress={() => {
-              closeDispatch();
-            }}
-          />
-        );
+        if (dispatch.estimateDeclined) {
+          return (
+            <View style={styles.stack}>
+              <ActionButton label="පැමිණීමේ ගාස්තුවෙන් රැකියාව අවසන් කරන්න" icon="✓" variant="success" onPress={completeRepair} />
+              <ActionButton label="නව ඇස්තමේන්තුවක් යවන්න" icon="📨" variant="ghost" onPress={() => setStage('quote')} />
+            </View>
+          );
+        }
+        return <ActionButton label="ඇස්තමේන්තුව ආපසු ගන්න" variant="ghost" onPress={() => setStage('arrived')} />;
       case 'assign':
         return <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
       case 'arrived':

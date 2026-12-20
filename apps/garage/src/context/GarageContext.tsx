@@ -750,10 +750,17 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         // The arrival ETA lives on quote.etaMin and the trip is already past, so it is kept as it was.
         quote: { price: repairTotal, etaMin: d.quote?.etaMin ?? 0 },
         repair: { amount: repairTotal, needed: repairTotal > 0 },
+        estimateDeclined: false,
         stage: 'awaitingCustomer',
       }));
       later(() => {
         if (findDispatch(id)?.stage !== 'awaitingCustomer') return;
+        // SIMULATED: about one in four owners turn the estimate down. They pay the call-out fee only. Replace with the backend's answer.
+        if (Math.random() < 0.25) {
+          patch(id, { estimateDeclined: true, repair: { amount: 0, needed: false } });
+          notify({ icon: '🙅', title: 'පාරිභෝගිකයා ඇස්තමේන්තුව ප්‍රතික්ෂේප කළා', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
+          return;
+        }
         patch(id, { stage: 'repairing' });
         notify({ icon: '🤝', title: 'පාරිභෝගිකයා ඇස්තමේන්තුව අනුමත කළා!', body: 'අලුත්වැඩියාව ආරම්භ කරන්න.', tone: 'success' });
       }, CUSTOMER_REPLY_MS);
