@@ -77,7 +77,7 @@ import {
 } from '../constants/mockData';
 import { formatDate } from '../utils/format';
 import type { CustomerRating, CustomerRecord, CustomerTag } from '@ongarage/shared';
-import type { Attendance, Booking, Customer, DirectRequest, GarageInquiry, Dispatch, DispatchStage, FeedJob, GarageProfile, JobDetails, MyBid, Notice, Review, SOSRequest, TeamMember } from '../types';
+import type { GarageOffer, ServicePackage, Attendance, Booking, Customer, DirectRequest, GarageInquiry, Dispatch, DispatchStage, FeedJob, GarageProfile, JobDetails, MyBid, Notice, Review, SOSRequest, TeamMember } from '../types';
 
 const MIN = 60 * 1000;
 const REQUEST_TTL_MS = 4 * MIN; // after this another garage is assumed to have taken it
@@ -414,6 +414,15 @@ type GarageState = {
   /** The final bill was sent to the customer: closing with the owner's code is allowed from now on. */
   markBillShared: (id: string) => void;
   assignTech: (id: string, memberId: string) => void;
+  /** The garage's published offers and packages (kept while the app is open; the owner app does not read them yet). */
+  offers: GarageOffer[];
+  packages: ServicePackage[];
+  addOffer: (o: Omit<GarageOffer, 'id' | 'on'>) => void;
+  addPackage: (p: Omit<ServicePackage, 'id' | 'on'>) => void;
+  toggleOffer: (id: string, on: boolean) => void;
+  togglePackage: (id: string, on: boolean) => void;
+  removeOffer: (id: string) => void;
+  removePackage: (id: string) => void;
   /** A walk-in or phone booking the garage records itself (no owner request): customer, vehicle, service, time and price. */
   addWalkIn: (input: { name: string; phone: string; plate: string; vehicleName: string; categoryId: string; at: number; price: number }) => void;
 
@@ -1599,6 +1608,17 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
+  const [offers, setOffers] = useState<GarageOffer[]>([
+    { id: 'o1', title: 'පළමු සේවාවට 10% වට්ටම', note: 'නව ගනුදෙනුකරුවන්ට', percent: 10, on: true },
+    { id: 'o2', title: 'A/C පරීක්ෂාවට 15% වට්ටම', note: 'මාර්තු මාසය', percent: 15, on: false },
+  ]);
+  const [packages, setPackages] = useState<ServicePackage[]>([]);
+  const addOffer = useCallback((o: Omit<GarageOffer, 'id' | 'on'>) => setOffers((p) => [{ ...o, id: `o-${Date.now()}`, on: true }, ...p]), []);
+  const addPackage = useCallback((x: Omit<ServicePackage, 'id' | 'on'>) => setPackages((p) => [{ ...x, id: `pk-${Date.now()}`, on: true }, ...p]), []);
+  const toggleOffer = useCallback((id: string, on: boolean) => setOffers((p) => p.map((o) => (o.id === id ? { ...o, on } : o))), []);
+  const togglePackage = useCallback((id: string, on: boolean) => setPackages((p) => p.map((o) => (o.id === id ? { ...o, on } : o))), []);
+  const removeOffer = useCallback((id: string) => setOffers((p) => p.filter((o) => o.id !== id)), []);
+  const removePackage = useCallback((id: string) => setPackages((p) => p.filter((o) => o.id !== id)), []);
   const assignTech = useCallback((id: string, memberId: string) => setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, assignedTechId: memberId } : b))), []);
 
   const rating = useMemo(() => {
@@ -1801,6 +1821,14 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     closeWorkshopJob,
     markBillShared,
     assignTech,
+    offers,
+    packages,
+    addOffer,
+    addPackage,
+    toggleOffer,
+    togglePackage,
+    removeOffer,
+    removePackage,
     addWalkIn,
     dismissNotice,
   };

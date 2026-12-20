@@ -219,6 +219,11 @@ export type ServiceVan = { id: string; name: string; plate: string };
 /** The owner's one-tap reasons under the stars (the owner app's tags); optional, only SOS reviews carry them. */
 export type Review = GarageReview & { tags?: string[] };
 
+/** A discount the garage publishes (percent off a service); only switched-on offers are shown to owners. */
+export type GarageOffer = { id: string; title: string; note: string; percent: number; on: boolean };
+/** A service package: a named set of services at one price. */
+export type ServicePackage = { id: string; name: string; includes: string[]; price: number; on: boolean };
+
 export type GarageProfile = {
   id: string;
   name: string;
