@@ -154,3 +154,5 @@ Not claimed by anyone:
 - 2026-12-20, garage Team screen: skills tags, current job, unassigned-jobs list (opens AssignSheet), working add-member sheet (`TeamScreen.tsx`, optional `skills` on TeamMember). Also fixed softFill() spreads in NewBookingSheet/AssignSheet/ScheduleScreen. Not typechecked.
 
 - 2026-12-20, garage Customers screen: All/Regular tabs, tappable rows opening a customer sheet (call, job history, book via NewBookingSheet with prefill). Garage typecheck clean.
+
+- 2026-12-20, garage slice F: `CancelQuoteSheet.tsx` lists linked part jobs the owner cancelled free (part not reserved or bought) and tells the garage not to charge them. Typecheck clean.

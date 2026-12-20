@@ -29,6 +29,14 @@ export const CancelQuoteSheet: React.FC<{ booking: Booking | null; onClose: () =
   const req = b?.progress?.cancelRequest;
   if (!b || !req) return null;
   const value = Number(amount) || 0;
+  // Linked part jobs the owner cancelled free of charge (the part was neither reserved nor bought): the garage may not charge for these.
+  const freed = new Set<string>();
+  const scan = (lines: { id: string; linkId?: string; linkName?: string; name: string }[] | undefined, decision?: { approvedLineIds: string[]; via?: string }) => {
+    if (!lines || !decision || decision.via === 'inPerson') return;
+    for (const l of lines) if (l.linkId && !decision.approvedLineIds.includes(l.id)) freed.add(l.linkName ?? l.name);
+  };
+  scan(b.progress?.diagnosis?.lines, b.progress?.decision);
+  for (const x of b.progress?.extras ?? []) scan(x.lines, x.decision);
 
   return (
     <Sheet
@@ -45,6 +53,15 @@ export const CancelQuoteSheet: React.FC<{ booking: Booking | null; onClose: () =
           {req.note ? ` · “${req.note}”` : ''}
         </Text>
       </View>
+
+      {freed.size > 0 && (
+        <View style={styles.box} accessibilityLabel="Free cancelled linked jobs">
+          <Text style={styles.label}>🆓 නොමිලේ අවලංගු කළ රැකියා</Text>
+          <Text style={styles.text}>
+            {[...freed].join(', ')} — අයිතිකරු මිලදී ගන්නා කොටස වෙන් කර හෝ මිලදී ගෙන නොතිබූ නිසා නොමිලේ අවලංගු කළා. මේවාට ගාස්තුවක් ඇතුළත් නොකරන්න.
+          </Text>
+        </View>
+      )}
 
       <Text style={styles.label}>මෙතෙක් කළ වැඩවලට ඔබගේ වන්දිය</Text>
       <View style={styles.priceBox}>
