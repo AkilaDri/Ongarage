@@ -164,3 +164,5 @@ Not claimed by anyone:
 - 2026-12-20, garage Phase 8: Settings gets a Home-layout row (opens Home in edit mode) and the dimmed profile-edit row now opens the garage profile; `useHomeNav` + `goTo` added to HomeNavContext. Help screen unchanged (already built; support phone is still a placeholder). Typecheck clean.
 
 - 2026-12-20, garage Phase 7 (OnMart sync, option 1 started): `components/mart/PinnedCart.tsx` ported and mounted in the garage `MartScreen.tsx`. Still to bring over: baskets, checkout (PartCheckout, PartDestination), order cards. See docs/garage-home-variations/onmart-sync-list.md. Typecheck clean.
+
+- 2026-12-20: updated docs/feature-status.md (garage section) and docs/garage-app-backlog.md (status table).

@@ -77,14 +77,25 @@ A working checklist of every feature in the four apps: whether its **design is o
 | Photos and voice notes (`MediaAttachments`) | ✅ | 🟠 | Redesigned 2026-11-23, per-photo remove added; camera/mic need the native build. |
 | Weather animation, vehicle turntable | ➖ | ➖ | Decoration; leave. |
 
-## Garage app (`apps/garage`) — not reviewed this round; waits for "match up with the user app"
+## Garage app (`apps/garage`) — port of the Bento mock-up, 2026-12-20 (omarchy-left); none of it seen on a phone yet
+Design ✅ is not claimed anywhere here: the screens are built and typecheck clean, but the Expo Go phone check has not happened. Details: `docs/garage-home-variations/port-gap-analysis.md`.
 | Feature | Design | Process | Notes / next step |
 |---|---|---|---|
-| Jobs tab (job feed, bidding) | ⬜ | 🟠 | |
-| SOS inbox and 10-step dispatch | ⬜ | 🟠 | |
-| Schedule and workshop jobs, direct requests | ⬜ | 🟠 | |
-| OnMart (marketplace, parts for jobs, referrals) | ⬜ | 🟠 | |
-| Garage profile (services by category, public preview, level, fair share, reviews) | ⬜ | 🟢 | Categories exist; sub-services, offers, packages, gallery, hours, certifications missing. |
+| Home (Bento grid, edit mode, presets, drawer) | 🟡 | 🟢 | Tiles open Money, Jobs, Schedule, SOS, Team, Customers, Reviews and level, OnMart, chat. |
+| Jobs tab (job feed, bidding, bid sheet) | ⬜ | 🟠 | Red banner for an open warranty claim. Bid sheet offer line waits for the owner side to apply an accepted offer. |
+| SOS inbox and 10-step dispatch | ⬜ | 🟠 | Vehicle types served can be chosen (session only; the owner app does not read it). The call-out fee stays platform-set. |
+| Schedule (day strip, day and week, hourly plan, list) | 🟡 | 🟠 | New 2026-12-20. Free hour opens a walk-in booking sheet; each job card has an assign-a-mechanic chip. A job sits in its start hour only. |
+| Money (income, receivables, transactions) | 🟡 | 🟠 | New 2026-12-20. Chart by week or month; commission shown as a placeholder 5% tagged "not final"; remind button only shows a toast. |
+| Warranty claim reply (accept, refuse, pass to OnGarage) | 🟡 | 🟠 | New 2026-12-20. 24 h note shown. Guarantee deductible not shown (set aside by the owner). |
+| Agreed in person (extra work on "stays" jobs) | 🟡 | 🟠 | New 2026-12-20. Records which lines were agreed; the owner checks them on the bill. |
+| Cancel request (CancelQuoteSheet) | 🟡 | 🟠 | 2026-12-20: lists linked jobs the owner cancelled free and says not to charge them. Compensation prefill does not subtract them. |
+| Team (members, skills, current job, unassigned jobs, add member) | 🟡 | 🟠 | New 2026-12-20. Skills are an optional field of the garage app only. |
+| Customers (all and regular tabs, customer sheet, book) | 🟡 | 🟠 | New 2026-12-20. No "service due" (no data) and no message button (chat is tied to a job). |
+| Reviews and level (reviews, level, performance) | 🟡 | 🟢 | Built 2026-12-17; no response-time or repeat-customer numbers (not computed). |
+| Offers and packages (create, switch, delete) | 🟡 | 🟠 | New 2026-12-20. Kept while the app is open; the owner app does not read them yet. |
+| Profile publishing (per-day hours, vehicle types, publish switch) | 🟡 | 🟠 | New 2026-12-20. Goes live at once, as the owner decided. Makes served, gallery, videos, certificates and facilities not built. |
+| Settings and Help | 🟡 | 🟠 | Settings has a Home-layout row and a profile link; notification switches are not saved. Help: support phone and FAQ text are placeholders. |
+| OnMart (marketplace, parts for jobs, referrals) | ⬜ | 🟠 | Pinned cart bar added 2026-12-20. Baskets exist in the garage form. Order cards wait for a decision on the owner's delivery model. See `onmart-sync-list.md`. |
 
 ## OnMart Shop (`apps/parts`) and Technician (`apps/tech`) — not reviewed
 | Feature | Design | Process | Notes |
@@ -93,7 +104,7 @@ A working checklist of every feature in the four apps: whether its **design is o
 | Tech: duty check-in, SOS field steps, job cards, parts pickups, garages and rates, earnings | ⬜ | 🟠 | |
 
 ## Not built yet
-Admin app (OnGarage staff) · backend · Claude-backed AI provider · Laya · push notifications · real publishing for offers, packages, gallery, hours · payments to the platform · real garage matching by vehicle type.
+Admin app (OnGarage staff) · backend · Claude-backed AI provider · Laya · push notifications · real publishing for offers, packages, gallery, hours (the garage app now has screens for offers, packages and hours; the owner app does not read them) · payments to the platform · real garage matching by vehicle type.
 
 ## Pareto: the vital few (use this to pick what to work on next)
 The 80/20 rule (Universal Principles of Design, 133 Pareto): about 80% of use comes from 20% of the features, so work on the few that most owners use most often, or that cost the most when they fail, before the long tail. Until there is real usage data (the search log, then the backend) this ranking is an estimate; replace it with data when it exists.

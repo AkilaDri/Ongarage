@@ -2,6 +2,25 @@
 
 Read this and [../DESIGN.md](../DESIGN.md) before changing `apps/garage`. Written 2026-12-11 from the owner's instructions and decisions made while building the owner app: this file's earlier entries, [marketplace.md](marketplace.md), [feature-status.md](feature-status.md), the handover notes, the usage log, and conversations from 2026-12-02 on (older ones only as far as the documents record them). Technician-app work is included only where the two share a flow.
 
+## Status, 2026-12-20 (omarchy-left)
+
+Built in code and typechecked, **not yet seen on a phone** (Expo Go has not connected). Details: [garage-home-variations/port-gap-analysis.md](garage-home-variations/port-gap-analysis.md) and [feature-status.md](feature-status.md).
+
+| Item | State |
+|---|---|
+| B1 formal estimate | Built (`EstimateSheet`, 2026-12-17); free-cancel note on the cancel sheet added 2026-12-20 |
+| B2 new payment date | Built (`NewDateSheet`, `NewDateRow`); earlier balance at the next handover not checked |
+| B3 row 2, in-person items | Built 2026-12-20 (`InPersonSheet`) |
+| B3 row 3, warranty claim | Reply built 2026-12-20; the Guarantee deductible is set aside by the owner |
+| B3 row 4, part check right or wrong (`partChecks`) | Not built: `partChecks` still lives in the owner app's `WorkshopContext` and has to move to shared first (slice C) |
+| B3 rows 1, 5, 6, 7, 8, 9 | Not checked this round. Row 8 partly: SOS vehicle types and profile vehicle types can be chosen, nothing filters by them yet |
+| B3 row 10, cancel sheet | Built 2026-12-20 |
+| B4 profile publishing | Per-day hours, vehicle types, publish switch, offers and packages built 2026-12-20. Makes, gallery, videos, certificates, facilities not built (needs a decision on how photos and files are stored) |
+| B5 OnMart sync | Pinned cart done; baskets already in the garage form; order cards wait for the owner's decision on the delivery model; the Requests page redesign is not started. See [garage-home-variations/onmart-sync-list.md](garage-home-variations/onmart-sync-list.md) |
+| New screens (not in B) | Money, Schedule day plan, Team, Customers, Reviews and level, Help, Settings, Offers |
+| D step 0, design scale | Not done |
+| Open: slice E | Bid sheet offer line, waits for the owner side to take an accepted offer off the price |
+
 **Nothing here has been checked on the garage app's screens.** Look at the screen and the code before starting an item; some may already be done. Where the technician app shares a sheet, it changes too.
 
 ## A. How the owner wants the work done
