@@ -146,3 +146,5 @@ Not claimed by anyone:
 
 - The review of the completed-job record (`RecordDetailView`) is still owed to the owner.
 - Links such as "විස්තර ›" and "වෙනස් කරන්න" on Requests are a lighter blue than the new card links (owner to decide).
+
+- 2026-12-20, garage Phase 3 Schedule: new `apps/garage/src/components/DayPlanner.tsx` (six-day strip, day/week toggle, hourly rows, free-hour "add booking" stub) shown above the list on `ScheduleScreen.tsx`'s upcoming tab. Money screen (`GarageActivityView.tsx`) is committed. Not typechecked or seen on a phone.

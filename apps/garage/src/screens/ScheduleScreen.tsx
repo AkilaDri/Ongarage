@@ -22,6 +22,7 @@ import { CustomerRatingNote } from '../components/CustomerRatingNote';
 import { CustomerBadge } from '../components/CustomerBadge';
 import { BookingActions, ServiceModeNote, WorkshopStatus } from '../components/BookingActions';
 import { JobDetailView, type DetailTarget } from '../components/JobDetailView';
+import { DayPlanner } from '../components/DayPlanner';
 import { PartsStatusLine } from '../components/PartsStatusLine';
 import { PartsRequestSheet } from '../components/PartsRequestSheet';
 import { useParts } from '../context/PartsContext';
@@ -50,7 +51,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
     chatDockOffset.setValue(barH);
     return () => chatDockOffset.setValue(0);
   }, [barH]);
-  const { bookings, profile } = useGarage();
+  const { bookings, profile, notify } = useGarage();
   const { requestFor, toOrderFor } = useParts();
   // Parts only for lines the owner approved (or named in the post), or once a request exists.
   // SOS parts are handled after the roadside job.
@@ -262,6 +263,13 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         showsVerticalScrollIndicator={false}
       >
 
+      {segment === 'upcoming' && (
+        <DayPlanner
+          bookings={bookings}
+          onOpen={setDetailId}
+          onAdd={() => notify({ icon: '📅', title: 'වෙන් කිරීම් එක් කිරීම', body: 'දුරකථනයෙන් හෝ කඩේට පැමිණ වෙන් කිරීම් එක් කිරීම ඉක්මනින් එයි.', tone: 'primary' })}
+        />
+      )}
       {list.length === 0 ? (
         source !== 'all' && shown.length > 0 ? (
           <EmptyState icon="🔎" title="මෙම වර්ගයේ රැකියා නැත" text="වෙනත් වර්ගයක් තෝරන්න, නැත්නම් සියල්ල බලන්න." />
