@@ -168,3 +168,5 @@ Not claimed by anyone:
 - 2026-12-20: updated docs/feature-status.md (garage section) and docs/garage-app-backlog.md (status table).
 
 - 2026-12-20, slice C: `rejectOwnerPart` in garage PartsContext + wrong-part buttons in `OwnerPartsSheet.tsx` (garage-local; nothing moved to shared). Typecheck clean.
+
+- 2026-12-20, garage Jobs (mock-up tabs, small adjustment): counts on the ලංසු රැකියා and Lost pills, visible category chip row above the new jobs in `JobFeedScreen.tsx`. Band unchanged.

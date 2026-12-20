@@ -12,7 +12,7 @@ import { pageBg } from '../utils/pageBg';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CustomerBadge } from '../components/CustomerBadge';
 import { InfoChip } from '@ongarage/shared';
-import { fittingLabel, isFarJob, ActionButton, categoryInfo, Colors, dayStart, EmptyState, FONTS, Icon, isHighValueJob, levelForFeature, marketPrice, SwipeCard, themedStyles, vehicleIcon, type IconName, softFill, softShadow, getThemeMode, PinnedEdge, PhotoStrip, usePinnedEdge } from '@ongarage/shared';
+import { fittingLabel, isFarJob, ActionButton, categoryInfo, Colors, dayStart, EmptyState, FONTS, Icon, navy, isHighValueJob, levelForFeature, marketPrice, SwipeCard, themedStyles, vehicleIcon, type IconName, softFill, softShadow, getThemeMode, PinnedEdge, PhotoStrip, usePinnedEdge } from '@ongarage/shared';
 import { bidDeadline, useGarage } from '../context/GarageContext';
 import { CountdownPill } from '../components/CountdownPill';
 import { WorkshopPanel } from '../components/WorkshopPanel';
@@ -151,6 +151,8 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
   // The pin icon: only the jobs close to the garage (within NEAR_KM), the nearest first.
   const [nearest, setNearest] = useState(false);
   const [scope, setScope] = useState<Scope>('services');
+  // The category chip row above the new jobs: one category of work, or all.
+  const [cat, setCat] = useState<string | null>(null);
   const [sheet, setSheet] = useState<{ job: FeedJob; existing?: MyBid } | null>(null);
   const [reply, setReply] = useState<{ request: DirectRequest; mode: ReplyMode } | null>(null);
   const [detail, setDetail] = useState<{ kind: DetailTarget['kind']; id: string } | null>(null);
@@ -166,6 +168,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
   const mine = open.filter((j) => profile.services.includes(j.categoryId));
   // The job that closes first comes first, so nothing runs out unseen.
   const shown = [...(scope === 'services' ? mine : open)]
+    .filter((j) => !cat || j.categoryId === cat)
     .filter((j) => !fewBids || j.otherBids <= 1)
     .filter((j) => !republishedOnly || j.republished)
     .filter((j) => !nearest || j.distanceKm <= NEAR_KM)
@@ -590,6 +593,11 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       <Pressable style={[styles.filter, segment === 'open' && styles.filterActive]} onPress={() => setSegment('open')} accessibilityRole="button" accessibilityLabel="ලංසු රැකියා" accessibilityState={{ selected: segment === 'open' }}>
         <Icon name="inbox" size={15} color="#ffffff" />
         <Text style={[styles.filterText, segment === 'open' && styles.filterTextActive]}>ලංසු රැකියා</Text>
+        {mine.length > 0 && (
+          <View style={[styles.segCount, styles.segCountOn]}>
+            <Text style={[styles.segCountText, styles.segCountTextOn]}>{mine.length}</Text>
+          </View>
+        )}
       </Pressable>
                 <Pressable style={[styles.filter, segment === 'mine' && styles.filterActive]} onPress={() => setSegment('mine')} accessibilityRole="button" accessibilityLabel="My bids" accessibilityState={{ selected: segment === 'mine' }}>
         <Icon name="tag" size={15} color="#ffffff" />
@@ -603,6 +611,11 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       <Pressable style={[styles.filter, segment === 'rejected' && styles.filterActive]} onPress={() => setSegment('rejected')} accessibilityRole="button" accessibilityLabel="Lost bids" accessibilityState={{ selected: segment === 'rejected' }}>
         <Icon name="x" size={15} color="#ffffff" />
         <Text style={[styles.filterText, segment === 'rejected' && styles.filterTextActive]}>Lost</Text>
+        {bids.filter((b) => b.status === 'lost').length > 0 && (
+          <View style={[styles.segCount, styles.segCountOn]}>
+            <Text style={[styles.segCountText, styles.segCountTextOn]}>{bids.filter((b) => b.status === 'lost').length}</Text>
+          </View>
+        )}
       </Pressable>
     </>
   );
@@ -748,6 +761,18 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
           </Pressable>
         ))}
         {segment === 'open' && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+            {[null, ...profile.services].map((id) => {
+              const on = cat === id;
+              return (
+                <Pressable key={id ?? 'all'} style={[styles.catChip, on && styles.catChipOn]} onPress={() => setCat(id)} accessibilityRole="button" accessibilityLabel={id ? `Category ${categoryInfo(id).name}` : 'All categories'} accessibilityState={{ selected: on }}>
+                  <Text style={[styles.catText, on && styles.catTextOn]} numberOfLines={1}>{id ? categoryInfo(id).name : 'සියල්ල'}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
+        {segment === 'open' && (
           <>
             {shown.length === 0 ? (
               fewBids || republishedOnly || nearest ? (
@@ -860,6 +885,11 @@ const styles = themedStyles(() =>
     claimSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#b42318' },
     body: { paddingVertical: 16, paddingHorizontal: 6, paddingTop: 14, gap: 14, paddingBottom: 250 },
     filters: { flexDirection: 'row', gap: 8 },
+    catRow: { flexDirection: 'row', gap: 8, paddingRight: 8 },
+    catChip: { paddingHorizontal: 16, height: 36, justifyContent: 'center', borderRadius: 18, backgroundColor: softFill() },
+    catChipOn: { backgroundColor: navy() },
+    catText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    catTextOn: { color: '#ffffff' },
     // The chips and icons are spread over the row with the same space between each.
     // The filter buttons keep one size and one gap, and wrap to a new line instead of overlapping.
     barFilters: { flexWrap: 'wrap', justifyContent: 'flex-start', rowGap: 8, paddingTop: 10, paddingBottom: 4, paddingRight: 2 },
