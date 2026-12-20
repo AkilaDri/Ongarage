@@ -1,4 +1,4 @@
-import { EmptyState, CalendarGridIcon, Icon, pageHeaderBlue, type IconName } from '@ongarage/shared';
+import { ActionButton, EmptyState, CalendarGridIcon, Icon, pageHeaderBlue, type IconName } from '@ongarage/shared';
 import { HomeHeaderButtons } from './HomeHeaderButtons';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,11 +7,20 @@ import { useGarage } from '../context/GarageContext';
 import { EarningsSummaryCard } from './EarningsSummaryCard';
 import { useParts } from '../context/PartsContext';
 import { ONGARAGE_COMMISSION_PERCENT } from '../constants/commission';
+import { ReceivablesCard } from './ReceivablesCard';
 import { formatDate, formatTime, money } from '../utils/format';
 
 export type Kind = 'job' | 'ongarage' | 'onmart';
 export type Txn = { id: string; at: number; kind: Kind; icon: string; title: string; sub: string; amount: number; note?: string; noteGood?: boolean };
 type Filter = 'all' | Kind;
+
+type MoneyTab = 'income' | 'owed' | 'txns';
+const TABS: { id: MoneyTab; label: string; icon: IconName }[] = [
+  { id: 'income', label: 'ආදායම', icon: 'check-circle' },
+  { id: 'owed', label: 'ලැබිය යුතු', icon: 'clock' },
+  { id: 'txns', label: 'ගනුදෙනු', icon: 'inbox' },
+];
+const DAY = 24 * 60 * 60 * 1000;
 
 const FILTERS: { id: Filter; label: string; icon: IconName }[] = [
   { id: 'all', label: 'සියල්ල', icon: 'inbox' },
@@ -59,6 +68,25 @@ export const useGarageTxns = (): Txn[] => {
  */
 export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ onOpenCalendar }) => {
   const [filter, setFilter] = useState<Filter>('all');
+  const [tab, setTab] = useState<MoneyTab>('income');
+  const [range, setRange] = useState<'week' | 'month'>('week');
+  const { bookings, notify } = useGarage();
+  const owed = bookings.filter((b) => b.status === 'completed' && (b.progress?.payment?.balance ?? 0) > 0);
+  const owedTotal = owed.reduce((n, b) => n + (b.progress?.payment?.balance ?? 0), 0);
+  // Bars: the last 7 days one bar each, or the last 4 weeks one bar each, of what finished jobs earned.
+  const bars = useMemo(() => {
+    const n = range === 'week' ? 7 : 4;
+    const size = range === 'week' ? DAY : 7 * DAY;
+    const end = new Date().setHours(23, 59, 59, 999);
+    return Array.from({ length: n }, (_, i) => {
+      const to = end - (n - 1 - i) * size;
+      const from = to - size;
+      const value = bookings.filter((b) => b.status === 'completed' && (b.completedAt ?? b.scheduledAt) > from && (b.completedAt ?? b.scheduledAt) <= to).reduce((m, b) => m + b.price, 0);
+      const d = new Date(to);
+      return { value, label: range === 'week' ? `${d.getDate()}` : `සති ${i + 1}` };
+    });
+  }, [bookings, range]);
+  const top = Math.max(1, ...bars.map((b) => b.value));
 
   const txns = useGarageTxns();
 
@@ -79,28 +107,79 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
           </Pressable>
         </View>
         <View style={styles.bandFilters}>
-          {FILTERS.map((f) => {
-            const on = filter === f.id;
+          {TABS.map((f) => {
+            const on = tab === f.id;
             return (
-              <Pressable key={f.id} style={[styles.bandPill, on && styles.bandPillOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`}>
+              <Pressable key={f.id} style={[styles.bandPill, on && styles.bandPillOn]} onPress={() => setTab(f.id)} accessibilityLabel={`Show ${f.label}`}>
                 <Icon name={f.icon} size={12} color="#ffffff" />
-              <Text style={styles.bandPillText} numberOfLines={1}>{f.label}</Text>
+                <Text style={styles.bandPillText} numberOfLines={1}>{f.label}</Text>
               </Pressable>
             );
           })}
         </View>
       </View>
+      {tab === 'income' && (
+        <>
       <EarningsSummaryCard />
       <View style={styles.tiles}>
         <Tile label="ආදායම" value={money(income)} color={Colors.successText} />
-        <Tile label="OnGarage කොමිස්" value={money(-toOnGarage)} color={Colors.errorText} />
+        <Tile label={`OnGarage කොමිස් · තාවකාලික ${ONGARAGE_COMMISSION_PERCENT}%`} value={money(-toOnGarage)} color={Colors.errorText} />
         <Tile label="OnMart කොමිස්" value={money(fromOnMart)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} />
       </View>
       <View style={styles.net}>
         <Text style={styles.netLabel}>ඔබට ඉතිරි වන්නේ</Text>
         <Text style={styles.netValue}>{money(income + toOnGarage + fromOnMart)}</Text>
       </View>
-      {list.length === 0 ? (
+          <View style={styles.chart} accessibilityLabel="Income chart">
+            <View style={styles.chartHead}>
+              <Text style={styles.title}>ආදායම</Text>
+              <View style={styles.filters}>
+                {(['week', 'month'] as const).map((r) => (
+                  <Pressable key={r} style={[styles.filter, range === r && styles.filterOn]} onPress={() => setRange(r)} accessibilityLabel={r === 'week' ? 'Show week' : 'Show month'}>
+                    <Text style={[styles.filterText, range === r && styles.filterTextOn]}>{r === 'week' ? 'සතිය' : 'මාසය'}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+            <View style={styles.bars}>
+              {bars.map((b, i) => (
+                <View key={i} style={styles.barCol}>
+                  <View style={styles.barTrack}>
+                    <View style={[styles.bar, { height: `${Math.max(b.value ? 6 : 2, (b.value / top) * 100)}%` }]} />
+                  </View>
+                  <Text style={styles.barLabel}>{b.label}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </>
+      )}
+      {tab === 'owed' && (
+        <>
+          <View style={styles.net}>
+            <Text style={styles.netLabel}>ලබා ගැනීමට ඇති මුළු මුදල</Text>
+            <Text style={styles.netValue}>{money(owedTotal)}</Text>
+          </View>
+          {owed.length === 0 ? (
+            <EmptyState icon="💰" title="ලැබිය යුතු මුදල් නැත" text="පාරිභෝගිකයෙක් ඉතිරි මුදල ගෙවන තුරු මෙහි පෙන්වයි." />
+          ) : (
+            <>
+              <ReceivablesCard />
+              <ActionButton label={`සියලු දෙනාට මතක් කරන්න (${owed.length})`} onPress={() => notify({ icon: '🔔', title: 'මතක් කිරීම යැවුවා', body: `ගෙවිය යුතු පාරිභෝගිකයන් ${owed.length} දෙනාට මතක් කළා.`, tone: 'primary' })} variant="primary" icon="🔔" />
+            </>
+          )}
+        </>
+      )}
+      {tab === 'txns' && (
+        <View style={styles.filters}>
+          {FILTERS.map((f) => (
+            <Pressable key={f.id} style={[styles.filter, filter === f.id && styles.filterOn]} onPress={() => setFilter(f.id)} accessibilityLabel={`Show ${f.label}`}>
+              <Text style={[styles.filterText, filter === f.id && styles.filterTextOn]}>{f.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {tab !== 'txns' ? null : list.length === 0 ? (
         <EmptyState icon="🧾" title="ගනුදෙනු නැත" text="ආදායම් සහ කොමිස් ගනුදෙනු මෙහි පෙන්වයි." />
       ) : (
         list.map((t) => (
@@ -161,6 +240,13 @@ const styles = themedStyles(() =>
     bandPill: { flex: 1, flexDirection: 'row', gap: 3, paddingHorizontal: 2, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
     bandPillOn: { borderWidth: 2.5, borderColor: '#fbbf24' },
     bandPillText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    chart: { gap: 10, padding: 14, borderRadius: 12, backgroundColor: Colors.subtleFill },
+    chartHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 110 },
+    barCol: { flex: 1, height: '100%', alignItems: 'center', gap: 4 },
+    barTrack: { flex: 1, width: '100%', justifyContent: 'flex-end' },
+    bar: { width: '100%', borderRadius: 6, backgroundColor: '#1c69d4' },
+    barLabel: { fontSize: 11, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
     filters: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     filter: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 16, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     filterOn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb', borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc' },
