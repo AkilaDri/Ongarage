@@ -8,8 +8,8 @@ export type HomePresetId = 'booking' | 'sos' | 'money' | 'team' | 'simple';
 export const SIZES: HomeSize[] = ['11', '21', '22', '12'];
 export const nextSize = (s: HomeSize): HomeSize => SIZES[(SIZES.indexOf(s) + 1) % SIZES.length];
 
-// `dest` is the screen a tap opens. null = not built yet: the tile is dimmed and a tap shows "ඉක්මනින් එනවා" (Phase 5 Team, Customers, Reviews and level).
-// Screens that exist today: home, jobs, schedule, sos, activity, parts, garage (Profile), chat (inbox). Keep the drawer (drawerItems.ts) in step.
+// `dest` is the screen a tap opens. null = not built yet: the tile is dimmed and a tap shows "ඉක්මනින් එනවා" (none today).
+// Screens that exist today: home, jobs, schedule, sos, activity, parts, garage (Profile), chat (inbox), team, customers, reviews. Keep the drawer (drawerItems.ts) in step.
 export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | null }> = {
   sos: { label: 'SOS ඉල්ලීම්', dest: 'sos' },
   earn: { label: 'අද ආදායම', dest: 'activity' },
@@ -17,11 +17,11 @@ export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | nul
   book: { label: 'Booking', dest: 'schedule' },
   jobs: { label: 'අද රැකියා', dest: 'schedule' },
   recv: { label: 'ලබා ගත යුතු', dest: 'activity' },
-  level: { label: 'මට්ටම සහ ★', dest: null },
-  team: { label: 'කණ්ඩායම', dest: null },
+  level: { label: 'මට්ටම සහ ★', dest: 'reviews' },
+  team: { label: 'කණ්ඩායම', dest: 'team' },
   cap: { label: 'සතියේ බර', dest: 'schedule' },
   msg: { label: 'පණිවිඩ', dest: 'chat' },
-  cust: { label: 'නැවත එන්න ඕනේ', dest: null },
+  cust: { label: 'නැවත එන්න ඕනේ', dest: 'customers' },
   next: { label: 'ඊළඟ රැකියාව', dest: 'schedule' },
   parts: { label: 'OnMart ඇණවුම්', dest: 'parts' },
   quick: { label: 'ඉක්මන් ක්‍රියා', dest: 'schedule' },

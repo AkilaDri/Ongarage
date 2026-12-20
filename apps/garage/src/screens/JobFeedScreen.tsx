@@ -15,6 +15,7 @@ import { InfoChip } from '@ongarage/shared';
 import { fittingLabel, isFarJob, ActionButton, categoryInfo, Colors, dayStart, EmptyState, FONTS, Icon, isHighValueJob, levelForFeature, marketPrice, SwipeCard, themedStyles, vehicleIcon, type IconName, softFill, softShadow, getThemeMode, PinnedEdge, PhotoStrip, usePinnedEdge } from '@ongarage/shared';
 import { bidDeadline, useGarage } from '../context/GarageContext';
 import { CountdownPill } from '../components/CountdownPill';
+import { WorkshopPanel } from '../components/WorkshopPanel';
 import { BidSheet } from '../components/BidSheet';
 import { NoPhotoAnimation } from '../components/NoPhotoAnimation';
 import { DirectReplySheet, type ReplyMode } from '../components/DirectReplySheet';
@@ -84,7 +85,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
     chatDockOffset.setValue(barH);
     return () => chatDockOffset.setValue(0);
   }, [barH]);
-  const { feed, directs, bids, profile, withdrawBid, has, headStartUntil, intakeOn, requests, activeJobs } = useGarage();
+  const { feed, directs, bids, bookings, profile, withdrawBid, has, headStartUntil, intakeOn, requests, activeJobs } = useGarage();
   // SOS (the old bottom tab) is the chip after Booking: its count is what waits for an answer.
   const sosWaiting = activeJobs.filter((d) => d.priceApproval?.status === 'pending').length || requests.length;
   // While an SOS waits for an answer the chip flashes: a red glow breathes inside it and a ring spreads out from it, until the request is answered.
@@ -203,9 +204,15 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       const job = feed.find((j) => j.id === detail.id);
       return job ? { kind: 'bid', job } : null;
     }
+    if (detail.kind === 'booking') {
+      const booking = bookings.find((b) => b.id === detail.id);
+      return booking ? { kind: 'booking', booking } : null;
+    }
     const job = directs.find((d) => d.id === detail.id);
     return job ? { kind: 'direct', job } : null;
-  }, [detail, feed, directs, bids]);
+  }, [detail, feed, directs, bids, bookings]);
+  // Warranty claims waiting for this garage's answer (the owner app promises one within 24 hours).
+  const openClaims = bookings.filter((b) => b.progress?.warrantyClaim?.status === 'open');
 
   const allSegments: { id: Segment; label: string; icon: IconName; count: number; alert?: boolean }[] = [
     { id: 'open', label: 'Bids', icon: 'inbox', count: mine.length },
@@ -734,6 +741,12 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
       >
+        {openClaims.map((b) => (
+          <Pressable key={b.id} style={styles.claimBanner} onPress={() => setDetail({ kind: 'booking', id: b.id })} accessibilityRole="button" accessibilityLabel={`Warranty claim from ${b.customer.name}`}>
+            <Text style={styles.claimTitle}>🛡️ වගකීම් ඉල්ලීමක් · {b.customer.name}</Text>
+            <Text style={styles.claimSub} numberOfLines={1}>{b.title} · {b.vehicle.plate} · පිළිතුරු දීමට තට්ටු කරන්න ›</Text>
+          </Pressable>
+        ))}
         {segment === 'open' && (
           <>
             {shown.length === 0 ? (
@@ -787,7 +800,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       <JobDetailView
         target={detailTarget}
         onClose={() => setDetail(null)}
-        renderActions={(t) => (t.kind === 'myBid' ? myBidActions(t.bid) : t.kind === 'bid' ? bidActions(t.job, true) : t.kind === 'direct' ? directActions(t.job, true) : null)}
+        renderActions={(t) => (t.kind === 'myBid' ? myBidActions(t.bid) : t.kind === 'bid' ? bidActions(t.job, true) : t.kind === 'direct' ? directActions(t.job, true) : t.kind === 'booking' ? <WorkshopPanel booking={t.booking} /> : null)}
       />
       <BidSheet job={sheet?.job ?? null} existing={sheet?.existing} onClose={() => setSheet(null)} />
       <DirectReplySheet request={reply?.request ?? null} mode={reply?.mode ?? 'accept'} onClose={() => setReply(null)} />
@@ -842,6 +855,9 @@ const styles = themedStyles(() =>
     segCountText: { fontSize: 8.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     segCountTextOn: {},
 
+    claimBanner: { minHeight: 44, padding: 12, borderRadius: 16, backgroundColor: '#fde8e6', borderWidth: 1, borderColor: '#f3b4ae', gap: 2 },
+    claimTitle: { fontSize: 14, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#b42318' },
+    claimSub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#b42318' },
     body: { paddingVertical: 16, paddingHorizontal: 6, paddingTop: 14, gap: 14, paddingBottom: 250 },
     filters: { flexDirection: 'row', gap: 8 },
     // The chips and icons are spread over the row with the same space between each.

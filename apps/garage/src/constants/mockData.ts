@@ -308,6 +308,11 @@ const EARLIER_JOBS: Booking[] = [
   earlier('e10', 'bid', 'Full Service', '🛠️', c('මල්ෂා කරුණාරත්න', '0779876512'), v('Wagon R', 'CAP-2045', 'Hatchback'), 180, 11800, 5),
 ];
 BOOKINGS.push(...EARLIER_JOBS);
+// Demo: one finished job has an open warranty claim, so the garage can answer it (the owner app promises an answer within 24 hours).
+const CLAIM_DEMO = BOOKINGS.find((b) => b.id === 'e1');
+if (CLAIM_DEMO?.progress) {
+  CLAIM_DEMO.progress = { ...CLAIM_DEMO.progress, warrantyClaim: { id: 'wc-e1', text: 'ඔයිල් මාරු කර දින කිහිපයකින් නැවත කාන්දු වෙනවා.', raisedAt: Date.now() - 3 * HOUR, status: 'open' } };
+}
 
 // Owners who booked this garage directly from a service category.
 type DirectSeed = Omit<DirectRequest, 'id' | 'requestedAt' | 'preferredAt' | 'respondBy' | 'status' | 'location' | 'distanceKm'> & {

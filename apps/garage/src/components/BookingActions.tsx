@@ -1,4 +1,5 @@
 import { DrivingToGarage } from './DrivingToGarage';
+import { InPersonSheet } from './InPersonSheet';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { OnChatIcon } from '@ongarage/shared';
@@ -89,7 +90,7 @@ export const WorkshopStatus: React.FC<{ booking: Booking }> = ({ booking: b }) =
   );
 };
 
-type SheetId = 'checkIn' | 'diagnosis' | 'report' | 'extra' | 'extraPhone' | 'handover' | 'close' | null;
+type SheetId = 'checkIn' | 'diagnosis' | 'report' | 'extra' | 'extraPhone' | 'extraInPerson' | 'handover' | 'close' | null;
 
 /**
  * The same controls on every upcoming booking: call the customer, then either
@@ -97,7 +98,7 @@ type SheetId = 'checkIn' | 'diagnosis' | 'report' | 'extra' | 'extraPhone' | 'ha
  * then the next workshop step — receive, diagnose, hand over, close with the owner's code.
  */
 export const BookingActions: React.FC<{ booking: Booking; /** The work timer on its own line (the Schedule card shows it beside its report chip instead). */ timer?: boolean }> = ({ booking: b, timer = true }) => {
-  const { profile, shareLocation, receiveVehicle, sendDiagnosis, requestExtraWork, approveExtraByPhone, holdExtraForOwner, deferExtraWork, skipDiagnosis, addWorkNote, markReadyForHandover, markBillShared, startRework, closeWorkshopJob } = useGarage();
+  const { profile, shareLocation, receiveVehicle, sendDiagnosis, requestExtraWork, approveExtraByPhone, agreeExtraInPerson, holdExtraForOwner, deferExtraWork, skipDiagnosis, addWorkNote, markReadyForHandover, markBillShared, startRework, closeWorkshopJob } = useGarage();
   const { requestFor, requestsFor, toOrderFor, ownerPending } = useParts();
   const mode = serviceMode(b);
   const [sheet, setSheet] = useState<SheetId>(null);
@@ -174,7 +175,11 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
                   ⏳ අමතර වැඩ ({money(extraWaiting.lines.reduce((s, l) => s + l.price, 0))}) අයිතිකරුගේ අනුමැතියට — එතෙක් එම කොටස් ඇණවුම් කරන්න එපා.
                   {extraWaiting.waitingSince ? ' අයිතිකරු සම්බන්ධ කර ගත නොහැකි නිසා රැඳී සිටී (නොමිලේ).' : ''}
                 </Text>
-                <ActionButton pill={false} label="දුරකථනයෙන් අයිතිකරු සමඟ" icon="📞" variant="ghost" compact onPress={() => setSheet('extraPhone')} />
+                {p.stays ? (
+                  <ActionButton pill={false} nudge label="මුහුණට මුහුණ එකඟ වූ දේ සටහන් කරන්න" icon="🤝" variant="primary" compact onPress={() => setSheet('extraInPerson')} />
+                ) : (
+                  <ActionButton pill={false} label="දුරකථනයෙන් අයිතිකරු සමඟ" icon="📞" variant="ghost" compact onPress={() => setSheet('extraPhone')} />
+                )}
               </>
             )}
             <View style={styles.row}>
@@ -295,6 +300,14 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
             onApproveByPhone={(ids) => extraWaiting && approveExtraByPhone(b.id, extraWaiting.id, ids)}
             onWait={() => extraWaiting && holdExtraForOwner(b.id, extraWaiting.id)}
             onDefer={() => extraWaiting && deferExtraWork(b.id, extraWaiting.id)}
+          />
+          <InPersonSheet
+            visible={sheet === 'extraInPerson'}
+            onClose={close}
+            overlay={<Toast topOffset={40} />}
+            extra={extraWaiting}
+            customerName={b.customer.name}
+            onAgree={(ids) => extraWaiting && agreeExtraInPerson(b.id, extraWaiting.id, ids)}
           />
           <HandoverSheet
             visible={sheet === 'handover'}

@@ -27,14 +27,16 @@ const STAGE_KEYS = Object.keys(STAGE_LABEL) as DispatchStage[];
  * existing dispatch. The garage never sets a price here; the call-out fee is
  * read-only on the detail.
  *
- * The vehicle choice only FILTERS the request list below (none ticked = every
- * request is shown); the profile cannot store which vehicles a garage takes.
+ * The vehicle choice is the garage's own and is kept in its profile (none ticked =
+ * every vehicle). It filters the list here; the owner app does not read it yet.
  */
 export const SOSInboxScreen: React.FC = () => {
-  const { profile, isOpen, setOpen, setCoverage, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
+  const { profile, isOpen, setOpen, setCoverage, setSosVehicles, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
   const [now, setNow] = useState(Date.now());
   const [view, setView] = useState<SosView>('list');
-  const [vehicleIds, setVehicleIds] = useState<string[]>([]);
+  // The vehicles this garage takes are kept in its profile (none ticked = every vehicle), and stays while the app is open (the profile is not saved to the phone yet).
+  const vehicleIds = profile.sosVehicleIds ?? [];
+  const setVehicleIds = setSosVehicles;
   const [detail, setDetail] = useState<SOSRequest | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ export const SOSInboxScreen: React.FC = () => {
   };
 
   const kinds = VEHICLE_CHIPS.filter((c) => vehicleIds.includes(c.id)).map((c) => c.kind);
-  const toggleVehicle = (id: string) => setVehicleIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  const toggleVehicle = (id: string) => setVehicleIds(vehicleIds.includes(id) ? vehicleIds.filter((x) => x !== id) : [...vehicleIds, id]);
   // The list and the map show the same requests: inside the garage's range, then the vehicle filter, in list order.
   const listed = inRange.filter((r) => !kinds.length || kinds.includes(r.vehicle.type));
   const mapRequests = listed;

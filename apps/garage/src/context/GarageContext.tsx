@@ -300,6 +300,8 @@ type GarageState = {
   setOpen: (open: boolean) => void;
   toggleService: (categoryId: string) => void;
   setCoverage: (km: number) => void;
+  /** The vehicle kinds this garage takes for SOS (chip ids); empty = every vehicle. */
+  setSosVehicles: (ids: string[]) => void;
   /** Turns on or off selling parts in OnMart (the garage becomes a Garage · Parts business, or a repair-only garage again). */
   setSellsParts: (on: boolean) => void;
   setGaragePhoto: (uri: string) => void;
@@ -392,6 +394,10 @@ type GarageState = {
   addJobUpdate: (id: string, text: string, photos?: string[]) => void;
   /** The owner told the garage / technician by phone which extra lines to do (no code; recorded as "by phone"). */
   approveExtraByPhone: (id: string, extraId: string, approvedLineIds: string[]) => void;
+  /** The owner stays with the vehicle: the garage records the extra work agreed face to face (no app approval). */
+  agreeExtraInPerson: (id: string, extraId: string, approvedLineIds: string[]) => void;
+  /** The garage's answer to the owner's warranty claim: fix it free, refuse it, or pass it to OnGarage (the Guarantee). */
+  answerWarrantyClaim: (id: string, answer: 'accepted' | 'rejected' | 'escalated') => void;
   /** The owner can't be reached: the job waits for them, free for the garage. */
   holdExtraForOwner: (id: string, extraId: string) => void;
   /** The owner can't be reached: put the extra work aside and finish the agreed work. */
@@ -563,6 +569,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setProfile((p) => ({ ...p, services: p.services.includes(id) ? p.services.filter((s) => s !== id) : [...p.services, id] }));
   }, []);
   const setCoverage = useCallback((km: number) => setProfile((p) => ({ ...p, coverageKm: km })), []);
+  const setSosVehicles = useCallback((ids: string[]) => setProfile((p) => ({ ...p, sosVehicleIds: ids })), []);
   const setSellsParts = useCallback((on: boolean) => setProfile((p) => ({ ...p, sellsParts: on })), []);
   const setGaragePhoto = useCallback((uri: string) => setProfile((p) => ({ ...p, photo: uri })), []);
   const setHourlyRate = useCallback((rate: number) => setProfile((p) => ({ ...p, hourlyRate: rate })), []);
@@ -1270,6 +1277,33 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [notify, patchExtra]
   );
 
+  const agreeExtraInPerson = useCallback(
+    (id: string, extraId: string, approvedLineIds: string[]) => {
+      const now = Date.now();
+      if (!patchExtra(id, extraId, (x) => ({ ...x, decision: { approvedLineIds, declinedLineIds: x.lines.filter((l) => !approvedLineIds.includes(l.id)).map((l) => l.id), decidedAt: now, via: 'inPerson' as const } }))) return;
+      notify({ icon: '🤝', title: 'මුහුණට මුහුණ එකඟ වූ බව සටහන් කළා', body: 'අයිතිකරු බිල්පතේ මේවා පරීක්ෂා කර කේතය දෙයි. එකඟ වූ පේළි පමණක් අය කෙරේ.', tone: 'success' });
+    },
+    [notify, patchExtra]
+  );
+
+  const answerWarrantyClaim = useCallback(
+    (id: string, answer: 'accepted' | 'rejected' | 'escalated') => {
+      const b = findBooking(id);
+      const claim = b?.progress?.warrantyClaim;
+      if (!b?.progress || !claim || claim.status !== 'open') return;
+      patchProgress(id, { warrantyClaim: { ...claim, status: answer } });
+      notify(
+        answer === 'accepted'
+          ? { icon: '✅', title: 'වගකීම් ඉල්ලීම පිළිගත්තා', body: `${b.customer.name} ට නොමිලේ නැවත හදන බව දැනුම් දුන්නා.`, tone: 'success' }
+          : answer === 'rejected'
+            ? { icon: '✖', title: 'වගකීම් ඉල්ලීම ප්‍රතික්ෂේප කළා', body: `${b.customer.name} ට දැනුම් දුන්නා. ඔවුන්ට OnGarage Guarantee ඉල්ලීමක් කළ හැක.`, tone: 'primary' }
+            : { icon: '⚖️', title: 'OnGarage වෙත යොමු කළා', body: 'OnGarage ඉල්ලීම විමසා තීරණය කරයි.', tone: 'primary' }
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notify, patchProgress]
+  );
+
   const holdExtraForOwner = useCallback(
     (id: string, extraId: string) => {
       if (!patchExtra(id, extraId, (x) => ({ ...x, waitingSince: x.waitingSince ?? Date.now() }))) return;
@@ -1679,6 +1713,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOpen,
     toggleService,
     setCoverage,
+    setSosVehicles,
     setSellsParts,
     setGaragePhoto,
     setHourlyRate,
@@ -1732,6 +1767,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     requestExtraWork,
     addJobUpdate,
     approveExtraByPhone,
+    agreeExtraInPerson,
+    answerWarrantyClaim,
     holdExtraForOwner,
     deferExtraWork,
     skipDiagnosis,

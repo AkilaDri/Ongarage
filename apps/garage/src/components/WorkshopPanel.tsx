@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, PhotoStrip, VoiceNotePlayer, themedStyles, workshopBill, type DiagnosisLine, getThemeMode } from '@ongarage/shared';
+import { ActionButton, Colors, FONTS, PhotoStrip, warrantyReplyDue, VoiceNotePlayer, themedStyles, workshopBill, type DiagnosisLine, getThemeMode } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
 import { WorkshopStatus } from './BookingActions';
 import { formatDate, money } from '../utils/format';
@@ -17,6 +17,7 @@ const lineState = (b: Booking, l: DiagnosisLine): 'approved' | 'declined' | 'pen
  * the diagnosis with the owner's decision per line, the bill, handover and warranty.
  */
 export const WorkshopPanel: React.FC<{ booking: Booking }> = ({ booking: b }) => {
+  const { answerWarrantyClaim } = useGarage();
   const p = b.progress;
   if (!p) return null;
   const bill = p.handover?.bill ?? workshopBill(b.price, p, b.partsCost);
@@ -124,6 +125,28 @@ export const WorkshopPanel: React.FC<{ booking: Booking }> = ({ booking: b }) =>
           {!!p.warrantyClaim.text && <Text style={styles.text}>“{p.warrantyClaim.text}”</Text>}
           {p.warrantyClaim.voiceNotes?.map((n, i) => <VoiceNotePlayer key={n.id} note={n} index={i} />)}
           {!!p.warrantyClaim.photos?.length && <PhotoStrip photos={p.warrantyClaim.photos} height={70} />}
+          {p.warrantyClaim.status === 'open' ? (
+            <>
+              <Text style={styles.text}>
+                {Date.now() < warrantyReplyDue(p.warrantyClaim)
+                  ? `පැය ${Math.max(1, Math.ceil((warrantyReplyDue(p.warrantyClaim) - Date.now()) / 3600000))} ක් ඇතුළත පිළිතුරු දෙන්න. එසේ නොකළොත් අයිතිකරුට OnGarage Guarantee ඉල්ලීමක් කළ හැක.`
+                  : 'පැය 24 ඉක්මවා ඇත — අයිතිකරුට දැන් OnGarage Guarantee ඉල්ලීමක් කළ හැක. දැන්වත් පිළිතුරු දෙන්න.'}
+              </Text>
+              <ActionButton pill={false} nudge label="පිළිගන්න — නොමිලේ නැවත හදමි" icon="✓" variant="success" compact onPress={() => answerWarrantyClaim(b.id, 'accepted')} />
+              <View style={styles.claimRow}>
+                <View style={styles.flex1}>
+                  <ActionButton pill={false} label="ප්‍රතික්ෂේප කරන්න" icon="✖" variant="ghost" compact onPress={() => answerWarrantyClaim(b.id, 'rejected')} />
+                </View>
+                <View style={styles.flex1}>
+                  <ActionButton pill={false} label="OnGarage වෙත යොමු කරන්න" icon="⚖️" variant="ghost" compact onPress={() => answerWarrantyClaim(b.id, 'escalated')} />
+                </View>
+              </View>
+            </>
+          ) : (
+            <Text style={styles.text}>
+              {p.warrantyClaim.status === 'accepted' ? '✅ ඔබ පිළිගත්තා — නොමිලේ නැවත හදයි.' : p.warrantyClaim.status === 'rejected' ? '✖ ඔබ ප්‍රතික්ෂේප කළා. අයිතිකරුට OnGarage Guarantee ඉල්ලීමක් කළ හැක.' : '⚖️ OnGarage වෙත යොමු කළා — ඔවුන් තීරණය කරයි.'}
+            </Text>
+          )}
         </View>
       )}
     </View>
@@ -133,6 +156,8 @@ export const WorkshopPanel: React.FC<{ booking: Booking }> = ({ booking: b }) =>
 const styles = themedStyles(() =>
   StyleSheet.create({
     wrap: { gap: 8 },
+    flex1: { flex: 1 },
+    claimRow: { flexDirection: 'row', gap: 8 },
     section: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.primary, marginTop: 8, letterSpacing: 0.2 },
     label: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
