@@ -576,13 +576,25 @@ export const SOSDispatchScreen: React.FC = () => {
         return <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
       case 'arrived':
         return (
-          <View style={styles.actions}>
-            <ActionButton label="ඇස්තමේන්තුව යවන්න" icon="📨" variant="ghost" compact onPress={() => setStage('quote')} />
-            <ActionButton label="පරීක්ෂාව අරඹන්න" icon="🔍" variant="primary" compact onPress={() => setStage('repairing')} />
+          <View style={styles.stack}>
+            <Text style={styles.reasonLine}>මිල ගණනක් අවශ්‍ය නම් ඇස්තමේන්තුව යවන්න. දෝෂය පරීක්ෂා කිරීම පමණක් නම් කෙලින්ම පරීක්ෂාව අරඹන්න.</Text>
+            <View style={styles.actions}>
+              <ActionButton label="පරීක්ෂාව අරඹන්න" icon="🔍" variant="ghost" compact onPress={() => setStage('repairing')} />
+              <ActionButton label="ඇස්තමේන්තුව යවන්න" icon="📨" variant="primary" compact onPress={() => setStage('quote')} />
+            </View>
           </View>
         );
       case 'repairing':
-        return <ActionButton label="රැකියාව අවසන් ලෙස සලකුණු කරන්න" icon="✓" variant="success" disabled={!canComplete} onPress={completeRepair} />;
+        return (
+          <View style={styles.stack}>
+            {!canComplete && (
+              <Text style={styles.reasonLine}>
+                {!tasksDone ? 'සියලු පියවර සම්පූර්ණ කළ පසු අවසන් කළ හැක.' : 'අවසන් ගාස්තුව ඇතුළත් කරන්න.'}
+              </Text>
+            )}
+            <ActionButton label="රැකියාව අවසන් ලෙස සලකුණු කරන්න" icon="✓" variant="success" disabled={!canComplete} onPress={completeRepair} />
+          </View>
+        );
       case 'qr':
         return <ActionButton label="කාර්මිකයා ස්කෑන් කළා" icon="📷" variant="success" onPress={confirmQrScan} />;
       case 'done':
@@ -809,6 +821,7 @@ const styles = themedStyles(() =>
     etaValue: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
     etaDivider: { width: 1, height: 34, backgroundColor: Colors.borderColor },
     actions: { flexDirection: 'row', gap: 10 },
+    reasonLine: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     progressTrack: { height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 3, backgroundColor: Colors.success },
     task: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },

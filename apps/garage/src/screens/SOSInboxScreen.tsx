@@ -151,6 +151,7 @@ export const SOSInboxScreen: React.FC = () => {
             request={r}
             now={now}
             blocked={!!sosBlocked}
+            blockedReason={sosBlocked}
             onAccept={() => setDetail(r)}
             onDecline={() => declineRequest(r.id)}
           />
@@ -196,6 +197,7 @@ export const SOSInboxScreen: React.FC = () => {
         request={detail}
         now={now}
         blocked={!!sosBlocked}
+        blockedReason={sosBlocked}
         onAccept={acceptDetail}
         onDecline={declineDetail}
         onClose={() => setDetail(null)}

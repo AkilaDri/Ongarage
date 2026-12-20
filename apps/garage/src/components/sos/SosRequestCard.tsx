@@ -22,9 +22,11 @@ export const SosRequestCard: React.FC<{
   request: SOSRequest;
   now: number;
   blocked: boolean;
+  /** Why accepting is off (from sosBlockReason); falls back to a general line. */
+  blockedReason?: string | null;
   onAccept: () => void;
   onDecline: () => void;
-}> = ({ request: r, now, blocked, onAccept, onDecline }) => {
+}> = ({ request: r, now, blocked, blockedReason, onAccept, onDecline }) => {
   const info = breakdownInfo(r.breakdownId);
   return (
     <View style={styles.card}>
@@ -35,6 +37,7 @@ export const SosRequestCard: React.FC<{
           <Text style={styles.sub} numberOfLines={1}>
             {r.customer.name} · {r.distanceKm} km
           </Text>
+          <Text style={styles.age}>ඉල්ලීම ආවේ {sinceArrived(now - r.requestedAt)} කට පෙර</Text>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -44,14 +47,14 @@ export const SosRequestCard: React.FC<{
           onPress={onAccept}
           style={({ pressed }) => [styles.accept, blocked && styles.off, pressed && !blocked && styles.pressed]}
         >
-          <Text style={styles.acceptText}>{sinceArrived(now - r.requestedAt)} · පිළිගන්න</Text>
+          <Text style={styles.acceptText}>පිළිගන්න</Text>
         </Pressable>
       </View>
       {!!r.note && <Text style={styles.note}>“{r.note}”</Text>}
       <Pressable accessibilityRole="button" accessibilityLabel="Decline SOS request" onPress={onDecline} style={styles.decline}>
         <Text style={styles.declineText}>ප්‍රතික්ෂේප</Text>
       </Pressable>
-      {blocked && <Text style={styles.hint}>සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.</Text>}
+      {blocked && <Text style={styles.hint}>{blockedReason || 'සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.'}</Text>}
     </View>
   );
 };
@@ -63,6 +66,7 @@ const styles = themedStyles(() =>
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     title: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    age: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, fontStyle: 'italic' },
     accept: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: SOS_RED },
     off: { opacity: 0.4 },

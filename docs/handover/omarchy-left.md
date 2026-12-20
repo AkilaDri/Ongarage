@@ -170,3 +170,6 @@ Not claimed by anyone:
 - 2026-12-20, slice C: `rejectOwnerPart` in garage PartsContext + wrong-part buttons in `OwnerPartsSheet.tsx` (garage-local; nothing moved to shared). Typecheck clean.
 
 - 2026-12-20, garage Jobs (mock-up tabs, small adjustment): counts on the ලංසු රැකියා and Lost pills, visible category chip row above the new jobs in `JobFeedScreen.tsx`. Band unchanged.
+
+## 2026-12-20 omarchy-left
+SOS review fixes 1, 4, 6 in apps/garage: arrived step emphasis (estimate is the filled button), accept pill reads "පිළිගන්න" with the age as a grey line, reasons under disabled accept / complete buttons. Files: SOSDispatchScreen, SOSInboxScreen, components/sos/SosRequestCard, SosRequestDetail. Not pushed yet.

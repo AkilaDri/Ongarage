@@ -33,13 +33,14 @@ export const SosRequestDetail: React.FC<{
   request: SOSRequest | null;
   now: number;
   blocked: boolean;
+  blockedReason?: string | null;
   onAccept: (id: string) => void;
   onDecline: (id: string) => void;
   onClose: () => void;
-}> = ({ visible, request: r, now, blocked, onAccept, onDecline, onClose }) => {
+}> = ({ visible, request: r, now, blocked, blockedReason, onAccept, onDecline, onClose }) => {
   const footer = r ? (
     <View style={styles.footer}>
-      {blocked && <Text style={styles.hint}>සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.</Text>}
+      {blocked && <Text style={styles.hint}>{blockedReason || 'සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.'}</Text>}
       <View style={styles.buttons}>
         <Pressable
           accessibilityRole="button"
