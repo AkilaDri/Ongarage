@@ -101,7 +101,7 @@ const REPAIR_TASK_INDEX = 1; // skipped when the inspection finds nothing to rep
 const DRIVE_MS = 18000;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, confirmQrScan, closeDispatch, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -313,7 +313,12 @@ export const SOSDispatchScreen: React.FC = () => {
     </View>
   );
 
-  const body = () => (
+  const body = () => dispatch.ownerCancelled ? (
+    <>
+      <Hero anim={popAnim} icon="🚫" title="පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා" text={`ඔබ ගමනේ සිටියදී අවලංගු කළ නිසා ${request.customer.name} පැමිණීමේ ගාස්තුව ${money(request.calloutFee)} ගෙවයි. එය ඔබේ ආදායමට එකතු වේ. කාර්මිකයා නැවත නිදහස්.`} />
+      {requestCard}
+    </>
+  ) : (
     <>
       {liveBanner}
       {approvalCard}
@@ -538,6 +543,7 @@ export const SOSDispatchScreen: React.FC = () => {
   };
 
   const bottom = () => {
+    if (dispatch.ownerCancelled) return <ActionButton label="ඉන්බොක්ස් වෙත" variant="primary" onPress={acknowledgeOwnerCancel} />;
     if (approval?.status === 'pending') {
       return (
         <View style={styles.actions}>

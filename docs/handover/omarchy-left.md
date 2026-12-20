@@ -175,3 +175,5 @@ Not claimed by anyone:
 SOS review fixes 1, 4, 6 in apps/garage: arrived step emphasis (estimate is the filled button), accept pill reads "පිළිගන්න" with the age as a grey line, reasons under disabled accept / complete buttons. Files: SOSDispatchScreen, SOSInboxScreen, components/sos/SosRequestCard, SosRequestDetail. Not pushed yet.
 
 2026-12-20 omarchy-left: SOS fix 2 (declined estimate): Dispatch.estimateDeclined, simulated 25% decline in sendSosEstimate, declined view + finish-with-call-out-fee / resend buttons in SOSDispatchScreen. Not pushed.
+
+2026-12-20 omarchy-left: SOS fix 3 owner-cancelled card (Dispatch.ownerCancelled, simulated 15% while enroute, call-out fee booked). Not pushed.

@@ -197,7 +197,7 @@ const makeFeedJob = (i: number, garage: GarageProfile, now: number): FeedJob => 
  * customer, so the request can go back to the inbox. From the quote onwards the
  * garage has promised a crew, and the job holds one present mechanic.
  */
-export const isCommitted = (d: Dispatch | null | undefined): boolean => !!d && d.stage !== 'review' && d.stage !== 'quote' && d.stage !== 'done';
+export const isCommitted = (d: Dispatch | null | undefined): boolean => !!d && !d.ownerCancelled && d.stage !== 'review' && d.stage !== 'quote' && d.stage !== 'done';
 
 export const bidDeadline = (job: FeedJob) => job.postedAt + job.biddingHours * 60 * MIN;
 
@@ -334,6 +334,8 @@ type GarageState = {
   confirmQrScan: () => void;
   /** Drop the open job entirely (declined at review, or finished). */
   closeDispatch: () => void;
+  /** Close an owner-cancelled SOS job: the call-out fee is booked as earned. */
+  acknowledgeOwnerCancel: () => void;
   /** The technician asked for a repair charge above the quote. */
   /** The job just closed with the owner's code and its payment has not been recorded: the prompt for it is open. */
   payPromptId: string | null;
@@ -723,9 +725,45 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOpenId(null);
   }, []);
 
+  const bookCancelled = (d: Dispatch) => {
+    const info = breakdownInfo(d.request.breakdownId);
+    setBookings((prev) => [
+      { id: `b-${d.request.id}`, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: d.ownerCancelled?.fee ?? 0, calloutOnly: true, status: 'completed', completedAt: Date.now() },
+      ...prev,
+    ]);
+    setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+  };
+
+  const acknowledgeOwnerCancel = useCallback(() => {
+    const d = findDispatch(live.current.openId);
+    if (d?.ownerCancelled) bookCancelled(d);
+    setOpenId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // SIMULATED: about one owner in seven cancels while the technician is on the way (rule: the call-out fee is paid). Replace with the backend's event.
+  const cancelRolled = useRef(new Set<string>());
+  useEffect(() => {
+    dispatches.forEach((d) => {
+      if (d.stage !== 'enroute' || cancelRolled.current.has(d.id)) return;
+      cancelRolled.current.add(d.id);
+      if (Math.random() > 0.15) return;
+      later(() => {
+        const cur = findDispatch(d.id);
+        if (!cur || cur.stage !== 'enroute' || cur.ownerCancelled) return;
+        const withFlag = { ...cur, ownerCancelled: { fee: cur.request.calloutFee, at: Date.now() } };
+        notify({ icon: '🚫', title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව ${cur.request.calloutFee} ඔබට ගෙවේ.`, tone: 'primary' });
+        if (live.current.openId === d.id) patch(d.id, { ownerCancelled: withFlag.ownerCancelled });
+        else bookCancelled(withFlag);
+      }, 8000);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatches]);
+
   const leaveDispatch = useCallback(() => {
     const d = findDispatch(live.current.openId);
-    if (d && d.stage === 'done') setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+    if (d?.ownerCancelled) bookCancelled(d);
+    else if (d && d.stage === 'done') setDispatches((prev) => prev.filter((x) => x.id !== d.id));
     else if (d && !isCommitted(d)) returnToInbox(d);
     setOpenId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1789,6 +1827,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     completeRepair,
     confirmQrScan,
     closeDispatch,
+    acknowledgeOwnerCancel,
     payPromptId,
     recordPayment,
     dismissPayPrompt,
