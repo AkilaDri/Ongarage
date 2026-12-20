@@ -10,6 +10,7 @@ import { VANS } from '../constants/mockData';
 import { ago } from '../utils/format';
 import { ServicesSheet } from '../components/ServicesSheet';
 import { ReviewsSheet } from '../components/ReviewsSheet';
+import { ProfilePublishSheet } from '../components/ProfilePublishSheet';
 import { PublicProfileSheet } from '../components/PublicProfileSheet';
 import { LevelSheet } from '../components/LevelSheet';
 import { FairShareSheet } from '../components/FairShareSheet';
@@ -32,7 +33,7 @@ const RADIUS_PRESETS = [3, 5, 8, 10, 15];
 const RADIUS_MIN = 1;
 const RADIUS_MAX = 15;
 
-type SheetId = 'services' | 'reviews' | 'profile' | 'level' | 'fair' | null;
+type SheetId = 'publish' | 'services' | 'reviews' | 'profile' | 'level' | 'fair' | null;
 
 export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: number) => void }> = ({ shift, onScrollY }) => {
   const { profile, rating, reviews, setCoverage, setSellsParts, notify, trust, level, levelStats, graceDaysLeft, limitFrom, intakeOn, subscription, recommendedPlan } = useGarage();
@@ -182,6 +183,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
       <Text style={styles.sectionLabel}>සැකසුම්</Text>
       <View style={styles.list}>
         <SettingRow icon="🧰" title="ලබා දෙන සේවා" value={`${serviceNames.length}/${SERVICE_CATEGORIES.length} · ${serviceNames.slice(0, 3).join(', ')}${serviceNames.length > 3 ? '…' : ''}`} onPress={() => setSheet('services')} />
+        <SettingRow icon="🚀" title="පැතිකඩ පළ කිරීම" value={`${profile.published ? 'පළ කර ඇත' : 'සඟවා ඇත'} · ${profile.openHours}`} onPress={() => setSheet('publish')} divider />
         <SettingRow icon="🪪" title="පාරිභෝගිකයන්ට පෙනෙන ආකාරය" value="ගරාජ කාඩ්පත සහ තොරතුරු" onPress={() => setSheet('profile')} divider />
         {/* A garage that also sells parts is one business with two sides: this switch lists it in OnMart as "Garage · Parts" (its stock and customers are handled in the OnMart Shop app). */}
         <View style={[styles.settingRow, styles.divider]}>
@@ -222,6 +224,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
 
       <ServicesSheet visible={sheet === 'services'} onClose={close} />
       <ReviewsSheet visible={sheet === 'reviews'} onClose={close} />
+      <ProfilePublishSheet visible={sheet === 'publish'} onClose={close} />
       <PublicProfileSheet visible={sheet === 'profile'} onClose={close} />
       <LevelSheet visible={sheet === 'level'} onClose={close} />
       <FairShareSheet visible={sheet === 'fair'} onClose={close} />

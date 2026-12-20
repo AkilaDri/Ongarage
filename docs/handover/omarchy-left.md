@@ -158,3 +158,5 @@ Not claimed by anyone:
 - 2026-12-20, garage slice F: `CancelQuoteSheet.tsx` lists linked part jobs the owner cancelled free (part not reserved or bought) and tells the garage not to charge them. Typecheck clean.
 
 - 2026-12-20, garage Phase 6a Offers: working offers and packages (create sheet, switches, long-press delete) in `OffersScreen.tsx`; state in GarageContext (`offers`, `packages`, session only); optional types GarageOffer/ServicePackage in the garage app. Typecheck clean.
+
+- 2026-12-20, garage Phase 6b profile publishing: `ProfilePublishSheet.tsx` (per-day hours, vehicle types, publish switch; row in the garage profile settings), optional profile fields weekHours/vehicleTypes/published, `updateProfile` in GarageContext, `constants/profileOptions.ts`. Session only. Typecheck clean.

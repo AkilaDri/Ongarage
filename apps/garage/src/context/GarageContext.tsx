@@ -414,6 +414,7 @@ type GarageState = {
   /** The final bill was sent to the customer: closing with the owner's code is allowed from now on. */
   markBillShared: (id: string) => void;
   assignTech: (id: string, memberId: string) => void;
+  updateProfile: (patch: Partial<GarageProfile>) => void;
   /** The garage's published offers and packages (kept while the app is open; the owner app does not read them yet). */
   offers: GarageOffer[];
   packages: ServicePackage[];
@@ -580,6 +581,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setProfile((p) => ({ ...p, services: p.services.includes(id) ? p.services.filter((s) => s !== id) : [...p.services, id] }));
   }, []);
   const setCoverage = useCallback((km: number) => setProfile((p) => ({ ...p, coverageKm: km })), []);
+  const updateProfile = useCallback((patch: Partial<GarageProfile>) => setProfile((p) => ({ ...p, ...patch })), []);
   const setSosVehicles = useCallback((ids: string[]) => setProfile((p) => ({ ...p, sosVehicleIds: ids })), []);
   const setSellsParts = useCallback((on: boolean) => setProfile((p) => ({ ...p, sellsParts: on })), []);
   const setGaragePhoto = useCallback((uri: string) => setProfile((p) => ({ ...p, photo: uri })), []);
@@ -1821,6 +1823,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     closeWorkshopJob,
     markBillShared,
     assignTech,
+    updateProfile,
     offers,
     packages,
     addOffer,

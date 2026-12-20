@@ -232,6 +232,12 @@ export type GarageProfile = {
   address: string;
   coords: LatLng;
   openHours: string;
+  /** Opening hours per weekday, index 0 = Sunday; `openHours` is the written summary of it. */
+  weekHours?: { open: boolean; from: number; to: number }[];
+  /** Vehicle types this garage serves (ids of VEHICLE_TYPES in constants/profileOptions.ts); unset = all. */
+  vehicleTypes?: string[];
+  /** The profile is live for owners. Set at once by the garage; there is no approval step yet. */
+  published?: boolean;
   photos: string[];
   /** SERVICE_CATEGORIES ids this garage takes jobs for. */
   services: string[];
