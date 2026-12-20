@@ -220,12 +220,12 @@ const styles = themedStyles(() =>
 
     box: { flex: 1, overflow: 'hidden', backgroundColor: Colors.bgCard },
     map: { flex: 1 },
-    overlay: { ...StyleSheet.absoluteFillObject },
+    overlay: { ...StyleSheet.absoluteFill },
     range: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderColor: navy(), overflow: 'hidden' },
     rangeFill: { backgroundColor: navy(), opacity: 0.08 },
     dot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: navy(), borderWidth: 2, borderColor: '#ffffff' },
 
-    emptyWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    emptyWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: 24 },
     emptyCard: { ...softCard(), borderRadius: 22, padding: 16, gap: 8, alignItems: 'center', maxWidth: 300 },
     emptyTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
     emptySub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },

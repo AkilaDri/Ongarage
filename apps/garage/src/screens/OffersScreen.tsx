@@ -102,7 +102,6 @@ const styles = themedStyles(() =>
     section: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 4 },
     list: { gap: 12 },
     card: { ...softCard(), flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 16, minHeight: 44 },
-    flex1: { flex: 1 },
     cardTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
     cardSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     emptyWrap: { ...softCard(), borderRadius: 16, overflow: 'hidden' },

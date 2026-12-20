@@ -641,7 +641,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
             onScrollY={onScrollY}
           />
         ) : (
-      <ScrollView ref={scrollRef} style={[styles.flex1, (segment === 'wall' || segment === 'mine' || segment === 'orders') && styles.wallBackdrop]} {...scrollProps} scrollEnabled={segment !== 'shops' || sheetUp} onScroll={onScroll} contentContainerStyle={segment === 'shops' ? styles.sheetBody : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} style={[styles.flex1, (['wall', 'mine', 'orders'] as string[]).includes(segment) && styles.wallBackdrop]} {...scrollProps} scrollEnabled={segment !== 'shops' || sheetUp} onScroll={onScroll} contentContainerStyle={segment === 'shops' ? styles.sheetBody : styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {segment === 'shops' && !searching && (
           <>
             <View style={styles.actions}>
