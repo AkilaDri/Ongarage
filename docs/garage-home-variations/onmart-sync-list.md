@@ -10,7 +10,7 @@ Read-only comparison; no code changed. Owner files: `apps/user/src/components/ma
 ## Owner features the garage copy lacks (checked by name)
 | Feature | Owner files | In garage |
 |---|---|---|
-| Multi-part baskets | BasketRequestCard, BasketSheet | basket words in 6 files, no card or sheet |
+| Multi-part baskets | BasketRequestCard, BasketSheet | **Already there in the garage's own form (checked 2026-12-20):** the request flow takes up to `MAX_BASKET_PARTS` parts (`PartRequestFlow`, `EnquirySheet`), `RequestCard` shows basket progress and `BatchCompare` compares shops, and `MartContext` has `reserveMany`. Only the owner's card look differs (`BasketRequestCard` belongs to the owner's redesigned Requests page with `SingleRequestCard` and `RequestsHeader`). `BasketSheet` is owner-only: it asks for parts a garage told the owner to buy. |
 | Pinned cart bar above the tabs | PinnedCart | none |
 | Checkout asking where each part goes | PartCheckout, PartDestination | none |
 | Orders: pickup cards, details, records, status | OrderPickupCard, OrderDetailView, OrderRecordCard, BoughtOrderBody, orderStatus, TransferStep | only OrdersList (471 lines differ) |
@@ -24,3 +24,7 @@ The repo rule says to change the owner OnMart and its garage copy together, but 
 1. Bring over the buying flow only (baskets, pinned cart, checkout, order cards): about 15 files, then check each against the garage's adapters.
 2. Bring over everything the owner has except the owner-only files: about 30 files, large.
 3. Leave the garage copy as it is until the owner's OnMart settles.
+
+## Done so far
+- `PinnedCart` ported (2026-12-20).
+- Baskets: nothing to port; see the table.
