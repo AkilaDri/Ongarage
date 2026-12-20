@@ -79,9 +79,9 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     field: { gap: 4 },
     label: { fontSize: 12, fontFamily: FONTS.bodyMedium, color: Colors.textMuted },
-    input: { height: 44, paddingHorizontal: 12, borderRadius: 12, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, ...softFill() },
+    input: { height: 44, paddingHorizontal: 12, borderRadius: 12, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, backgroundColor: softFill() },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: { paddingHorizontal: 12, height: 36, justifyContent: 'center', borderRadius: 18, ...softFill() },
+    chip: { paddingHorizontal: 12, height: 36, justifyContent: 'center', borderRadius: 18, backgroundColor: softFill() },
     chipOn: { backgroundColor: '#0e2a5c' },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipTextOn: { color: '#ffffff' },

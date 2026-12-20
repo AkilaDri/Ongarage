@@ -318,7 +318,7 @@ const KIND_TONE = {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
-    assignRow: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, ...softFill() },
+    assignRow: { alignSelf: 'flex-start', paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: 16, backgroundColor: softFill() },
     assignText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     searchChipIcon: { fontSize: 13 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },

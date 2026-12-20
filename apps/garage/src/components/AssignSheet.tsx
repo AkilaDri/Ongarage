@@ -36,7 +36,7 @@ export const AssignSheet: React.FC<{ booking: Booking | null; onClose: () => voi
 const styles = themedStyles(() =>
   StyleSheet.create({
     empty: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    row: { padding: 14, borderRadius: 12, gap: 2, ...softFill() },
+    row: { padding: 14, borderRadius: 12, gap: 2, backgroundColor: softFill() },
     rowOn: { backgroundColor: '#0e2a5c' },
     name: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
     role: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

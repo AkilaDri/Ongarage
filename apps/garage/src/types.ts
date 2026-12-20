@@ -204,7 +204,7 @@ export type Booking = {
 };
 
 /** hasApp: linked to the technician app, so SOS field steps come from their phone. */
-export type TeamMember = { id: string; name: string; role: string; phone: string; hasApp?: boolean };
+export type TeamMember = { id: string; name: string; role: string; phone: string; hasApp?: boolean; /** What the mechanic is good at (short tags shown on the Team page). */ skills?: string[] };
 
 /** Who is at work today. SOS capacity comes only from a confirmed, same-day register. */
 export type Attendance = {

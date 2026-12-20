@@ -1,10 +1,11 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, EmptyState, FONTS, navy, pageHeaderBlue, softCard, softFill, themedStyles } from '@ongarage/shared';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionButton, Colors, EmptyState, Sheet, FONTS, navy, pageHeaderBlue, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
 import { useGarage } from '../context/GarageContext';
-import { useNotice } from '../context/NoticeContext';
-import type { TeamMember } from '../types';
+import { AssignSheet } from '../components/AssignSheet';
+import { MEMBER_ROLES } from '../constants/mockData';
+import type { Booking, TeamMember } from '../types';
 
 /** A member's state today: on an SOS or workshop job, not at work, on a break, or free for a job. */
 export type MemberStatus = 'free' | 'job' | 'break' | 'absent';
@@ -28,8 +29,17 @@ const statusColor = (s: MemberStatus): string => {
  * technician app. Read-only for now; adding a member is shown dimmed. A solo garage has no team, so the empty state says so.
  */
 export const TeamScreen: React.FC = () => {
-  const { team, crew, activeJobs } = useGarage();
-  const { notify } = useNotice();
+  const { team, crew, activeJobs, bookings, addMember } = useGarage();
+  const [assignFor, setAssignFor] = useState<Booking | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [nName, setNName] = useState('');
+  const [nPhone, setNPhone] = useState('');
+  const [nRole, setNRole] = useState(MEMBER_ROLES[1]);
+  const [nSkills, setNSkills] = useState('');
+  // Workshop jobs still open that nobody has been given, and the open job each mechanic has.
+  const open = bookings.filter((b) => b.status === 'scheduled' || b.status === 'inProgress');
+  const unassigned = open.filter((b) => b.source !== 'sos' && !b.assignedTechId);
+  const jobOf = (id: string) => open.find((b) => b.assignedTechId === id);
 
   const busyIds = new Set(activeJobs.map((j) => j.mechanicId).filter((id): id is string => !!id));
   const statusOf = (m: TeamMember): MemberStatus => {
@@ -42,8 +52,13 @@ export const TeamScreen: React.FC = () => {
   const presentToday = statuses.filter((x) => x.status !== 'absent').length;
   const onJob = statuses.filter((x) => x.status === 'job').length;
 
-  const comingSoon = () =>
-    notify({ icon: '👥', title: 'කණ්ඩායම', body: 'නව සාමාජිකයන් එකතු කිරීම ඉක්මනින් එනවා', tone: 'primary' });
+  const save = () => {
+    addMember({ name: nName.trim(), phone: nPhone.trim(), role: nRole, skills: nSkills.split(/[,،]/).map((x) => x.trim()).filter(Boolean) }, true);
+    setAdding(false);
+    setNName('');
+    setNPhone('');
+    setNSkills('');
+  };
 
   return (
     <View style={styles.flex1}>
@@ -81,6 +96,14 @@ export const TeamScreen: React.FC = () => {
                 <View style={styles.rowBody}>
                   <Text style={styles.name} numberOfLines={1}>{m.name}</Text>
                   <Text style={styles.role} numberOfLines={1}>{m.role}</Text>
+                  {!!m.skills?.length && (
+                    <View style={styles.tags}>
+                      {m.skills.map((k) => (
+                        <View key={k} style={styles.tag}><Text style={styles.tagText}>{k}</Text></View>
+                      ))}
+                    </View>
+                  )}
+                  {!!jobOf(m.id) && <Text style={styles.appLine} numberOfLines={1}>🔧 {jobOf(m.id)!.title} · {jobOf(m.id)!.vehicle.plate}</Text>}
                   <Text style={styles.appLine}>{m.hasApp ? 'ටෙක්නීෂියන් ඇප් ඇත' : 'ටෙක්නීෂියන් ඇප් නැත'}</Text>
                 </View>
                 <View style={[styles.pill, { backgroundColor: softFill() }]}>
@@ -91,15 +114,43 @@ export const TeamScreen: React.FC = () => {
           </View>
         )}
 
-        <Pressable
-          style={[styles.addRow, styles.dimmed]}
-          onPress={comingSoon}
-          accessibilityRole="button"
-          accessibilityLabel="Add a team member (coming soon)"
-        >
+        {team.length > 0 && unassigned.length > 0 && (
+          <View style={styles.list} accessibilityLabel="Unassigned jobs">
+            <Text style={styles.section}>කාර්මිකයෙක් නොමැති රැකියා ({unassigned.length})</Text>
+            {unassigned.map((b) => (
+              <Pressable key={b.id} style={styles.jobRow} onPress={() => setAssignFor(b)} accessibilityLabel={`Assign ${b.title}`}>
+                <View style={styles.rowBody}>
+                  <Text style={styles.name} numberOfLines={1}>{b.title}</Text>
+                  <Text style={styles.role} numberOfLines={1}>{b.customer.name} · {b.vehicle.plate}</Text>
+                </View>
+                <Text style={styles.assignLink}>පවරන්න</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <Pressable style={styles.addRow} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a team member">
           <Text style={styles.addPlus}>＋</Text>
-          <Text style={styles.addText}>නව සාමාජිකයෙක් ඇතුළත් කරන්න — ඉක්මනින්</Text>
+          <Text style={styles.addText}>නව සාමාජිකයෙක් ඇතුළත් කරන්න</Text>
         </Pressable>
+        <AssignSheet booking={assignFor} onClose={() => setAssignFor(null)} />
+        <Sheet
+          visible={adding}
+          title="නව සාමාජිකයෙක්"
+          onClose={() => setAdding(false)}
+          footer={<ActionButton label="කණ්ඩායමට එක් කරන්න" icon="👷" variant="success" compact disabled={nName.trim().length < 2 || nPhone.trim().length < 9} onPress={save} />}
+        >
+          <TextInput style={styles.input} placeholder="නම" placeholderTextColor={Colors.textMuted} value={nName} onChangeText={setNName} accessibilityLabel="Member name" />
+          <TextInput style={styles.input} placeholder="දුරකථන අංකය" placeholderTextColor={Colors.textMuted} keyboardType="phone-pad" value={nPhone} onChangeText={(t) => setNPhone(t.replace(/[^0-9+]/g, ''))} accessibilityLabel="Member phone" />
+          <View style={styles.tags}>
+            {MEMBER_ROLES.map((r) => (
+              <Pressable key={r} style={[styles.tag, nRole === r && styles.tagOn]} onPress={() => setNRole(r)} accessibilityLabel={`Role ${r}`}>
+                <Text style={[styles.tagText, nRole === r && styles.tagTextOn]}>{r}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <TextInput style={styles.input} placeholder="දක්ෂතා (කොමා වලින් වෙන් කරන්න)" placeholderTextColor={Colors.textMuted} value={nSkills} onChangeText={setNSkills} accessibilityLabel="Member skills" />
+        </Sheet>
       </ScrollView>
     </View>
   );
@@ -127,7 +178,15 @@ const styles = themedStyles(() =>
     pillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold },
     emptyWrap: { borderRadius: 22, ...softCard() },
     addRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderRadius: 22, paddingHorizontal: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.textMuted },
-    dimmed: { opacity: 0.5 },
+    section: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMuted },
+    jobRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 16, minHeight: 64, ...softCard() },
+    assignLink: { fontSize: 13, fontFamily: FONTS.bodyBold, color: navy() },
+    tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    tag: { paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: softFill() },
+    tagOn: { backgroundColor: navy() },
+    tagText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
+    tagTextOn: { color: '#ffffff' },
+    input: { height: 44, paddingHorizontal: 12, borderRadius: 12, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, backgroundColor: softFill() },
     addPlus: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     addText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   })
