@@ -12,7 +12,7 @@ Built in code and typechecked, **not yet seen on a phone** (Expo Go has not conn
 | B2 new payment date | Built (`NewDateSheet`, `NewDateRow`); earlier balance at the next handover not checked |
 | B3 row 2, in-person items | Built 2026-12-20 (`InPersonSheet`) |
 | B3 row 3, warranty claim | Reply built 2026-12-20; the Guarantee deductible is set aside by the owner |
-| B3 row 4, part check right or wrong (`partChecks`) | Not built: `partChecks` still lives in the owner app's `WorkshopContext` and has to move to shared first (slice C) |
+| B3 row 4, part check right or wrong | Built 2026-12-20 in the garage's own `PartsContext` (`rejectOwnerPart`, `OwnerPartsSheet`): right, or wrong with a reason from `MART_RETURN_REASONS`; handover keeps waiting. No move to shared was needed: the owner app keeps its own `partChecks` and the two are not linked. `neededBy` not sent yet |
 | B3 rows 1, 5, 6, 7, 8, 9 | Not checked this round. Row 8 partly: SOS vehicle types and profile vehicle types can be chosen, nothing filters by them yet |
 | B3 row 10, cancel sheet | Built 2026-12-20 |
 | B4 profile publishing | Per-day hours, vehicle types, publish switch, offers and packages built 2026-12-20. Makes, gallery, videos, certificates, facilities not built (needs a decision on how photos and files are stored) |

@@ -44,7 +44,7 @@ const HOLD_MS = 3 * 60 * MIN;
 const OWNER_BUY_MS = 14 * SEC;
 
 /** A part the customer bought themselves (a shop verified their purchase code). */
-export type OwnerBuy = { shopId: string; shopName: string; amount: number; boughtAt: number; /** The garage checked the part. */ checked?: boolean };
+export type OwnerBuy = { shopId: string; shopName: string; amount: number; boughtAt: number; /** The garage checked the part. */ checked?: boolean; /** The garage said it is the wrong part, and why: the customer must return it and buy the right one. */ wrong?: { reason: string; at: number } };
 
 /** Lines made from what the owner named in their post (orderable before the diagnosis). */
 export const isNamedLine = (l: DiagnosisLine) => l.id.startsWith('named-');
@@ -129,6 +129,8 @@ type PartsState = {
   ownerPending: (b: Booking) => DiagnosisLine[];
   /** The garage checked a part the customer bought (before fitting it). */
   checkOwnerPart: (bookingId: string, lineId: string) => void;
+  /** The garage says the part the customer brought is wrong, with a reason: handover keeps waiting for the right one. */
+  rejectOwnerPart: (bookingId: string, lineId: string, reason: string) => void;
   /** Commission received from a shop for a month ("month:shopId" → when). Payments happen outside the app. */
   settled: Record<string, number>;
   settleReferrals: (month: string, shopId: string) => void;
@@ -442,6 +444,16 @@ export const PartsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     },
     [moveRef, notify, ownerBuys]
   );
+  const rejectOwnerPart = useCallback(
+    (bookingId: string, lineId: string, reason: string) => {
+      const key = `${bookingId}:${lineId}`;
+      const ob = ownerBuys[key];
+      if (!ob || ob.checked || ob.wrong) return;
+      setOwnerBuys((prev) => ({ ...prev, [key]: { ...ob, wrong: { reason, at: Date.now() } } }));
+      notify({ icon: '⚠️', title: 'වැරදි කොටසක් බව දැනුම් දුන්නා', body: `${ob.shopName} වෙතින් ගත් කොටස: ${reason}. පාරිභෝගිකයා නිවැරදි කොටස ගෙන ආ යුතුයි.`, tone: 'danger' });
+    },
+    [notify, ownerBuys]
+  );
   const settleReferrals = useCallback(
     (month: string, shopId: string) =>
       setSettled((prev) => {
@@ -459,7 +471,7 @@ export const PartsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       b.progress
         ? ownerPartsPending(
             b.progress,
-            Object.keys(ownerBuys).filter((k) => k.startsWith(`${b.id}:`)).map((k) => k.slice(b.id.length + 1))
+            Object.keys(ownerBuys).filter((k) => k.startsWith(`${b.id}:`) && !ownerBuys[k].wrong).map((k) => k.slice(b.id.length + 1))
           )
         : [],
     [ownerBuys]
@@ -484,6 +496,7 @@ export const PartsProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ownerParts,
     ownerPending,
     checkOwnerPart,
+    rejectOwnerPart,
     settled,
     settleReferrals,
   };

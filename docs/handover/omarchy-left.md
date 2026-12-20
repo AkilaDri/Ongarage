@@ -166,3 +166,5 @@ Not claimed by anyone:
 - 2026-12-20, garage Phase 7 (OnMart sync, option 1 started): `components/mart/PinnedCart.tsx` ported and mounted in the garage `MartScreen.tsx`. Still to bring over: baskets, checkout (PartCheckout, PartDestination), order cards. See docs/garage-home-variations/onmart-sync-list.md. Typecheck clean.
 
 - 2026-12-20: updated docs/feature-status.md (garage section) and docs/garage-app-backlog.md (status table).
+
+- 2026-12-20, slice C: `rejectOwnerPart` in garage PartsContext + wrong-part buttons in `OwnerPartsSheet.tsx` (garage-local; nothing moved to shared). Typecheck clean.
