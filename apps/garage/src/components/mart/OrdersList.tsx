@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { TxnTag } from '../TxnTag';
 import { ActionButton, ago, Colors, countdown, directionsUrl, FONTS, formatDate, formatDateYear, LkPlate, martShop, money, PurchaseCode, purchaseGroupProgress, themedStyles, softEdge, softFill, softShadow, MART_PICKUP_STEPS, MART_DELIVERY_STEPS, MART_RETURN_REASONS } from '@ongarage/shared';
 import { ACTIVE_STAGES, useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { CounterSheet } from './CounterSheet';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 import { Sheet } from '../Sheet';
+import { OrderDetailView } from './orders/OrderDetailView';
 import { OrdersSpendCard, spendRowColors } from './orders/OrdersSpendCard';
 import { MART_FOREST, MART_GREEN, MART_LIME } from './martPalette';
 import { pageBg } from '../../utils/material';
@@ -214,16 +214,8 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
         {p.stage === 'returned' && <Text style={styles.fail}>↩️ ආපසු දුන්නා — {p.returnReason}</Text>}
         {active && p.stage === 'dispatched' && <Text style={styles.sub}>දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>}
 
-        {more === p.purchase.id && (
-          <View style={styles.box}>
-            <TxnTag kind="ORD" source={p.purchase.id} />
-            {!!p.purchase.invoiceNo && <Text style={styles.sub}>බිල්පත {p.purchase.invoiceNo}</Text>}
-            <Text style={styles.sub}>ඉල්ලූ දිනය {formatDate(p.createdAt)}{p.purchase.boughtAt ? ` · මිලදී ගත්තේ ${formatDate(p.purchase.boughtAt)}` : ''}</Text>
-            <Text style={styles.sub}>{del ? '🛵 බෙදාහැරීම' : '🏪 වෙළඳසැලෙන් ගැනීම'} · {o.partType}</Text>
-          </View>
-        )}
-        <Pressable style={styles.corner} onPress={() => setMore((m) => (m === p.purchase.id ? null : p.purchase.id))} accessibilityRole="button" accessibilityLabel={`Order details ${p.brief.name}`}>
-          <Text style={styles.link}>{more === p.purchase.id ? '‹ වසන්න' : 'විස්තර ›'}</Text>
+        <Pressable style={styles.corner} onPress={() => setMore(p.purchase.id)} accessibilityRole="button" accessibilityLabel={`Order details ${p.brief.name}`}>
+          <Text style={styles.link}>විස්තර ›</Text>
         </Pressable>
       </View>
     );
@@ -276,6 +268,15 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
           </Pressable>
         ))}
       </Sheet>
+      <OrderDetailView
+        order={purchases.find((x) => x.purchase.id === more) ?? null}
+        now={now}
+        onClose={() => setMore(null)}
+        onInspect={(x) => { setMore(null); setInspect(x); }}
+        onChat={(x) => { setMore(null); setThread({ enquiryId: x.purchase.enquiryId ?? x.offer.enquiryId, shop: x.offer.shop }); }}
+        onCancel={(x) => { setMore(null); cancelReservation(x.purchase.id); }}
+        onReturn={(x) => { setMore(null); setReturning(x); }}
+      />
       <CounterSheet item={inspect} onClose={() => setInspect(null)} />
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
       <Sheet visible={!!returning} title="කොටස ආපසු දෙන්න" subtitle={returning ? `${returning.offer.shop.name} · ${returning.brief.name}` : undefined} onClose={() => setReturning(null)}>

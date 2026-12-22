@@ -10,6 +10,11 @@ module.exports = spec('Garage · OnMart sections and asking for a part', 'garage
   await t.clickLabel('OnMart orders');
   await t.wait(1000);
   t.check('the Orders section opens', await t.has('Orders'));
+  await t.clickLabel((await t.labels('Order details'))[0]);
+  await t.wait(800);
+  t.check('an order opens its full details', (await t.has('ඇණවුම් විස්තර')) && (await t.labels('Close order details')).length > 0);
+  await t.clickLabel('Close order details');
+  await t.wait(500);
   await t.clickLabel('OnMart shops');
   await t.wait(1000);
   await t.clickLabel('Ask for a part');
