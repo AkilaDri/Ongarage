@@ -370,6 +370,9 @@ type GarageState = {
   /** Accept a direct booking at the owner's slot, or offer another time (the owner then decides). */
   answerDirect: (id: string, reply: { at: number; estimate: number; note: string }) => void;
   declineDirect: (id: string, reason: string) => void;
+  /** Average minutes from a request arriving to the garage's first answer (null until one is recorded). */
+  responseMinutes: number | null;
+  responseCount: number;
 
   /** Re-send the garage's location and phone to a walk-in customer. */
   shareLocation: (id: string) => void;
@@ -459,6 +462,9 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [inquiries, setInquiries] = useState<GarageInquiry[]>(INQUIRIES);
   const [directs, setDirects] = useState<DirectRequest[]>(() => [makeDirect(0, GARAGE, Date.now()), makeDirect(1, GARAGE, Date.now())]);
   const [bids, setBids] = useState<MyBid[]>(() => seedRejectedBids());
+  // Minutes from a request arriving to the garage's first answer; seeded with a few earlier answers so the bar has history.
+  const [answerMins, setAnswerMins] = useState<number[]>([4, 9, 6, 12, 7]);
+  const logAnswer = useCallback((arrivedAt: number) => setAnswerMins((p) => [...p, Math.max(0, (Date.now() - arrivedAt) / 60000)].slice(-30)), []);
   const [bookings, setBookings] = useState<Booking[]>(BOOKINGS);
   const [reviews, setReviews] = useState<Review[]>(REVIEWS);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -679,7 +685,14 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   // ---------- SOS dispatch ----------
-  const declineRequest = useCallback((id: string) => setRequests((prev) => prev.filter((r) => r.id !== id)), []);
+  const declineRequest = useCallback(
+    (id: string) => {
+      const r = live.current.requests.find((x) => x.id === id);
+      if (r) logAnswer(r.requestedAt);
+      setRequests((prev) => prev.filter((x) => x.id !== id));
+    },
+    [logAnswer]
+  );
 
   const returnToInbox = (d: Dispatch) => {
     setRequests((prev) => [d.request, ...prev.filter((r) => r.id !== d.request.id)].sort((a, b) => b.requestedAt - a.requestedAt));
@@ -708,6 +721,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return;
       }
       sosClaimsRef.current = claim.claims;
+      logAnswer(request.requestedAt);
       setRequests((prev) => prev.filter((r) => r.id !== requestId));
       setDispatches((list) => [...list, { id: request.id, request, stage: 'review', startedAt: Date.now(), tasks: [false, false, false] }]);
       setOpenId(request.id);
@@ -1044,6 +1058,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return;
       }
       const existing = live.current.bids.find((b) => b.jobId === jobId && b.status === 'pending');
+      if (!existing && job.postedAt) logAnswer(job.postedAt);
       const bid: MyBid = { ...input, id: existing?.id ?? `bid-${Date.now()}`, jobId, job, submittedAt: Date.now(), status: 'pending' };
       flyTo('bid');
       setBids((prev) => [bid, ...prev.filter((b) => b.id !== bid.id)]);
@@ -1081,6 +1096,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (id: string, reply: { at: number; estimate: number; note: string }) => {
       const d = live.current.directs.find((x) => x.id === id);
       if (!d || d.status !== 'new') return;
+      logAnswer(d.requestedAt);
       const cat = categoryInfo(d.categoryId);
       // Over the day's limit: never refused — offered the first day with room, same time.
       const day = firstDayWithRoom(reply.at, reply.estimate, (t) => intakeRef.current(t).remaining);
@@ -1126,6 +1142,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (id: string, reason: string) => {
       const d = live.current.directs.find((x) => x.id === id);
       if (!d) return;
+      if (d.status === 'new') logAnswer(d.requestedAt);
       setDirects((prev) => prev.filter((x) => x.id !== id));
       // The request's card leaves the Jobs list with an animation and a red token drops away.
       flyTo('reject', id);
@@ -1846,6 +1863,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     withdrawBid,
     answerDirect,
     declineDirect,
+    responseMinutes: answerMins.length ? answerMins.reduce((a, b) => a + b, 0) / answerMins.length : null,
+    responseCount: answerMins.length,
     shareLocation,
     receiveVehicle,
     sendDiagnosis,

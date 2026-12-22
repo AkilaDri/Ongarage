@@ -7,11 +7,10 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /**
  * The Performance tab: only numbers the app computes today (the trust score's four dimensions, completion, on-time and
- * dispute rates). The repeat-customer rate is counted from the garage's own bookings. Response time is not computed anywhere yet, so it shows an
- * empty state rather than a made-up number.
+ * dispute rates). The repeat-customer rate is counted from the garage's own bookings. Response time is the average of the garage's recorded first answers.
  */
 export const PerformanceTab: React.FC = () => {
-  const { trust, bookings } = useGarage();
+  const { trust, bookings, responseMinutes, responseCount } = useGarage();
   // Repeat rate: of the customers the garage has finished a job for, the share that came for two or more (counted from the garage's own bookings).
   const repeat = useMemo(() => {
     const jobs = new Map<string, number>();
@@ -72,11 +71,18 @@ export const PerformanceTab: React.FC = () => {
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.title}>ප්‍රතිචාර වේලාව</Text>
-        <Text style={styles.sub}>මෙය දැනට ගණනය කර නැත. SOS සහ ඉල්ලීම් වලට පිළිතුරු දුන් වේලාව ගබඩා වූ පසු පෙන්වයි.</Text>
-      </View>
-
+      {responseMinutes !== null && (
+        <View style={styles.card} accessibilityLabel={`Response time: ${Math.round(responseMinutes)} minutes`}>
+          <View style={styles.barHead}>
+            <Text style={styles.title}>ප්‍රතිචාර වේලාව</Text>
+            <Text style={[styles.rateValue, { color: responseMinutes <= 10 ? Colors.successText : Colors.warning }]}>මිනි. {Math.round(responseMinutes)}</Text>
+          </View>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${Math.max(0.05, Math.min(1, 1 - responseMinutes / 30)) * 100}%`, backgroundColor: responseMinutes <= 10 ? Colors.success : Colors.warning }]} />
+          </View>
+          <Text style={styles.sub}>ඉල්ලීමක් ලැබී ඔබ පළමු පිළිතුර දෙන තුරු සාමාන්‍ය කාලය (අවසන් පිළිතුරු {responseCount}) · මිනිත්තු 10ට අඩු නම් හොඳයි.</Text>
+        </View>
+      )}
     </View>
   );
 };
