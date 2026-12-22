@@ -1,4 +1,5 @@
 const { spec } = require('../lib.cjs');
+// STALE (2026-12-22): written for older seed jobs; it navigates by the side menu now but fails at its first real check. Rewrite against the current seed data before trusting it.
 
 // Garage: fair-share intake (TOPCODE is flagged), direct bookings moved to the next free
 // day, the subscription and its value guarantee.

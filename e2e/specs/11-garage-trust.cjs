@@ -1,4 +1,5 @@
 const { spec } = require('../lib.cjs');
+// STALE (2026-12-22): written for older seed jobs; it navigates by the side menu now but fails at its first real check. Rewrite against the current seed data before trusting it.
 
 // Garage: trust score and level ladder; a reworked job (dispute) puts the level at risk
 // with a 30-day grace period.

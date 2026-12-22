@@ -1,4 +1,5 @@
 const { spec } = require('../lib.cjs');
+// STALE (2026-12-22): written for older seed jobs; it navigates by the side menu now but fails at its first real check. Rewrite against the current seed data before trusting it.
 
 // Garage: workshop jobs end to end — parts only for owner-named / approved lines, Recon
 // approval, counter pickup by a technician, extra work, handover rules, closing with the
