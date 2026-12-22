@@ -6,6 +6,7 @@ import type { MartEnquiry } from '../../../context/MartContext';
 import { useMart } from '../../../context/MartContext';
 import { MART_FOREST, MART_GREEN, MART_LIME } from '../martPalette';
 import { RequestsMap } from './RequestsMap';
+import { RequestDetailView } from './RequestDetailView';
 import { pageBg } from '../../../utils/material';
 import { Sheet } from '../../Sheet';
 import { EditPostSheet } from '../EditPostSheet';
@@ -72,6 +73,7 @@ export const RequestsSection: React.FC<{
   const [sort, setSort] = useState<Sort>('price');
   const [rowIds, setRowIds] = useState<string[]>([]);
   const [mapKey, setMapKey] = useState<string | null>(null);
+  const [detailFor, setDetailFor] = useState<string | null>(null);
   const toggleRows = (id: string) => setRowIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const rows = useMemo(
@@ -192,6 +194,7 @@ export const RequestsSection: React.FC<{
     return (
       <View key={e.id} style={styles.card} accessibilityLabel="Request">
         <View style={styles.head}>
+          <Pressable style={styles.headTap} onPress={() => setDetailFor(e.id)} accessibilityRole="button" accessibilityLabel={`Part ${brief.name}`}>
           <View style={styles.picture}>
             <Text style={styles.pictureIcon}>🔩</Text>
           </View>
@@ -203,6 +206,7 @@ export const RequestsSection: React.FC<{
             <Text style={styles.vehicle} numberOfLines={1}>{brief.vehicle.name}</Text>
             <LkPlate plate={brief.vehicle.plate} small />
           </View>
+          </Pressable>
           {r.tab === 'received' && have.length > 0 && (
             <View style={styles.views}>
               <Pressable style={styles.viewBtn} hitSlop={6} onPress={() => toggleRows(e.id)} accessibilityRole="button" accessibilityLabel={asRows ? 'Show the offers as cards' : 'Show all the offers as rows'}>
@@ -255,7 +259,7 @@ export const RequestsSection: React.FC<{
         )}
         {r.tab === 'expired' && (
           <View style={styles.corner}>
-            <Pressable onPress={() => setSummaryFor(e.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
+            <Pressable onPress={() => setDetailFor(e.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
               <Text style={styles.link}>විස්තර ›</Text>
             </Pressable>
           </View>
@@ -275,7 +279,7 @@ export const RequestsSection: React.FC<{
               <Pressable onPress={() => setDeleteFor(e.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Delete this request">
                 <Text style={styles.cancelText}>🗑️ මකන්න</Text>
               </Pressable>
-              <Pressable onPress={() => setSummaryFor(e.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
+              <Pressable onPress={() => setDetailFor(e.id)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Request details">
                 <Text style={styles.link}>විස්තර ›</Text>
               </Pressable>
             </View>
@@ -413,6 +417,24 @@ export const RequestsSection: React.FC<{
           </>
         );
       })()}
+      {(() => {
+        const r = rows.find((x) => x.m.enquiry.id === detailFor);
+        if (!r) return null;
+        const open = r.tab !== 'expired';
+        return (
+          <RequestDetailView
+            item={r.m}
+            now={now}
+            have={sortOffers(r.have, 'price')}
+            all={offersFor(r.m.enquiry.id)}
+            open={open}
+            asRows={rowIds.includes(r.m.enquiry.id)}
+            onToggleRows={() => toggleRows(r.m.enquiry.id)}
+            renderOffer={(o) => (rowIds.includes(r.m.enquiry.id) ? offerRow(r.m, o, r.have, open) : offerCard(r.m, o, r.have, open))}
+            onClose={() => setDetailFor(null)}
+          />
+        );
+      })()}
       <Modal visible={!!mapKey} animationType="slide" onRequestClose={() => setMapKey(null)}>
         {!!mapKey && (
           <RequestsMap
@@ -466,6 +488,7 @@ const styles = themedStyles(() =>
     rowPriceText: { fontSize: 13.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     rowPriceAction: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     rowPriceTextAdded: { color: '#713f12' },
+    headTap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
     picture: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f3f4f6' },
     pictureIcon: { fontSize: 24 },
