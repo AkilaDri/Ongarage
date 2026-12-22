@@ -648,9 +648,20 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
         <PageBand
           title="රැකියා සහ ලංසු"
           right={
-            <Pressable style={styles.calBtn} onPress={() => goTo('schedule')} accessibilityRole="button" accessibilityLabel="Open schedule">
-              <CalendarGridIcon size={24} color="#ffffff" />
-            </Pressable>
+            <View style={styles.bandActions}>
+              {(segment === 'open' || segment === 'mine') && (
+                <Pressable style={styles.calBtn} onPress={() => setFilterMenu((v) => !v)} accessibilityRole="button" accessibilityLabel="Filters" accessibilityState={{ expanded: filterMenu }}>
+                  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinecap="round">
+                    <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+                    <Circle cx={15} cy={7} r={2} />
+                    <Circle cx={9} cy={17} r={2} />
+                  </Svg>
+                </Pressable>
+              )}
+              <Pressable style={styles.calBtn} onPress={() => goTo('schedule')} accessibilityRole="button" accessibilityLabel="Open schedule">
+                <CalendarGridIcon size={24} color="#ffffff" />
+              </Pressable>
+            </View>
           }
         >
         <View style={styles.segRow}>
@@ -677,16 +688,6 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
         {(bidsSub || segment === 'open' || segment === 'mine' || segment === 'rejected') && (
               <View style={[styles.filters, styles.barFilters]}>
                 {scopeButtons}
-                      {(segment === 'open' || segment === 'mine') && (
-                    <Pressable style={styles.menuIcon} onPress={() => setFilterMenu((v) => !v)} accessibilityRole="button" accessibilityLabel="Filters" accessibilityState={{ expanded: filterMenu }}>
-                      <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinecap="round">
-                        <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-                        <Circle cx={15} cy={7} r={2} />
-                        <Circle cx={9} cy={17} r={2} />
-                      </Svg>
-                    </Pressable>
-
-                  )}
               </View>
         )}
         </PageBand>
@@ -850,6 +851,7 @@ const styles = themedStyles(() =>
     listLayer: { position: 'absolute', left: 0, right: 0 },
     // paddingTop 18: App.tsx still lets the Jobs sheet overlap the header by 18px (plainTop is false for 'jobs'); drop this and add 'jobs' to plainTop there.
     tabBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 },
+    bandActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     calBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     // The three views are three separate chips: each its own outlined chip, the selected one tonal blue, the count a badge in it.
     // The same tabs as every other page: one track (padding 5 keeps it clear of the shared card rule), the open one a light blue segment; the SOS tab keeps its red ring.
@@ -896,7 +898,7 @@ const styles = themedStyles(() =>
     catTextOn: { color: '#ffffff' },
     // The chips and icons are spread over the row with the same space between each.
     // The filter buttons keep one size and one gap, and wrap to a new line instead of overlapping.
-    barFilters: { flexWrap: 'wrap', justifyContent: 'flex-start', rowGap: 8, paddingTop: 0, paddingBottom: 0, paddingRight: 2 },
+    barFilters: { flexWrap: 'nowrap', justifyContent: 'space-between', rowGap: 8, paddingTop: 0, paddingBottom: 0, paddingRight: 2 },
     filter: { minWidth: 44, flexDirection: 'row', gap: 4, paddingHorizontal: 12, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
     scopeChip: { flexDirection: 'row', alignItems: 'center', height: 36, padding: 3, gap: 2, borderRadius: 14, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     scopeOption: { minWidth: 34, flexDirection: 'row', gap: 5, paddingHorizontal: 8, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },

@@ -129,6 +129,8 @@ function AppShell() {
   const onSchedulePage = tab === 'schedule' || tab === 'activity';
   // Schedule, Activity and OnMart all start with the same page header, so their sheet is plain (no rounded corners over a sky band) and the floating chat icon gives way to the header's ONCHAT pill.
   const plainTop = onSchedulePage || tab === 'parts' || tab === 'jobs';
+  // Every page with a navy header band (not only the sheet pages) lets the band run up behind the status bar.
+  const navyTop = plainTop || tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings';
   // On the Jobs tab, backing out of a conversation opened from the inbox returns to the inbox.
   const { setInboxReturn, openInbox } = useChat();
   useEffect(() => setInboxReturn(tab === 'jobs'), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -252,8 +254,8 @@ function AppShell() {
   return (
     <SafeAreaProvider>
       <HomeNavProvider value={{ openDrawer: () => setDrawerOpen(true), goHome: () => { setSosOpen(false); go('home'); }, goTo: (t) => go(t) }}>
-      <StatusBar style={isDark || tab === 'home' || plainTop || sosFull ? 'light' : 'dark'} />
-      <SafeAreaView style={[styles.container, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || plainTop || sosFull) && styles.containerFull, plainTop && { backgroundColor: tab === 'parts' ? MART_FOREST : pageHeaderBlue().from }, (tab === 'home' || sosFull) && { backgroundColor: navy() }]} edges={['top']}>
+      <StatusBar style={isDark || tab === 'home' || navyTop || sosFull ? 'light' : 'dark'} />
+      <SafeAreaView style={[styles.container, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || plainTop || sosFull) && styles.containerFull, navyTop && { backgroundColor: tab === 'parts' ? MART_FOREST : pageHeaderBlue().from }, (tab === 'home' || sosFull) && { backgroundColor: navy() }]} edges={['top']}>
         <Animated.View style={{ flex: 1, overflow: 'hidden', opacity: pageAnim, transform: [{ translateY: pageAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }}>
         {(tab === 'jobs' && !sosFull) || onSchedulePage || tab === 'parts' ? (
           // Jobs, Schedule and OnMart: the title band and the sheet move up together as the page's list scrolls (a transform, so
