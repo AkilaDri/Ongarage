@@ -593,30 +593,22 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
   // The sub bar keeps no chips of its own now: My bids and ලංසු රැකියා are in the top bar.
   const scopeButtons = (
     <>
-      <Pressable style={[styles.filter, segment === 'open' && styles.filterActive]} onPress={() => setSegment('open')} accessibilityRole="button" accessibilityLabel="ලංසු රැකියා" accessibilityState={{ selected: segment === 'open' }}>
-        <Icon name="inbox" size={15} color="#ffffff" />
+      <Pressable hitSlop={{ top: 6, bottom: 6 }} style={[styles.filter, segment === 'open' && styles.filterActive]} onPress={() => setSegment('open')} accessibilityRole="button" accessibilityLabel="ලංසු රැකියා" accessibilityState={{ selected: segment === 'open' }}>
         <Text style={[styles.filterText, segment === 'open' && styles.filterTextActive]}>අලුත්</Text>
-        {mine.length > 0 && (
-          <View style={[styles.segCount, styles.segCountOn]}>
-            <Text style={[styles.segCountText, styles.segCountTextOn]}>{mine.length}</Text>
-          </View>
-        )}
-      </Pressable>
-                <Pressable style={[styles.filter, segment === 'mine' && styles.filterActive]} onPress={() => setSegment('mine')} accessibilityRole="button" accessibilityLabel="My bids" accessibilityState={{ selected: segment === 'mine' }}>
-        <Icon name="tag" size={15} color="#ffffff" />
+              </Pressable>
+                <Pressable hitSlop={{ top: 6, bottom: 6 }} style={[styles.filter, segment === 'mine' && styles.filterActive]} onPress={() => setSegment('mine')} accessibilityRole="button" accessibilityLabel="My bids" accessibilityState={{ selected: segment === 'mine' }}>
         <Text style={[styles.filterText, segment === 'mine' && styles.filterTextActive]}>මගේ ලංසු</Text>
         {pendingBids > 0 && (
-          <View style={[styles.segCount, styles.segCountOn]}>
-            <Text style={[styles.segCountText, styles.segCountTextOn]}>{pendingBids}</Text>
+          <View style={styles.segCount}>
+            <Text style={styles.segCountText}>{pendingBids}</Text>
           </View>
         )}
       </Pressable>
-      <Pressable style={[styles.filter, segment === 'rejected' && styles.filterActive]} onPress={() => setSegment('rejected')} accessibilityRole="button" accessibilityLabel="Lost bids" accessibilityState={{ selected: segment === 'rejected' }}>
-        <Icon name="x" size={15} color="#ffffff" />
+      <Pressable hitSlop={{ top: 6, bottom: 6 }} style={[styles.filter, segment === 'rejected' && styles.filterActive]} onPress={() => setSegment('rejected')} accessibilityRole="button" accessibilityLabel="Lost bids" accessibilityState={{ selected: segment === 'rejected' }}>
         <Text style={[styles.filterText, segment === 'rejected' && styles.filterTextActive]}>අහිමි</Text>
         {bids.filter((b) => b.status === 'lost').length > 0 && (
-          <View style={[styles.segCount, styles.segCountOn]}>
-            <Text style={[styles.segCountText, styles.segCountTextOn]}>{bids.filter((b) => b.status === 'lost').length}</Text>
+          <View style={styles.segCount}>
+            <Text style={styles.segCountText}>{bids.filter((b) => b.status === 'lost').length}</Text>
           </View>
         )}
       </Pressable>
@@ -649,15 +641,6 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
           title="රැකියා සහ ලංසු"
           right={
             <View style={styles.bandActions}>
-              {(segment === 'open' || segment === 'mine') && (
-                <Pressable style={styles.calBtn} onPress={() => setFilterMenu((v) => !v)} accessibilityRole="button" accessibilityLabel="Filters" accessibilityState={{ expanded: filterMenu }}>
-                  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinecap="round">
-                    <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-                    <Circle cx={15} cy={7} r={2} />
-                    <Circle cx={9} cy={17} r={2} />
-                  </Svg>
-                </Pressable>
-              )}
               <Pressable style={styles.calBtn} onPress={() => goTo('schedule')} accessibilityRole="button" accessibilityLabel="Open schedule">
                 <CalendarGridIcon size={24} color="#ffffff" />
               </Pressable>
@@ -669,14 +652,13 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
             const active = segment === t.id || (t.id === 'open' && (segment === 'mine' || segment === 'rejected'));
             const flashing = t.id === 'sos' && t.alert;
             const chip = (
-              <Pressable key={t.id} ref={t.id === 'mine' ? myBidsTopChip : undefined} style={[styles.segChip, active && styles.segChipOn, flashing && styles.segChipSos]} onPress={() => { if (t.id === 'sos') { onOpenSos(); return; } if (t.id === 'open') { setBidsSub(true); } else { setBidsSub(false); } setSegment(t.id); }} accessibilityRole="button" accessibilityLabel={t.label}>
-                <Icon name={t.icon} size={15} color={flashing ? '#d93025' : active ? '#ffffff' : Colors.textMuted} />
-                <Text style={[styles.segChipText, active && styles.segChipTextOn]} numberOfLines={1}>
+              <Pressable key={t.id} ref={t.id === 'mine' ? myBidsTopChip : undefined} style={[styles.segChip, active && styles.segChipOn]} onPress={() => { if (t.id === 'sos') { onOpenSos(); return; } if (t.id === 'open') { setBidsSub(true); } else { setBidsSub(false); } setSegment(t.id); }} accessibilityRole="button" accessibilityLabel={t.label}>
+                                <Text style={[styles.segChipText, active && styles.segChipTextOn, flashing && !active && styles.segChipTextSos]} numberOfLines={1}>
                   {SEG_TEXT[t.id] ?? t.label}
                 </Text>
                 {t.count > 0 && (
-                  <View style={[styles.segCount, t.alert && styles.segCountAlert, active && !t.alert && styles.segCountOn]}>
-                    <Text style={[styles.segCountText, (active || t.alert) && styles.segCountTextOn]}>{t.count}</Text>
+                  <View style={[styles.segCount, active && styles.segCountOn, t.alert && styles.segCountAlert]}>
+                    <Text style={[styles.segCountText, active && !t.alert && styles.segCountTextOn, t.alert && styles.segCountTextAlert]}>{t.count}</Text>
                   </View>
                 )}
               </Pressable>
@@ -688,6 +670,15 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
         {(bidsSub || segment === 'open' || segment === 'mine' || segment === 'rejected') && (
               <View style={[styles.filters, styles.barFilters]}>
                 {scopeButtons}
+                {(segment === 'open' || segment === 'mine') && (
+                  <Pressable style={styles.filterBtn} onPress={() => setFilterMenu((v) => !v)} accessibilityRole="button" accessibilityLabel="Filters" accessibilityState={{ expanded: filterMenu }}>
+                    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinecap="round">
+                      <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+                      <Circle cx={15} cy={7} r={2} />
+                      <Circle cx={9} cy={17} r={2} />
+                    </Svg>
+                  </Pressable>
+                )}
               </View>
         )}
         </PageBand>
@@ -871,20 +862,23 @@ const styles = themedStyles(() =>
     jobsHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 14, gap: 8 },
     jobsTitle: { fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
     jobsSub: { fontSize: 10.5, lineHeight: 14, fontFamily: FONTS.bodyMedium, color: '#d6e4fa', marginTop: 2 },
-    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 0 },
-    segChip: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 44, paddingHorizontal: 4, borderRadius: 22, borderBottomWidth: 0 },
-    segChipOn: { backgroundColor: pageHeaderBlue().from },
+    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 0, borderWidth: 0 },
+    segChip: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 38, paddingHorizontal: 4, borderRadius: 22, borderWidth: 0, borderBottomWidth: 0 },
+    segChipOn: { backgroundColor: pageHeaderBlue().from, borderWidth: 0, borderColor: 'transparent' },
     swapSlot: { flex: 1 },
     segChipSos: { borderColor: '#f87171', backgroundColor: '#fecaca' },
     sosRing: { ...StyleSheet.absoluteFill, borderRadius: 12, borderWidth: 2, borderColor: '#ee675c' },
     sosGlow: { ...StyleSheet.absoluteFill, borderRadius: 12, backgroundColor: '#ef4444' },
     segChipText: { fontSize: TOP_BAR.nav.labelSize, fontFamily: FONTS.bodyMedium, color: getThemeMode() === 'dark' ? Colors.textMuted : '#64748b', flexShrink: 1 },
     segChipTextOn: { fontFamily: FONTS.bodyMedium, color: '#ffffff' },
-    segCount: { position: 'absolute', top: -7, right: 6, minWidth: 16, height: 16, paddingHorizontal: 3, borderRadius: 6, borderWidth: 1.5, borderColor: pageBg(), alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c69d4' },
-    segCountOn: { backgroundColor: '#1c69d4' },
+    segCount: { minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fcd535' },
+    segCountOn: { backgroundColor: '#ffffff' },
     segCountAlert: { backgroundColor: '#ef4444' },
-    segCountText: { fontSize: 8.5, fontFamily: FONTS.bodyBold, color: '#ffffff' },
-    segCountTextOn: {},
+    segCountText: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodyBold, color: '#111827' },
+    segChipTextSos: { color: '#d93025' },
+    segCountTextAlert: { color: '#ffffff' },
+    filterBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: 'auto' },
+    segCountTextOn: { color: '#0e2a5c' },
 
     claimBanner: { minHeight: 44, padding: 12, borderRadius: 16, backgroundColor: '#fde8e6', borderWidth: 1, borderColor: '#f3b4ae', gap: 2 },
     claimTitle: { fontSize: 14, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#b42318' },
@@ -898,13 +892,13 @@ const styles = themedStyles(() =>
     catTextOn: { color: '#ffffff' },
     // The chips and icons are spread over the row with the same space between each.
     // The filter buttons keep one size and one gap, and wrap to a new line instead of overlapping.
-    barFilters: { flexWrap: 'nowrap', justifyContent: 'space-between', rowGap: 8, paddingTop: 0, paddingBottom: 0, paddingRight: 2 },
-    filter: { minWidth: 44, flexDirection: 'row', gap: 4, paddingHorizontal: 12, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
+    barFilters: { flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'flex-start', gap: 8, rowGap: 8, paddingTop: 0, paddingBottom: 0, paddingRight: 2 },
+    filter: { minWidth: 44, flexDirection: 'row', gap: 6, paddingHorizontal: 12, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.16)' },
     scopeChip: { flexDirection: 'row', alignItems: 'center', height: 36, padding: 3, gap: 2, borderRadius: 14, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     scopeOption: { minWidth: 34, flexDirection: 'row', gap: 5, paddingHorizontal: 8, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
-    filterActive: { borderWidth: 2.5, borderColor: '#fbbf24' },
+    filterActive: { backgroundColor: '#ffffff' },
     filterText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    filterTextActive: { color: '#ffffff' },
+    filterTextActive: { color: '#0e2a5c' },
 
     // Material-style cards: 12px corners, a thin outline and a light elevation, with a header, a body and an action area.
     card: { backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', borderRadius: 12, shadowColor: '#3c4043', shadowOffset: { width: 0, height: 1 }, shadowOpacity: getThemeMode() === 'dark' ? 0.4 : 0.15, shadowRadius: 3, elevation: 1 },
