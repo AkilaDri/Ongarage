@@ -41,7 +41,7 @@ export const OnMartScreen: React.FC<{
   /** The title band's height: the block it belongs to reaches this far past the bottom. */
   bandHeight: number;
 }> = ({ top, onTopChange, section, onSectionChange, searchSeed, shopRequest, focusId, onFocusHandled, shift, onScrollY, setBarShown, reset, bandHeight }) => {
-  const { awaitingChoice, referrals } = useParts();
+  const { awaitingChoice, referrals, requests } = useParts();
   const { vehicles } = useVehicles();
   // The headers' shift is App's (the title band moves by it too); another part of OnMart always opens with them showing.
   useEffect(() => {
@@ -90,7 +90,7 @@ export const OnMartScreen: React.FC<{
       </Animated.View>
       )}
       <Animated.View style={[styles.listLayer, top === 'mart' && styles.listLayerFull]}>
-        {top === 'mart' && <MartScreen activeVehicle={vehicles[0]?.id ?? 'none'} segment={section} onSegmentChange={onSectionChange} onHeaderVisibilityChange={setBarShown} onScrollY={onScrollY} bottomInset={bandHeight} searchSeed={searchSeed} openShopRequest={shopRequest} onOpenTop={onTopChange} jobPartsCount={awaitingChoice.length} referralsCount={referrals.filter((r) => r.status === 'purchased').length} />}
+        {top === 'mart' && <MartScreen activeVehicle={vehicles[0]?.id ?? 'none'} segment={section} onSegmentChange={onSectionChange} onHeaderVisibilityChange={setBarShown} onScrollY={onScrollY} bottomInset={bandHeight} searchSeed={searchSeed} openShopRequest={shopRequest} onOpenTop={onTopChange} jobPartsCount={awaitingChoice.length} jobPartsOrdered={requests.filter((r) => r.status === 'ordered').length} referralsCount={referrals.filter((r) => r.status === 'purchased').length} />}
         {top === 'jobs' && <PartsScreen focusId={focusId} onFocusHandled={onFocusHandled} onScrollY={onScrollY} />}
         {top === 'referrals' && <GarageReferralsView onScrollY={onScrollY} />}
       </Animated.View>

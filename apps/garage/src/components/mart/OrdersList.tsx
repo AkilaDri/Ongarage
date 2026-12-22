@@ -52,7 +52,14 @@ const Shell: React.FC<{ compact?: boolean; onScrollY?: (y: number) => void; chil
     </ScrollView>
   );
 
-export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) => void }> = ({ compact, onScrollY }) => {
+type OrderKind = 'all' | 'job' | 'own';
+const KINDS: { id: OrderKind; label: string }[] = [
+  { id: 'all', label: 'සියල්ල' },
+  { id: 'job', label: 'ජොබ් කොටස්' },
+  { id: 'own', label: 'මගේ තොගය' },
+];
+
+export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) => void; /** Job-parts requests the garage ordered through quotes (the Job parts page), still on their way. */ jobPartsOrdered?: number; onOpenJobParts?: () => void }> = ({ compact, onScrollY, jobPartsOrdered = 0, onOpenJobParts }) => {
   const { purchases, cancelReservation, returnPart, rate } = useMart();
   const { coords } = useUserLocation();
   const [inspect, setInspect] = useState<MartPurchase | null>(null);
@@ -63,6 +70,7 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
   const [plate, setPlate] = useState('');
   const [picking, setPicking] = useState(false);
   const [more, setMore] = useState<string | null>(null);
+  const [kind, setKind] = useState<OrderKind>('all');
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -74,7 +82,7 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
   const plates = [...new Set(bought.map((p) => p.brief.vehicle.plate))];
   const inPlate = plate ? bought.filter((p) => p.brief.vehicle.plate === plate) : bought;
   const spent = (list: MartPurchase[]) => list.reduce((sum, p) => sum + p.offer.total + (p.delivery?.fee ?? 0), 0);
-  const shown = purchases.filter((p) => orderTabOf(p.stage) === tab && (tab !== 'done' || !plate || p.brief.vehicle.plate === plate));
+  const shown = purchases.filter((p) => orderTabOf(p.stage) === tab && (tab !== 'done' || !plate || p.brief.vehicle.plate === plate) && (kind === 'all' || (kind === 'job') === !!p.purchase.jobRef));
 
   const card = (p: MartPurchase) => {
     const o = p.offer;
@@ -242,6 +250,23 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
       </View>
       </View>
       <View style={compact ? undefined : shellStyles.cards}>
+      <View style={styles.kinds}>
+        {KINDS.map((k) => {
+          const on = kind === k.id;
+          const n = k.id === 'all' ? 0 : purchases.filter((p) => orderTabOf(p.stage) === tab && (k.id === 'job') === !!p.purchase.jobRef).length;
+          return (
+            <Pressable key={k.id} style={[styles.kind, on && styles.kindOn]} onPress={() => setKind(k.id)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Orders for ${k.id}`}>
+              <Text style={[styles.kindText, on && styles.kindTextOn]} numberOfLines={1}>{k.label}{n > 0 ? ` ${n}` : ''}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {jobPartsOrdered > 0 && !!onOpenJobParts && (
+        <Pressable style={styles.jobLink} onPress={onOpenJobParts} accessibilityRole="button" accessibilityLabel="Open the job parts orders">
+          <Text style={styles.jobLinkText}>🔧 ජොබ් කොටස් ඉල්ලීම් {jobPartsOrdered}ක් මගදී</Text>
+          <Text style={styles.link}>බලන්න ›</Text>
+        </Pressable>
+      )}
       {tab === 'done' && bought.length > 0 && (
         <OrdersSpendCard
           total={spent(inPlate)}
@@ -307,6 +332,13 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1 },
+    kinds: { flexDirection: 'row', gap: 8 },
+    kind: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: 22, backgroundColor: softFill() },
+    kindOn: { backgroundColor: MART_FOREST },
+    kindText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    kindTextOn: { color: '#ffffff' },
+    jobLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, borderRadius: 22, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    jobLinkText: { flex: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#b45309' },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     heading: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 8 },
     card: { backgroundColor: '#ffffff', borderRadius: 26, borderWidth: 1, borderColor: '#f3f4f6', padding: 14, gap: 10, shadowColor: MART_FOREST, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 22, elevation: 6 },

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActionButton, Colors, countdown, directionsUrl, FONTS, formatDate, formatDateYear, LkPlate, martShop, money, PurchaseCode, themedStyles, MART_DELIVERY_STEPS, MART_PICKUP_STEPS } from '@ongarage/shared';
 import { ACTIVE_STAGES, useMart, type MartPurchase } from '../../../context/MartContext';
+import { useGarage } from '../../../context/GarageContext';
 import { useUserLocation } from '../../../context/LocationContext';
 import { TxnTag } from '../../TxnTag';
 import { ago } from '../../../utils/format';
@@ -24,6 +25,7 @@ export const OrderDetailView: React.FC<{
 }> = ({ order, now, onClose, onInspect, onChat, onCancel, onReturn }) => {
   const { rate } = useMart();
   const { coords } = useUserLocation();
+  const { bookings } = useGarage();
   const [last, setLast] = useState<MartPurchase | null>(null);
   if (order && order !== last) setLast(order);
   const p = order ?? last;
@@ -155,7 +157,7 @@ export const OrderDetailView: React.FC<{
             </View>
           )}
 
-          {!!p.purchase.jobRef && <Text style={styles.ref}>🤝 {p.purchase.jobRef.garage.name} ජොබ් එකට කොටස</Text>}
+          {!!p.purchase.jobRef && <Text style={styles.ref}>🤝 ජොබ් එකට කොටස — {bookings.find((b) => b.id === p.purchase.jobRef!.bookingId)?.title ?? p.purchase.jobRef.garage.name}</Text>}
 
           {bought && (
             <>

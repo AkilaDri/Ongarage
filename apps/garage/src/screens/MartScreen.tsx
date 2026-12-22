@@ -130,11 +130,13 @@ type MartScreenProps = {
   onOpenTop?: (top: 'jobs' | 'referrals') => void;
   /** Parts waiting for the garage's choice (the Job parts row's count). */
   jobPartsCount?: number;
+  /** Job-parts requests ordered and still on their way (the Job parts page). */
+  jobPartsOrdered?: number;
   /** Recommendations bought so far (the referrals row's count). */
   referralsCount?: number;
 };
 
-export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onSegmentChange, onHeaderVisibilityChange, onScrollY, bottomInset = 0, searchSeed, openShopRequest, onOpenTop, jobPartsCount = 0, referralsCount = 0 }) => {
+export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, onSegmentChange, onHeaderVisibilityChange, onScrollY, bottomInset = 0, searchSeed, openShopRequest, onOpenTop, jobPartsCount = 0, jobPartsOrdered = 0, referralsCount = 0 }) => {
   // The chat icon sits under the pinned bar only while this screen is shown.
   useEffect(() => () => chatDockOffset.setValue(0), []);
   const { coords } = useUserLocation();
@@ -647,7 +649,7 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
           </>
         )}
       {segment === 'orders' ? (
-        <OrdersList onScrollY={onScrollY} />
+        <OrdersList onScrollY={onScrollY} jobPartsOrdered={jobPartsOrdered} onOpenJobParts={() => onOpenTop?.('jobs')} />
       ) : segment === 'mine' ? (
           <RequestsSection
             enquiries={enquiries}
