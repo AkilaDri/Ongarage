@@ -76,6 +76,9 @@ import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
 import { DealsSection } from '../components/mart/DealsSection';
 import { ShopRow } from '../components/mart/ShopRow';
+import { MapPin, RangeRing } from '../components/MapPins';
+import { RangeSlider } from '../components/mart/request/requestUi';
+import { RING_SHORT } from '../components/mart/request/steps';
 import { boughtBefore } from '../constants/martLandingSeed';
 import { MartLanding } from '../components/mart/MartLanding';
 import { useGarage } from '../context/GarageContext';
@@ -506,17 +509,27 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
                     <View style={styles.ownerMarkerDot} />
                   </View>
                 )}
+                {/* The search range as a circle around the garage, as on the owner's map. Nationwide has no circle. */}
+                {(() => {
+                  const km = SEARCH_RINGS.find((r) => r.ring === ring)!.km;
+                  const px = ownerPoint && Number.isFinite(km) ? (km * 1000 * 2 ** MAP_ZOOM[ring]) / (156543.03392 * Math.cos((coords.latitude * Math.PI) / 180)) : 0;
+                  return ownerPoint && px > 0 ? <RangeRing x={ownerPoint.x} y={ownerPoint.y} radius={px} /> : null;
+                })()}
                 {categoryShops.map((s) => {
                   const point = project(s.coords);
+                  // Searching a known part, a pin answers "who has it": the price where it is in stock, a grey dot where it can only be asked.
+                  const price = searching && partName ? availability(s)?.price : undefined;
                   return point ? (
-                    <Pressable
+                    <MapPin
                       key={s.id}
-                      style={[styles.mapShopMarker, { left: point.x - 17, top: point.y - 17 }]}
-                      onPress={() => setShop(s)}
+                      x={point.x}
+                      y={point.y}
+                      label={!searching || !partName ? s.name.split(' ')[0] : price ? price.toLocaleString('en-US') : '•'}
+                      tone={searching && partName ? (price ? 'price' : 'plain') : undefined}
+                      open={s.isOpen}
                       accessibilityLabel={`Map shop ${s.name}`}
-                    >
-                      <Text style={styles.mapShopMarkerText}>🏪</Text>
-                    </Pressable>
+                      onPress={() => setShop(s)}
+                    />
                   ) : null;
                 })}
               </>
@@ -669,12 +682,13 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
               </Pressable>
             </View>
             <SortChips value={matchSort && sort === 'distance' ? 'match' : sort} onChange={setSort} options={matchSort ? ['match', 'distance', 'rating', 'price', 'response', 'service'] : undefined} />
-            <View style={styles.chips}>
-              {SEARCH_RINGS.map((r) => (
-                <Pressable key={r.ring} style={[styles.chip, ring === r.ring && styles.chipOn]} onPress={() => setRing(r.ring)} accessibilityLabel={`Range ${r.ring}`}>
-                  <Text style={[styles.chipText, ring === r.ring && styles.chipTextOn]}>{r.label}</Text>
-                </Pressable>
-              ))}
+            <View style={styles.rangeBox}>
+              <Text style={styles.rangeTitle}>වෙළඳසැල් කොච්චර දුරටද?</Text>
+              <RangeSlider
+                stops={SEARCH_RINGS.map((r) => ({ key: r.ring, label: RING_SHORT[r.ring], count: `${shopsInRing(all, r.ring).length}ක්` }))}
+                index={SEARCH_RINGS.findIndex((r) => r.ring === ring)}
+                onChange={(i) => setRing(SEARCH_RINGS[i].ring)}
+              />
             </View>
             <Reveal delay={70}>
               <MartBannerCarousel banners={banners} onOpen={(b) => openTarget(b.target)} />
@@ -921,6 +935,8 @@ const styles = themedStyles(() =>
     search2: { gap: 10, padding: 14, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), ...elevation1() },
     suggest: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: 'rgba(2, 132, 199, 0.12)' },
     suggestText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    rangeBox: { marginHorizontal: 16, marginTop: 8, gap: 8 },
+    rangeTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     stockModal: { flex: 1, paddingTop: 24, paddingHorizontal: 16, backgroundColor: Colors.bgBody },
     stockModalHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
     stockModalTitle: { fontSize: 19, fontFamily: FONTS.titleBold, color: Colors.textMain },
