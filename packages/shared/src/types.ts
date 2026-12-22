@@ -657,6 +657,9 @@ export type WorkshopProgress = {
    */
   stays?: boolean;
   checkInPhotos?: string[];
+  /** Odometer reading and fuel level written at check-in (the garage app asks for them). */
+  checkInMileageKm?: number;
+  checkInFuel?: 'E' | '1/4' | '1/2' | '3/4' | 'F';
   receivedAt?: number;
   /** The owner confirmed (in their app) that they really handed the vehicle over, after the garage said it had received it. */
   handoverConfirmedAt?: number;

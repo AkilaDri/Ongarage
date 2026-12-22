@@ -379,7 +379,7 @@ type GarageState = {
 
   // Workshop jobs (bid and direct bookings): see the shared WorkshopProgress.
   /** Vehicle received (or arrived at the owner's door), with condition photos. */
-  receiveVehicle: (id: string, photos: string[]) => void;
+  receiveVehicle: (id: string, photos: string[], details?: { mileageKm?: number; fuel?: 'E' | '1/4' | '1/2' | '3/4' | 'F'; stays: boolean }) => void;
   /** Send the diagnosis; the owner approves all, some or none of its lines. */
   sendDiagnosis: (id: string, report: DiagnosisReport) => void;
   /** Work found mid-repair: the owner approves it like the diagnosis; handover waits for the answer. */
@@ -1173,8 +1173,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const ownerDisputes = useRef(new Set<string>());
 
   const receiveVehicle = useCallback(
-    (id: string, photos: string[]) => {
-      patchProgress(id, { stage: 'diagnosing', checkInPhotos: photos, receivedAt: Date.now() }, { status: 'inProgress' });
+    (id: string, photos: string[], details?: { mileageKm?: number; fuel?: 'E' | '1/4' | '1/2' | '3/4' | 'F'; stays: boolean }) => {
+      patchProgress(id, { stage: 'diagnosing', checkInPhotos: photos, receivedAt: Date.now(), ...(details ? { checkInMileageKm: details.mileageKm, checkInFuel: details.fuel, stays: details.stays } : {}) }, { status: 'inProgress' });
       // The customer answers in their own app that they handed the vehicle over; here it is simulated a little later. The garage can write the inspection report meanwhile.
       setTimeout(() => {
         let who = '';

@@ -124,10 +124,11 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
         overlay={<Toast topOffset={40} />}
         subject={subject}
         doorstep={b.doorstep}
-        onConfirm={(photos) => {
+        withDetails={!(editing?.kind === 'checkin' && canEdit)}
+        onConfirm={(photos, details) => {
           if (editing?.kind === 'checkin' && canEdit) {
             if (editCheckIn(b.id, photos)) rewriteCheckIn(id, photos);
-          } else receiveVehicle(b.id, photos);
+          } else receiveVehicle(b.id, photos, details);
         }}
       />
       <EstimateSheet

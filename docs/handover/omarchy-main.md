@@ -130,3 +130,17 @@ New shared garage header `apps/garage/src/components/PageBand.tsx` (navy compact
 - omarchy-main (lead + one agent): PageBand.tsx, `GarageActivityView.tsx` (Money), `TeamScreen.tsx`, `JobFeedScreen.tsx`, `ScheduleScreen.tsx`, `DayPlanner.tsx`, `SOSInboxScreen.tsx`, `components/sos/*`, App.tsx.
 - omarchy-left (started over ssh from main, headless Claude): `CustomersScreen`, `ReviewsLevelScreen` + reviews components, `OffersScreen`, `HelpScreen`, `SettingsScreen`, `MyShopScreen` + `MyShopSummary`, `GarageProfileScreen` + `components/profile/*`, `ProfilePublishSheet`, `ProfileHero`, `ServicesSheet`. It also fixes the content gaps from the 2026-12-22 phone pass for those screens (report: /tmp/phonepass-left/report.md on the left machine).
 - Nothing committed yet; the owner commits when both sides are done.
+
+## 2026-12-22 omarchy-main: garage phone pass, later work (all pushed)
+- Header bands, calmer Jobs header, Customers and Performance bars, Messages in the owner's OnChat layout, profile sections (from omarchy-left), response time (first answers recorded in `GarageContext`, shown in Performance), the OnChat pill floating bottom right on every page.
+- Check-in sheet (shared, opt-in `withDetails`): odometer, fuel level, owner stays or leaves. The garage app turns it on; user, tech and parts are unchanged. `WorkshopProgress` has `checkInMileageKm` and `checkInFuel`.
+- Help phone number 071 262 7364; the Money commission label no longer says "temporary" (the 5% rate in `constants/commission.ts` is still a placeholder).
+- Browser specs `garage 10`–`13` rewritten and passing; `e2e/lib.cjs` has `t.go()` (retries) and `t.checkIn()`.
+- Left machine stashes dropped. The parts and tech dev servers started here were stopped.
+
+## 2026-12-22 omarchy-main: garage work done (committed in the same push)
+- Response time (average first answer) in Performance; OnChat pill floats bottom right on every garage page.
+- Check-in sheet (`packages/shared/src/ui/workshop/CheckInSheet.tsx`) has optional `withDetails`: odometer, fuel level, owner stays or leaves; only the garage app turns it on (`WorkshopProgress.checkInMileageKm`, `checkInFuel`). Odometer feeds the estimate.
+- Help support number 071 262 7364; the money commission line no longer says "temporary" (the rate stays 5%, `constants/commission.ts`).
+- Browser specs 10–13 rewritten and passing (shorter flows); `e2e/lib.cjs` has `t.checkIn()` and a retrying `t.go()`.
+- Planned, not started: OnMart buying flow in the garage app (plan waiting for the owner).

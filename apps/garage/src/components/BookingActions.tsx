@@ -245,8 +245,9 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
 
       {p && (
         <>
-          <CheckInSheet visible={sheet === 'checkIn'} onClose={close} overlay={<Toast topOffset={40} />} subject={subject} doorstep={b.doorstep} onConfirm={(photos) => receiveVehicle(b.id, photos)} />
+          <CheckInSheet visible={sheet === 'checkIn'} onClose={close} overlay={<Toast topOffset={40} />} subject={subject} doorstep={b.doorstep} withDetails odometerKm={b.progress?.checkInMileageKm} onConfirm={(photos, details) => receiveVehicle(b.id, photos, details)} />
           <EstimateSheet
+            odometerKm={p.checkInMileageKm}
             jobId={b.id}
             visible={sheet === 'diagnosis'}
             onClose={close}
@@ -260,6 +261,7 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
             onSend={(r) => sendDiagnosis(b.id, r)}
           />
           <EstimateSheet
+            odometerKm={p.checkInMileageKm}
             extra
             jobId={b.id}
             visible={sheet === 'extra'}

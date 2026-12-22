@@ -1,5 +1,4 @@
 const { spec } = require('../lib.cjs');
-// STALE (2026-12-22): written for older seed jobs; it navigates by the side menu now but fails at its first real check. Rewrite against the current seed data before trusting it.
 
 // Garage: fair-share intake (TOPCODE is flagged), direct bookings moved to the next free
 // day, the subscription and its value guarantee.
@@ -15,12 +14,13 @@ module.exports = spec('Garage · fair share and subscription', 'garage', async (
   t.check('a job that does not fit is locked', (await t.count('හෙට දෛනික සීමාව පිරී ඇත')) >= 1);
   t.check('rising garages see new posts first', await t.has('නව ගරාජවලට පළමුව'));
 
-  await t.clickText('ඍජු ඉල්ලීම්');
+  await t.clickText('වෙන්කිරීම්');
   await t.clickInCard('Axio', 'පිළිතුරු දෙන්න');
   t.check('reply sheet warns the day is full', await t.has('එදින දෛනික සීමාව පිරී ඇත'));
   await t.clickText('වෙන්කිරීම තහවුරු කරන්න');
   t.check('moved to the next free day, not refused', await t.has('ප්‍රතික්ෂේප නොකර ඉඩ ඇති ඊළඟ දිනය'));
 
+  await t.wait(7000);
   await t.go('Garage profile and hours');
   await t.clickLabel('Open fair share and plan');
   await t.clickText('Pro අරඹන්න');

@@ -5,7 +5,7 @@ import { PageBand } from '../components/PageBand';
 import { useChat } from '../context/ChatContext';
 
 // Support line: PLACEHOLDER until OnGarage staff confirm the real number (owner to supply).
-const SUPPORT_PHONE = '+94 11 000 0000';
+const SUPPORT_PHONE = '071 262 7364';
 
 type Faq = { id: string; q: string; a: string };
 

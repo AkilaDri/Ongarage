@@ -73,10 +73,28 @@ const open = async (app, ready, opts = {}) => {
       // A new SOS request opens a sheet over Home at start-up: close it first.
       await t.clickLabel('Close sheet').catch(() => {});
       await wait(1400);
-      await t.clickLabel('Open menu');
-      await wait(1600);
-      await t.clickLabel(`Menu: ${en}`);
+      // Opening the menu is sometimes missed while a page is still settling: try again.
+      for (let i = 0; ; i++) {
+        await t.clickLabel('Open menu');
+        await wait(1600);
+        try {
+          await t.clickLabel(`Menu: ${en}`);
+          break;
+        } catch (e) {
+          if (i >= 2) throw e;
+          await wait(1500);
+        }
+      }
       await wait(600);
+    },
+    /** The check-in sheet (garage app): two photos, the odometer, the fuel level, and whether the owner stays; then confirm. */
+    checkIn: async ({ km = '84200', fuel = '1/2', stays = true } = {}) => {
+      await t.clickText('+ ඡායාරූපයක්');
+      await t.clickText('+ ඡායාරූපයක්');
+      await t.type('Odometer reading', km);
+      await t.clickLabel(`Fuel level ${fuel}`);
+      await t.clickLabel(stays ? 'Owner stays' : 'Owner leaves');
+      await t.clickText('ලැබුණු බව තහවුරු කර');
     },
     /** The pressable whose text includes `text` (the smallest, top-most one). */
     clickText: (text) =>

@@ -123,7 +123,7 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
       <EarningsSummaryCard />
       <View style={styles.tiles}>
         <Tile label="ආදායම" value={money(income)} color={Colors.successText} />
-        <Tile label={`OnGarage කොමිස් · තාවකාලික ${ONGARAGE_COMMISSION_PERCENT}%`} value={money(-toOnGarage)} color={Colors.errorText} />
+        <Tile label={`OnGarage කොමිස් · ${ONGARAGE_COMMISSION_PERCENT}%`} value={money(-toOnGarage)} color={Colors.errorText} />
         <Tile label="OnMart කොමිස්" value={money(fromOnMart)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} />
       </View>
       <View style={styles.net}>
