@@ -7,6 +7,7 @@ import { TxnTag } from '../../TxnTag';
 import { ago } from '../../../utils/format';
 import { pageBg } from '../../../utils/material';
 import { MART_FOREST } from '../martPalette';
+import { awaitsOwner, preparingText, TransferStep } from './TransferStep';
 
 /**
  * One part order in full, laid out as the owner app's order details: who and what, where it stands (hold time, steps), the code for the counter,
@@ -116,6 +117,9 @@ export const OrderDetailView: React.FC<{
               </Text>
             </View>
           )}
+
+          {p.stage === 'reserved' && delivery && <Text style={styles.sub}>{preparingText(p)}</Text>}
+          {awaitsOwner(p) && <TransferStep purchase={p} />}
 
           {showCode && (
             <View style={[styles.card, styles.center]}>

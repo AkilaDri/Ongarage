@@ -4,6 +4,7 @@ import { cartLeftMin, Colors, PartTypeChip, FONTS, getThemeMode, groupCartByShop
 import { useMart, type MartEnquiry } from '../../context/MartContext';
 import { elevation1, outline } from '../../utils/material';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
+import { PartCheckout } from './PartCheckout';
 
 /**
  * The cart of a request: for each part the shop the owner picked (the cheapest or whichever they like), grouped by shop with what each shop's part is (type, brand, warranty) and
@@ -13,6 +14,8 @@ import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
   const { cart, offers, removeFromCart, confirmCart } = useMart();
   const [thread, setThread] = useState<ThreadTarget | null>(null);
+  // The box being checked out: asked where its parts go and how they are paid.
+  const [buying, setBuying] = useState<{ shopId: string; cheapest: boolean } | null>(null);
   const ids = items.map((m) => m.enquiry.id);
   const mine = cart.filter((l) => ids.includes(l.enquiryId));
   const groups = groupCartByShop(mine.filter((l) => !l.cheapest));
@@ -51,10 +54,7 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
         })}
         <Pressable
           style={styles.confirm}
-          onPress={() => {
-            const eid = confirmCart(g.shopId, cheapest);
-            if (eid && shop) setThread({ enquiryId: eid, shop });
-          }}
+          onPress={() => setBuying({ shopId: g.shopId, cheapest })}
           accessibilityLabel={`Confirm the order at ${shop?.name ?? g.shopId}`}
         >
           <Text style={styles.confirmText}>✓ තහවුරු කරන්න{sum ? ` · ${money(sum)}` : ''}</Text>
@@ -77,6 +77,28 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
         )}
         {groups.map((g) => renderGroup(g, false))}
       </View>
+      {(() => {
+        const g = buying && (buying.cheapest ? cheapGroups : groups).find((x) => x.shopId === buying.shopId);
+        const shop = g && offers.find((o) => o.shop.id === g.shopId)?.shop;
+        if (!buying || !g || !shop) return null;
+        return (
+          <PartCheckout
+            visible
+            shopName={shop.name}
+            items={g.lines.map((l) => {
+              const o = offers.find((x) => x.id === l.offerId);
+              return { name: nameOf(l.enquiryId), qty: o?.qty ?? 1, price: o?.total ?? 0 };
+            })}
+            context={{ delivery: g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean), km: shop.distanceKm, priced: g.lines.every((l) => !!offers.find((o) => o.id === l.offerId)?.total) }}
+            onClose={() => setBuying(null)}
+            onConfirm={(c) => {
+              setBuying(null);
+              const eid = confirmCart(g.shopId, buying.cheapest, c.fulfilment, c.plan);
+              if (eid) setThread({ enquiryId: eid, shop });
+            }}
+          />
+        );
+      })()}
       <ThreadSheet target={thread} onClose={() => setThread(null)} />
     </>
   );

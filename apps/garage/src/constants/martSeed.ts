@@ -72,7 +72,7 @@ const order = (s: Seed): { m: MartPurchase; o: ShopOffer; e: MartEnquiry } => {
       ...(bought ? { amount: s.amount ?? s.price, invoiceNo: `INV-${s.code.slice(0, 5)}`, boughtAt, returnBy: boughtAt + 7 * DAY } : {}),
     },
     offer: o, brief: s.b, stage: s.stage, createdAt: created,
-    delivery: s.delivery ? { courier: 'Shop rider', fee: 300, rider: { name: 'Nuwan Perera', phone: '077 123 4567' }, etaAt: T + 35 * MIN } : undefined,
+    delivery: s.delivery ? { courier: 'Shop rider', payWay: 'arrival' as const, fee: 300, rider: { name: 'Nuwan Perera', phone: '077 123 4567' }, etaAt: T + 35 * MIN } : undefined,
     warrantyUntil: bought && s.warranty ? warrantyEnd(boughtAt, s.warranty) : undefined,
     rating: s.rating ? { stars: s.rating, at: boughtAt + HOUR } : undefined,
     returnReason: s.returnReason,

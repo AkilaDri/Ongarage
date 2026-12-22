@@ -8,6 +8,7 @@ import { CounterSheet } from './CounterSheet';
 import { ThreadSheet, type ThreadTarget } from './ThreadSheet';
 import { Sheet } from '../Sheet';
 import { OrderDetailView } from './orders/OrderDetailView';
+import { awaitsOwner, preparingText } from './orders/TransferStep';
 import { OrdersSpendCard, spendRowColors } from './orders/OrdersSpendCard';
 import { MART_FOREST, MART_GREEN, MART_LIME } from './martPalette';
 import { pageBg } from '../../utils/material';
@@ -161,6 +162,9 @@ export const OrdersList: React.FC<{ compact?: boolean; onScrollY?: (y: number) =
           </>
         )}
 
+        {p.stage === 'reserved' && del && (
+          <Text style={[styles.hold, awaitsOwner(p) && { color: Colors.errorText }]}>{awaitsOwner(p) ? '🏦 transfer කරන්න — විස්තර බලන්න' : preparingText(p)}</Text>
+        )}
         {p.stage === 'dispatched' && p.delivery && (
           <View style={styles.rowBetween}>
             <Text style={[styles.sub, styles.flex1]}>
