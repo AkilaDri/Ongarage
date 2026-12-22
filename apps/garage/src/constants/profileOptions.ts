@@ -18,3 +18,16 @@ export const summariseWeek = (week: { open: boolean; from: number; to: number }[
   const days = open.length === 7 ? 'සෑම දිනකම' : `දින ${open.length}ක්`;
   return same ? `${days} · ${clock(open[0].from)} – ${clock(open[0].to)}` : `${days} · වෙනස් වේලාවන්`;
 };
+
+/** Facilities a garage can offer (GarageProfile.facilities). */
+export const FACILITIES = [
+  { id: 'lounge', label: 'රැඳී සිටින ශාලාව' },
+  { id: 'wifi', label: 'Wi-Fi' },
+  { id: 'pickup', label: 'රැගෙන යාම සහ ගෙන ඒම' },
+  { id: 'tea', label: 'තේ / කෝපි' },
+  { id: 'parking', label: 'වාහන නැවතුම' },
+  { id: 'towing', label: 'ඇදගෙන යාම' },
+  { id: 'open24', label: 'පැය 24 සේවය' },
+];
+/** Vehicle makes a garage works on (GarageProfile.makes). Brand names stay in English. */
+export const VEHICLE_MAKES = ['Toyota', 'Honda', 'Suzuki', 'Nissan', 'Mitsubishi', 'Mazda', 'Kia', 'Hyundai', 'BMW', 'Mercedes', 'Micro', 'Tata'];

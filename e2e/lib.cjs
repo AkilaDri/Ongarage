@@ -68,6 +68,16 @@ const open = async (app, ready, opts = {}) => {
   const t = {
     page,
     wait,
+    /** The garage app has no bottom tabs: open the side menu and pick a page by its English menu name (drawerItems.ts), e.g. go('Schedule'). */
+    go: async (en) => {
+      // A new SOS request opens a sheet over Home at start-up: close it first.
+      await t.clickLabel('Close sheet').catch(() => {});
+      await wait(1400);
+      await t.clickLabel('Open menu');
+      await wait(1600);
+      await t.clickLabel(`Menu: ${en}`);
+      await wait(600);
+    },
     /** The pressable whose text includes `text` (the smallest, top-most one). */
     clickText: (text) =>
       tap((x) => {
@@ -143,7 +153,7 @@ const open = async (app, ready, opts = {}) => {
 };
 
 /** What the page shows once each app has loaded its seed data. */
-const READY = { user: 'Akila Drishan', garage: 'ලංසු රැකියා', parts: 'ගනුදෙනුකරු', tech: 'රාජකාරියට පැමිණෙන්න' };
+const READY = { user: 'Akila Drishan', garage: 'TOPCODE Tuning', parts: 'ගනුදෙනුකරු', tech: 'රාජකාරියට පැමිණෙන්න' };
 
 /** A spec: a named flow in one app. A step that fails stops the flow but keeps the results. */
 const spec = (name, app, flow, opts) => ({

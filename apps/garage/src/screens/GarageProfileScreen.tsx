@@ -19,6 +19,7 @@ import { ReceivablesCard } from '../components/ReceivablesCard';
 import { HourlyRateRow } from '../components/profile/HourlyRateRow';
 import { ProfileHero } from '../components/ProfileHero';
 import { DashboardTiles } from '../components/DashboardTiles';
+import { ProfileSections } from '../components/profile/ProfileSections';
 
 /*
  * Ordered by how often a garage owner needs it on a working day:
@@ -58,7 +59,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
 
   return (
     <View style={styles.flex1}>
-    <Animated.View style={[styles.pinned, { transform: [{ translateY: lift }] }]} onLayout={(e) => e.nativeEvent.layout.height > 0 && setHeroH(e.nativeEvent.layout.height)}>
+    <Animated.View style={styles.pinned} onLayout={(e) => e.nativeEvent.layout.height > 0 && setHeroH(e.nativeEvent.layout.height)}>
       <PinnedEdge progress={edge} />
       <View style={{ marginHorizontal: -16 }}>
       <PageBand
@@ -70,9 +71,8 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
         }
       />
       </View>
-      <ProfileHero onOpenCard={() => setSheet('profile')} />
     </Animated.View>
-    <Animated.View style={[styles.listLayer, { top: heroH, bottom: -heroH, transform: [{ translateY: lift }] }]}>
+    <Animated.View style={[styles.listLayer, { top: heroH, bottom: 0 }]}>
     <ScrollView
       style={styles.flex1}
       {...scrollProps}
@@ -83,7 +83,7 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
       contentContainerStyle={styles.body}
       showsVerticalScrollIndicator={false}
     >
-
+      <ProfileHero onOpenCard={() => setSheet('profile')} />
       <HourlyRateRow />
       <Text style={styles.sectionLabel}>උපකරණ පුවරුව</Text>
       <EarningsStats />
@@ -187,6 +187,8 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
           · {subscription ? `⭐ ${subscription.plan.name}` : `ඔබට ගැළපෙන සැලැස්ම: ${recommendedPlan.name}`}
         </Text>
       </Pressable>
+
+      <ProfileSections />
 
       {/* ---------- Settings ---------- */}
       <Text style={styles.sectionLabel}>සැකසුම්</Text>

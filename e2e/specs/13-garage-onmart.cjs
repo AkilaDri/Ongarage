@@ -3,7 +3,7 @@ const { spec } = require('../lib.cjs');
 // Garage: a part the garage can't fetch — mark it "customer buys it", recommend shops, handover waits, the customer
 // buys (simulated) and the garage checks the part; then the referral report and the OnMart tab.
 module.exports = spec('Garage · customer buys a part, referrals', 'garage', async (t) => {
-  await t.clickText('Schedule');
+  await t.go('Schedule');
   await t.clickText('වාහනය ලැබුණා');
   await t.clickText('+ ඡායාරූපයක්');
   await t.clickText('+ ඡායාරූපයක්');
@@ -39,7 +39,7 @@ module.exports = spec('Garage · customer buys a part, referrals', 'garage', asy
   await t.escape();
 
   // The OnMart tab: the marketplace and the referral report
-  await t.clickText('OnMart');
+  await t.go('OnMart');
   t.check('the OnMart tab lists shops with agreed prices', (await t.has('Galle Auto Parts')) && (await t.has('ගිවිසුම් මිල −5%')));
   await t.clickLabel('OnMart referrals');
   t.check('the referral report shows the shop, the commission owed and a returned part', (await t.has('Galle Auto Parts')) && (await t.has('ඔබට ලැබිය යුතු කොමිස්')) && (await t.has('ආපසු')));

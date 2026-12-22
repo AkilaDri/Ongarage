@@ -254,6 +254,12 @@ export type GarageProfile = {
   photo?: string;
   /** Labour rate per hour in rupees; 3000 where unset. */
   hourlyRate?: number;
+  /** Facilities offered (FACILITIES ids in constants/profileOptions.ts). */
+  facilities?: string[];
+  /** Vehicle makes served (VEHICLE_MAKES in constants/profileOptions.ts). */
+  makes?: string[];
+  /** Certificates and training the garage holds. */
+  certificates?: { id: string; title: string; year?: string }[];
 };
 
 export type { Notice } from '@ongarage/shared';
