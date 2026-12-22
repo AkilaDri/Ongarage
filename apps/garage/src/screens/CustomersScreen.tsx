@@ -3,7 +3,6 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fro
 import { ActionButton, Colors, EmptyState, Sheet, FONTS, navy, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { PageBand } from '../components/PageBand';
 import { useGarage } from '../context/GarageContext';
-import { formatDate } from '../utils/format';
 import { CustomerHistoryList } from '../components/CustomerHistory';
 import { NewBookingSheet } from '../components/NewBookingSheet';
 import type { Customer } from '../types';
@@ -21,9 +20,17 @@ export type CustomerRow = {
 /** A customer comes back when the garage has finished 2 or more jobs for them. */
 const RETURNING_JOBS = 2;
 
-/** A customer is due back when their last visit was more than this many days ago. */
+/** A customer is due for a service when their last completed job here was more than this many days ago (the garage's own history; no vehicle-specific interval is stored yet). */
 const DUE_DAYS = 30;
 const isDue = (r: { lastVisit: number }) => Date.now() - r.lastVisit > DUE_DAYS * 86400000;
+
+/** "අද", "දින 3 කට පෙර", "මාස 5 කට පෙර": how long ago a customer last came, as the garage would say it. */
+const agoText = (t: number) => {
+  const days = Math.floor((Date.now() - t) / 86400000);
+  if (days <= 0) return 'අද';
+  if (days < 30) return `දින ${days} කට පෙර`;
+  return `මාස ${Math.floor(days / 30)} කට පෙර`;
+};
 
 const normalise = (s: string) => s.replace(/\s+/g, '').toUpperCase();
 
@@ -87,7 +94,7 @@ export const CustomersScreen: React.FC = () => {
         />
       </View>
       <View style={styles.tabs}>
-        {([['all', 'සියල්ල'], ['regular', 'නිතර එන'], ['due', 'නැවත එන්න']] as const).map(([id, label]) => (
+        {([['all', 'සියල්ල'], ['due', 'නැවත එන්න'], ['regular', 'නිතර එන']] as const).map(([id, label]) => (
           <Pressable key={id} style={[styles.tab, tab === id && styles.tabOn]} onPress={() => setTab(id)} accessibilityLabel={`Show ${label}`}>
             <Text style={[styles.tabText, tab === id && styles.tabTextOn]}>{label} {count(id)}</Text>
           </Pressable>
@@ -112,14 +119,17 @@ export const CustomersScreen: React.FC = () => {
                 <View style={styles.rowBody}>
                   <View style={styles.nameRow}>
                     <Text style={styles.name} numberOfLines={1}>{r.name}</Text>
-                    {isDue(r) && (
-                      <View style={styles.pill}>
-                        <Text style={styles.pillText}>නැවත එන්න</Text>
-                      </View>
-                    )}
                   </View>
                   <Text style={styles.vehicle} numberOfLines={1}>{r.vehicle} · {r.plate}</Text>
-                  <Text style={styles.meta}>රැකියා {r.jobs} · අවසාන පැමිණීම {formatDate(r.lastVisit)}</Text>
+                  <Text style={styles.meta} numberOfLines={1}>අවසන් වරට: {agoText(r.lastVisit)}</Text>
+                  <View style={styles.tagRow}>
+                    {isDue(r) && (
+                      <View style={styles.duePill}>
+                        <Text style={styles.duePillText}>සර්විස් කාලය</Text>
+                      </View>
+                    )}
+                    <Text style={styles.meta}>රැකියා {r.jobs}</Text>
+                  </View>
                 </View>
               </Pressable>
             ))}
@@ -175,10 +185,10 @@ const styles = themedStyles(() =>
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     body: { padding: 16, paddingBottom: 32 },
     list: { gap: 12 },
-    tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-    tab: { paddingHorizontal: 16, height: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: softFill() },
+    tabs: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 12 },
+    tab: { flexGrow: 1, flexShrink: 0, paddingHorizontal: 12, alignItems: 'center', height: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: softFill() },
     tabOn: { backgroundColor: navy() },
-    tabText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    tabText: { fontSize: 12, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     tabTextOn: { color: '#ffffff' },
     callRow: { flex: 1, height: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: softFill() },
     callText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
@@ -189,6 +199,9 @@ const styles = themedStyles(() =>
     name: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     vehicle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     meta: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    tagRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    duePill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(245, 158, 11, 0.16)' },
+    duePillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: Colors.warning },
     pill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: softFill() },
     pillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: navy() },
     emptyWrap: { borderRadius: 22, ...softCard() },

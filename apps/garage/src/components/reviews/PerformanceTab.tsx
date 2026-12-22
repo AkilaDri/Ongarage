@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors, DIMENSION_TIPS, FONTS, RATING_DIMENSIONS, softCard, themedStyles, weakestDimension } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
@@ -7,16 +7,26 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /**
  * The Performance tab: only numbers the app computes today (the trust score's four dimensions, completion, on-time and
- * dispute rates). Response time and repeat-customer rate are not computed anywhere in the app yet, so they show an
+ * dispute rates). The repeat-customer rate is counted from the garage's own bookings. Response time is not computed anywhere yet, so it shows an
  * empty state rather than a made-up number.
  */
 export const PerformanceTab: React.FC = () => {
-  const { trust } = useGarage();
+  const { trust, bookings } = useGarage();
+  // Repeat rate: of the customers the garage has finished a job for, the share that came for two or more (counted from the garage's own bookings).
+  const repeat = useMemo(() => {
+    const jobs = new Map<string, number>();
+    for (const b of bookings) if (b.status === 'completed') jobs.set(b.customer.name, (jobs.get(b.customer.name) ?? 0) + 1);
+    const total = jobs.size;
+    const back = Array.from(jobs.values()).filter((n) => n >= 2).length;
+    return { total, rate: total ? back / total : 0 };
+  }, [bookings]);
   const weakest = weakestDimension(trust.dimensions);
 
   const rates = [
     { label: 'වැඩ සම්පූර්ණ කිරීම', value: pct(trust.completionRate), n: trust.completionRate, ok: trust.completionRate >= 0.9 },
     { label: 'නියමිත වේලාවට', value: pct(trust.onTimeRate), n: trust.onTimeRate, ok: trust.onTimeRate >= 0.85 },
+    { label: 'ගනුදෙනුකරු සතුට', value: `${trust.score.toFixed(1)} / 5`, n: trust.score / 5, ok: trust.score >= 4 },
+    { label: 'නැවත පැමිණීම', value: pct(repeat.rate), n: repeat.rate, ok: repeat.rate >= 0.5 },
     { label: 'ගැටලු අනුපාතය', value: `${(trust.disputeRate * 100).toFixed(1)}%`, n: 1 - trust.disputeRate, ok: trust.disputeRate <= 0.02 },
   ];
 
@@ -49,14 +59,17 @@ export const PerformanceTab: React.FC = () => {
 
       <View style={styles.card}>
         <Text style={styles.title}>වැඩ අවසන් කිරීම</Text>
-        <View style={styles.rates}>
-          {rates.map((r) => (
-            <View key={r.label} style={styles.rate} accessibilityLabel={`${r.label}: ${r.value}`}>
+        {rates.map((r) => (
+          <View key={r.label} style={styles.barBlock} accessibilityLabel={`${r.label}: ${r.value}`}>
+            <View style={styles.barHead}>
+              <Text style={styles.barLabel}>{r.label}</Text>
               <Text style={[styles.rateValue, { color: r.ok ? Colors.successText : Colors.warning }]}>{r.value}</Text>
-              <Text style={styles.rateLabel}>{r.label}</Text>
             </View>
-          ))}
-        </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.max(0, Math.min(1, r.n)) * 100}%`, backgroundColor: r.ok ? Colors.success : Colors.warning }]} />
+            </View>
+          </View>
+        ))}
       </View>
 
       <View style={styles.card}>
@@ -64,10 +77,6 @@ export const PerformanceTab: React.FC = () => {
         <Text style={styles.sub}>මෙය දැනට ගණනය කර නැත. SOS සහ ඉල්ලීම් වලට පිළිතුරු දුන් වේලාව ගබඩා වූ පසු පෙන්වයි.</Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.title}>නැවත පැමිණීමේ අනුපාතය</Text>
-        <Text style={styles.sub}>මෙය දැනට ගණනය කර නැත. එකම ගනුදෙනුකරුවන් නැවත පැමිණි ගණන ගබඩා වූ පසු පෙන්වයි.</Text>
-      </View>
     </View>
   );
 };
@@ -86,6 +95,9 @@ const styles = themedStyles(() =>
     track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: Colors.subtleFill, overflow: 'hidden' },
     fill: { height: 8, borderRadius: 4, backgroundColor: Colors.success },
     dimValue: { width: 28, textAlign: 'right', fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    barBlock: { gap: 4 },
+    barHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    barLabel: { flex: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyMedium, color: Colors.textSoft },
     tip: { padding: 12, borderRadius: 12, backgroundColor: 'rgba(56, 189, 248, 0.08)', gap: 4 },
     tipTitle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     rates: { flexDirection: 'row', gap: 8 },
