@@ -6,6 +6,7 @@ import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { DotScroll } from './DotScroll';
 import { OpenTag } from './OpenTag';
 import { GARAGE_COVERS } from '../../../constants/home';
+import { useRoad } from '../../../utils/roadTimes';
 import { BusinessTag, businessKindOfShop, Colors, etaMinutes, FONTS, themedStyles, type ShopListing } from '@ongarage/shared';
 import { martInk } from './martInk';
 
@@ -28,9 +29,11 @@ export const ShopTile: React.FC<{ shop: ShopListing; width: number; ad?: boolean
     const now = toggleSavedShop(shop.id);
     notify({ icon: now ? '♥' : '♡', title: now ? 'සුරැකි වෙළඳසැල් වලට එක් කළා' : 'සුරැකි ලැයිස්තුවෙන් ඉවත් කළා', body: shop.name, tone: 'primary' });
   };
-  const km = shop.distanceKm < 10 ? shop.distanceKm.toFixed(1) : String(Math.round(shop.distanceKm));
-  // A shop hours away is not a trip, so only its distance is given.
-  const eta = etaMinutes(shop.distanceKm);
+  const road = useRoad(shop.id);
+  const dist = road?.km ?? shop.distanceKm;
+  const km = dist < 10 ? dist.toFixed(1) : String(Math.round(dist));
+  // The road time when known (OpenRouteService), else the straight-line estimate.
+  const eta = road?.min ?? etaMinutes(shop.distanceKm);
   return (
     <Pressable style={({ pressed }) => [styles.tile, { width }, ad && styles.tileAd, pressed && styles.pressed]} onPress={onPress} accessibilityLabel={`Shop tile ${shop.name}`}>
       <View>

@@ -76,6 +76,7 @@ import { KitSheet } from '../components/mart/KitSheet';
 import { MartBannerCarousel } from '../components/mart/MartBannerCarousel';
 import { DealsSection } from '../components/mart/DealsSection';
 import { ShopRow } from '../components/mart/ShopRow';
+import { loadRoadTimes } from '../utils/roadTimes';
 import { MapPin, RangeRing } from '../components/MapPins';
 import { RangeSlider } from '../components/mart/request/requestUi';
 import { RING_SHORT } from '../components/mart/request/steps';
@@ -168,6 +169,10 @@ export const MartScreen: React.FC<MartScreenProps> = ({ activeVehicle, segment, 
   const answeredRequests = received.length;
   const answeredShops = new Set(received.flatMap((have) => have.map((o) => o.shop.id))).size;
   const all = useMemo(() => withoutOwnShop(shopsNear(coords)), [coords]);
+  // Road distance and driving time to the nearest shops (OpenRouteService); the cards show them when they arrive.
+  useEffect(() => {
+    void loadRoadTimes(coords, [...all].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 40));
+  }, [all, coords]);
   // The landing page's banners, offers and deals (a backend would serve them).
   const banners = useMemo(() => martBanners(Date.now()), []);
   const offers = useMemo(() => martOffers(Date.now()), []);
