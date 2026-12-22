@@ -246,7 +246,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
             </Pressable>
           }
         >
-          <SegmentTabs pills items={segments.map((s) => ({ id: s.id, label: s.label, icon: s.icon, count: s.id === 'upcoming' ? s.count : 0 }))} value={segment} onChange={setSegment} />
+          <SegmentTabs pills equal items={segments.map((s) => ({ id: s.id, label: s.label, icon: s.icon, count: s.id === 'upcoming' ? s.count : 0 }))} value={segment} onChange={setSegment} />
         </PageBand>
       </Animated.View>
       <Animated.View style={[styles.listLayer, { top: barH, bottom: 0 }]}>

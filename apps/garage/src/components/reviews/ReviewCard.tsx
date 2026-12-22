@@ -38,7 +38,7 @@ export const ReviewCard: React.FC<{ review: Review }> = ({ review: r }) => {
       </View>
       <Text style={styles.text}>“{r.text}”</Text>
       <View style={styles.row}>
-        <Text style={styles.meta}>
+        <Text style={[styles.meta, styles.metaFlex]} numberOfLines={2}>
           {formatDate(r.at)} · {ago(Date.now() - r.at)}
         </Text>
         {!editing && !r.reply && (
@@ -113,12 +113,13 @@ const styles = themedStyles(() =>
     name: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
     stars: { fontSize: 13, lineHeight: 20, color: Colors.warning, letterSpacing: 2 },
     text: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
+    metaFlex: { flex: 1 },
     meta: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     reply: { marginTop: 4, padding: 12, borderRadius: 12, backgroundColor: 'rgba(56, 189, 248, 0.08)', borderLeftWidth: 3, borderLeftColor: Colors.primary, gap: 4 },
     replyLabel: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     replyText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     replyActions: { flexDirection: 'row', gap: 12 },
-    replyBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: softFill() },
+    replyBtn: { flexShrink: 0, minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: softFill() },
     linkBtn: { minHeight: 44, justifyContent: 'center' },
     link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     editor: { gap: 8, marginTop: 4 },

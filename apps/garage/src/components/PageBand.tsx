@@ -14,7 +14,7 @@ export const PageBand: React.FC<{ title: string; right?: React.ReactNode; childr
   <View style={[styles.band, { borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }]}>
     <View style={styles.row}>
       <HomeHeaderButtons />
-      <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
+      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{title}</Text>
       {right}
     </View>
     {children}
