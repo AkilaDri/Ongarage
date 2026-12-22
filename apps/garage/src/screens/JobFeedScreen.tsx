@@ -1,5 +1,6 @@
 import { onFly, registerFlyTarget } from '../utils/fly';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
+import { useHomeNav } from '../components/HomeHeaderButtons';
 import { JobsLineIcon, OrdersLineIcon, MoneyText, pageHeaderBlue, TOP_BAR, CalendarGridIcon } from '@ongarage/shared';
 import { OnlineToggle } from '../components/GarageHeader';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
@@ -30,6 +31,7 @@ type Segment = 'open' | 'direct' | 'sos' | 'mine' | 'rejected';
 const NEAR_KM = 3;
 type Scope = 'services' | 'all';
 
+const SEG_TEXT: Record<string, string> = { open: 'ලංසු', direct: 'වෙන්කිරීම්', sos: 'SOS' };
 const STATUS: Record<BidStatus, { label: string; color: () => string }> = {
   pending: { label: 'සලකා බලමින්', color: () => Colors.warning },
   won: { label: 'දිනුවා · කාලසටහනට එක් විය', color: () => Colors.successText },
@@ -77,7 +79,8 @@ const LeavingCard: React.FC<{ onDone: () => void; children: React.ReactNode }> =
 
 /** `onOpenSos`: the SOS chip opens the SOS screen full screen (App swaps this page for it). */
 export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: number) => void; onOpenSos: () => void }> = ({ shift, onScrollY, onOpenSos }) => {
-  const { progress: edge, scrollProps } = usePinnedEdge();
+  const { scrollProps } = usePinnedEdge();
+  const { goTo } = useHomeNav();
   // The chip bar's height (measured), which the list sits under.
   const [barH, setBarH] = useState(68);
   // The chat icon sits under the pinned bar once the header has folded away.
@@ -592,7 +595,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
     <>
       <Pressable style={[styles.filter, segment === 'open' && styles.filterActive]} onPress={() => setSegment('open')} accessibilityRole="button" accessibilityLabel="ලංසු රැකියා" accessibilityState={{ selected: segment === 'open' }}>
         <Icon name="inbox" size={15} color="#ffffff" />
-        <Text style={[styles.filterText, segment === 'open' && styles.filterTextActive]}>ලංසු රැකියා</Text>
+        <Text style={[styles.filterText, segment === 'open' && styles.filterTextActive]}>අලුත්</Text>
         {mine.length > 0 && (
           <View style={[styles.segCount, styles.segCountOn]}>
             <Text style={[styles.segCountText, styles.segCountTextOn]}>{mine.length}</Text>
@@ -601,7 +604,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       </Pressable>
                 <Pressable style={[styles.filter, segment === 'mine' && styles.filterActive]} onPress={() => setSegment('mine')} accessibilityRole="button" accessibilityLabel="My bids" accessibilityState={{ selected: segment === 'mine' }}>
         <Icon name="tag" size={15} color="#ffffff" />
-        <Text style={[styles.filterText, segment === 'mine' && styles.filterTextActive]}>My bids</Text>
+        <Text style={[styles.filterText, segment === 'mine' && styles.filterTextActive]}>මගේ ලංසු</Text>
         {pendingBids > 0 && (
           <View style={[styles.segCount, styles.segCountOn]}>
             <Text style={[styles.segCountText, styles.segCountTextOn]}>{pendingBids}</Text>
@@ -610,7 +613,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
       </Pressable>
       <Pressable style={[styles.filter, segment === 'rejected' && styles.filterActive]} onPress={() => setSegment('rejected')} accessibilityRole="button" accessibilityLabel="Lost bids" accessibilityState={{ selected: segment === 'rejected' }}>
         <Icon name="x" size={15} color="#ffffff" />
-        <Text style={[styles.filterText, segment === 'rejected' && styles.filterTextActive]}>Lost</Text>
+        <Text style={[styles.filterText, segment === 'rejected' && styles.filterTextActive]}>අහිමි</Text>
         {bids.filter((b) => b.status === 'lost').length > 0 && (
           <View style={[styles.segCount, styles.segCountOn]}>
             <Text style={[styles.segCountText, styles.segCountTextOn]}>{bids.filter((b) => b.status === 'lost').length}</Text>
@@ -642,23 +645,23 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
   return (
     <View style={styles.flex1}>
       <Animated.View style={styles.tabBar} onLayout={(e) => e.nativeEvent.layout.height > 0 && setBarH(e.nativeEvent.layout.height)}>
-        <PinnedEdge progress={edge} />
-        <View style={styles.jobsHead}>
-          <HomeHeaderButtons />
-          <View style={styles.flex1}>
-            <Text style={styles.jobsTitle} numberOfLines={1} accessibilityRole="header">{profile.name}</Text>
-          </View>
-          <CalendarGridIcon size={28} color="#ffffff" />
-        </View>
+        <PageBand
+          title="රැකියා සහ ලංසු"
+          right={
+            <Pressable style={styles.calBtn} onPress={() => goTo('schedule')} accessibilityRole="button" accessibilityLabel="Open schedule">
+              <CalendarGridIcon size={24} color="#ffffff" />
+            </Pressable>
+          }
+        >
         <View style={styles.segRow}>
           {segments.map((t) => {
             const active = segment === t.id || (t.id === 'open' && (segment === 'mine' || segment === 'rejected'));
             const flashing = t.id === 'sos' && t.alert;
             const chip = (
-              <Pressable key={t.id} ref={t.id === 'mine' ? myBidsTopChip : undefined} style={[styles.segChip, active && styles.segChipOn, flashing && styles.segChipSos]} onPress={() => { if (t.id === 'sos') { onOpenSos(); return; } if (t.id === 'open') { setBidsSub(true); } else { setBidsSub(false); } setSegment(t.id); }} accessibilityLabel={t.label}>
-                <Icon name={t.icon} size={15} color={flashing ? '#d93025' : active ? (getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4') : Colors.textMuted} />
+              <Pressable key={t.id} ref={t.id === 'mine' ? myBidsTopChip : undefined} style={[styles.segChip, active && styles.segChipOn, flashing && styles.segChipSos]} onPress={() => { if (t.id === 'sos') { onOpenSos(); return; } if (t.id === 'open') { setBidsSub(true); } else { setBidsSub(false); } setSegment(t.id); }} accessibilityRole="button" accessibilityLabel={t.label}>
+                <Icon name={t.icon} size={15} color={flashing ? '#d93025' : active ? '#ffffff' : Colors.textMuted} />
                 <Text style={[styles.segChipText, active && styles.segChipTextOn]} numberOfLines={1}>
-                  {t.label}
+                  {SEG_TEXT[t.id] ?? t.label}
                 </Text>
                 {t.count > 0 && (
                   <View style={[styles.segCount, t.alert && styles.segCountAlert, active && !t.alert && styles.segCountOn]}>
@@ -667,8 +670,6 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
                 )}
               </Pressable>
             );
-            // The first slot (ලංසු රැකියා, or MyBids while My bids is open) is the chip that swaps.
-            // No swap: the chip stays where it is.
             return chip;
           })}
         </View>
@@ -688,6 +689,7 @@ export const JobFeedScreen: React.FC<{ shift: Animated.Value; onScrollY: (y: num
                   )}
               </View>
         )}
+        </PageBand>
         {segment === 'open' && filterMenu && (
           <>
           <Pressable style={styles.popupBack} onPress={() => setFilterMenu(false)} accessibilityLabel="Close filters" />
@@ -846,14 +848,16 @@ const styles = themedStyles(() =>
     // One soft track with a raised active segment, instead of separate pills and badges.
     // The bar sits on top of the list layer, which starts under it and reaches one bar-height past the bottom.
     listLayer: { position: 'absolute', left: 0, right: 0 },
-    tabBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5, paddingHorizontal: 10, paddingTop: 46, paddingBottom: 34, backgroundColor: pageHeaderBlue().from },
+    // paddingTop 18: App.tsx still lets the Jobs sheet overlap the header by 18px (plainTop is false for 'jobs'); drop this and add 'jobs' to plainTop there.
+    tabBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 },
+    calBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
     // The three views are three separate chips: each its own outlined chip, the selected one tonal blue, the count a badge in it.
     // The same tabs as every other page: one track (padding 5 keeps it clear of the shared card rule), the open one a light blue segment; the SOS tab keeps its red ring.
     // A drop-down card of its own: it floats under the sub bar, not part of the bar.
     // A message-style popup in the middle of the bar, with a dim backdrop; touching the backdrop closes it.
     popupBack: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, zIndex: 29, backgroundColor: 'rgba(15, 23, 42, 0.35)' },
     popupClose: { position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e8edf8', zIndex: 2 },
-    dropMenu: { position: 'absolute', top: 176, right: 12, width: 232, zIndex: 30, elevation: 12, backgroundColor: '#ffffff', borderRadius: 16, paddingHorizontal: 6, paddingBottom: 6, paddingTop: 40, borderWidth: 1.5, borderColor: '#fcd535', gap: 2, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 16 },
+    dropMenu: { position: 'absolute', top: 190, right: 12, width: 232, zIndex: 30, elevation: 12, backgroundColor: '#ffffff', borderRadius: 16, paddingHorizontal: 6, paddingBottom: 6, paddingTop: 40, borderWidth: 1.5, borderColor: '#fcd535', gap: 2, shadowColor: '#0f172a', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 16 },
     dropRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, height: 42, paddingHorizontal: 12, borderRadius: 10 },
     dropRowOn: { backgroundColor: '#e8edf8' },
     dropText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: '#0e2a5c' },
@@ -861,12 +865,12 @@ const styles = themedStyles(() =>
     winCard: { marginHorizontal: 14, marginTop: 6, marginBottom: 10, padding: 12, gap: 3, borderRadius: 14, backgroundColor: '#eef4ff', borderWidth: 1, borderColor: '#d6e4fa' },
     winTopic: { marginBottom: 8 },
     winTopicText: { fontSize: 12, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
-    menuIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: 'auto' },
+    menuIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: 'auto' },
     jobsHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 14, gap: 8 },
     jobsTitle: { fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
     jobsSub: { fontSize: 10.5, lineHeight: 14, fontFamily: FONTS.bodyMedium, color: '#d6e4fa', marginTop: 2 },
-    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 10, shadowColor: '#0e2a5c', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.26, shadowRadius: 20, elevation: 8 },
-    segChip: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 38, paddingHorizontal: 4, borderRadius: 22, borderBottomWidth: 0 },
+    segRow: { flexDirection: 'row', backgroundColor: getThemeMode() === 'dark' ? Colors.bgCard : '#ffffff', borderRadius: 26, padding: 2, gap: 2, marginBottom: 0 },
+    segChip: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 44, paddingHorizontal: 4, borderRadius: 22, borderBottomWidth: 0 },
     segChipOn: { backgroundColor: pageHeaderBlue().from },
     swapSlot: { flex: 1 },
     segChipSos: { borderColor: '#f87171', backgroundColor: '#fecaca' },
@@ -892,8 +896,8 @@ const styles = themedStyles(() =>
     catTextOn: { color: '#ffffff' },
     // The chips and icons are spread over the row with the same space between each.
     // The filter buttons keep one size and one gap, and wrap to a new line instead of overlapping.
-    barFilters: { flexWrap: 'wrap', justifyContent: 'flex-start', rowGap: 8, paddingTop: 10, paddingBottom: 4, paddingRight: 2 },
-    filter: { minWidth: 40, flexDirection: 'row', gap: 5, paddingHorizontal: 10, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
+    barFilters: { flexWrap: 'wrap', justifyContent: 'flex-start', rowGap: 8, paddingTop: 0, paddingBottom: 0, paddingRight: 2 },
+    filter: { minWidth: 44, flexDirection: 'row', gap: 4, paddingHorizontal: 12, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
     scopeChip: { flexDirection: 'row', alignItems: 'center', height: 36, padding: 3, gap: 2, borderRadius: 14, borderWidth: 1, borderColor: getThemeMode() === 'dark' ? Colors.borderColor : '#dadce0', backgroundColor: Colors.bgCard },
     scopeOption: { minWidth: 34, flexDirection: 'row', gap: 5, paddingHorizontal: 8, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
     filterActive: { borderWidth: 2.5, borderColor: '#fbbf24' },

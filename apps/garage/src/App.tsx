@@ -128,7 +128,7 @@ function AppShell() {
   const scheduleView: 'schedule' | 'activity' = tab === 'activity' ? 'activity' : 'schedule';
   const onSchedulePage = tab === 'schedule' || tab === 'activity';
   // Schedule, Activity and OnMart all start with the same page header, so their sheet is plain (no rounded corners over a sky band) and the floating chat icon gives way to the header's ONCHAT pill.
-  const plainTop = onSchedulePage || tab === 'parts';
+  const plainTop = onSchedulePage || tab === 'parts' || tab === 'jobs';
   // On the Jobs tab, backing out of a conversation opened from the inbox returns to the inbox.
   const { setInboxReturn, openInbox } = useChat();
   useEffect(() => setInboxReturn(tab === 'jobs'), [tab]); // eslint-disable-line react-hooks/exhaustive-deps

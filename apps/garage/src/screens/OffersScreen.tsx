@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { ActionButton, Sheet, softFill, Colors, EmptyState, FONTS, GlassIcon, pageHeaderBlue, softCard, themedStyles } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { ActionButton, Sheet, softFill, Colors, EmptyState, FONTS, GlassIcon, softCard, themedStyles } from '@ongarage/shared';
+import { PageBand } from '../components/PageBand';
 import { useGarage } from '../context/GarageContext';
 
 /**
@@ -28,24 +28,21 @@ export const OffersScreen: React.FC = () => {
 
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>දීමනා සහ පැකේජ</Text>
-        <Text style={styles.sub}>වාහන හිමියන්ට පෙනෙන දීමනා සහ සේවා පැකේජ</Text>
-      </View>
+      <PageBand title="දීමනා සහ පැකේජ" />
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        <Text style={styles.hint}>වාහන හිමියන්ට පෙනෙන දීමනා සහ සේවා පැකේජ</Text>
         <Text style={styles.section}>දීමනා</Text>
         <View style={styles.list}>
           {offers.length === 0 && <View style={styles.emptyWrap}><EmptyState icon="🎁" title="දීමනා නැත" text="නව දීමනාවක් සාදන්න." /></View>}
           {offers.map((o) => (
-            <Pressable key={o.id} style={styles.card} onPress={() => toggleOffer(o.id, !o.on)} onLongPress={() => removeOffer(o.id)} accessibilityRole="switch" accessibilityState={{ checked: o.on }} accessibilityLabel={`Offer ${o.title}`}>
+            <Pressable key={o.id} style={styles.card} onLongPress={() => removeOffer(o.id)} accessibilityLabel={`Offer ${o.title}`}>
               <GlassIcon emoji="🎁" small />
-              <View style={styles.flex1}>
+              <View style={styles.cardBody}>
                 <Text style={styles.cardTitle}>{o.title}</Text>
                 <Text style={styles.cardSub}>{o.percent}% වට්ටම{o.note ? ` · ${o.note}` : ''}</Text>
               </View>
-              <Switch value={o.on} onValueChange={(v) => toggleOffer(o.id, v)} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} accessibilityLabel={`Switch ${o.title}`} />
+              <View style={styles.switchBox}><Switch value={o.on} onValueChange={(v) => toggleOffer(o.id, v)} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} thumbColor="#ffffff" accessibilityLabel={`Switch ${o.title}`} /></View>
             </Pressable>
           ))}
         </View>
@@ -61,13 +58,14 @@ export const OffersScreen: React.FC = () => {
         ) : (
           <View style={styles.list}>
             {packages.map((p) => (
-              <Pressable key={p.id} style={styles.card} onPress={() => togglePackage(p.id, !p.on)} onLongPress={() => removePackage(p.id)} accessibilityRole="switch" accessibilityState={{ checked: p.on }} accessibilityLabel={`Package ${p.name}`}>
+              <Pressable key={p.id} style={styles.card} onLongPress={() => removePackage(p.id)} accessibilityLabel={`Package ${p.name}`}>
                 <GlassIcon emoji="📦" small />
-                <View style={styles.flex1}>
+                <View style={styles.cardBody}>
                   <Text style={styles.cardTitle}>{p.name}</Text>
                   <Text style={styles.cardSub}>රු. {p.price.toLocaleString('en-US')}{p.includes.length ? ` · ${p.includes.join(', ')}` : ''}</Text>
                 </View>
-                <Switch value={p.on} onValueChange={(v) => togglePackage(p.id, v)} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} accessibilityLabel={`Switch ${p.name}`} />
+                <View style={styles.switchBox}><Switch value={p.on} onValueChange={(v) => togglePackage(p.id, v)} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} thumbColor="#ffffff" accessibilityLabel={`Switch ${p.name}`} />
+</View>
               </Pressable>
             ))}
           </View>
@@ -97,9 +95,7 @@ const styles = themedStyles(() =>
     input: { height: 44, paddingHorizontal: 12, borderRadius: 12, fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, backgroundColor: softFill() },
     hint: { fontSize: 11.5, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
-    sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#ffffff', opacity: 0.85 },
+    cardBody: { flex: 1 },
     body: { padding: 16, paddingBottom: 32, gap: 12 },
     section: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 4 },
     list: { gap: 12 },
@@ -107,6 +103,7 @@ const styles = themedStyles(() =>
     cardTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
     cardSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     emptyWrap: { ...softCard(), borderRadius: 16, overflow: 'hidden' },
+    switchBox: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     newBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: Colors.primary, marginTop: 8 },
     newText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff' },
   })

@@ -1,5 +1,5 @@
 import { CustomerHistoryTag } from '../components/CustomerHistory';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
 import { onOpenBookingDetail, onOpenPartsRequest } from '../utils/scheduleSignal';
 import { VehicleSearchSheet } from '../components/VehicleSearchSheet';
 import { CategoryArt } from '../components/CategoryArt';
@@ -238,27 +238,16 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
   return (
     <View style={styles.flex1}>
       <Animated.View style={styles.tabBar} onLayout={(e) => e.nativeEvent.layout.height > 0 && setBarH(e.nativeEvent.layout.height)}>
-        <PinnedEdge progress={edge} />
-        {/* The same top as the Jobs page: the garage's name with the Online switch, then the tabs and the chips on the blue band. */}
-        <View style={styles.jobsHead}>
-          <HomeHeaderButtons />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><GarageLineIcon active={false} size={32} color="#ffffff" /><Text style={styles.jobsTitle} numberOfLines={1}>Garage</Text></View>
-          <View style={{ marginLeft: 'auto' }}><CalendarGridIcon size={28} color="#ffffff" /></View>
-        </View>
-        <View style={styles.navCard}>
-        <SegmentTabs pills items={segments.map((s) => ({ id: s.id, label: s.label, icon: s.icon, count: s.id === 'upcoming' ? s.count : 0 }))} value={segment} onChange={setSegment} />
-        {/* Under the tabs: chips for the kind of job (SOS, bookings, bids), with the number of each on the chip, and a search for a vehicle. */}
-        <FilterChips
-          items={[
-            ...sources.map((c) => ({ id: c.id as string, label: c.label, tone: (c.id === 'sos' ? 'red' : c.id === 'direct' ? 'blue' : 'amber') as 'red' | 'blue' | 'amber', icon: <c.icon active size={16} color="#ffffff" />, count: segment === 'upcoming' ? c.count : 0 })),
-            { id: 'search', label: 'Search', tone: 'slate' as const, icon: <Icon name="search" size={16} color="#ffffff" /> },
-          ]}
-          plain
-          onBlue
-          value={source === 'all' ? null : source}
-          onChange={(id) => (id === 'search' ? setSearchOpen(true) : setSource((id ?? 'all') as Booking['source'] | 'all'))}
-        />
-        </View>
+        <PageBand
+          title="කාලසටහන"
+          right={
+            <Pressable style={styles.bandBtn} onPress={() => setSearchOpen(true)} accessibilityRole="button" accessibilityLabel="Search">
+              <Icon name="search" size={22} color="#ffffff" />
+            </Pressable>
+          }
+        >
+          <SegmentTabs pills items={segments.map((s) => ({ id: s.id, label: s.label, icon: s.icon, count: s.id === 'upcoming' ? s.count : 0 }))} value={segment} onChange={setSegment} />
+        </PageBand>
       </Animated.View>
       <Animated.View style={[styles.listLayer, { top: barH, bottom: 0 }]}>
       <ScrollView
@@ -272,6 +261,16 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         showsVerticalScrollIndicator={false}
       >
 
+      <View style={styles.kindRow}>
+        {sources.map((c) => {
+          const on = source === c.id;
+          return (
+            <Pressable key={c.id} style={[styles.srcChip, on && styles.srcChipOn]} onPress={() => setSource(on ? 'all' : c.id)} accessibilityRole="button" accessibilityLabel={c.label} accessibilityState={{ selected: on }}>
+              <Text style={[styles.srcText, on && styles.srcTextOn]}>{KIND_SI[c.id as string]}{segment === 'upcoming' && c.count > 0 ? ` · ${c.count}` : ''}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       {segment === 'upcoming' && (
         <DayPlanner
           bookings={bookings}
@@ -304,6 +303,8 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
   );
 };
 
+const KIND_SI: Record<string, string> = { sos: 'SOS', direct: 'වෙන්කිරීම්', bid: 'ලංසු' };
+
 const Chip: React.FC<{ text: string }> = ({ text }) => <InfoChip text={text} />;
 
 /** The colour of each kind of job on the Schedule: SOS red, Booking blue, bids amber (a tinted pill with its text and count in the strong colour). */
@@ -328,7 +329,13 @@ const styles = themedStyles(() =>
     // One soft track with a raised active segment, a red count on its corner (same as the Jobs tab).
     // The bar sits on top of the list layer, which starts under it and reaches one bar-height past the bottom.
     listLayer: { position: 'absolute', left: 0, right: 0 },
-    tabBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5, paddingHorizontal: 10, paddingTop: 46, paddingBottom: 6, backgroundColor: pageHeaderBlue().from },
+    tabBar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 },
+    bandBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
+    kindRow: { flexDirection: 'row', gap: 8 },
+    srcChip: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: softFill() },
+    srcChipOn: { backgroundColor: '#0e2a5c' },
+    srcText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    srcTextOn: { color: '#ffffff' },
     jobsHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, gap: 8, paddingBottom: 14 },
     jobsTitle: { flex: 1, fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
     // The two views are two separate chips, bigger than the filter chips under them: each its own outlined chip, the selected one tonal blue.

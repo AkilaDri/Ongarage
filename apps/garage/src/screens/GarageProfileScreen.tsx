@@ -1,5 +1,5 @@
 import { outline } from '../utils/material';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
 import { pageBg } from '../utils/pageBg';
 import React, { useState } from 'react';
 import { Animated, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -60,7 +60,16 @@ export const GarageProfileScreen: React.FC<{ shift: Animated.Value; onScrollY: (
     <View style={styles.flex1}>
     <Animated.View style={[styles.pinned, { transform: [{ translateY: lift }] }]} onLayout={(e) => e.nativeEvent.layout.height > 0 && setHeroH(e.nativeEvent.layout.height)}>
       <PinnedEdge progress={edge} />
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 }}><HomeHeaderButtons onLight /></View>
+      <View style={{ marginHorizontal: -16 }}>
+      <PageBand
+        title="පැතිකඩ"
+        right={
+          <Pressable style={styles.publishBtn} onPress={() => setSheet('publish')} accessibilityRole="button" accessibilityLabel="Publish profile">
+            <Text style={styles.publishText}>ප්‍රකාශ කරන්න</Text>
+          </Pressable>
+        }
+      />
+      </View>
       <ProfileHero onOpenCard={() => setSheet('profile')} />
     </Animated.View>
     <Animated.View style={[styles.listLayer, { top: heroH, bottom: -heroH, transform: [{ translateY: lift }] }]}>
@@ -260,6 +269,8 @@ const styles = themedStyles(() =>
     trustScore: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.success },
     levelBar: { height: 6, borderRadius: 3, backgroundColor: Colors.subtleFill, overflow: 'hidden' },
     levelBarFill: { height: 6, borderRadius: 3, backgroundColor: Colors.primary },
+    publishBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
+    publishText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     flex1: { flex: 1 },
     listLayer: { position: 'absolute', left: 0, right: 0 },
     pinned: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: pageBg() },

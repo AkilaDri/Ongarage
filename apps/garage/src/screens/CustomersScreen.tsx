@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ActionButton, Colors, EmptyState, Sheet, FONTS, navy, pageHeaderBlue, softCard, softFill, themedStyles } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { ActionButton, Colors, EmptyState, Sheet, FONTS, navy, softCard, softFill, themedStyles } from '@ongarage/shared';
+import { PageBand } from '../components/PageBand';
 import { useGarage } from '../context/GarageContext';
 import { formatDate } from '../utils/format';
 import { CustomerHistoryList } from '../components/CustomerHistory';
@@ -21,6 +21,10 @@ export type CustomerRow = {
 /** A customer comes back when the garage has finished 2 or more jobs for them. */
 const RETURNING_JOBS = 2;
 
+/** A customer is due back when their last visit was more than this many days ago. */
+const DUE_DAYS = 30;
+const isDue = (r: { lastVisit: number }) => Date.now() - r.lastVisit > DUE_DAYS * 86400000;
+
 const normalise = (s: string) => s.replace(/\s+/g, '').toUpperCase();
 
 /**
@@ -30,7 +34,7 @@ const normalise = (s: string) => s.replace(/\s+/g, '').toUpperCase();
 export const CustomersScreen: React.FC = () => {
   const { bookings } = useGarage();
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'all' | 'regular'>('all');
+  const [tab, setTab] = useState<'all' | 'regular' | 'due'>('all');
   const [open, setOpen] = useState<CustomerRow | null>(null);
   const [bookAt, setBookAt] = useState<number | null>(null);
 
@@ -60,16 +64,16 @@ export const CustomersScreen: React.FC = () => {
   }, [bookings]);
 
   const q = query.trim().toLowerCase();
-  const pool = tab === 'regular' ? rows.filter((r) => r.jobs >= RETURNING_JOBS) : rows;
+  const count = (id: 'all' | 'regular' | 'due') => (id === 'all' ? rows : id === 'regular' ? rows.filter((r) => r.jobs >= RETURNING_JOBS) : rows.filter(isDue)).length;
+  const pool = tab === 'regular' ? rows.filter((r) => r.jobs >= RETURNING_JOBS) : tab === 'due' ? rows.filter(isDue) : rows;
   const shown = q
     ? pool.filter((r) => r.name.toLowerCase().includes(q) || normalise(r.plate).includes(normalise(q)))
     : pool;
 
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>ගනුදෙනුකරුවන් සහ වාහන</Text>
+      <PageBand title="ගනුදෙනුකරුවන්" />
+      <View style={styles.searchWrap}>
         <TextInput
           style={styles.search}
           value={query}
@@ -83,9 +87,9 @@ export const CustomersScreen: React.FC = () => {
         />
       </View>
       <View style={styles.tabs}>
-        {([['all', 'සියල්ල'], ['regular', 'නිතර එන']] as const).map(([id, label]) => (
+        {([['all', 'සියල්ල'], ['regular', 'නිතර එන'], ['due', 'නැවත එන්න']] as const).map(([id, label]) => (
           <Pressable key={id} style={[styles.tab, tab === id && styles.tabOn]} onPress={() => setTab(id)} accessibilityLabel={`Show ${label}`}>
-            <Text style={[styles.tabText, tab === id && styles.tabTextOn]}>{label} {id === 'all' ? rows.length : rows.filter((r) => r.jobs >= RETURNING_JOBS).length}</Text>
+            <Text style={[styles.tabText, tab === id && styles.tabTextOn]}>{label} {count(id)}</Text>
           </Pressable>
         ))}
       </View>
@@ -106,15 +110,17 @@ export const CustomersScreen: React.FC = () => {
                   <Text style={styles.avatarText}>{r.name.charAt(0)}</Text>
                 </View>
                 <View style={styles.rowBody}>
-                  <Text style={styles.name} numberOfLines={1}>{r.name}</Text>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.name} numberOfLines={1}>{r.name}</Text>
+                    {isDue(r) && (
+                      <View style={styles.pill}>
+                        <Text style={styles.pillText}>නැවත එන්න</Text>
+                      </View>
+                    )}
+                  </View>
                   <Text style={styles.vehicle} numberOfLines={1}>{r.vehicle} · {r.plate}</Text>
                   <Text style={styles.meta}>රැකියා {r.jobs} · අවසාන පැමිණීම {formatDate(r.lastVisit)}</Text>
                 </View>
-                {r.jobs >= RETURNING_JOBS && (
-                  <View style={styles.pill}>
-                    <Text style={styles.pillText}>නැවත එන්න ඕනේ</Text>
-                  </View>
-                )}
               </Pressable>
             ))}
           </View>
@@ -142,9 +148,14 @@ export const CustomersScreen: React.FC = () => {
       >
         {!!open && (
           <>
-            <Pressable style={styles.callRow} onPress={() => Linking.openURL(`tel:${open.customer.phone}`)} accessibilityLabel={`Call ${open.name}`}>
-              <Text style={styles.callText}>📞 {open.customer.phone}</Text>
-            </Pressable>
+            <View style={styles.actions}>
+              <Pressable style={styles.callRow} onPress={() => Linking.openURL(`tel:${open.customer.phone}`)} accessibilityLabel={`Call ${open.name}`}>
+                <Text style={styles.callText}>📞 {open.customer.phone}</Text>
+              </Pressable>
+              <Pressable style={styles.msgBtn} onPress={() => Linking.openURL(`sms:${open.customer.phone}`)} accessibilityLabel={`Message ${open.name}`}>
+                <Text style={styles.callText}>💬 පණිවිඩය</Text>
+              </Pressable>
+            </View>
             <CustomerHistoryList customer={open.customer} />
           </>
         )}
@@ -157,26 +168,28 @@ export const CustomersScreen: React.FC = () => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, gap: 8, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
+    searchWrap: { paddingHorizontal: 16, paddingTop: 16 },
     search: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: '#ffffff', fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+    actions: { flexDirection: 'row', gap: 8 },
+    msgBtn: { height: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 12, backgroundColor: softFill() },
+    nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     body: { padding: 16, paddingBottom: 32 },
     list: { gap: 12 },
     tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-    tab: { paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 17, backgroundColor: softFill() },
+    tab: { paddingHorizontal: 16, height: 44, justifyContent: 'center', borderRadius: 22, backgroundColor: softFill() },
     tabOn: { backgroundColor: navy() },
     tabText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
     tabTextOn: { color: '#ffffff' },
-    callRow: { height: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: softFill() },
+    callRow: { flex: 1, height: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: softFill() },
     callText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, padding: 16, minHeight: 72, ...softCard() },
     avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: navy() },
     rowBody: { flex: 1, gap: 4 },
-    name: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    name: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     vehicle: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     meta: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    pill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: softFill() },
+    pill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: softFill() },
     pillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: navy() },
     emptyWrap: { borderRadius: 22, ...softCard() },
   })

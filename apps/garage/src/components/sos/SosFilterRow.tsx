@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Colors, FONTS, navy, softFill, themedStyles } from '@ongarage/shared';
 import { Sheet } from '../Sheet';
@@ -20,7 +20,7 @@ export const SosFilterRow: React.FC<{
   vehicleIds: string[];
   onToggleVehicle: (id: string) => void;
 }> = ({ leading, coverageKm, onRange, vehicleIds, onToggleVehicle }) => {
-  const [sheet, setSheet] = useState<'range' | 'vehicle' | null>(null);
+  const [sheet, setSheet] = useState<'vehicle' | null>(null);
   const [rowWidth, setRowWidth] = useState<number | null>(null);
 
   const onLayout = (e: LayoutChangeEvent) => setRowWidth(e.nativeEvent.layout.width);
@@ -28,17 +28,23 @@ export const SosFilterRow: React.FC<{
   const vehicleText = pickedNames.length ? `${pickedNames.join(', ')} ⌄` : 'වාහන ⌄';
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.row}>
+    <View style={styles.row}>
       {leading}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Range dropdown"
-        accessibilityHint="Opens the range choices"
-        onPress={() => setSheet('range')}
-        style={({ pressed }) => [styles.trigger, styles.rangeTrigger, pressed && styles.pressed]}
-      >
-        <Text style={styles.triggerText} numberOfLines={1}>{`${coverageKm} km ⌄`}</Text>
-      </Pressable>
+      {RANGE_CHOICES.map((km) => {
+        const on = coverageKm === km;
+        return (
+          <Pressable
+            key={km}
+            accessibilityRole="button"
+            accessibilityLabel={`Range ${km} km`}
+            accessibilityState={{ selected: on }}
+            onPress={() => onRange(km)}
+            style={({ pressed }) => [styles.trigger, styles.rangeTrigger, on && styles.rangeOn, pressed && styles.pressed]}
+          >
+            <Text style={[styles.triggerText, on && styles.rangeTextOn]}>{`${km} km`}</Text>
+          </Pressable>
+        );
+      })}
 
       <Pressable
         accessibilityRole="button"
@@ -49,30 +55,6 @@ export const SosFilterRow: React.FC<{
       >
         <Text style={styles.triggerText} numberOfLines={1}>{vehicleText}</Text>
       </Pressable>
-
-      <Sheet visible={sheet === 'range'} title="පරාසය" onClose={() => setSheet(null)}>
-        <View style={styles.list}>
-          {RANGE_CHOICES.map((km) => {
-            const on = coverageKm === km;
-            return (
-              <Pressable
-                key={km}
-                accessibilityRole="button"
-                accessibilityLabel={`Range ${km} km`}
-                accessibilityState={{ selected: on }}
-                onPress={() => {
-                  onRange(km);
-                  setSheet(null);
-                }}
-                style={({ pressed }) => [styles.option, pressed && styles.pressed]}
-              >
-                <Text style={[styles.optionText, on && styles.optionTextOn]}>{`${km} km`}</Text>
-                {on && <Text style={styles.tick}>✓</Text>}
-              </Pressable>
-            );
-          })}
-        </View>
-      </Sheet>
 
       <Sheet visible={sheet === 'vehicle'} title="ඔබ ලබා ගන්නා වාහන වර්ග" subtitle="කිසිවක් තෝරා නැති විට සියලු ඉල්ලීම් පෙන්වයි" onClose={() => setSheet(null)}>
         <View style={styles.list}>
@@ -96,14 +78,14 @@ export const SosFilterRow: React.FC<{
           })}
         </View>
       </Sheet>
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = themedStyles(() =>
   StyleSheet.create({
     scroll: { flexGrow: 0 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     pressed: { opacity: 0.85 },
     toggle: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 10, borderRadius: 22, backgroundColor: softFill(), flexShrink: 0 },
     track: { width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center', backgroundColor: Colors.subtleBorder },
@@ -113,7 +95,9 @@ const styles = themedStyles(() =>
     stateText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     trigger: { height: 44, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRadius: 22, backgroundColor: softFill() },
     rangeTrigger: { flexShrink: 0, paddingHorizontal: 12 },
-    vehicleTrigger: { flex: 1, minWidth: 0, paddingHorizontal: 12 },
+    rangeOn: { backgroundColor: navy() },
+    rangeTextOn: { color: '#ffffff' },
+    vehicleTrigger: { flexShrink: 0, paddingHorizontal: 12 },
     triggerText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     list: { gap: 4, paddingVertical: 4 },
     option: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, borderRadius: 12, backgroundColor: softFill() },

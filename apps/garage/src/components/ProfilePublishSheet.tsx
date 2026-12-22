@@ -38,7 +38,7 @@ export const ProfilePublishSheet: React.FC<{ visible: boolean; onClose: () => vo
           <Text style={styles.title}>වාහන හිමියන්ට පෙන්වන්න</Text>
           <Text style={styles.sub}>{live ? 'සුරැකූ විට වහාම පෙනේ.' : 'සඟවා ඇත.'}</Text>
         </View>
-        <Switch value={live} onValueChange={setLive} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} accessibilityLabel="Publish profile" />
+        <Switch value={live} onValueChange={setLive} trackColor={{ false: Colors.subtleBorder, true: Colors.success }} thumbColor="#ffffff" accessibilityLabel="Publish profile switch" />
       </View>
 
       <Text style={styles.title}>සේවය කරන වාහන</Text>
@@ -75,9 +75,9 @@ export const ProfilePublishSheet: React.FC<{ visible: boolean; onClose: () => vo
 
 const Stepper: React.FC<{ label: string; onMinus: () => void; onPlus: () => void; a11y: string }> = ({ label, onMinus, onPlus, a11y }) => (
   <View style={styles.stepper}>
-    <Pressable onPress={onMinus} hitSlop={6} style={styles.stepBtn} accessibilityLabel={`${a11y} earlier`}><Text style={styles.stepText}>−</Text></Pressable>
+    <Pressable onPress={onMinus} hitSlop={4} style={styles.stepBtn} accessibilityLabel={`${a11y} earlier`}><Text style={styles.stepText}>−</Text></Pressable>
     <Text style={styles.stepLabel}>{label}</Text>
-    <Pressable onPress={onPlus} hitSlop={6} style={styles.stepBtn} accessibilityLabel={`${a11y} later`}><Text style={styles.stepText}>+</Text></Pressable>
+    <Pressable onPress={onPlus} hitSlop={4} style={styles.stepBtn} accessibilityLabel={`${a11y} later`}><Text style={styles.stepText}>+</Text></Pressable>
   </View>
 );
 
@@ -92,13 +92,13 @@ const styles = themedStyles(() =>
     chipOn: { backgroundColor: navy() },
     chipText: { fontSize: 12.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     chipTextOn: { color: '#ffffff' },
-    day: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
-    dayName: { width: 96, fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    day: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 4 },
+    dayName: { width: 88, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     off: { color: Colors.textMuted },
-    times: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
-    stepper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    stepBtn: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+    times: { flexGrow: 1, flexBasis: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
+    stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    stepBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
     stepText: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    stepLabel: { minWidth: 62, textAlign: 'center', fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    stepLabel: { minWidth: 64, textAlign: 'center', fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
   })
 );

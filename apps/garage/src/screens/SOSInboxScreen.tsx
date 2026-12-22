@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BreakdownArt } from '../components/BreakdownArt';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
 import { SosFilterRow } from '../components/sos/SosFilterRow';
 import { SosMapView, SosViewToggle, type SosView } from '../components/sos/SosMapView';
 import { SosEstimateSentCard } from '../components/sos/SosEstimateSentCard';
 import { SosRequestCard } from '../components/sos/SosRequestCard';
 import { SosRequestDetail } from '../components/sos/SosRequestDetail';
 import { VEHICLE_CHIPS } from '../components/sos/sosVehicles';
-import { breakdownInfo, Colors, FONTS, navy, softCard, themedStyles } from '@ongarage/shared';
+import { breakdownInfo, Colors, FONTS, navy, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { pageBg } from '../utils/material';
 import { useGarage } from '../context/GarageContext';
 import { STAGE_LABEL } from './SOSDispatchScreen';
@@ -31,7 +31,7 @@ const STAGE_KEYS = Object.keys(STAGE_LABEL) as DispatchStage[];
  * every vehicle). It filters the list here; the owner app does not read it yet.
  */
 export const SOSInboxScreen: React.FC = () => {
-  const { profile, isOpen, setOpen, setCoverage, setSosVehicles, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
+  const { profile, updateProfile, isOpen, setOpen, setCoverage, setSosVehicles, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
   const [now, setNow] = useState(Date.now());
   const [view, setView] = useState<SosView>('list');
   // The vehicles this garage takes are kept in its profile (none ticked = every vehicle), and stays while the app is open (the profile is not saved to the phone yet).
@@ -72,6 +72,8 @@ export const SOSInboxScreen: React.FC = () => {
   const waiting = activeJobs.filter((j) => j.stage === 'awaitingCustomer');
   const accepted = activeJobs.filter((j) => j.stage !== 'awaitingCustomer');
 
+  const fee = profile.calloutFee ?? 500;
+  const setFee = (v: number) => updateProfile({ calloutFee: v });
   // The filter row and the list / map switch, shown above the list or above the full-screen map.
   const controls = (
     <>
@@ -82,33 +84,39 @@ export const SOSInboxScreen: React.FC = () => {
         vehicleIds={vehicleIds}
         onToggleVehicle={toggleVehicle}
       />
+      {/* The call-out fee the garage charges for coming out (steps of 100, never below 0). */}
+      <View style={styles.feeRow}>
+        <Text style={styles.feeText}>{`ඇමතුම් ගාස්තුව රු. ${fee}`}</Text>
+        <View style={styles.feeBtns}>
+          <Pressable style={styles.feeBtn} onPress={() => setFee(Math.max(0, fee - 100))} accessibilityRole="button" accessibilityLabel="Decrease call-out fee"><Text style={styles.feeBtnText}>−</Text></Pressable>
+          <Pressable style={styles.feeBtn} onPress={() => setFee(fee + 100)} accessibilityRole="button" accessibilityLabel="Increase call-out fee"><Text style={styles.feeBtnText}>+</Text></Pressable>
+        </View>
+      </View>
     </>
   );
 
   return (
     <View style={styles.page}>
-      <View style={styles.header}>
-        <View style={styles.headRow}>
-          <View>
-            <HomeHeaderButtons />
-            {/* The mock-up's red dot: requests are waiting. */}
-            {requests.length > 0 && <View style={styles.waitDot} />}
-          </View>
-          <Text style={styles.headTitle} accessibilityRole="header">SOS ඉල්ලීම්</Text>
-          {/* Open / closed for SOS, in the header so it is always in reach. */}
-          <Pressable
-            accessibilityRole="switch"
-            accessibilityLabel="SOS switch"
-            accessibilityState={{ checked: isOpen }}
-            onPress={() => setOpen(!isOpen)}
-            style={({ pressed }) => [styles.headSwitch, pressed && { opacity: 0.85 }]}
-          >
-            <View style={[styles.headTrack, isOpen && styles.headTrackOn]}>
-              <View style={[styles.headThumb, isOpen && styles.headThumbOn]} />
-            </View>
-            <Text style={styles.headState}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
-          </Pressable>
-        </View>
+      <View>
+        <PageBand
+          title="SOS ඉල්ලීම්"
+          right={
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityLabel="SOS switch"
+              accessibilityState={{ checked: isOpen }}
+              onPress={() => setOpen(!isOpen)}
+              style={({ pressed }) => [styles.headSwitch, pressed && { opacity: 0.85 }]}
+            >
+              <View style={[styles.headTrack, isOpen && styles.headTrackOn]}>
+                <View style={[styles.headThumb, isOpen && styles.headThumbOn]} />
+              </View>
+              <Text style={styles.headState}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
+            </Pressable>
+          }
+        />
+        {/* The mock-up's red dot: requests are waiting. */}
+        {requests.length > 0 && <View style={styles.waitDot} />}
       </View>
 
       {view === 'map' ? (
@@ -226,7 +234,12 @@ const styles = themedStyles(() =>
     headThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff', alignSelf: 'flex-start' },
     headThumbOn: { alignSelf: 'flex-end' },
     headState: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
-    waitDot: { position: 'absolute', top: 0, left: 32, width: 12, height: 12, borderRadius: 6, backgroundColor: '#d92d20', borderWidth: 2, borderColor: navy() },
+    feeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingLeft: 16, paddingRight: 4, borderRadius: 22, backgroundColor: softFill() },
+    feeText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    feeBtns: { flexDirection: 'row', gap: 4 },
+    feeBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    feeBtnText: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: navy() },
+    waitDot: { position: 'absolute', top: 8, left: 48, width: 12, height: 12, borderRadius: 6, backgroundColor: '#d92d20', borderWidth: 2, borderColor: navy() },
     content: { padding: 16, gap: 12, paddingBottom: NAV_H + 16 },
     mapPage: { flex: 1 },
     mapTop: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, gap: 12 },

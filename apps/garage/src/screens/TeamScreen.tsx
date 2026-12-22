@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActionButton, Colors, EmptyState, Sheet, FONTS, navy, pageHeaderBlue, softCard, softFill, themedStyles } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
 import { useGarage } from '../context/GarageContext';
 import { AssignSheet } from '../components/AssignSheet';
 import { MEMBER_ROLES } from '../constants/mockData';
@@ -62,10 +62,14 @@ export const TeamScreen: React.FC = () => {
 
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>කණ්ඩායම</Text>
-      </View>
+      <PageBand
+        title="කණ්ඩායම"
+        right={
+          <Pressable style={styles.plusBtn} onPress={() => setAdding(true)} accessibilityRole="button" accessibilityLabel="Add a team member (header)">
+            <Text style={styles.plusText}>＋</Text>
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.summary} accessibilityLabel={`Team summary: ${team.length} members, ${presentToday} present today, ${onJob} on a job`}>
           <View style={styles.stat}>
@@ -159,8 +163,8 @@ export const TeamScreen: React.FC = () => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
+    plusBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
+    plusText: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     body: { padding: 16, paddingBottom: 32, gap: 12 },
     summary: { flexDirection: 'row', gap: 8, borderRadius: 22, padding: 16, ...softCard() },
     stat: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 16, backgroundColor: Colors.bgBody },

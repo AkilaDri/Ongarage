@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Constants from 'expo-constants';
-import { Colors, FONTS, pageHeaderBlue, softCard, softFill, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
-import { HomeHeaderButtons, useHomeNav } from '../components/HomeHeaderButtons';
+import { Colors, FONTS, softCard, softFill, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
+import { useHomeNav } from '../components/HomeHeaderButtons';
+import { PageBand } from '../components/PageBand';
 import { useHomeLayout } from '../context/HomeLayoutContext';
 import { useGarage } from '../context/GarageContext';
+import { useNotice } from '../context/NoticeContext';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -21,16 +23,30 @@ export const SettingsScreen: React.FC = () => {
   const { isDark, toggle } = useTheme();
   const { goHome, goTo } = useHomeNav();
   const { setEditing } = useHomeLayout();
+  const { notify } = useNotice();
   // NOT SAVED YET: the notification switches live only in this screen's state; no backend or storage persists them.
   const [notifs, setNotifs] = useState<Record<NotifKey, boolean>>({ sos: true, booking: true, payment: true });
 
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>සැකසුම් සහ මනාපයන්</Text>
-      </View>
+      <PageBand title="සැකසුම් සහ මනාපයන්" />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        <Text style={styles.section}>දැනුම්දීම්</Text>
+        <View style={styles.card}>
+          {NOTIFS.map((n, i) => (
+            <View key={n.key} style={[styles.row, i > 0 && styles.divider]}>
+              <Text style={styles.label}>{n.label}</Text>
+              <View style={styles.switchBox}><Switch
+                value={notifs[n.key]}
+                onValueChange={(v) => setNotifs((prev) => ({ ...prev, [n.key]: v }))}
+                trackColor={{ false: Colors.subtleBorder, true: Colors.success }}
+                thumbColor="#ffffff"
+                accessibilityLabel={n.accessibilityLabel}
+              /></View>
+            </View>
+          ))}
+        </View>
+
         <Text style={styles.section}>ගිණුම</Text>
         <View style={styles.card}>
           <View style={styles.row}>
@@ -51,6 +67,10 @@ export const SettingsScreen: React.FC = () => {
               <Text style={styles.value}>{profile.address}</Text>
             </View>
           </View>
+          <Pressable style={({ pressed }) => [styles.row, styles.divider, pressed && styles.pressed]} onPress={() => notify({ icon: '🏦', title: 'ගෙවීම් ගිණුම', body: 'ගෙවීම් ගිණුම් සැකසුම ඉක්මනින් එනවා', tone: 'primary' })} accessibilityRole="button" accessibilityLabel="Payout account">
+            <Text style={styles.label}>ගෙවීම් ගිණුම</Text>
+            <Text style={styles.value}>Commercial Bank ···4521 ›</Text>
+          </Pressable>
           <Pressable style={({ pressed }) => [styles.row, styles.divider, pressed && styles.pressed]} onPress={() => goTo('garage')} accessibilityRole="button" accessibilityLabel="Edit garage profile">
             <Text style={styles.label}>ගරාජ පැතිකඩ සංස්කරණය</Text>
             <Text style={styles.check}>›</Text>
@@ -91,22 +111,6 @@ export const SettingsScreen: React.FC = () => {
           </View>
         </View>
 
-        <Text style={styles.section}>දැනුම්දීම්</Text>
-        <View style={styles.card}>
-          {NOTIFS.map((n, i) => (
-            <View key={n.key} style={[styles.row, i > 0 && styles.divider]}>
-              <Text style={styles.label}>{n.label}</Text>
-              <Switch
-                value={notifs[n.key]}
-                onValueChange={(v) => setNotifs((prev) => ({ ...prev, [n.key]: v }))}
-                trackColor={{ false: Colors.subtleBorder, true: Colors.primary }}
-                thumbColor="#ffffff"
-                accessibilityLabel={n.accessibilityLabel}
-              />
-            </View>
-          ))}
-        </View>
-
         <Text style={styles.section}>ගැන</Text>
         <View style={styles.card}>
           <View style={styles.row}>
@@ -118,6 +122,9 @@ export const SettingsScreen: React.FC = () => {
             <Text style={styles.value}>ගරාජ් හිමියන් සඳහා</Text>
           </View>
         </View>
+        <Pressable style={styles.signOut} onPress={() => notify({ icon: '👋', title: 'ගිණුමෙන් ඉවත් වන්න', body: 'ඉවත් විය (demo): තවම පිවිසුමක් නැත', tone: 'primary' })} accessibilityRole="button" accessibilityLabel="Sign out">
+          <Text style={styles.signOutText}>ගිණුමෙන් ඉවත් වන්න</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -126,8 +133,6 @@ export const SettingsScreen: React.FC = () => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
     body: { padding: 16, paddingBottom: 32, gap: 8 },
     section: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 16, marginLeft: 4 },
     card: { ...softCard(), borderRadius: 16, overflow: 'hidden' },
@@ -138,6 +143,9 @@ const styles = themedStyles(() =>
     value: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     soon: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, backgroundColor: softFill(), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
     check: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.primary },
+    switchBox: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    signOut: { minHeight: 44, marginTop: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 22, ...softCard() },
+    signOutText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.error },
     dim: { opacity: 0.5 },
     pressed: { opacity: 0.85 },
   })

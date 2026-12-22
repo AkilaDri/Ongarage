@@ -98,19 +98,32 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     const wide = size[0] === '2';
     const tall = size[1] === '2';
     switch (id) {
-      case 'sos':
+      case 'sos': {
+        const byTime = [...requests].sort((x, y) => x.requestedAt - y.requestedAt);
+        const left = (r: SOSRequest) => Math.max(0, Math.round((r.requestedAt + 120000 - now) / 1000));
+        const clock = (r: SOSRequest) => `${Math.floor(left(r) / 60)}:${String(left(r) % 60).padStart(2, '0')}`;
+        const rowsN = tall ? 2 : wide ? 1 : 0;
         return (
           <View style={styles.body}>
             <View style={styles.rowC}>
               <View style={styles.sosDisc}><Text style={styles.sosDiscText}>SOS</Text></View>
               <View style={styles.flex1}>
-                <Text style={[styles.big, requests.length > 0 && styles.red]}>{requests.length}</Text>
-                <Text style={styles.small} numberOfLines={1}>{requests.length ? 'ඔබට ළඟම SOS ඉල්ලීම්' : isOpen ? 'ඉල්ලීම් බලාපොරොත්තුවෙන්' : 'Offline'}</Text>
+                <Text style={styles.h3} numberOfLines={2}>{requests.length ? `ඉල්ලීම් ${requests.length}` : isOpen ? 'ඉල්ලීම් නැත' : 'Offline'}</Text>
+                <Text style={styles.small} numberOfLines={2}>{requests.length ? 'ඔබට ළඟම ඒවා' : isOpen ? 'බලාපොරොත්තුවෙන්' : 'වසා ඇත'}</Text>
               </View>
+              {requests.length > 0 && rowsN === 0 && <View style={styles.redPill}><Text style={styles.redPillText}>{clock(byTime[0])}</Text></View>}
             </View>
-            {(tall ? requests.slice(0, 3) : requests.slice(0, wide ? 1 : 0)).map((r) => <Row key={r.id} title={r.breakdownId} sub={`${r.distanceKm.toFixed(1)} km`} right={`${Math.max(0, Math.round((r.requestedAt + 120000 - now) / 1000))}s`} />)}
+            {byTime.slice(0, rowsN).map((r) => (
+              <View key={r.id} style={styles.listRow}>
+                <View style={styles.flex1}>
+                  <Text style={styles.rowTitle} numberOfLines={2}>{r.breakdownId} <Text style={styles.small}>{r.distanceKm.toFixed(1)} km</Text></Text>
+                </View>
+                <View style={styles.redPill}><Text style={styles.redPillText}>{clock(r)}</Text></View>
+              </View>
+            ))}
           </View>
         );
+      }
       case 'earn':
         return (
           <View style={styles.body}>
@@ -126,22 +139,36 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
             <Text style={[styles.big, styles.blue]}>{bids.length}</Text>
           </View>
         );
-      case 'book':
+      case 'book': {
+        const rowsN = tall ? 2 : wide ? 1 : 0;
+        const soon = newDirects.length ? Math.max(0, Math.round((newDirects[0].respondBy - now) / 60000)) : 0;
         return (
           <View style={styles.body}>
             <View style={styles.between}>
               <Text style={styles.h3}>{wide || tall ? 'Booking ඉල්ලීම්' : 'Booking'}</Text>
               <Text style={[styles.big, styles.amber]}>{newDirects.length}</Text>
             </View>
-            {(tall ? newDirects.slice(0, 2) : newDirects.slice(0, wide ? 1 : 0)).map((d) => <Row key={d.id} title={`${d.customer.name}${d.service ? ' · ' + d.service : ''}`} sub={timeOf(d.preferredAt)} right={`මිනි. ${Math.max(0, Math.round((d.respondBy - now) / 60000))}`} />)}
-            {!!newDirects.length && (
+            {newDirects.slice(0, rowsN).map((d, i) => (
+              <View key={d.id} style={styles.listRow}>
+                <View style={styles.flex1}>
+                  <Text style={styles.rowTitle} numberOfLines={2}>{d.customer.name}{d.service ? ' · ' + d.service : ''}</Text>
+                  <Text style={styles.small} numberOfLines={1}>{timeOf(d.preferredAt)}</Text>
+                </View>
+                <View style={styles.amberPill}><Text style={styles.amberPillText}>{`මිනි. ${Math.max(0, Math.round((d.respondBy - now) / 60000))}`}</Text></View>
+                <Pressable style={styles.acceptPill} onPress={() => onGo('jobs')} accessibilityRole="button" accessibilityLabel={i === 0 ? 'Accept booking request' : `Accept booking request: ${d.customer.name}`}>
+                  <Text style={styles.acceptText}>පිළිගන්න</Text>
+                </Pressable>
+              </View>
+            ))}
+            {rowsN === 0 && !!newDirects.length && (
               <Pressable style={styles.acceptBtn} onPress={() => onGo('jobs')} accessibilityRole="button" accessibilityLabel="Accept booking request">
                 <Text style={styles.acceptText}>පිළිගන්න</Text>
               </Pressable>
             )}
-            {!tall && <Text style={[styles.small, { marginTop: 8 }]} numberOfLines={1}>{newDirects.length ? 'පිළිතුරු බලාපොරොත්තුවෙන්' : 'නව Booking නැත'}</Text>}
+            {rowsN === 0 && <Text style={[styles.small, { marginTop: 8 }]} numberOfLines={2}>{newDirects.length ? `මිනි. ${soon} ඇතුළත පිළිතුරු දෙන්න` : 'නව Booking නැත'}</Text>}
           </View>
         );
+      }
       case 'jobs':
         return (
           <View style={styles.body}>
@@ -308,7 +335,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
                   <Pressable
                     style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy, !meta.dest && styles.tileSoon]}
                     onPress={() => tapTile(t.id)}
-                    accessibilityRole="button"
+                    // No button role: tiles hold their own buttons (accept, message), and on the web a button inside a button is invalid HTML.
                     accessibilityLabel={`Home tile: ${meta.label}`}
                   >
                     <View style={editing ? styles.editPad : undefined} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height) + 24; setNeed((m) => (m[t.id] === h ? m : { ...m, [t.id]: h })); }}>{body(t.id, t.size)}</View>
@@ -375,6 +402,11 @@ const styles = themedStyles(() =>
     avatarImg: { width: 52, height: 52, borderRadius: 26 },
     acceptBtn: { minHeight: 44, borderRadius: 999, backgroundColor: '#16a34a', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
     acceptText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    redPill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#d92d20', alignItems: 'center', justifyContent: 'center' },
+    redPillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    amberPill: { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#fde8c4', alignItems: 'center', justifyContent: 'center' },
+    amberPillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#a85b00' },
+    acceptPill: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#16a34a', alignItems: 'center', justifyContent: 'center' },
     msgPill: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#e8f0fc', alignItems: 'center', justifyContent: 'center' },
     msgText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
     avatarText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },

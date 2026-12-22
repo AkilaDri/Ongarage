@@ -37,9 +37,16 @@ export const ReviewCard: React.FC<{ review: Review }> = ({ review: r }) => {
         <Text style={styles.stars}>{stars(r.rating)}</Text>
       </View>
       <Text style={styles.text}>“{r.text}”</Text>
-      <Text style={styles.meta}>
-        {formatDate(r.at)} · {ago(Date.now() - r.at)}
-      </Text>
+      <View style={styles.row}>
+        <Text style={styles.meta}>
+          {formatDate(r.at)} · {ago(Date.now() - r.at)}
+        </Text>
+        {!editing && !r.reply && (
+          <Pressable style={styles.replyBtn} onPress={startEdit} accessibilityRole="button" accessibilityLabel="Reply to review">
+            <Text style={styles.link}>↩ පිළිතුරු දෙන්න</Text>
+          </Pressable>
+        )}
+      </View>
 
       {editing ? (
         <View style={styles.editor}>
@@ -93,18 +100,14 @@ export const ReviewCard: React.FC<{ review: Review }> = ({ review: r }) => {
             </Pressable>
           </View>
         </View>
-      ) : (
-        <Pressable style={styles.replyBtn} onPress={startEdit} accessibilityRole="button" accessibilityLabel="Reply to review">
-          <Text style={styles.link}>↩ පිළිතුරු දෙන්න</Text>
-        </Pressable>
-      )}
+      ) : null}
     </View>
   );
 };
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { ...softCard(), borderRadius: 16, padding: 16, gap: 8 },
+    card: { ...softCard(), borderRadius: 16, padding: 12, gap: 4 },
     cardLow: { borderColor: 'rgba(245, 158, 11, 0.5)' },
     row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     name: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -115,7 +118,7 @@ const styles = themedStyles(() =>
     replyLabel: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     replyText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     replyActions: { flexDirection: 'row', gap: 12 },
-    replyBtn: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+    replyBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, backgroundColor: softFill() },
     linkBtn: { minHeight: 44, justifyContent: 'center' },
     link: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     editor: { gap: 8, marginTop: 4 },

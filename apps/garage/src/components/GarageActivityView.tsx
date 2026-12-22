@@ -1,5 +1,5 @@
 import { ActionButton, EmptyState, CalendarGridIcon, Icon, pageHeaderBlue, type IconName } from '@ongarage/shared';
-import { HomeHeaderButtons } from './HomeHeaderButtons';
+import { PageBand } from './PageBand';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, getThemeMode, monthKey, themedStyles } from '@ongarage/shared';
@@ -16,7 +16,7 @@ type Filter = 'all' | Kind;
 
 type MoneyTab = 'income' | 'owed' | 'txns';
 const TABS: { id: MoneyTab; label: string; icon: IconName }[] = [
-  { id: 'income', label: 'ආදායම', icon: 'check-circle' },
+  { id: 'income', label: 'සාරාංශය', icon: 'check-circle' },
   { id: 'owed', label: 'ලැබිය යුතු', icon: 'clock' },
   { id: 'txns', label: 'ගනුදෙනු', icon: 'inbox' },
 ];
@@ -98,25 +98,25 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
 
   return (
     <ScrollView style={styles.flex1} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-      <View style={styles.band}>
-        <View style={styles.bandTitleRow}>
-          <HomeHeaderButtons />
-          <Text style={styles.bandTitle}>Activity</Text>
-          <Pressable onPress={onOpenCalendar} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open transactions calendar">
-            <CalendarGridIcon size={28} color="#ffffff" />
-          </Pressable>
-        </View>
-        <View style={styles.bandFilters}>
-          {TABS.map((f) => {
-            const on = tab === f.id;
-            return (
-              <Pressable key={f.id} style={[styles.bandPill, on && styles.bandPillOn]} onPress={() => setTab(f.id)} accessibilityLabel={`Show ${f.label}`}>
-                <Icon name={f.icon} size={12} color="#ffffff" />
-                <Text style={styles.bandPillText} numberOfLines={1}>{f.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+      <View style={styles.bandWrap}>
+        <PageBand
+          title="ආදායම සහ ගෙවීම්"
+          right={
+            <Pressable onPress={onOpenCalendar} hitSlop={8} accessibilityRole="button" accessibilityLabel="Open transactions calendar">
+              <CalendarGridIcon size={28} color="#ffffff" />
+            </Pressable>
+          }
+        />
+      </View>
+      <View style={styles.tabTrack}>
+        {TABS.map((f) => {
+          const on = tab === f.id;
+          return (
+            <Pressable key={f.id} style={[styles.tabChip, on && styles.tabChipOn]} onPress={() => setTab(f.id)} accessibilityRole="button" accessibilityLabel={`Show ${f.label}`}>
+              <Text style={[styles.tabText, on && styles.tabTextOn]} numberOfLines={1}>{f.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       {tab === 'income' && (
         <>
@@ -232,14 +232,13 @@ const styles = themedStyles(() =>
     net: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 46, borderRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     netLabel: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
     netValue: { fontSize: 17, fontFamily: FONTS.titleBold, color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4' },
-    // The navy band on top, the same as the Garage and Jobs pages: the title, the calendar, and the filters as pills.
-    band: { backgroundColor: pageHeaderBlue().from, marginHorizontal: -6, marginTop: -4, paddingHorizontal: 16, paddingTop: 36, paddingBottom: 14, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-    bandTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    bandTitle: { fontSize: 19, lineHeight: 24, fontFamily: FONTS.titleBold, color: '#ffffff' },
-    bandFilters: { flexDirection: 'row', gap: 6 },
-    bandPill: { flex: 1, flexDirection: 'row', gap: 3, paddingHorizontal: 2, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 20, borderWidth: 1.5, borderColor: '#ffffff', backgroundColor: pageHeaderBlue().from },
-    bandPillOn: { borderWidth: 2.5, borderColor: '#fbbf24' },
-    bandPillText: { fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    // The header band is PageBand; the three tabs sit below it as a white pill, as in the mock-up.
+    bandWrap: { marginHorizontal: -6, marginTop: -16 },
+    tabTrack: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 999, backgroundColor: Colors.bgCard, marginHorizontal: 10 },
+    tabChip: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+    tabChipOn: { backgroundColor: pageHeaderBlue().from },
+    tabText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
+    tabTextOn: { color: '#ffffff' },
     chart: { gap: 10, padding: 14, borderRadius: 12, backgroundColor: Colors.subtleFill },
     chartHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 110 },

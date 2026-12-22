@@ -1,9 +1,9 @@
 import React from 'react';
-import { ChatInboxSheet as BaseInbox } from '@ongarage/shared';
+import { GarageInbox } from './GarageInbox';
 import { Toast } from './Toast';
 import type { ChatThreadInfo } from '../context/ChatContext';
 
-/** The shared chat inbox, with the garage's toasts above it. */
+/** The garage's chat inbox (see GarageInbox), with the garage's toasts above it. */
 export const ChatInboxSheet: React.FC<{ visible: boolean; onClose: () => void; threads: ChatThreadInfo[]; onOpen: (thread: ChatThreadInfo) => void }> = (props) => (
-  <BaseInbox {...props} me="garage" overlay={<Toast topOffset={40} />} />
+  <GarageInbox {...props} overlay={<Toast topOffset={40} />} />
 );

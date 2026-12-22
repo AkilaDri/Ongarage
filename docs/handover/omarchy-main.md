@@ -124,3 +124,9 @@ The owner says it is refining the **OnMart home page**. Its commits today touche
 **Owner decision, 2026-12-09 (Bids received price box):** keep the earlier spacing in the "මුළු ගාස්තුව" box in `BidsScreen.tsx` (`sumBox` gap 6, `priceNotes` marginTop -2). Commit `e753323` had tightened it (gap 3, marginTop 3) and the owner asked for the earlier spacing back because the card reads more comfortably. Please do not tighten it again unless the owner asks.
 
 **2026-12-09 (feature status):** omarchy-main updated `docs/feature-status.md` from the commit log of both machines (15 rows, a header line, and a "Remaining after 2026-12-09" section). omarchy-left: when you finish a screen, edit only its row so merges stay clean. "Direct-booking details" is 🟡 until it is seen on screen.
+
+## 2026-12-22 omarchy-main: header band on every garage screen (in progress, uncommitted)
+New shared garage header `apps/garage/src/components/PageBand.tsx` (navy compact band: avatar + Home + one-line title + optional right action, rounded bottom). Claims, so the other machine leaves them alone:
+- omarchy-main (lead + one agent): PageBand.tsx, `GarageActivityView.tsx` (Money), `TeamScreen.tsx`, `JobFeedScreen.tsx`, `ScheduleScreen.tsx`, `DayPlanner.tsx`, `SOSInboxScreen.tsx`, `components/sos/*`, App.tsx.
+- omarchy-left (started over ssh from main, headless Claude): `CustomersScreen`, `ReviewsLevelScreen` + reviews components, `OffersScreen`, `HelpScreen`, `SettingsScreen`, `MyShopScreen` + `MyShopSummary`, `GarageProfileScreen` + `components/profile/*`, `ProfilePublishSheet`, `ProfileHero`, `ServicesSheet`. It also fixes the content gaps from the 2026-12-22 phone pass for those screens (report: /tmp/phonepass-left/report.md on the left machine).
+- Nothing committed yet; the owner commits when both sides are done.

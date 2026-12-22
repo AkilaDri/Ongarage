@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, Icon, pageHeaderBlue, softCard, softFill, themedStyles } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Colors, FONTS, Icon, softCard, softFill, themedStyles } from '@ongarage/shared';
+import { PageBand } from '../components/PageBand';
 import { useChat } from '../context/ChatContext';
 
-// Support line: placeholder until OnGarage staff confirm the number. Shown as text only; nothing dials it.
+// Support line: PLACEHOLDER until OnGarage staff confirm the real number (owner to supply).
 const SUPPORT_PHONE = '+94 11 000 0000';
 
 type Faq = { id: string; q: string; a: string };
@@ -59,10 +59,7 @@ export const HelpScreen: React.FC = () => {
 
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>උපකාරක සේවා</Text>
-      </View>
+      <PageBand title="උපකාරක සේවා" />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.search}>
           <Icon name="search" size={18} color={Colors.textMuted} />
@@ -103,7 +100,19 @@ export const HelpScreen: React.FC = () => {
           )}
         </View>
 
-        <Text style={styles.section}>සහාය</Text>
+        <Text style={styles.section}>OnGarage සහාය</Text>
+        <View style={[styles.card, styles.support]}>
+          <View style={styles.disc}><Text style={styles.discText}>🎧</Text></View>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>OnGarage සහාය කණ්ඩායම</Text>
+            <Text style={styles.rowSub}>සතියේ දවස් 7ම 8:00 – 20:00</Text>
+            <Text style={styles.rowSub}>{SUPPORT_PHONE}</Text>
+          </View>
+          <Pressable style={styles.callBtn} onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE.replace(/\s/g, '')}`)} accessibilityRole="button" accessibilityLabel="Call OnGarage support">
+            <Text style={styles.callText}>📞 ඇමතුම</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.section}>පණිවිඩ</Text>
         <View style={styles.card}>
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -118,14 +127,6 @@ export const HelpScreen: React.FC = () => {
             </View>
             <Text style={styles.chev}>›</Text>
           </Pressable>
-          <View style={[styles.row, styles.dim]} accessible accessibilityLabel={`Support phone ${SUPPORT_PHONE}, coming soon`}>
-            <View style={styles.disc}><Text style={styles.discText}>📞</Text></View>
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>{SUPPORT_PHONE}</Text>
-              <Text style={styles.rowSub}>සහාය දුරකථන අංකය</Text>
-            </View>
-            <Text style={styles.soon}>ඉක්මනින්</Text>
-          </View>
         </View>
       </ScrollView>
     </View>
@@ -135,8 +136,6 @@ export const HelpScreen: React.FC = () => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
     body: { padding: 16, paddingBottom: 32, gap: 8 },
     search: {
       minHeight: 44,
@@ -156,7 +155,9 @@ const styles = themedStyles(() =>
     faqA: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, paddingHorizontal: 16, paddingBottom: 16 },
     empty: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, padding: 16 },
     row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-    dim: { opacity: 0.5 },
+    support: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, flexWrap: 'wrap' },
+    callBtn: { height: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center' },
+    callText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     pressed: { opacity: 0.85 },
     disc: { width: 44, height: 44, borderRadius: 22, backgroundColor: softFill(), alignItems: 'center', justifyContent: 'center' },
     discText: { fontSize: 17, lineHeight: 24 },
@@ -164,6 +165,5 @@ const styles = themedStyles(() =>
     rowTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     rowSub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     chev: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMuted, minWidth: 16, textAlign: 'center' },
-    soon: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
   })
 );

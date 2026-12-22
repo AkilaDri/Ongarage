@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, SegmentTabs, pageHeaderBlue, themedStyles } from '@ongarage/shared';
-import { HomeHeaderButtons } from '../components/HomeHeaderButtons';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Colors, FONTS, navy, softFill, themedStyles } from '@ongarage/shared';
+import { PageBand } from '../components/PageBand';
 import { ReviewsTab } from '../components/reviews/ReviewsTab';
 import { LevelTab } from '../components/reviews/LevelTab';
 import { PerformanceTab } from '../components/reviews/PerformanceTab';
@@ -23,13 +23,13 @@ export const ReviewsLevelScreen: React.FC = () => {
   const [tab, setTab] = useState<Tab>('reviews');
   return (
     <View style={styles.flex1}>
-      <View style={styles.band}>
-        <HomeHeaderButtons onLight />
-        <Text style={styles.title}>Reviews සහ මට්ටම</Text>
-        <Text style={styles.sub}>ගනුදෙනුකරුවන්ගේ ශ්‍රේණි, ඔබගේ මට්ටම සහ කාර්ය සාධනය</Text>
-      </View>
+      <PageBand title="Reviews සහ මට්ටම" />
       <View style={styles.segWrap}>
-        <SegmentTabs pills items={TABS.map((t) => ({ id: t.id, label: t.label, a11y: t.a11y }))} value={tab} onChange={setTab} />
+        {TABS.map((t) => (
+          <Pressable key={t.id} style={[styles.pill, tab === t.id && styles.pillOn]} onPress={() => setTab(t.id)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} accessibilityLabel={t.a11y}>
+            <Text style={[styles.pillText, tab === t.id && styles.pillTextOn]}>{t.label}</Text>
+          </Pressable>
+        ))}
       </View>
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {tab === 'reviews' && <ReviewsTab />}
@@ -43,10 +43,11 @@ export const ReviewsLevelScreen: React.FC = () => {
 const styles = themedStyles(() =>
   StyleSheet.create({
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
-    band: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20, backgroundColor: pageHeaderBlue().from },
-    title: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: '#ffffff', marginTop: 8 },
-    sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#ffffff', opacity: 0.85 },
-    segWrap: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
+    segWrap: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+    pill: { height: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 22, backgroundColor: softFill() },
+    pillOn: { backgroundColor: navy() },
+    pillText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+    pillTextOn: { color: '#ffffff' },
     body: { padding: 16, paddingBottom: 32 },
   })
 );

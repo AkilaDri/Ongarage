@@ -22,7 +22,9 @@ export const DayPlanner: React.FC<{ bookings: Booking[]; onOpen: (id: string) =>
   const onDay = (t: number) => open.filter((b) => isSameDay(b.scheduledAt, t)).sort((a, b) => a.scheduledAt - b.scheduledAt);
   const chosen = days[pick];
   const jobs = onDay(chosen);
-  const hours = Array.from({ length: GARAGE_CLOSE_HOUR - GARAGE_OPEN_HOUR + 1 }, (_, i) => GARAGE_OPEN_HOUR + i);
+  // The visible hours start at the day's first booking, so it shows without scrolling (the opening hour when the day is empty).
+  const startHour = jobs.length ? Math.min(new Date(jobs[0].scheduledAt).getHours(), GARAGE_CLOSE_HOUR) : GARAGE_OPEN_HOUR;
+  const hours = Array.from({ length: GARAGE_CLOSE_HOUR - startHour + 1 }, (_, i) => startHour + i);
   const now = Date.now();
 
   return (
