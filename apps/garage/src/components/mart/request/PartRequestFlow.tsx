@@ -85,7 +85,8 @@ export const PartRequestFlow: React.FC<{ visible: boolean; vehicleId: string; pr
   }, [visible]);
 
   if (!cards.length) return null;
-  const direct = !!prefill?.onlyShopIds?.length || !!prefill?.jobRef;
+  // A request made for a job still goes to the shops around; only a named shop makes it direct.
+  const direct = !!prefill?.onlyShopIds?.length;
   const audience: MartAudience = direct ? 'shops' : prefill?.audience ?? 'shops';
   const filled = (b: PartBrief) => b.name.trim().length > 0 || !!b.photos?.length || !!b.voiceNotes?.length;
   const named = (b: PartBrief): PartBrief => ({ ...b, name: b.name.trim() || UNKNOWN_PART, vehicle });
@@ -166,7 +167,7 @@ export const PartRequestFlow: React.FC<{ visible: boolean; vehicleId: string; pr
     }
     const one = (x: PartBrief) => {
       const { id: _id, ...rest } = x;
-      return { brief: rest, audience, ring, onlyShopIds: prefill?.onlyShopIds, validDays: hours / 24, jobRef: all.length === 1 ? prefill?.jobRef : undefined };
+      return { brief: rest, audience, ring, onlyShopIds: prefill?.onlyShopIds, validDays: hours / 24, jobRef: prefill?.jobRef };
     };
     const id = all.length > 1 ? createBatch(all.map(one), `කොටස් ${all.length}`) : createEnquiry(one(all[0]));
     onSent(id, audience);

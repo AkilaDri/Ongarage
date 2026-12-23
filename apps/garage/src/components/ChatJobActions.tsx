@@ -9,12 +9,13 @@ import { callCustomer, serviceMode } from '../utils/contact';
 import { money } from '../utils/format';
 import { EstimateSheet } from './estimate/EstimateSheet';
 import { Toast } from './Toast';
+import { PartRequestFlow } from './mart/request/PartRequestFlow';
 import { CancelRequestNote } from './CancelRequestNote';
 import { FitRequestNote } from './FitRequestNote';
 import { PaymentNote } from './PaymentNote';
 import { CustomerRatingNote } from './CustomerRatingNote';
 
-type SheetId = 'checkIn' | 'diagnosis' | 'skip' | 'bill' | 'extra' | 'extraPhone' | 'handover' | 'close' | null;
+type SheetId = 'parts' | 'checkIn' | 'diagnosis' | 'skip' | 'bill' | 'extra' | 'extraPhone' | 'handover' | 'close' | null;
 
 /**
  * What the garage can do about the job without leaving its chat, from the vehicle arriving to the job closing: confirm the vehicle was received (with its
@@ -75,6 +76,7 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
     // (no steps)
   } else if (p.stage === 'booked') actions.push({ id: 'checkIn', icon: '🚗', label: mode === 'doorstep' ? 'පැමිණියා' : 'ලැබුණා', primary: true });
   if (!onHold && (p.stage === 'received' || p.stage === 'diagnosing')) actions.push({ id: 'skip', icon: '🔧', label: 'වැඩ ආරම්භ කරන්න', primary: true });
+  if (!onHold && (p.stage === 'diagnosing' || p.stage === 'repairing')) actions.push({ id: 'parts', icon: '🔩', label: 'OnMart කොටස් ඉල්ලන්න' });
   if (!onHold && p.stage === 'repairing' && !extraWaiting) actions.push({ id: 'extra', icon: '➕', label: 'කොටසක් / වැඩක් ඉල්ලන්න' });
   if (!onHold && p.stage === 'repairing') actions.push({ id: 'handover', icon: '✅', label: 'අවසන්', primary: !extraWaiting });
   if (!onHold && p.stage === 'repairing' && extraWaiting) actions.push({ id: 'extraPhone', icon: '📞', label: 'ඇමතුම' });
@@ -173,6 +175,16 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
             const next = { ...editedExtra, reason: r.findings, photos: r.photos, voiceNotes: r.voiceNotes, lines: r.lines };
             if (editExtraWork(b.id, next)) rewriteReport(id, 'extra', next.id, { ...p, extras: (p.extras ?? []).map((x) => (x.id === next.id ? next : x)) });
           } else requestExtraWork(b.id, { id: `x-${Date.now()}`, reason: r.findings, photos: r.photos, voiceNotes: r.voiceNotes, lines: r.lines, sentAt: Date.now() });
+        }}
+      />
+      <PartRequestFlow
+        visible={sheet === 'parts'}
+        vehicleId={b.vehicle.plate}
+        prefill={{ vehicleId: b.vehicle.plate, jobRef: { bookingId: b.id, lineId: 'job', garage: { id: profile.id, name: profile.name }, recommendedShopIds: [] } }}
+        onClose={close}
+        onSent={() => {
+          close();
+          notify({ icon: '🔩', title: 'කොටස් ඉල්ලීම යැව්වා', body: `${b.title} · වෙළඳසැල්වල පිළිතුරු OnMart › Requests හි ලැබේ.`, tone: 'success' });
         }}
       />
       <HandoverSheet
