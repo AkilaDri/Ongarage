@@ -53,7 +53,7 @@ import {
 import { useNotice } from './NoticeContext';
 import { useProfile } from './ProfileContext';
 import { useUserLocation } from './LocationContext';
-import { useWorkshops } from './WorkshopContext';
+import { useGarage } from './GarageContext';
 
 // OnMart for the vehicle owner: ask nearby shops for a part, widen the search (10 km, 50 km, the whole
 // country) or post it on the open wall, then reserve an offer and collect it (showing a purchase code,
@@ -270,7 +270,9 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { notify } = useNotice();
   const { fullName, profile } = useProfile();
   const { coords } = useUserLocation();
-  const { markPartBought } = useWorkshops();
+  const { addPartsCost, bookings } = useGarage();
+  const jobsRef = useRef(bookings);
+  jobsRef.current = bookings;
   const [enquiries, setEnquiries] = useState<MartEnquiry[]>(MART_SEED_ENQUIRIES);
   const enquirySeq = useRef(0);
   const [offers, setOffers] = useState<ShopOffer[]>(MART_SEED_OFFERS);
@@ -770,11 +772,16 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }));
       if (!ok) return;
       setStatus(cur.purchase.enquiryId, 'bought');
-      // A part a garage asked the owner to buy: the garage is told the shop verified the purchase.
-      if (cur.purchase.jobRef) markPartBought(cur.purchase.jobRef.bookingId, cur.purchase.jobRef.lineId, { shopName: cur.offer.shop.name, amount: cur.offer.total });
+      // A part bought for a job: the job is told, and its parts cost (the part and any delivery) goes onto the job's bill.
+      const job = cur.purchase.jobRef && jobsRef.current.find((b) => b.id === cur.purchase.jobRef!.bookingId);
+      if (job) {
+        const cost = cur.offer.total + (cur.delivery?.fee ?? 0);
+        addPartsCost(job.id, cost);
+        notify({ icon: '🔧', title: `${job.title}: කොටස ලැබුණා`, body: `${cur.brief.name} · ${cur.offer.shop.name} · රු. ${cost.toLocaleString()} ජොබ් එකට එක් විය.`, tone: 'success' });
+      }
       notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · රු. ${cur.offer.total.toLocaleString()}`, tone: 'success' });
     },
-    [markPartBought, moveStage, notify, setStatus]
+    [addPartsCost, moveStage, notify, setStatus]
   );
   buyRef.current = buy;
 
