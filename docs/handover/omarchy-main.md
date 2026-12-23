@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-23 (garage OnMart port, owner's request; claim: `apps/garage/src/components/mart/**`, `apps/garage/src/screens/MartScreen.tsx`, `OnMartScreen.tsx`, `apps/garage/src/context/MartContext.tsx`, `apps/garage/src/utils/roadTimes.ts`). Done and pushed (to `497d3eb`): map pins, range ring and slider; road distance and time on shop cards (HeiGIT/OpenRouteService matrix, key in the git-ignored `apps/garage/.env` as `EXPO_PUBLIC_ORS_API_KEY`); full-screen order details; checkout steps (workshop or counter, bank transfer or on arrival, PickMe Flash) with the delivery plan now in the garage `MartContext`; Orders chips (all / job parts / own stock) and a link to the Job parts page; specs `13` and `14`. Uncommitted: `ThreadDealCards.tsx` (transfer box and rider line in the shop chat). Open: map tiles are blocked on the phone (OSM) until a Google Maps key is set in `apps/garage/.env`; Job parts page is still its own store (`PartsContext`), only linked from Orders; no "for a job / own stock" choice at checkout; checkout primary buttons are the app's blue, not OnMart green. The HeiGIT key was pasted in a chat: rotate it if the chat is shared.
+
 2026-12-17 PHASE 1 (owner: start with defaults): garage SOS pop-up, request-detail sheet, fee stepper removed. **Files claimed:** `apps/garage/src/screens/SOSInboxScreen.tsx`, `apps/garage/src/components/sos/**`. Not touched: `SOSDispatchScreen.tsx`, `App.tsx`, `GarageContext.tsx`, `types.ts`, `packages/shared`.
 
 2026-12-17 PLAN (no code yet, owner to confirm the open points): garage SOS flow to match the owner's live SOS flow (`apps/user/src/screens/SOSFlowScreen.tsx`).
