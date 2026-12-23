@@ -12,6 +12,10 @@ module.exports = spec('Garage · OnMart checkout steps', 'garage', async (t) => 
   await t.wait(600);
   await t.clickLabel('Confirm the order at Galle Auto Parts');
   await t.wait(600);
+  t.check('the cart first asks what the part is for', (await t.has('කොටස් මොන දේටද?')) && (await t.labels('For my own stock')).length > 0 && (await t.labels('For the job')).length > 0);
+  await t.clickLabel((await t.labels('For the job'))[0]);
+  await t.clickText('ඊළඟ ›');
+  await t.wait(500);
   t.check('the cart asks where the part goes', (await t.has('කොටස යා යුත්තේ කොහාටද?')) && (await t.labels('Send to the workshop')).length > 0);
   await t.clickText('ඊළඟ ›');
   await t.wait(500);

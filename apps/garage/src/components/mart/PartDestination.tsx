@@ -83,7 +83,7 @@ const styles = themedStyles(() =>
     on: { borderColor: MART_GREEN, backgroundColor: getThemeMode() === 'dark' ? 'rgba(0, 130, 84, 0.16)' : '#e8fdac' },
     tick: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: Colors.subtleBorder, alignItems: 'center', justifyContent: 'center' },
     tickOn: { borderColor: MART_FOREST, backgroundColor: MART_FOREST },
-    tickMark: { fontSize: 13, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    tickMark: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     title: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },

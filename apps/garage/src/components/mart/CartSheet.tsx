@@ -89,11 +89,12 @@ export const CartPanel: React.FC<{ items: MartEnquiry[] }> = ({ items }) => {
               const o = offers.find((x) => x.id === l.offerId);
               return { name: nameOf(l.enquiryId), qty: o?.qty ?? 1, price: o?.total ?? 0 };
             })}
+            jobRef={items.find((m) => m.enquiry.id === g.lines[0]?.enquiryId)?.enquiry.jobRef}
             context={{ delivery: g.lines.map((l) => offers.find((o) => o.id === l.offerId)?.delivery).find(Boolean), km: shop.distanceKm, priced: g.lines.every((l) => !!offers.find((o) => o.id === l.offerId)?.total) }}
             onClose={() => setBuying(null)}
             onConfirm={(c) => {
               setBuying(null);
-              const eid = confirmCart(g.shopId, buying.cheapest, c.fulfilment, c.plan);
+              const eid = confirmCart(g.shopId, buying.cheapest, c.fulfilment, c.plan, c.jobRef);
               if (eid) setThread({ enquiryId: eid, shop });
             }}
           />

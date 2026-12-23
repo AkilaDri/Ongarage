@@ -163,19 +163,19 @@ type MartState = {
   /** Add to or change the description, photos and voice notes of one's own request while it is open (the shops see the change). */
   editEnquiry: (enquiryId: string, change: { note?: string; photos?: string[]; voiceNotes?: VoiceNote[] }) => void;
   /** Reserve an offer: the shop holds the part for the owner, who gets a purchase code. */
-  reserve: (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan) => void;
+  reserve: (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan, jobRef?: JobPartsRef) => void;
   /** The garage transferred the money for a delivery (and the rest of its order): the shop sends it. */
   payTransfer: (purchaseId: string) => void;
   /** The garage booked the PickMe Flash for a packed part: the shop hands it to that rider. */
   bookedFlash: (purchaseId: string, vehicleNo?: string) => void;
   /** Reserve several parts of a basket at one shop in one go: one purchase code for all of them, each part still inspected and paid on its own. */
-  reserveMany: (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan) => void;
+  reserveMany: (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan, jobRef?: JobPartsRef) => void;
   /** The cart: the shop picked for each part (one shop per part), to be confirmed within the hour. */
   cart: CartLine[];
   addToCart: (offerIds: string[], opts?: { cheapest?: boolean }) => void;
   removeFromCart: (enquiryId: string) => void;
   /** Confirm the parts in the cart for one shop: they are reserved there and the buyer's order goes into the shop's chat (where the part details and availability are checked). Returns the request whose chat holds it. */
-  confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery', plan?: DeliveryPlan) => string | undefined;
+  confirmCart: (shopId: string, cheapest?: boolean, fulfilment?: 'pickup' | 'delivery', plan?: DeliveryPlan, jobRef?: JobPartsRef) => string | undefined;
   /** The part checked at the counter (or the door) and paid for. */
   buy: (purchaseId: string) => void;
   /** The part is not as agreed: the reservation ends and the enquiry reopens. */
@@ -619,7 +619,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const reserve = useCallback(
-    (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan) => {
+    (offerId: string, fulfilment: 'pickup' | 'delivery', group?: ReserveGroup, plan?: DeliveryPlan, jobRef?: JobPartsRef) => {
       const { offers: os, enquiries: es, purchases: ps } = live.current;
       const offer = os.find((o) => o.id === offerId);
       const me = offer && es.find((m) => m.enquiry.id === offer.enquiryId);
@@ -644,7 +644,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           status: 'reserved',
           fulfilment: del ? 'delivery' : 'pickup',
           reservedUntil: now + offer.holdHours * HOUR,
-          jobRef: me.enquiry.jobRef,
+          jobRef: jobRef ?? me.enquiry.jobRef,
         },
         offer,
         brief,
@@ -675,7 +675,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const reserveMany = useCallback(
-    (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan) => {
+    (offerIds: string[], fulfilment: 'pickup' | 'delivery', plan?: DeliveryPlan, jobRef?: JobPartsRef) => {
       const { offers: os, enquiries: es, purchases: ps } = live.current;
       // Only parts still open and not already reserved, and all from one shop.
       const ok = offerIds
@@ -683,12 +683,12 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .filter((o): o is (typeof os)[number] => !!o && o.available && es.some((m) => m.enquiry.id === o.enquiryId && m.enquiry.status === 'open') && !ps.some((p) => p.purchase.enquiryId === o.enquiryId && ACTIVE_STAGES.includes(p.stage)));
       if (!ok.length || new Set(ok.map((o) => o.shop.id)).size > 1) return;
       if (ok.length === 1) {
-        reserve(ok[0].id, fulfilment, undefined, plan);
+        reserve(ok[0].id, fulfilment, undefined, plan, jobRef);
         return;
       }
       const now = Date.now();
       const group = { id: `pg-${now}`, code: makeCloseCode() };
-      ok.forEach((o, i) => reserve(o.id, fulfilment, { ...group, seq: i }, plan));
+      ok.forEach((o, i) => reserve(o.id, fulfilment, { ...group, seq: i }, plan, jobRef));
       notify({ icon: '🔒', title: `${ok[0].shop.name} කොටස් ${ok.length} ක් වෙන් කළා`, body: 'කොටස් ඔක්කොටම එකම කේතයක් — කවුන්ටරයේදී එකින් එක පරීක්ෂා කර ගෙවන්න.', tone: 'success' });
     },
     [notify, reserve]
@@ -715,13 +715,13 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const removeFromCart = useCallback((enquiryId: string) => setCart((prev) => prev.filter((l) => l.enquiryId !== enquiryId)), []);
 
   const confirmCart = useCallback(
-    (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup', plan?: DeliveryPlan): string | undefined => {
+    (shopId: string, cheapest?: boolean, fulfilment: 'pickup' | 'delivery' = 'pickup', plan?: DeliveryPlan, jobRef?: JobPartsRef): string | undefined => {
       const { cart: lines, offers: os, enquiries: es } = live.current;
       const mine = lines.filter((l) => l.shopId === shopId && (cheapest === undefined || !!l.cheapest === cheapest) && !cartExpired(l.addedAt, Date.now()) && es.find((m) => m.enquiry.id === l.enquiryId)?.enquiry.status === 'open');
       if (!mine.length) return undefined;
       const offersOf = mine.map((l) => os.find((o) => o.id === l.offerId)).filter((o): o is (typeof os)[number] => !!o);
       if (!offersOf.length) return undefined;
-      reserveMany(offersOf.map((o) => o.id), fulfilment, plan);
+      reserveMany(offersOf.map((o) => o.id), fulfilment, plan, jobRef);
       setCart((prev) => prev.filter((l) => !mine.some((m) => m.enquiryId === l.enquiryId)));
       // The order goes into the shop's chat, where the shop and the buyer check the part details and that it is there.
       const first = offersOf[0];

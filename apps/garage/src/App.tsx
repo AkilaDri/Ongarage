@@ -24,7 +24,10 @@ setCardCorner(22);
 // The garage app follows the design scale (radii, spacing, type) as the owner app does (DESIGN.md).
 setDesignScale({ radii: true, spacing: true, type: true });
 // The same navy header, nav ink and yellow accent as the owner app.
-setAppTone({ header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' });
+const GARAGE_TONE = { header: { bg: '#0e2a5c', title: '#ffffff', sub: '#dbe4f5' }, navInk: '#0e2a5c', navAccent: '#fcd535' };
+// While OnMart is open its buttons and edges are forest green and lime, as in the owner app.
+const MART_TONE = { header: { bg: '#00482f', title: '#ffffff', sub: '#d3eadb' }, navInk: '#00482f', navAccent: '#9ae600', navy: '#00482f', primary: '#008254', edge: '#9ae600' };
+setAppTone(GARAGE_TONE);
 import { GarageProvider, useGarage } from './context/GarageContext';
 import { PartsProvider, useParts } from './context/PartsContext';
 import { ACTIVE_STAGES, MartProvider, useMart } from './context/MartContext';
@@ -117,6 +120,8 @@ function AppShell() {
   
   // Home (the Bento tiles) is the screen the garage opens on; the menu on its photo and the tiles reach every other page.
   const [tab, setTab] = useState<TabId>('home');
+  // Set before the tree draws, so every colour read below already sees this area's tone.
+  setAppTone(tab === 'parts' ? MART_TONE : GARAGE_TONE);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [recent, setRecent] = useState<HomeDest[]>(['jobs', 'schedule']);
   // The SOS chip on the Jobs page opens SOS full screen (no header, like the old SOS tab); the Jobs tab brings the page back.
