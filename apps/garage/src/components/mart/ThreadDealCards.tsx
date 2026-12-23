@@ -4,6 +4,7 @@ import { Colors, FONTS, formatDate, getThemeMode, money, PurchaseCode, themedSty
 import { OnMartAsk } from '@ongarage/shared';
 import { useMart, type MartPurchase, type PurchaseStage } from '../../context/MartContext';
 import { CounterSheet } from './CounterSheet';
+import { awaitsOwner, preparingText, riderText, TransferStep } from './orders/TransferStep';
 import { Sheet } from '../Sheet';
 import { elevation1, outline } from '../../utils/material';
 
@@ -72,11 +73,12 @@ export const ThreadDealCards: React.FC<{ enquiryId: string; shopId: string }> = 
             </View>
           </>
         )}
-        {p.stage === 'reserved' && del && <Text style={styles.text}>⏳ වෙළඳසැල කොටස ඇසුරුම් කර පිටත් කරමින් — පිටත් වූ විට මෙහි දැනුම් දෙයි.</Text>}
+        {awaitsOwner(p) && <TransferStep purchase={p} />}
+        {p.stage === 'reserved' && del && <Text style={styles.text}>{preparingText(p)}</Text>}
 
         {p.stage === 'dispatched' && p.delivery && (
           <>
-            <Text style={styles.text}>🛵 {p.delivery.rider.name} · {p.delivery.courier ?? 'වෙළඳසැලේ රියදුරු'} · මිනි. {Math.max(0, Math.round((p.delivery.etaAt - Date.now()) / 60000))}කින් — දොරකඩදී කොටස පරීක්ෂා කර ගෙවන්න.</Text>
+            <Text style={styles.text}>🛵 {riderText(p, Date.now())}</Text>
             <Pressable style={[styles.btn, styles.part]} onPress={() => Linking.openURL(`tel:${p.delivery!.rider.phone}`)} accessibilityLabel="Call the rider">
               <Text style={styles.partText}>📞 රියදුරු අමතන්න</Text>
             </Pressable>
