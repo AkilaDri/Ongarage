@@ -55,7 +55,7 @@ const Shell: React.FC<{ compact?: boolean; onScrollY?: (y: number) => void; chil
 type OrderKind = 'all' | 'job' | 'own';
 const KINDS: { id: OrderKind; label: string }[] = [
   { id: 'all', label: 'සියල්ල' },
-  { id: 'job', label: 'ජොබ් කොටස්' },
+  { id: 'job', label: 'ජොබ්' },
   { id: 'own', label: 'මගේ තොගය' },
 ];
 
