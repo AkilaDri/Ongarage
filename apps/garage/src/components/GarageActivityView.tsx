@@ -1,4 +1,5 @@
 import { ActionButton, EmptyState, CalendarGridIcon, Icon, pageHeaderBlue, type IconName } from '@ongarage/shared';
+import { earnedOf } from '../utils/income';
 import { PageBand } from './PageBand';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -38,7 +39,7 @@ export const useGarageTxns = (): Txn[] => {
     for (const b of bookings) {
       if (b.status === 'completed') {
         const at = b.completedAt ?? b.scheduledAt;
-        out.push({ id: `job-${b.id}`, at, kind: 'job', icon: '💰', title: b.title, sub: `${b.customer.name} · ${b.vehicle.plate}`, amount: b.price });
+        out.push({ id: `job-${b.id}`, at, kind: 'job', icon: '💰', title: b.title, sub: `${b.customer.name} · ${b.vehicle.plate}`, amount: earnedOf(b) });
         out.push({
           id: `fee-${b.id}`,
           at,
@@ -46,7 +47,7 @@ export const useGarageTxns = (): Txn[] => {
           icon: '🏢',
           title: `OnGarage කොමිස් (${ONGARAGE_COMMISSION_PERCENT}%)`,
           sub: b.title,
-          amount: -Math.round((b.price * ONGARAGE_COMMISSION_PERCENT) / 100),
+          amount: -Math.round((earnedOf(b) * ONGARAGE_COMMISSION_PERCENT) / 100),
         });
       } else if (b.status === 'cancelled' && b.cancelled?.compensation) {
         out.push({ id: `comp-${b.id}`, at: b.cancelled.at, kind: 'job', icon: '🛡️', title: `වන්දිය · ${b.title}`, sub: b.customer.name, amount: b.cancelled.compensation });
@@ -81,7 +82,7 @@ export const GarageActivityView: React.FC<{ onOpenCalendar?: () => void }> = ({ 
     return Array.from({ length: n }, (_, i) => {
       const to = end - (n - 1 - i) * size;
       const from = to - size;
-      const value = bookings.filter((b) => b.status === 'completed' && (b.completedAt ?? b.scheduledAt) > from && (b.completedAt ?? b.scheduledAt) <= to).reduce((m, b) => m + b.price, 0);
+      const value = bookings.filter((b) => b.status === 'completed' && (b.completedAt ?? b.scheduledAt) > from && (b.completedAt ?? b.scheduledAt) <= to).reduce((m, b) => m + earnedOf(b), 0);
       const d = new Date(to);
       return { value, label: range === 'week' ? `${d.getDate()}` : `සති ${i + 1}` };
     });

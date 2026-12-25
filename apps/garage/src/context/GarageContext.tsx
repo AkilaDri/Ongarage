@@ -380,7 +380,8 @@ type GarageState = {
   /** Drop the open job entirely (declined at review, or finished). */
   closeDispatch: () => void;
   /** Close an owner-cancelled SOS job: the call-out fee is booked as earned. */
-  acknowledgeOwnerCancel: () => void;
+  acknowledgeOwnerCancel: (received?: number) => void;
+  dropAccepted: (reason: string) => void;
   /** The technician asked for a repair charge above the quote. */
   /** The job just closed with the owner's code and its payment has not been recorded: the prompt for it is open. */
   payPromptId: string | null;
@@ -890,21 +891,46 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOpenId(null);
   }, []);
 
-  const bookCancelled = (d: Dispatch) => {
+  /** The owner cancelled on the way: the call-out fee is due, recorded like any closed job. `received` is left out when the garage has not been asked yet. */
+  const bookCancelled = (d: Dispatch, received?: number) => {
     const info = breakdownInfo(d.request.breakdownId);
+    const id = `b-${d.request.id}`;
+    const fee = d.ownerCancelled?.fee ?? 0;
+    const payment = received === undefined ? undefined : makePayment(fee, received);
     setBookings((prev) => [
-      { id: `b-${d.request.id}`, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: d.ownerCancelled?.fee ?? 0, calloutOnly: true, status: 'completed', completedAt: Date.now() },
+      { id, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: fee, calloutOnly: true, ownerCancelFee: true, status: 'completed', completedAt: Date.now(), progress: { stage: 'closed', closeCode: '', closedAt: Date.now(), ...(payment ? { payment } : {}) } },
       ...prev,
     ]);
     setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+    // Simulated customer: confirms a balance record a little later.
+    if (payment?.status === 'partial')
+      later(() => {
+        const cur = findBooking(id)?.progress?.payment;
+        if (cur?.confirm === 'pending') patchProgress(id, { payment: { ...cur, confirm: 'confirmed', decidedAt: Date.now() } });
+      }, CUSTOMER_REPLY_MS);
   };
 
-  const acknowledgeOwnerCancel = useCallback(() => {
+  const acknowledgeOwnerCancel = useCallback((received?: number) => {
     const d = findDispatch(live.current.openId);
-    if (d?.ownerCancelled) bookCancelled(d);
+    if (d?.ownerCancelled) bookCancelled(d, received);
     setOpenId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** The garage cannot come after accepting (before arriving): the owner pays nothing, and the reason stays on the garage's record. */
+  const dropAccepted = useCallback((reason: string) => {
+    const d = findDispatch(live.current.openId);
+    if (!d) return;
+    const info = breakdownInfo(d.request.breakdownId);
+    setBookings((prev) => [
+      { id: `b-${d.request.id}`, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: 0, status: 'cancelled', cancelled: { at: Date.now(), by: 'garage', reason, feeNote: 'පැමිණීමේ ගාස්තුවක් නැත.' } },
+      ...prev,
+    ]);
+    setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+    setOpenId(null);
+    notify({ icon: '🚫', title: 'එන්න බැරි බව යැව්වා', body: `${d.request.customer.name}ට දැනුම් දුන්නා. ගාස්තුවක් නැත.`, tone: 'primary' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notify]);
 
   // SIMULATED: about one owner in seven cancels while the technician is on the way (rule: the call-out fee is paid). Replace with the backend's event.
   const cancelRolled = useRef(new Set<string>());
@@ -917,7 +943,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const cur = findDispatch(d.id);
         if (!cur || cur.stage !== 'enroute' || cur.ownerCancelled) return;
         const withFlag = { ...cur, ownerCancelled: { fee: cur.request.calloutFee, at: Date.now() } };
-        notify({ icon: '🚫', duringSos: true, title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව ${cur.request.calloutFee} ඔබට ගෙවේ.`, tone: 'primary' });
+        notify({ icon: '🚫', duringSos: true, title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව රු. ${cur.request.calloutFee.toLocaleString('en-US')} අයකරගත යුතුයි.`, tone: 'primary' });
         if (live.current.openId === d.id) patch(d.id, { ownerCancelled: withFlag.ownerCancelled });
         else bookCancelled(withFlag);
       }, 8000);
@@ -2054,6 +2080,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     confirmQrScan,
     closeDispatch,
     acknowledgeOwnerCancel,
+    dropAccepted,
     payPromptId,
     recordPayment,
     dismissPayPrompt,

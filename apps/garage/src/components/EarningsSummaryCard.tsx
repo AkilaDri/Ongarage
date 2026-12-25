@@ -1,4 +1,5 @@
 import React from 'react';
+import { earnedOf } from '../utils/income';
 import { StyleSheet, Text, View } from 'react-native';
 import { FONTS, Gradient, themedStyles } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
@@ -20,7 +21,7 @@ export const EarningsSummaryCard: React.FC = () => {
     { label: 'ලංසු', color: '#8fd3ff', items: completed.filter((b) => b.source === 'bid') },
     { label: 'Booking', color: '#7ee8b5', items: completed.filter((b) => b.source === 'direct') },
     { label: 'SOS', color: '#ffa8b4', items: completed.filter((b) => b.source === 'sos') },
-  ].map((x) => ({ ...x, amount: x.items.reduce((n, b) => n + b.price, 0), count: x.items.length }));
+  ].map((x) => ({ ...x, amount: x.items.reduce((n, b) => n + earnedOf(b), 0), count: x.items.length }));
   const totalEarned = earnRows.reduce((n, x) => n + x.amount, 0);
   const commission = Math.round((totalEarned * ONGARAGE_COMMISSION_PERCENT) / 100);
 

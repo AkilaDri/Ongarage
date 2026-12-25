@@ -659,7 +659,7 @@ export type CancelRequest = {
 };
 
 /** A job the owner cancelled (the garage approved and the owner accepted its compensation): why, a note, how they rated the garage, and what they owe it. */
-export type JobCancellation = { at: number; by: 'owner'; reason: string; note?: string; rating?: number; compensation?: number; workDone?: string; /** What it cost, as the owner was told. */ feeNote?: string };
+export type JobCancellation = { at: number; by: 'owner' | 'garage'; reason: string; note?: string; rating?: number; compensation?: number; workDone?: string; /** What it cost, as the owner was told. */ feeNote?: string };
 
 export type WorkshopProgress = {
   stage: WorkshopStage;

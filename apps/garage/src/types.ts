@@ -202,6 +202,8 @@ export type Booking = {
   rating?: number;
   /** SOS jobs: call-out fee only, no repair was needed. */
   calloutOnly?: boolean;
+  /** SOS: the owner cancelled on the way, so only the call-out fee is due; it is income once received. */
+  ownerCancelFee?: boolean;
   /** What the owner sent (photos, voice notes, description), kept so the booked job can be reviewed. */
   job?: JobDetails;
   /** The garage's note to the owner when it accepted. */

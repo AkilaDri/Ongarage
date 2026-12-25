@@ -96,11 +96,12 @@ const REPAIR_TASKS = [
   { i: 2, text: 'වාහනය භාර දීමට සූදානම්' },
 ];
 const DRIVE_MS = 18000;
+const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි වැඩක්', 'පාර වසා ඇත', 'වෙනත්'];
 // Further than this from the pin, "I have arrived" is checked once.
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -122,6 +123,9 @@ export const SOSDispatchScreen: React.FC = () => {
   const [trip, setTrip] = useState(0);
   // "I have arrived" pressed while the pin is still far: asked once.
   const [askFar, setAskFar] = useState(false);
+  // "I cannot come": the reason sheet, and what was received when the owner cancelled on the way.
+  const [dropping, setDropping] = useState<string | null>(null);
+  const [got, setGot] = useState<string | null>(null);
   // The owner's code typed by hand (null while the scan screen shows).
   const [code, setCode] = useState<string | null>(null);
   const [wrongCode, setWrongCode] = useState(false);
@@ -324,7 +328,19 @@ export const SOSDispatchScreen: React.FC = () => {
 
   const body = () => dispatch.ownerCancelled ? (
     <>
-      <Hero anim={popAnim} icon="🚫" title="පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා" text={`ඔබ ගමනේ සිටියදී අවලංගු කළ නිසා ${request.customer.name} පැමිණීමේ ගාස්තුව ${money(request.calloutFee)} ගෙවයි. එය ඔබේ ආදායමට එකතු වේ. කාර්මිකයා නැවත නිදහස්.`} />
+      <View style={[styles.card, styles.hero]}>
+        <Text style={styles.heroTitle}>පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා</Text>
+        <Text style={styles.sub}>පැමිණීමේ ගාස්තුව</Text>
+        <Text style={styles.feeBig}>{money(request.calloutFee)}</Text>
+        <Text style={styles.heroText}>{`${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.`}</Text>
+      </View>
+      {!following && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>ලැබුණු මුදල</Text>
+          <TextInput style={styles.gotInput} value={got ?? String(request.calloutFee)} onChangeText={(v) => setGot(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={6} accessibilityLabel="Amount received" />
+          <Text style={styles.sub}>ලැබුණු ගණන වෙනස් නම් මෙහි ලියන්න. ලැබුණු මුදල පමණක් ආදායමට එකතු වේ.</Text>
+        </View>
+      )}
       {requestCard}
     </>
   ) : (
@@ -603,8 +619,21 @@ export const SOSDispatchScreen: React.FC = () => {
     );
   };
 
+  const cannotCome = (
+    <Pressable style={styles.cannot} onPress={() => setDropping('')} accessibilityRole="button" accessibilityLabel="I cannot come">
+      <Text style={styles.cannotText}>මට එන්න බැහැ</Text>
+    </Pressable>
+  );
   const bottom = () => {
-    if (dispatch.ownerCancelled) return <ActionButton label="ඉන්බොක්ස් වෙත" variant="primary" onPress={acknowledgeOwnerCancel} />;
+    if (dispatch.ownerCancelled)
+      return following ? (
+        <ActionButton label="ඉන්බොක්ස් වෙත" variant="primary" onPress={() => acknowledgeOwnerCancel()} />
+      ) : (
+        <View style={styles.actions}>
+          <ActionButton label="තවම නැහැ" variant="ghost" compact onPress={() => acknowledgeOwnerCancel(0)} />
+          <ActionButton label="ලැබුණා" icon="✓" variant="success" compact onPress={() => acknowledgeOwnerCancel(Number(got ?? request.calloutFee))} />
+        </View>
+      );
     if (approval?.status === 'pending') {
       return (
         <View style={styles.actions}>
@@ -639,7 +668,12 @@ export const SOSDispatchScreen: React.FC = () => {
           </Pressable>
         );
       case 'assign':
-        return <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
+        return (
+          <View style={styles.stack}>
+            <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />
+            {cannotCome}
+          </View>
+        );
       case 'arrived':
         if (draft) return sendBar(draft);
         return (
@@ -666,7 +700,10 @@ export const SOSDispatchScreen: React.FC = () => {
         );
       case 'enroute':
         return (
-          <ActionButton label="මම පැමිණියා" icon="📍" variant="primary" onPress={() => (remainingKm > FAR_KM ? setAskFar(true) : setStage('arrived'))} />
+          <View style={styles.stack}>
+            <ActionButton label="මම පැමිණියා" icon="📍" variant="primary" onPress={() => (remainingKm > FAR_KM ? setAskFar(true) : setStage('arrived'))} />
+            {!following && cannotCome}
+          </View>
         );
       case 'qr':
         if (code !== null)
@@ -735,10 +772,12 @@ export const SOSDispatchScreen: React.FC = () => {
                 SOS · {request.customer.name.split(' ')[0]}
               </Text>
               <View style={styles.stepSubRow}>
-                <View style={styles.stepChip}>
-                  <Text style={styles.stepChipText}>{stageIndex + 1}/{steps.length}</Text>
-                </View>
-                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : sosStepLabel(stage)}</Text>
+                {!dispatch.ownerCancelled && (
+                  <View style={styles.stepChip}>
+                    <Text style={styles.stepChipText}>{stageIndex + 1}/{steps.length}</Text>
+                  </View>
+                )}
+                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.ownerCancelled ? 'අවලංගු කළා' : dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : sosStepLabel(stage)}</Text>
               </View>
             </View>
           </View>
@@ -748,7 +787,7 @@ export const SOSDispatchScreen: React.FC = () => {
       <View style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.stepper}>
-          {steps.map((s, i) => (
+          {!dispatch.ownerCancelled && steps.map((s, i) => (
             <View key={s} style={[styles.stepSeg, i < stageIndex && styles.stepSegDone, i === stageIndex && styles.stepSegActive]} />
           ))}
         </View>
@@ -787,6 +826,27 @@ export const SOSDispatchScreen: React.FC = () => {
         </View>
         {bottomBar && <View style={styles.bottomBar}>{bottomBar}</View>}
       </View>
+
+      {dropping !== null && (stage === 'enroute' || stage === 'assign') && !dispatch.ownerCancelled && (
+        <View style={styles.scrim}>
+          <Pressable style={styles.flex1} onPress={() => setDropping(null)} accessibilityLabel="Close" />
+          <View style={[styles.askSheet, { paddingBottom: 16 + insets.bottom }]}>
+            <Text style={styles.cardTitle}>එන්න බැරි ඇයි?</Text>
+            <View style={styles.chips}>
+              {DROP_REASONS.map((r) => (
+                <Pressable key={r} style={[styles.reason, dropping === r && styles.reasonOn]} onPress={() => setDropping(r)} accessibilityRole="button" accessibilityLabel={`Reason ${r}`} accessibilityState={{ selected: dropping === r }}>
+                  <Text style={[styles.reasonText, dropping === r && styles.reasonTextOn]}>{r}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.dropNote}>හිමිකරුට ගාස්තුවක් නැත. ඔබටද පැමිණීමේ ගාස්තුව නොලැබේ. මෙය ඔබේ වාර්තාවේ සටහන් වේ.</Text>
+            <View style={styles.actions}>
+              <ActionButton label="ආපසු" variant="ghost" compact onPress={() => setDropping(null)} />
+              <ActionButton label="එන්න බැරි බව යවන්න" variant="sos" compact disabled={!dropping} onPress={() => dropAccepted(dropping)} />
+            </View>
+          </View>
+        </View>
+      )}
 
       {/* Gone at once if the owner cancels while the question is up. */}
       {askFar && stage === 'enroute' && !dispatch.ownerCancelled && (
@@ -982,9 +1042,18 @@ const styles = themedStyles(() =>
     codeError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.error, textAlign: 'center' },
     codeTotal: { fontSize: 32, lineHeight: 40, fontFamily: FONTS.titleBold, color: Colors.textMain },
     backLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    cannot: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+    cannotText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
+    gotInput: { minHeight: 48, borderRadius: 12, paddingHorizontal: 12, backgroundColor: softFill(), fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    reason: { minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, backgroundColor: softFill() },
+    reasonOn: { backgroundColor: Colors.primary },
+    reasonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    reasonTextOn: { color: '#ffffff' },
+    dropNote: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.warning },
     scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: Colors.overlay },
     askSheet: { padding: 16, paddingTop: 20, gap: 12, backgroundColor: Colors.bgCard, borderTopLeftRadius: 26, borderTopRightRadius: 26 },
     hero: { alignItems: 'center', gap: 6, paddingVertical: 16 },
+    feeBig: { fontSize: 32, lineHeight: 45, fontFamily: FONTS.titleBold, color: Colors.textMain },
     priceHero: { alignItems: 'center', paddingVertical: 16 },
     priceBig: { fontSize: 32, lineHeight: 44, fontFamily: FONTS.titleBold, color: Colors.textMain },
     approved: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.successText },

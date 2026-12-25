@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { earnedOf } from '../../utils/income';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, navy, softCard, themedStyles, Sheet } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
@@ -102,7 +103,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
   const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
   const now = Date.now();
   const open = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').sort((a, b) => a.scheduledAt - b.scheduledAt);
-  const earnedToday = bookings.filter((b) => b.status === 'completed' && b.completedAt && sameDay(b.completedAt, now)).reduce((s, b) => s + b.price, 0);
+  const earnedToday = bookings.filter((b) => b.status === 'completed' && b.completedAt && sameDay(b.completedAt, now)).reduce((s, b) => s + earnedOf(b), 0);
   // Today's work: booked for today, plus vehicles already in the workshop from earlier.
   const inShop = (b: (typeof open)[number]) => !!b.progress?.receivedAt && b.progress.stage !== 'closed';
   const jobsNow = open.filter((b) => sameDay(b.scheduledAt, now) || inShop(b));

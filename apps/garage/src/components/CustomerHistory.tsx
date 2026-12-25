@@ -19,7 +19,7 @@ export const useCustomerHistory = (customer: Customer) => {
     const mine = bookings.filter((b) => same(b.customer));
     const done = mine.filter((b) => b.status === 'completed').sort((a, b) => (b.completedAt ?? b.scheduledAt) - (a.completedAt ?? a.scheduledAt));
     const running = mine.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').length;
-    const cancelled = mine.filter((b) => b.status === 'cancelled').length;
+    const cancelled = mine.filter((b) => b.status === 'cancelled' && b.cancelled?.by !== 'garage').length;
     const disputes = mine.filter((b) => !!b.progress?.dispute).length;
     const level = relationLevel(done.map((b) => b.completedAt ?? b.scheduledAt));
     return { done, running, cancelled, disputes, level };

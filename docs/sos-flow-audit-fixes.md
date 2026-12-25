@@ -111,6 +111,16 @@ Found by walking one job through both apps side by side:
 - The owner app had no screen for a job the garage ends as "no repair needed". It now says so, asks for the call-out fee only and shows the closing code. In dev builds the simulation does this when the owner's description contains "no repair".
 - While a changed price waits for approval, the garage header now reads "මිල අනුමැතිය", as the owner's does.
 
+## Cancelling (added 2026-12-26)
+
+Not in the audit; found by testing cancellation. Built from `garage-home-variations/garage-sos-cancel.html`:
+
+- An owner who cancels on the way now keeps a screen with the fee, whom to pay and the garage's record to confirm.
+- The garage records what it received instead of the fee being added to income by itself.
+- A garage can say it cannot come until it has arrived; the owner can search again or end the SOS.
+
+Limit: the cancelled SOS is not saved in the owner's Activity history.
+
 ## Still open
 
 | Item | Note |

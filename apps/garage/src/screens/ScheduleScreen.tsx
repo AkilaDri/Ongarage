@@ -183,8 +183,8 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
         </Pressable>
 
         {b.status === 'cancelled' ? (
-          <View style={[styles.cardActions, styles.stack]} accessibilityLabel="Cancelled by the owner">
-            <Text style={[styles.statusText, { color: Colors.errorText }]}>✕ අයිතිකරු අවලංගු කළා</Text>
+          <View style={[styles.cardActions, styles.stack]} accessibilityLabel={b.cancelled?.by === 'garage' ? 'Dropped by the garage' : 'Cancelled by the owner'}>
+            <Text style={[styles.statusText, { color: Colors.errorText }]}>{b.cancelled?.by === 'garage' ? '✕ ඔබට එන්න බැරි වුණා' : '✕ අයිතිකරු අවලංගු කළා'}</Text>
             {!!b.cancelled && (
               <>
                 <Text style={styles.sub}>හේතුව: {b.cancelled.reason}{b.cancelled.note ? ` · “${b.cancelled.note}”` : ''}</Text>

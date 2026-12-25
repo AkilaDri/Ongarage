@@ -64,7 +64,9 @@ type Step =
   | 'arrived'
   | 'repairing'
   | 'qrScan'
-  | 'rating';
+  | 'rating'
+  // Ended early: the owner cancelled on the way, or the garage cannot come.
+  | 'cancelled';
 
 // The KITT sweep is sampled at these points of one cycle; the trail lights lag the head by these fractions of a cycle.
 const KITT_STEPS = 40;
@@ -354,6 +356,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [tags, setTags] = useState<string[]>([]);
   const [reward, setReward] = useState({ title: '', description: '', points: 0 });
   const [showCancel, setShowCancel] = useState(false);
+  // The garage cannot come: why (null otherwise). `resent`: the same details went out to someone else.
+  const [cantCome, setCantCome] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+  const cantComeDone = useRef(false);
   const [showVehiclePicker, setShowVehiclePicker] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   // The technician confirms arrival in their own app; the owner only sees that it happened (no button here).
@@ -764,8 +770,51 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     Animated.spring(rewardScale, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
   };
 
+  // SIMULATED: the garage says it cannot come. Only dev builds can ask for it, by typing "cannot come" in the description.
+  useEffect(() => {
+    if (step !== 'tracking' || cantComeDone.current || !__DEV__ || !told.note.toLowerCase().includes('cannot come')) return;
+    const t = setTimeout(() => {
+      cantComeDone.current = true;
+      setCantCome('වාහනය කැඩුණා.');
+      setStep('cancelled');
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [step, told.note]);
+
+  // SIMULATED: after the owner cancels on the way, the garage records the fee (about one in four: not received yet).
+  useEffect(() => {
+    if (step !== 'cancelled' || cantCome || payment) return;
+    const t = setTimeout(() => setPayment(makePayment(surcharge, Math.random() < 0.25 ? 0 : surcharge)), 6000);
+    return () => clearTimeout(t);
+  }, [step, cantCome, payment, surcharge]);
+
+  const findAnother = () => {
+    setCantCome(null);
+    setSelected(null);
+    setResent(true);
+    startSearch();
+  };
+
+  const renderCancelled = () =>
+    cantCome ? null : (
+      <>
+        <View style={[styles.card, styles.centerCard]}>
+          <Text style={styles.heroTitle}>SOS අවලංගු කළා</Text>
+          <Text style={styles.label}>පැමිණීමේ ගාස්තුව</Text>
+          <Text style={styles.priceBig}>{money(surcharge)}</Text>
+        </View>
+        {paymentCard()}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{job.name}</Text>
+          <Text style={styles.cardSub}>මුදල් හෝ බැංකු මාරු · යෙදුම මුදල් ගන්නේ නැත</Text>
+          <ActionButton label="අමතන්න" icon="📞" variant="ghost" compact onPress={() => Linking.openURL(`tel:${job.phone.replace(/\s/g, '')}`)} />
+        </View>
+        {!payment && <Text style={styles.codeCaption}>ගරාජය මුදල සටහන් කළ පසු ඔබෙන් තහවුරු කරගනී.</Text>}
+      </>
+    );
+
   const requestClose = () => {
-    if (step === 'confirm' || submitted) onClose();
+    if (step === 'confirm' || step === 'cancelled' || submitted) onClose();
     else setShowCancel(true);
   };
 
@@ -801,7 +850,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const changing = baseStep === 'repairing' && change?.status === 'pending';
   // The cancel rule by stage (marketplace/sosCancel): free while searching, the call-out fee once the technician is on the way, locked after he arrives.
   const cancelStage: SosStage | null =
-    baseStep === 'confirm' ? null : baseStep === 'searching' || baseStep === 'nearby' ? 'searching' : baseStep === 'tracking' ? 'enRoute' : baseStep === 'arrived' ? 'arrived' : baseStep === 'repairing' ? 'repairing' : 'completed';
+    baseStep === 'confirm' || baseStep === 'cancelled' ? null : baseStep === 'searching' || baseStep === 'nearby' ? 'searching' : baseStep === 'tracking' ? 'enRoute' : baseStep === 'arrived' ? 'arrived' : baseStep === 'repairing' ? 'repairing' : 'completed';
   const canClose = submitted || cancelStage === null || canCancelSos(cancelStage);
   const cancelFee = cancelStage ? cancelFeeFor(cancelStage, surcharge) : 0;
   // The status line outside the flow: a decision (part, price, QR) brings the owner back to the job on its own.
@@ -834,7 +883,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const stepLabel = step === 'cancelled' ? 'අවලංගු කළා' : step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const ended = step === 'cancelled';
 
   // ---------- Shared map overlays ----------
 
@@ -1071,6 +1121,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const renderSearching = () => (
     <>
+      {resent && <Text style={styles.cardSub}>ඔබේ විස්තර, හඬ පණිවිඩය සහ ඡායාරූප නැවත යවා ඇත.</Text>}
       {renderEmergencyChip()}
       <View style={[styles.card, styles.rowCenter]}>
         <View style={styles.radarWrap}>
@@ -1633,9 +1684,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     </>
   );
 
-  const renderRating = () => (
-    <>
-      {payment && (
+  /** What the garage says it received, for the owner to agree with or not. */
+  const paymentCard = () =>
+    payment && (
         <View style={[styles.card, payment.balance > 0 && styles.changeCard]}>
           <Text style={styles.cardTitle}>ගෙවීම</Text>
           <FactValue label={payment.balance > 0 ? 'ගෙවූ මුදල' : 'ගරාජය ලැබුණු බව'} value={money(payment.received)} />
@@ -1654,7 +1705,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             </View>
           )}
         </View>
-      )}
+      );
+
+  const renderRating = () => (
+    <>
+      {paymentCard()}
       <View style={[styles.card, styles.centerCard, styles.rateCard]}>
         <View style={[styles.avatarRing, { borderColor: Colors.subtleBorder }]}>
           <View style={[styles.avatar, styles.avatarLarge]}>
@@ -1755,6 +1810,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       );
     }
     switch (baseStep) {
+      case 'cancelled':
+        return cantCome ? null : <ActionButton label="හරි" variant="primary" onPress={onClose} />;
       case 'confirm':
         return (
           <ActionButton
@@ -1801,7 +1858,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <View style={styles.flex1}>
               <View style={styles.stepPillRow}>
                 <Text style={styles.stepPillTitle} numberOfLines={1}>Ongarage SOS</Text>
-                <Text style={styles.stepPillCount}>{stepIndex + 1}/{STEPS.length}</Text>
+                {!ended && <Text style={styles.stepPillCount}>{stepIndex + 1}/{STEPS.length}</Text>}
               </View>
               <Text style={styles.stepPillSub} numberOfLines={1}>{stepLabel}</Text>
             </View>
@@ -1820,7 +1877,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       <View style={styles.sheet}>
         <View style={styles.handle} />
         <View style={styles.stepper}>
-          {STEPS.map((s, i) => (
+          {!ended && STEPS.map((s, i) => (
             <View key={s.key} style={[styles.stepSeg, i < stepIndex && styles.stepSegDone, i === stepIndex && styles.stepSegActive]} />
           ))}
         </View>
@@ -1867,6 +1924,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           {baseStep === 'repairing' && renderRepairing()}
           {baseStep === 'qrScan' && renderQrScan()}
           {baseStep === 'rating' && renderRating()}
+          {baseStep === 'cancelled' && renderCancelled()}
         </ScrollView>
 
         {bottomBar && <View style={styles.bottomBar}>{bottomBar}</View>}
@@ -2090,13 +2148,27 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </ModalCard>
       )}
 
+      {ended && !!cantCome && (
+        <ModalCard icon="🚫" tone="primary" title={`${job.name} ට පැමිණිය නොහැක`} body={`${cantCome} ඔබට ගාස්තුවක් නැත.`} highlight="ඔබට ගාස්තුවක් නැත.">
+          <View style={{ flex: 1, gap: 8 }}>
+            <ActionButton label="වෙනත් කෙනෙක් සොයන්න" variant="primary" onPress={findAnother} />
+            <ActionButton label="SOS අවසන් කරන්න" variant="ghost" onPress={onClose} />
+          </View>
+        </ModalCard>
+      )}
+
       <ConfirmSheet
         visible={showCancel}
         title="SOS ඉල්ලීම අවලංගු කරන්නද?"
         body={cancelBody}
         confirmLabel={cancelFee > 0 ? `${money(cancelFee)} ගෙවා අවලංගු කරන්න` : 'ඔව්, අවලංගු කරන්න'}
         onKeep={() => setShowCancel(false)}
-        onConfirm={onClose}
+        onConfirm={() => {
+          if (cancelFee <= 0) return onClose();
+          // The fee stays on screen: what is owed, whom to pay, and then the garage's record.
+          setShowCancel(false);
+          setStep('cancelled');
+        }}
       />
 
       <PartShopSheet visible={shopSheet} partName={partName} coords={location.coords} vehicle={vehicle} onAsked={() => setPartAsked(true)} onClose={() => setShopSheet(false)} onOrder={placePartOrder} onAsk={() => { setShopSheet(false); onOpenMart?.(partName); }} />

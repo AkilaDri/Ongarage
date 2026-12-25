@@ -1,4 +1,5 @@
 import { outline } from '../utils/material';
+import { earnedOf } from '../utils/income';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, themedStyles, softEdge, softShadow } from '@ongarage/shared';
@@ -14,8 +15,8 @@ export const EarningsStats: React.FC = () => {
   const completed = bookings.filter((b) => b.status === 'completed');
   // What an owner pays a garage when cancelling a job in progress counts as earned, on the day it was agreed.
   const paidCancels = bookings.filter((b) => b.status === 'cancelled' && !!b.cancelled?.compensation).map((b) => ({ at: b.cancelled!.at, amount: b.cancelled!.compensation! }));
-  const today = completed.filter((b) => b.completedAt && isSameDay(b.completedAt, now)).reduce((s, b) => s + b.price, 0) + paidCancels.filter((c) => isSameDay(c.at, now)).reduce((s, c) => s + c.amount, 0);
-  const week = completed.filter((b) => b.completedAt && now - b.completedAt < WEEK_MS).reduce((s, b) => s + b.price, 0) + paidCancels.filter((c) => now - c.at < WEEK_MS).reduce((s, c) => s + c.amount, 0);
+  const today = completed.filter((b) => b.completedAt && isSameDay(b.completedAt, now)).reduce((s, b) => s + earnedOf(b), 0) + paidCancels.filter((c) => isSameDay(c.at, now)).reduce((s, c) => s + c.amount, 0);
+  const week = completed.filter((b) => b.completedAt && now - b.completedAt < WEEK_MS).reduce((s, b) => s + earnedOf(b), 0) + paidCancels.filter((c) => now - c.at < WEEK_MS).reduce((s, c) => s + c.amount, 0);
   return (
     <View style={styles.row}>
       <Stat value={money(today)} label="අද ආදායම" color={Colors.success} />
