@@ -83,6 +83,9 @@ import { formatDate } from '../utils/format';
 import type { CustomerRating, CustomerRecord, CustomerTag } from '@ongarage/shared';
 import type { GarageOffer, ServicePackage, Attendance, Booking, Customer, DirectRequest, GarageInquiry, Dispatch, DispatchStage, FeedJob, GarageProfile, JobDetails, MyBid, Notice, Review, SOSRequest, TeamMember } from '../types';
 
+/** A notice that belongs to the SOS job on screen (`duringSos`) may show over it; any other waits until the job is put aside. */
+export type GarageNotice = Notice & { duringSos?: boolean };
+
 const MIN = 60 * 1000;
 // Simulation only: a request nobody here answers ends elsewhere in the end (another garage takes it, or the owner cancels). The garage app itself sets no time limit.
 const SOS_ELSEWHERE_MS = 10 * MIN;
@@ -468,7 +471,7 @@ type GarageState = {
   noticesWaiting: number;
   dismissNotice: (id: number) => void;
   /** Show a toast (used by the parts store). */
-  notify: (n: Omit<Notice, 'id'>) => void;
+  notify: (n: Omit<GarageNotice, 'id'>) => void;
   /** Add received parts to a booking's separate parts bill. */
   addPartsCost: (bookingId: string, amount: number) => void;
 };
@@ -516,8 +519,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const logAnswer = useCallback((arrivedAt: number) => setAnswerMins((p) => [...p, Math.max(0, (Date.now() - arrivedAt) / 60000)].slice(-30)), []);
   const [bookings, setBookings] = useState<Booking[]>(BOOKINGS);
   const [reviews, setReviews] = useState<Review[]>(REVIEWS);
-  const [notices, setNotices] = useState<Notice[]>([]);
-  const notice = notices[0] ?? null;
+  const [notices, setNotices] = useState<GarageNotice[]>([]);
 
   // The provider sits at the app root, so these run to completion. Do not clear them in an effect
   // cleanup: a dev hot reload (Fast Refresh) re-runs effect cleanups without remounting, and a
@@ -528,10 +530,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const noticeId = useRef(0);
-  const notify = useCallback((n: Omit<Notice, 'id'>) => {
+  const notify = useCallback((n: Omit<GarageNotice, 'id'>) => {
     const next = { ...n, id: ++noticeId.current };
     setNotices((q) => enqueueNotice(q, next));
   }, []);
+  const visibleNotices = openId && dispatches.some((d) => d.id === openId) ? notices.filter((n) => n.duringSos) : notices;
+  const notice = visibleNotices[0] ?? null;
   const dismissNotice = useCallback((id: number) => setNotices((q) => removeNotice(q, id)), []);
 
   const crew = useMemo(() => computeCrew(team, attendance, dispatches), [team, attendance, dispatches]);
@@ -562,7 +566,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (prev.length >= MAX_PENDING_REQUESTS) return prev;
         const next = makeRequest(poolIndex.current++, p, Date.now());
         if (next.distanceKm > p.coverageKm) return prev;
-        notify({ icon: '🚨', title: 'නව SOS ඉල්ලීමක්', body: `${breakdownInfo(next.breakdownId).label} · ${next.distanceKm} km`, tone: 'danger' });
+        notify({ icon: '🚨', duringSos: !live.current.solo, title: 'නව SOS ඉල්ලීමක්', body: `${breakdownInfo(next.breakdownId).label} · ${next.distanceKm} km`, tone: 'danger' });
         return [next, ...prev];
       });
     }, SOS_ARRIVAL_MS);
@@ -835,7 +839,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const { sosOn: on, crew: c, solo: alone, dispatches: ds } = live.current;
       const reason = sosBlockReason(on, c, alone);
       if (reason) {
-        notify({ icon: '⛔', title: 'නව SOS භාර ගත නොහැක', body: reason, tone: 'danger' });
+        notify({ icon: '⛔', duringSos: true, title: 'නව SOS භාර ගත නොහැක', body: reason, tone: 'danger' });
         return;
       }
       // Only one request is "being considered" at a time; any other goes back.
@@ -846,7 +850,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!claim.ok) {
         // Another garage took it first: it is no longer offered here.
         setRequests((prev) => prev.filter((r) => r.id !== requestId));
-        notify({ icon: '⛔', title: 'නව SOS භාර ගත නොහැක', body: 'මෙම ඉල්ලීම වෙනත් ගරාජයක් දැනටමත් පිළිගත්තා', tone: 'danger' });
+        notify({ icon: '⛔', duringSos: true, title: 'නව SOS භාර ගත නොහැක', body: 'මෙම ඉල්ලීම වෙනත් ගරාජයක් දැනටමත් පිළිගත්තා', tone: 'danger' });
         return;
       }
       sosClaimsRef.current = claim.claims;
@@ -900,7 +904,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const cur = findDispatch(d.id);
         if (!cur || cur.stage !== 'enroute' || cur.ownerCancelled) return;
         const withFlag = { ...cur, ownerCancelled: { fee: cur.request.calloutFee, at: Date.now() } };
-        notify({ icon: '🚫', title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව ${cur.request.calloutFee} ඔබට ගෙවේ.`, tone: 'primary' });
+        notify({ icon: '🚫', duringSos: true, title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව ${cur.request.calloutFee} ඔබට ගෙවේ.`, tone: 'primary' });
         if (live.current.openId === d.id) patch(d.id, { ownerCancelled: withFlag.ownerCancelled });
         else bookCancelled(withFlag);
       }, 8000);
@@ -949,18 +953,18 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (change) {
       if (yes) patch(id, { price: sent, priceChange: undefined, quote: { price: total, etaMin: d.quote?.etaMin ?? 0 }, repair: { amount: total, needed: true } });
       else patch(id, { priceChange: { price: sent, status: 'rejected' } });
-      notify(yes ? { icon: '🤝', title: 'අලුත් මිල අනුමත කළා', body: `රු. ${total.toLocaleString()}`, tone: 'success' } : { icon: '🙅', title: 'අලුත් මිල අනුමත කළේ නැහැ', body: 'පැරණි මිලට අනුමත වැඩ පමණක් කරන්න.', tone: 'primary' });
+      notify(yes ? { icon: '🤝', duringSos: true, title: 'අලුත් මිල අනුමත කළා', body: `රු. ${total.toLocaleString()}`, tone: 'success' } : { icon: '🙅', duringSos: true, title: 'අලුත් මිල අනුමත කළේ නැහැ', body: 'පැරණි මිලට අනුමත වැඩ පමණක් කරන්න.', tone: 'primary' });
       if (isApp(id)) continueRepair(id);
       return;
     }
     if (!yes) {
       patch(id, { estimateDeclined: true, repair: { amount: 0, needed: false } });
-      notify({ icon: '🙅', title: 'පාරිභෝගිකයා මිල අනුමත කළේ නැහැ', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
+      notify({ icon: '🙅', duringSos: true, title: 'පාරිභෝගිකයා මිල අනුමත කළේ නැහැ', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
       if (isApp(id)) later(() => finishRepair(id), TECH_STEP_MS);
       return;
     }
     patch(id, { stage: 'repairing', priceApproved: true, repair: { amount: total, needed: true } });
-    notify({ icon: '🤝', title: 'පාරිභෝගිකයා මිල අනුමත කළා!', body: `රු. ${total.toLocaleString()} · අලුත්වැඩියාව ආරම්භ කරන්න.`, tone: 'success' });
+    notify({ icon: '🤝', duringSos: true, title: 'පාරිභෝගිකයා මිල අනුමත කළා!', body: `රු. ${total.toLocaleString()} · අලුත්වැඩියාව ආරම්භ කරන්න.`, tone: 'success' });
     if (isApp(id)) askManagerForMore(id);
   };
 
@@ -1036,7 +1040,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     later(() => {
       if (findDispatch(id)?.stage !== 'awaitingConfirm') return;
       patch(id, { stage: 'qr' });
-      notify({ icon: '✅', title: 'පාරිභෝගිකයා තහවුරු කළා', body: 'රැකියාව වසා දැමීමට QR කේතය ස්කෑන් කරන්න.', tone: 'success' });
+      notify({ icon: '✅', duringSos: true, title: 'පාරිභෝගිකයා තහවුරු කළා', body: 'රැකියාව වසා දැමීමට QR කේතය ස්කෑන් කරන්න.', tone: 'success' });
     }, CUSTOMER_REPLY_MS);
   };
 
@@ -1101,11 +1105,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     later(() => {
       if (!isApp(id) || findDispatch(id)?.stage !== 'techAccept') return;
       patch(id, { stage: 'enroute', enrouteAt: Date.now() });
-      notify({ icon: '📱', title: `${techName(id)} රැකියාව පිළිගත්තා`, body: 'සජීවී ස්ථානය බෙදා ගනිමින් ගමනේ.', tone: 'success' });
+      notify({ icon: '📱', duringSos: true, title: `${techName(id)} රැකියාව පිළිගත්තා`, body: 'සජීවී ස්ථානය බෙදා ගනිමින් ගමනේ.', tone: 'success' });
       later(() => {
         if (!isApp(id) || findDispatch(id)?.stage !== 'enroute') return;
         patch(id, { stage: 'arrived' });
-        notify({ icon: '📍', title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
+        notify({ icon: '📍', duringSos: true, title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
         later(() => {
           if (!isApp(id) || findDispatch(id)?.stage !== 'arrived') return;
           patch(id, (d) => ({ tasks: d.tasks.map((t, i) => (i === 0 ? true : t)) }));
@@ -1123,7 +1127,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const quote = d.quote?.price ?? 0;
       const asked = Math.round((quote * 1.3) / 50) * 50;
       patch(id, { priceApproval: { amount: asked, status: 'pending', askedAt: Date.now() } });
-      notify({ icon: '🚨', title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට රු. ${asked.toLocaleString()} ඉල්ලයි (අනුමත මිල රු. ${quote.toLocaleString()}).`, tone: 'danger' });
+      notify({ icon: '🚨', duringSos: true, title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට රු. ${asked.toLocaleString()} ඉල්ලයි (අනුමත මිල රු. ${quote.toLocaleString()}).`, tone: 'danger' });
     }, TECH_STEP_MS);
   };
 
@@ -1142,7 +1146,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           later(() => {
             if (!isApp(id) || findDispatch(id)?.stage !== 'qr') return;
             closeWithQr(id);
-            notify({ icon: '🔳', title: `${techName(id)} QR ස්කෑන් කළා`, body: 'රැකියාව වසා බිල්පත ගෙවන ලදී.', tone: 'success' });
+            notify({ icon: '🔳', duringSos: true, title: `${techName(id)} QR ස්කෑන් කළා`, body: 'රැකියාව වසා බිල්පත ගෙවන ලදී.', tone: 'success' });
           }, CUSTOMER_REPLY_MS + TECH_STEP_MS);
         }, TECH_STEP_MS);
       }, TECH_STEP_MS);
@@ -1180,8 +1184,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       patch(dispatchId, (cur) => ({ partRequest: { ...(cur.partRequest as NonNullable<Dispatch['partRequest']>), status: deferred ? 'deferred' : 'approved' } }));
       notify(
         deferred
-          ? { icon: '⏸', title: 'පාරිභෝගිකයා පසුව කරන්න කීවා', body: `${name} · අලුත්වැඩියාව දිගටම කරගෙන යන්න.`, tone: 'primary' }
-          : { icon: '✅', title: 'කොටස අනුමත කළා', body: `${name} · පාරිභෝගිකයා අනුමත කළා.`, tone: 'success' }
+          ? { icon: '⏸', duringSos: true, title: 'පාරිභෝගිකයා පසුව කරන්න කීවා', body: `${name} · අලුත්වැඩියාව දිගටම කරගෙන යන්න.`, tone: 'primary' }
+          : { icon: '✅', duringSos: true, title: 'කොටස අනුමත කළා', body: `${name} · පාරිභෝගිකයා අනුමත කළා.`, tone: 'success' }
       );
     }, PART_ANSWER_MS);
   };
@@ -1192,7 +1196,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!d || d.stage !== 'repairing' || d.partRequest?.status === 'asked') return;
       const at = Date.now();
       patch(dispatchId, { partRequest: { id: part.id, name: part.name, price: part.price, status: 'asked', at } });
-      notify({ icon: '🔩', title: 'කොටස සඳහා පාරිභෝගික අනුමැතිය ඉල්ලුවා', body: `${part.name} · රු. ${part.price.toLocaleString('en-US')}`, tone: 'primary' });
+      notify({ icon: '🔩', duringSos: true, title: 'කොටස සඳහා පාරිභෝගික අනුමැතිය ඉල්ලුවා', body: `${part.name} · රු. ${part.price.toLocaleString('en-US')}`, tone: 'primary' });
       simulatePartAnswer(dispatchId, part.id, part.name);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2066,7 +2070,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     removePackage,
     addWalkIn,
     dismissNotice,
-    noticesWaiting: Math.max(0, notices.length - 1),
+    noticesWaiting: Math.max(0, visibleNotices.length - 1),
   };
 
   return <GarageContext.Provider value={value}>{children}</GarageContext.Provider>;

@@ -1,14 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, PhotoStrip, pickPhotos, softCard, softFill, themedStyles, VoiceNoteField, type SosPrice } from '@ongarage/shared';
+import { sosPriceTotal, Colors, FONTS, PhotoStrip, pickPhotos, softCard, softFill, themedStyles, VoiceNoteField, type SosPrice } from '@ongarage/shared';
 import { money } from '../../utils/format';
 
 /** What the technician types before sending; lines without a price are left out. */
 export const emptyPrice = (): SosPrice => ({ id: `sp-${Date.now()}`, note: '', lines: [{ label: 'වැඩ කුලිය', price: 0 }] });
 
 /** Why the draft cannot be sent yet (null = it can). */
-export const priceBlock = (p: SosPrice): string | null =>
-  !p.note.trim() && !p.voice ? 'දෝෂය කියන්න හෝ ලියන්න' : !p.lines.some((l) => l.price > 0) ? 'මිලක් ඇතුළත් කරන්න' : null;
+export const priceBlock = (p: SosPrice, approved?: number): string | null =>
+  !p.note.trim() && !p.voice ? 'දෝෂය කියන්න හෝ ලියන්න' : !p.lines.some((l) => l.price > 0) ? 'මිලක් ඇතුළත් කරන්න' : sosPriceTotal(p) === approved ? 'මිල වෙනස් වී නැත' : null;
 
 /** The short roadside price form: what is wrong (voice or text), photos, and the price lines. */
 export const SosPriceForm: React.FC<{ draft: SosPrice; onChange: (p: SosPrice) => void; onBack: () => void }> = ({ draft, onChange, onBack }) => {

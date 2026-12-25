@@ -92,7 +92,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // A message from a job's customer can be tapped to open that job's chat.
   const jobChats = useRef<string[]>([]);
   jobChats.current = bookings.map((x) => chatKey(x.id));
-  const store = useChatStore('garage', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary', target: jobChats.current.includes(id) ? `chat:${id}` : undefined }));
+  const sosChats = useRef<string[]>([]);
+  sosChats.current = activeJobs.map((x) => chatKey(x.id));
+  const store = useChatStore('garage', initial, (id, m) => notify({ duringSos: sosChats.current.includes(id), icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary', target: jobChats.current.includes(id) ? `chat:${id}` : undefined }));
 
   // Every conversation the garage can have: an accepted SOS, a booked job (bid or direct), a direct request still waiting.
   const threads = useMemo<ChatThreadInfo[]>(() => {
@@ -171,7 +173,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (q) later.current.push(setTimeout(() => store.receive(t.id, inquiryText({ category: categoryInfo(q.categoryId).name, service: q.service, vehicle: `${q.vehicle.name} ${q.vehicle.plate}`, text: q.text })), 800));
         continue;
       }
-      notify({ icon: '💬', title: 'OnChat', body: `${t.title} සමඟ චැට් එකක් විවෘත විය`, tone: 'primary' });
+      notify({ duringSos: t.kind === 'sos', icon: '💬', title: 'OnChat', body: `${t.title} සමඟ චැට් එකක් විවෘත විය`, tone: 'primary' });
       const first = t.kind === 'sos' ? 'මම ඉන්නේ ස්ථානයේ — ඉක්මනින් එන්න පුළුවන්ද?' : 'මෙම රැකියාව භාර ගත්තාට ස්තූතියි. වාහනය ගෙනෙන්න ඕන වෙලාව කියන්න.';
       later.current.push(setTimeout(() => store.receive(t.id, first), 4000));
     }

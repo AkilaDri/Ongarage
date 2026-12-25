@@ -525,7 +525,8 @@ export const SOSDispatchScreen: React.FC = () => {
   };
 
   const sendBar = (price: SosPrice) => {
-    const block = priceBlock(price);
+    // A change to the same amount would ask the owner to approve nothing new.
+    const block = priceBlock(price, stage === 'repairing' ? sosPriceTotal(dispatch.price) : undefined);
     const lines = price.lines.filter((l) => l.price > 0).map((l) => ({ ...l, label: l.label.trim() || 'අමතර අයිතමය' }));
     return (
       <View style={styles.stack}>
@@ -572,7 +573,12 @@ export const SOSDispatchScreen: React.FC = () => {
         );
       case 'awaitingCustomer':
         if (dispatch.estimateDeclined) return <ActionButton label="පැමිණීමේ ගාස්තුවෙන් රැකියාව අවසන් කරන්න" icon="✓" variant="success" onPress={completeRepair} />;
-        return <ActionButton label="මිල ආපසු ගන්න" variant="ghost" onPress={withdrawSosPrice} />;
+        // Its own button: the shared compact one cuts the lower vowel signs off these words.
+        return (
+          <Pressable style={({ pressed }) => [styles.withdraw, pressed && { opacity: 0.7 }]} onPress={withdrawSosPrice} accessibilityRole="button" accessibilityLabel="Withdraw the price">
+            <Text style={styles.withdrawText}>මිල ආපසු ගන්න</Text>
+          </Pressable>
+        );
       case 'assign':
         return <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />;
       case 'arrived':
@@ -625,6 +631,8 @@ export const SOSDispatchScreen: React.FC = () => {
       {/* Like the owner SOS flow: the map (or, on steps without one, a navy band) fills the top, behind the status bar; the controls float over it. */}
       <View style={[styles.topArea, showMap ? styles.topAreaMap : [styles.topAreaBand, { height: 130 + insets.top, backgroundColor: navy() }]]} onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}>
         {showMap && renderMap(topH)}
+        {/* The phone's clock and battery are white: a navy strip keeps them readable over the light map. */}
+        {showMap && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: navy() }} />}
         <View style={[styles.topBar, { top: 12 + insets.top }]}>
           <Pressable style={styles.roundBtn} onPress={leave} accessibilityLabel="Minimize">
             <Icon name="chevron-down" size={18} strokeWidth={2.5} color={Colors.textMain} />
@@ -819,6 +827,8 @@ const styles = themedStyles(() =>
     etaValue: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
     etaDivider: { width: 1, height: 34, backgroundColor: Colors.borderColor },
     actions: { flexDirection: 'row', gap: 10 },
+    withdraw: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 26, borderWidth: 1, borderColor: Colors.primary, backgroundColor: softFill(), justifyContent: 'center', alignItems: 'center' },
+    withdrawText: { fontSize: 13, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.primary },
     reasonLine: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
     progressTrack: { height: 6, borderRadius: 3, backgroundColor: Colors.subtleBorder, overflow: 'hidden' },
     progressFill: { height: '100%', borderRadius: 3, backgroundColor: Colors.success },

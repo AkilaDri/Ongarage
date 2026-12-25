@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 (four SOS fixes from the phone check, owner asked): `apps/garage/src/` `App.tsx`, `context/{GarageContext,ChatContext}.tsx`, `components/sos/SosPriceForm.tsx`, `screens/SOSDispatchScreen.tsx`. Checked on the phone (the last withdraw-button change after that was not), not typechecked, committed and pushed; files no longer claimed.
+
 2026-12-26: all the uncommitted garage and owner SOS work described in the notes below (2026-12-25 and 26) is committed and pushed, including the price path in both apps. None of those files is claimed now; "not committed" in the older notes is out of date.
 
 2026-12-25 (garage SOS map overlays, owner approved `docs/garage-home-variations/garage-sos-map.html`): `apps/garage/src/` `components/sos/{SosMapView,SosMapPin,SosRequestDetail}.tsx`, `components/sos/sosSpot.ts` and `utils/roadRoute.ts` (new), `components/home/SosSwitchCard.tsx`, `screens/SOSInboxScreen.tsx`; `packages/shared/src/maps/GoogleMap.tsx` (the overlay also gets the current view; backward compatible). Road route from HeiGIT; the request sheet now uses the approximate spot. Typecheck passes, seen in the browser and on the phone, not committed.

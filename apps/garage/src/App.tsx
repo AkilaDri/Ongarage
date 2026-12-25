@@ -390,7 +390,8 @@ function AppShell() {
       {/* Hardware back behaves like the dispatch header button. */}
       <Modal visible={!!dispatch} animationType="slide" statusBarTranslucent onRequestClose={leaveDispatch}>
         {dispatch && <SOSDispatchScreen key={dispatch.id} />}
-        <Toast topOffset={84} />
+        {/* Below the SOS header, so the step number stays readable. */}
+        <Toast below={68} />
       </Modal>
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fadeColor, opacity: fade }]} />
