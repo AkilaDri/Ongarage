@@ -2,6 +2,7 @@ import { flyTo } from '../utils/fly';
 import { enqueueNotice, removeNotice } from '../utils/noticeQueue';
 import { setOwnBusiness } from '../utils/ownShop';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   breakdownInfo,
   computeIntake,
@@ -241,9 +242,13 @@ const computeCrew = (team: TeamMember[], _attendance: Attendance, dispatches: Di
   };
 };
 
+const SOS_ON_KEY = 'og.garage.sosOn';
+const OPEN_KEY = 'og.garage.open';
+const SOS_PAUSED_KEY = 'og.garage.sosPaused';
+
 /** Why a new SOS cannot be taken right now (null = it can). */
-export const sosBlockReason = (isOpen: boolean, crew: Crew): string | null => {
-  if (!isOpen) return 'ඔබ නොබැඳියි';
+export const sosBlockReason = (sosOn: boolean, crew: Crew): string | null => {
+  if (!sosOn) return 'SOS නවතා ඇත — මුල් පිටුවේ SOS ස්විචය සක්‍රිය කරන්න';
   if (crew.free === 0) return crew.breakIds.length ? 'නිදහස් කාර්මිකයන් නැත (විවේකයේ / රැකියාවල)' : 'සියලු කාර්මිකයන් රැකියාවල';
   return null;
 };
@@ -251,6 +256,8 @@ export const sosBlockReason = (isOpen: boolean, crew: Crew): string | null => {
 type GarageState = {
   profile: GarageProfile;
   isOpen: boolean;
+  /** Whether this garage takes SOS requests (separate from being open). */
+  sosOn: boolean;
   team: TeamMember[];
   crew: Crew;
   /** null when a new SOS can be taken; otherwise a short reason to show. */
@@ -298,7 +305,13 @@ type GarageState = {
   valueCheck: { target: number; met: boolean; credit: number } | null;
   notice: Notice | null;
 
-  setOpen: (open: boolean) => void;
+  /** Opens a closed garage at once; an open one is asked about first. */
+  toggleOpen: () => void;
+  closing: boolean;
+  cancelClose: () => void;
+  closeGarage: (keepSos: boolean) => void;
+  /** Returns the undo of this change. */
+  setSosOn: (on: boolean) => () => void;
   toggleService: (categoryId: string) => void;
   setCoverage: (km: number) => void;
   /** The vehicle kinds this garage takes for SOS (chip ids); empty = every vehicle. */
@@ -449,6 +462,22 @@ const GarageContext = createContext<GarageState | null>(null);
 export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [profile, setProfile] = useState<GarageProfile>(GARAGE);
   const [isOpen, setIsOpen] = useState(true);
+  /** The "close the garage?" sheet is up. */
+  const [closing, setClosing] = useState(false);
+  /** Closing stopped SOS, so reopening starts it again. */
+  const sosPaused = useRef(false);
+  // Taking SOS is its own switch, apart from the workshop being open. Only the owner turns it, so it is remembered on the phone.
+  const [sosOn, setSosOnState] = useState(true);
+  useEffect(() => {
+    // A closed garage stays closed when the app starts again, holidays included.
+    Promise.all([AsyncStorage.getItem(SOS_ON_KEY), AsyncStorage.getItem(OPEN_KEY), AsyncStorage.getItem(SOS_PAUSED_KEY)])
+      .then(([sos, open, paused]) => {
+        if (sos === '0') setSosOnState(false);
+        if (open === '0') setIsOpen(false);
+        sosPaused.current = paused === '1';
+      })
+      .catch(() => undefined);
+  }, []);
   const [team, setTeam] = useState<TeamMember[]>(TEAM);
   // Not confirmed for today until the owner says who came to work.
   const [attendance, setAttendance] = useState<Attendance>({ date: '', presentIds: [], breakIds: [] });
@@ -489,11 +518,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const dismissNotice = useCallback((id: number) => setNotices((q) => removeNotice(q, id)), []);
 
   const crew = useMemo(() => computeCrew(team, attendance, dispatches), [team, attendance, dispatches]);
-  const sosBlocked = sosBlockReason(isOpen, crew);
+  const sosBlocked = sosBlockReason(sosOn, crew);
 
   // Latest values for timers, intervals and guards.
-  const live = useRef({ profile, isOpen, feed, directs, bids, dispatches, openId, team, attendance, crew, requests });
-  live.current = { profile, isOpen, feed, directs, bids, dispatches, openId, team, attendance, crew, requests };
+  const live = useRef({ profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, requests });
+  live.current = { profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, requests };
   // Any day's room for new work (set below, once bookings and the plan are known).
   const intakeRef = useRef<(day: number) => IntakeStatus>(() => ({ limited: false, limit: Infinity, used: 0, remaining: Infinity, reached: false }));
 
@@ -502,11 +531,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setDispatches((prev) => prev.map((d) => (d.id === id ? { ...d, ...(typeof change === 'function' ? change(d) : change) } : d)));
   }, []);
 
-  // Owners' SOS broadcasts keep arriving while the garage is open, but only from
+  // Owners' SOS broadcasts keep arriving while SOS is on, but only from
   // inside its coverage radius; unanswered ones lapse.
   const poolIndex = useRef(2);
   useEffect(() => {
-    if (!isOpen) return;
+    if (!sosOn) return;
     const arrive = setInterval(() => {
       const { profile: p } = live.current;
       setRequests((prev) => {
@@ -518,7 +547,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
     }, SOS_ARRIVAL_MS);
     return () => clearInterval(arrive);
-  }, [isOpen, notify]);
+  }, [sosOn, notify]);
 
   useEffect(() => {
     const sweep = setInterval(() => {
@@ -581,16 +610,67 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [notify]);
 
   // ---------- Profile ----------
-  const setOpen = useCallback(
-    (open: boolean) => {
-      setIsOpen(open);
-      notify(
-        open
-          ? { icon: '🟢', title: 'ඔබ දැන් සබැඳියි', body: 'SOS ඉල්ලීම් සහ රැකියා ලැබීම ආරම්භ විය.', tone: 'success' }
-          : { icon: '⏸️', title: 'ඔබ දැන් නොබැඳියි', body: 'නව SOS ඉල්ලීම් නොලැබේ.', tone: 'primary' }
-      );
+  const keep = (key: string, on: boolean) => AsyncStorage.setItem(key, on ? '1' : '0').catch(() => undefined);
+  const writeSos = useCallback((on: boolean) => {
+    setSosOnState(on);
+    keep(SOS_ON_KEY, on);
+  }, []);
+  const writePaused = useCallback((on: boolean) => {
+    sosPaused.current = on;
+    keep(SOS_PAUSED_KEY, on);
+  }, []);
+  // Closing is asked about first (CloseGarageSheet); opening is one tap and brings back the SOS that closing stopped.
+  const toggleOpen = useCallback(() => {
+    if (isOpen) {
+      setClosing(true);
+      return;
+    }
+    setIsOpen(true);
+    keep(OPEN_KEY, true);
+    const resume = sosPaused.current;
+    if (resume) writeSos(true);
+    writePaused(false);
+    notify({ icon: '🟢', title: 'ගරාජය විවෘතයි', body: resume ? 'SOS නැවත ගනී.' : '', tone: 'success' });
+  }, [isOpen, notify, writeSos, writePaused]);
+  const cancelClose = useCallback(() => setClosing(false), []);
+  const closeGarage = useCallback(
+    (keepSos: boolean) => {
+      const { sosOn: on } = live.current;
+      setClosing(false);
+      setIsOpen(false);
+      keep(OPEN_KEY, false);
+      if (!keepSos && on) {
+        writeSos(false);
+        writePaused(true);
+      }
+      notify({ icon: '⏸️', title: 'ගරාජය වසා ඇත', body: keepSos && on ? 'SOS තවම ගනී.' : 'SOS නවතා ඇත.', tone: 'primary' });
     },
+    [notify, writeSos, writePaused]
+  );
+  const sosNotice = useCallback(
+    (on: boolean) =>
+      notify(
+        on
+          ? { icon: '🚨', title: 'SOS ගනී', body: `${live.current.profile.coverageKm} km ඇතුළත ඉල්ලීම් ලැබේ.`, tone: 'success' }
+          : { icon: '⏸️', title: 'SOS නවතා ඇත', body: 'නව SOS ඉල්ලීම් නොලැබේ.', tone: 'primary' }
+      ),
     [notify]
+  );
+  const setSosOn = useCallback(
+    (on: boolean) => {
+      const before = { on: live.current.sosOn, paused: sosPaused.current };
+      writeSos(on);
+      // The owner's own choice replaces whatever closing had paused.
+      writePaused(false);
+      sosNotice(on);
+      // Undo puts back the pause from closing too, so a stray tap does not stop SOS coming back on reopening.
+      return () => {
+        writeSos(before.on);
+        writePaused(before.paused);
+        sosNotice(before.on);
+      };
+    },
+    [sosNotice, writeSos, writePaused]
   );
   const toggleService = useCallback((id: string) => {
     setProfile((p) => ({ ...p, services: p.services.includes(id) ? p.services.filter((s) => s !== id) : [...p.services, id] }));
@@ -710,8 +790,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const openDispatch = useCallback(
     (requestId: string) => {
-      const { isOpen: open, crew: c, dispatches: ds } = live.current;
-      const reason = sosBlockReason(open, c);
+      const { sosOn: on, crew: c, dispatches: ds } = live.current;
+      const reason = sosBlockReason(on, c);
       if (reason) {
         notify({ icon: '⛔', title: 'නව SOS භාර ගත නොහැක', body: reason, tone: 'danger' });
         return;
@@ -1793,6 +1873,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const value: GarageState = {
     profile,
     isOpen,
+    sosOn,
     team,
     crew,
     sosBlocked,
@@ -1824,7 +1905,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     notice,
     notify,
     addPartsCost,
-    setOpen,
+    toggleOpen,
+    closing,
+    cancelClose,
+    closeGarage,
+    setSosOn,
     toggleService,
     setCoverage,
     setSosVehicles,

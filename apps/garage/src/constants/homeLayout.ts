@@ -4,7 +4,8 @@ export type HomeDest = 'jobs' | 'sos' | 'schedule' | 'activity' | 'parts' | 'gar
 export type HomeTileId = 'earn' | 'bids' | 'jobs' | 'recv' | 'level' | 'team' | 'cap' | 'msg' | 'cust' | 'next' | 'parts' | 'quick' | 'unassigned' | 'inshop' | 'sosstat' | 'sostoday';
 export type HomeSize = '11' | '21' | '12' | '22';
 export type HomeTile = { id: HomeTileId; size: HomeSize };
-export type HomePresetId = 'solo' | 'team' | 'sos';
+/** One per kind of garage: does the owner give whole jobs to others? SOS is work for either kind, not a kind of its own. */
+export type HomePresetId = 'solo' | 'team';
 /** 'mine' is the garage's own arrangement, kept when a preset is chosen. */
 export type HomeLook = HomePresetId | 'mine';
 
@@ -30,11 +31,10 @@ export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | nul
 };
 
 const t = (id: HomeTileId, size: HomeSize): HomeTile => ({ id, size });
-// The three views of the approved mock-up (docs/garage-home-variations/garage-home-two-zones.html).
+// The two kinds of garage (docs/garage-home-variations/garage-home-busy-quiet.html).
 export const HOME_PRESETS: Record<HomePresetId, { name: string; about: string; ask: string; tiles: HomeTile[] }> = {
-  solo: { name: 'තනි අයෙක්', about: 'ඊළඟ රැකියාව, මුදල් සහ පැරණි පාරිභෝගිකයන්', ask: 'මම විතරයි', tiles: [t('next', '21'), t('recv', '11'), t('earn', '11'), t('bids', '21'), t('cust', '22')] },
-  team: { name: 'කණ්ඩායමක්', about: 'කවුද මොකක් කරන්නේ, පවරා නැති වැඩ', ask: 'අපි කිහිප දෙනෙක්', tiles: [t('team', '22'), t('unassigned', '22'), t('inshop', '11'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('cap', '21')] },
-  sos: { name: 'SOS සහ ටෝ', about: 'SOS තත්ත්වය, අද කළ වැඩ', ask: 'ප්‍රධාන වශයෙන් SOS / ටෝ', tiles: [t('sosstat', '21'), t('sostoday', '11'), t('earn', '11'), t('recv', '11'), t('bids', '11'), t('next', '21')] },
+  solo: { name: 'තනි අයෙක්', about: 'ඊළඟ රැකියාව, මුදල් සහ පැරණි පාරිභෝගිකයන්', ask: 'නැහැ, මම කරනවා (සහායකයෙක් සිටියත්)', tiles: [t('next', '21'), t('recv', '11'), t('earn', '11'), t('bids', '21'), t('cust', '22')] },
+  team: { name: 'කණ්ඩායමක්', about: 'ගරාජයේ වාහන, මුදල් සහ සතියේ බර', ask: 'ඔව්, කාර්මිකයන්ට පවරනවා', tiles: [t('inshop', '11'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('cap', '21')] },
 };
 export const DEFAULT_PRESET: HomePresetId = 'solo';
 

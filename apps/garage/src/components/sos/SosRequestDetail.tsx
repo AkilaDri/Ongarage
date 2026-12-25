@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { breakdownInfo, Colors, FONTS, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { money } from '../../utils/format';
+import { useGarage } from '../../context/GarageContext';
+import { timeOf } from '../../utils/homeWhen';
 import { BreakdownArt } from '../BreakdownArt';
 import { Sheet } from '../Sheet';
 import type { SOSRequest } from '../../types';
@@ -72,7 +74,14 @@ export const SosRequestDetail: React.FC<{
   );
 };
 
+/** A booking this close is pointed out before the SOS is accepted. */
+const CLASH_MS = 2 * 60 * 60 * 1000;
+
 const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
+  const { bookings } = useGarage();
+  const clash = bookings
+    .filter((b) => b.status === 'scheduled' && !b.progress?.receivedAt && b.scheduledAt >= now && b.scheduledAt - now <= CLASH_MS)
+    .sort((a, b) => a.scheduledAt - b.scheduledAt)[0];
   const info = breakdownInfo(r.breakdownId);
   return (
     <View style={styles.body}>
@@ -83,6 +92,13 @@ const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
           <Text style={styles.sub} numberOfLines={1}>{`${r.distanceKm} km · පිළිතුරු දීමට ${sosTimeLeft(r.requestedAt, now)}`}</Text>
         </View>
       </View>
+
+      {!!clash && (
+        <View style={styles.warn}>
+          <Text style={styles.warnTitle}>{timeOf(clash.scheduledAt)} ට Booking එකක් තියෙනවා</Text>
+          <Text style={styles.warnText}>{`${clash.customer.name} · ${clash.title} · තව මිනි. ${Math.round((clash.scheduledAt - now) / 60000)}`}</Text>
+        </View>
+      )}
 
       <View style={styles.card}>
         <Row label="ගනුදෙනුකරු" value={r.customer.name} />
@@ -115,6 +131,9 @@ const styles = themedStyles(() =>
     head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 4 },
     title: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    warn: { borderRadius: 16, padding: 12, gap: 4, backgroundColor: '#fff3dc' },
+    warnTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#8a4b00' },
+    warnText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#8a4b00' },
     card: { ...softCard(), borderRadius: 22, padding: 16, gap: 12 },
     infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 28 },
     infoLabel: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },

@@ -31,7 +31,7 @@ const STAGE_KEYS = Object.keys(STAGE_LABEL) as DispatchStage[];
  * every vehicle). It filters the list here; the owner app does not read it yet.
  */
 export const SOSInboxScreen: React.FC = () => {
-  const { profile, updateProfile, isOpen, setOpen, setCoverage, setSosVehicles, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
+  const { profile, updateProfile, sosOn, setSosOn, setCoverage, setSosVehicles, requests, activeJobs, sosBlocked, declineRequest, openDispatch, resumeDispatch } = useGarage();
   const [now, setNow] = useState(Date.now());
   const [view, setView] = useState<SosView>('list');
   // The vehicles this garage takes are kept in its profile (none ticked = every vehicle), and stays while the app is open (the profile is not saved to the phone yet).
@@ -104,14 +104,14 @@ export const SOSInboxScreen: React.FC = () => {
             <Pressable
               accessibilityRole="switch"
               accessibilityLabel="SOS switch"
-              accessibilityState={{ checked: isOpen }}
-              onPress={() => setOpen(!isOpen)}
+              accessibilityState={{ checked: sosOn }}
+              onPress={() => setSosOn(!sosOn)}
               style={({ pressed }) => [styles.headSwitch, pressed && { opacity: 0.85 }]}
             >
-              <View style={[styles.headTrack, isOpen && styles.headTrackOn]}>
-                <View style={[styles.headThumb, isOpen && styles.headThumbOn]} />
+              <View style={[styles.headTrack, sosOn && styles.headTrackOn]}>
+                <View style={[styles.headThumb, sosOn && styles.headThumbOn]} />
               </View>
-              <Text style={styles.headState}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
+              <Text style={styles.headState}>{sosOn ? 'ගනී' : 'නවතා'}</Text>
             </Pressable>
           }
         />
@@ -147,9 +147,9 @@ export const SOSInboxScreen: React.FC = () => {
         {listed.length === 0 && (
           <Text style={styles.empty}>
             {requests.length === 0
-              ? isOpen
+              ? sosOn
                 ? 'නව SOS ඉල්ලීම් බලාපොරොත්තුවෙන්...'
-                : 'සබැඳි වූ පසු SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත.'
+                : 'SOS සක්‍රිය කළ පසු ඉල්ලීම් මෙහි පෙන්වයි.'
               : 'මේ වර්ගයේ ඉල්ලීම් නැත.'}
           </Text>
         )}

@@ -7,17 +7,17 @@ import { useGarage } from '../context/GarageContext';
 // The Garage tab's profile card (like the owner app's Account page): who the garage is, its level,
 // and the online switch. Tapping it opens the card owners see.
 export const ProfileHero: React.FC<{ onOpenCard: () => void }> = ({ onOpenCard }) => {
-  const { profile, isOpen, setOpen, level, rating } = useGarage();
+  const { profile, sosOn, setSosOn, level, rating } = useGarage();
   const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
   return (
     <View style={styles.wrap}>
       <Pressable style={styles.top} onPress={onOpenCard} accessibilityLabel="Open garage profile card">
         <View style={styles.avatarWrap}>
-          {isOpen && <Pulse style={styles.pulse} maxScale={1.18} />}
+          {sosOn && <Pulse style={styles.pulse} maxScale={1.18} />}
           <View style={styles.avatar}>
             <Text style={styles.initials}>{initials}</Text>
           </View>
-          <View style={[styles.dot, { backgroundColor: isOpen ? '#22c55e' : Colors.textMuted }]} />
+          <View style={[styles.dot, { backgroundColor: sosOn ? '#22c55e' : Colors.textMuted }]} />
         </View>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={1}>
@@ -35,13 +35,13 @@ export const ProfileHero: React.FC<{ onOpenCard: () => void }> = ({ onOpenCard }
       </Pressable>
       <Pressable
         style={styles.pill}
-        onPress={() => setOpen(!isOpen)}
+        onPress={() => setSosOn(!sosOn)}
         accessibilityRole="switch"
-        accessibilityState={{ checked: isOpen }}
+        accessibilityState={{ checked: sosOn }}
         accessibilityLabel="Toggle online"
       >
-        <View style={[styles.pillDot, { backgroundColor: isOpen ? '#22c55e' : Colors.textMuted }]} />
-        <Text style={[styles.pillText, { color: isOpen ? Colors.successText : Colors.textMuted }]}>{isOpen ? 'සබැඳියි · SOS ලබා ගනිමින්' : 'නොබැඳියි'}</Text>
+        <View style={[styles.pillDot, { backgroundColor: sosOn ? '#22c55e' : Colors.textMuted }]} />
+        <Text style={[styles.pillText, { color: sosOn ? Colors.successText : Colors.textMuted }]}>{sosOn ? 'SOS ලබා ගනිමින්' : 'SOS නවතා ඇත'}</Text>
       </Pressable>
     </View>
   );

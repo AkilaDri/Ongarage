@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { breakdownInfo, Colors, FONTS, paymentDue, PaymentReceivedSheet, softCard, themedStyles } from '@ongarage/shared';
+import { breakdownInfo, Colors, FONTS, paymentDue, PaymentReceivedSheet, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
 import { useParts } from '../../context/PartsContext';
 import { useMart } from '../../context/MartContext';
 import { useChat } from '../../context/ChatContext';
 import { chatTargetOf } from '../ChatButton';
 import { billOf } from '../PaymentNote';
-import { dayWord, timeOf } from '../../utils/homeWhen';
+import { useHomeLayout } from '../../context/HomeLayoutContext';
+import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
+import { firstName, freeForSos, inShop, isBusyDay } from '../../utils/today';
 import { sosTimeLeft } from '../../utils/sosClock';
 import { Toast } from '../Toast';
 import type { HomeDest } from '../../constants/homeLayout';
@@ -21,7 +23,8 @@ type Tone = 'sos' | 'book' | 'job' | 'pay';
 type Item = { key: string; tone: Tone; tag: string; title: string; sub: string; urgent?: boolean; button: string; label: string; act: () => void };
 
 /**
- * Everything waiting on the garage right now, most urgent first: SOS, booking requests, what a customer asked on a job, parts that arrived, money to take.
+ * Everything waiting on the garage right now, most urgent first: jobs with no mechanic (team), booking requests, SOS, what a customer asked on a job, parts that arrived, money to take.
+ * On a busy day bookings lead and SOS is one of the rows. On a day with no booking or workshop job, SOS leads as a large card, or the garage is asked once whether to take SOS.
  * It sits above the tiles in every layout and cannot be removed, so an urgent item is never hidden by the arrangement.
  */
 export const DoNow: React.FC<{
@@ -30,25 +33,28 @@ export const DoNow: React.FC<{
   onBook: (d: DirectRequest) => void;
   onGo: (d: HomeDest) => void;
   onOpenParts: (requestId: string) => void;
-}> = ({ now, onSos, onBook, onGo, onOpenParts }) => {
-  const { profile, requests, directs, bookings, activeJobs, recordPayment, collectPayment } = useGarage();
+  onAssign: (b: Booking) => void;
+}> = ({ now, onSos, onBook, onGo, onOpenParts, onAssign }) => {
+  const { profile, requests, directs, bookings, activeJobs, team, crew, isOpen, sosOn, setSosOn, declineRequest, recordPayment, collectPayment } = useGarage();
+  const { delegates, sosAskDone, dismissSosAsk } = useHomeLayout();
   const { orders, requests: partRequests } = useParts();
   const { purchases } = useMart();
   const { open: openChat } = useChat();
   const [all, setAll] = useState(false);
   const [paying, setPaying] = useState<Booking | null>(null);
 
+  const busy = isBusyDay(bookings, directs, now);
   const items: Item[] = [];
-  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
-  if (sos.length) {
-    const r = sos[0];
-    items.push({
-      key: r.id, tone: 'sos', tag: 'SOS', urgent: true,
-      title: `${breakdownInfo(r.breakdownId).label} · ${r.distanceKm.toFixed(1)} km`,
-      sub: `පිළිතුරු දීමට ${sosTimeLeft(r.requestedAt, now)}${sos.length > 1 ? ` · තව ${sos.length - 1}` : ''}`,
-      // One request opens here; with more, the SOS page lists them all.
-      button: 'බලන්න', label: 'View SOS request', act: () => (sos.length > 1 ? onGo('sos') : onSos(r)),
-    });
+  let toAssign = 0;
+  if (delegates) {
+    const tomorrowEnd = new Date(now).setHours(47, 59, 59, 999);
+    bookings
+      .filter((b) => b.status !== 'completed' && b.status !== 'cancelled' && !b.assignedTechId && (b.scheduledAt <= tomorrowEnd || inShop(b)))
+      .sort((a, b) => a.scheduledAt - b.scheduledAt)
+      .forEach((b) =>
+        items.push({ key: `assign-${b.id}`, tone: 'job', tag: '!', title: b.title, sub: `කාර්මිකයෙක් නැත · ${inShop(b) ? 'ගරාජයේ' : whenText(b.scheduledAt)}`, button: 'පවරන්න', label: `Assign a mechanic: ${b.customer.name}`, act: () => onAssign(b) })
+      );
+    toAssign = items.length;
   }
   directs.filter((d) => d.status === 'new').sort((a, b) => a.respondBy - b.respondBy).forEach((d, i) =>
     items.push({
@@ -58,6 +64,19 @@ export const DoNow: React.FC<{
       button: 'පිළිගන්න', label: i === 0 ? 'Accept booking request' : `Accept booking request: ${d.customer.name}`, act: () => onBook(d),
     })
   );
+  // The first booking request has a deadline too: it stays within the three, after one job to assign.
+  if (toAssign > 1 && items.length > toAssign) items.splice(1, 0, ...items.splice(toAssign, 1));
+  const sos = sosOn ? requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt) : [];
+  const first = sos[0];
+  // One request opens here; with more, the SOS page lists them all.
+  const viewSos = () => (sos.length > 1 ? onGo('sos') : onSos(first));
+  const free = first && delegates ? freeForSos(team, bookings, crew.onJobIds) : undefined;
+  const more = sos.length > 1 ? ` · තව ${sos.length - 1}` : '';
+  const sosSub = !first ? '' : delegates ? `${sosTimeLeft(first.requestedAt, now)} · ${free ? `${firstName(free)} නිදහස්` : 'කවුරුත් නිදහස් නැත'}${more}` : `පිළිතුරු දීමට ${sosTimeLeft(first.requestedAt, now)}${more}`;
+  const sosTitle = first ? `${breakdownInfo(first.breakdownId).label} · ${first.distanceKm.toFixed(1)} km` : '';
+  // With nothing booked today the SOS request is the day's work: a large card. Otherwise it is a row, kept within the three shown.
+  const large = !!first && !busy;
+  if (first && busy) items.splice(Math.min(2, items.length), 0, { key: first.id, tone: 'sos', tag: 'SOS', urgent: true, title: sosTitle, sub: sosSub, button: 'බලන්න', label: 'View SOS request', act: viewSos });
   const jobItem = (b: Booking, what: string, title: string, dest: HomeDest) =>
     items.push({ key: `${what}-${b.id}`, tone: 'job', tag: '!', title, sub: `${b.title} · ${b.customer.name}`, button: 'බලන්න', label: `View ${what}: ${b.customer.name}`, act: () => onGo(dest) });
   for (const b of bookings) {
@@ -106,15 +125,35 @@ export const DoNow: React.FC<{
     <View style={styles.zone}>
       <View style={styles.head}>
         <Text style={styles.headText} accessibilityRole="header">දැන් කරන්න</Text>
-        {!!items.length && <Text style={styles.headText}>{items.length}</Text>}
+        {!!(items.length || large) && <Text style={styles.headText}>{items.length + (large ? 1 : 0)}</Text>}
       </View>
+      {large && (
+        <View style={styles.hero}>
+          <View style={styles.row}>
+            <View style={[styles.tag, styles.tagSos]}><Text style={[styles.tagText, styles.white]}>SOS</Text></View>
+            <View style={styles.flex1}>
+              <Text style={styles.big} numberOfLines={2}>{sosTitle}</Text>
+              <Text style={styles.bigSub} numberOfLines={2}>{sosSub}</Text>
+            </View>
+          </View>
+          <View style={styles.pair}>
+            <Pressable style={[styles.btn, styles.ghost, styles.flex1]} onPress={() => declineRequest(first.id)} accessibilityRole="button" accessibilityLabel="Decline SOS request from Home">
+              <Text style={[styles.btnText, styles.ghostText]}>මට බැහැ</Text>
+            </Pressable>
+            <Pressable style={[styles.btn, styles.btnRed, styles.wide]} onPress={viewSos} accessibilityRole="button" accessibilityLabel="View SOS request">
+              <Text style={[styles.btnText, styles.white]}>බලන්න</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+      {(!!items.length || !large) && (
       <View style={styles.card}>
         {!items.length && (
           <View style={styles.row}>
             <View style={[styles.tag, styles.tagPay]}><Text style={[styles.tagText, styles.tagPayText]}>✓</Text></View>
             <View style={styles.flex1}>
-              <Text style={styles.title}>දැන් කරන්න දෙයක් නැත</Text>
-              <Text style={styles.sub}>නව ඉල්ලීම් ආවොත් මෙතැන පෙන්වයි</Text>
+              <Text style={styles.title}>{busy ? 'දැන් කරන්න දෙයක් නැත' : 'හදිසි දෙයක් නැත'}</Text>
+              <Text style={styles.sub}>{busy ? 'නව ඉල්ලීම් ආවොත් මෙතැන පෙන්වයි' : 'අද Booking නැත'}</Text>
             </View>
           </View>
         )}
@@ -138,6 +177,21 @@ export const DoNow: React.FC<{
           </Pressable>
         )}
       </View>
+      )}
+      {isOpen && !busy && !sosOn && !sosAskDone && (
+        <View style={styles.askSos}>
+          <Text style={styles.big}>අද නිදහස් වගේ</Text>
+          <Text style={styles.sub}>SOS ගත්තොත් {profile.coverageKm} km ඇතුළත ඉල්ලීම් එයි</Text>
+          <View style={styles.pair}>
+            <Pressable style={[styles.btn, styles.ghost]} onPress={dismissSosAsk} accessibilityRole="button" accessibilityLabel="Not taking SOS today">
+              <Text style={[styles.btnText, styles.ghostText]}>අද නැහැ</Text>
+            </Pressable>
+            <Pressable style={[styles.btn, styles.btnNavy, styles.flex1]} onPress={() => setSosOn(true)} accessibilityRole="button" accessibilityLabel="Start taking SOS">
+              <Text style={[styles.btnText, styles.white]}>SOS ගන්න</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       {!!waiting && (
         <Pressable style={styles.wait} onPress={() => onGo('schedule')} accessibilityRole="button" accessibilityLabel="View what you are waiting for">
           <Text style={styles.sub}>ඔබ බලා සිටින්නේ: {waiting} ›</Text>
@@ -182,6 +236,15 @@ const styles = themedStyles(
       btnGreen: { backgroundColor: '#16a34a' },
       btnText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
       white: { color: '#ffffff' },
+      hero: { borderRadius: 22, padding: 12, marginBottom: 8, ...softCard(), borderWidth: 2, borderColor: '#d92d20' },
+      askSos: { borderRadius: 22, padding: 12, marginTop: 8, ...softCard(), borderWidth: 2, borderColor: '#0e2a5c' },
+      big: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.textMain },
+      bigSub: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#d92d20' },
+      pair: { flexDirection: 'row', gap: 8, paddingTop: 8 },
+      wide: { flex: 1.6 },
+      ghost: { backgroundColor: softFill() },
+      ghostText: { color: Colors.textMain },
+      btnNavy: { backgroundColor: '#0e2a5c' },
       more: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
       moreText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
       wait: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },

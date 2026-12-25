@@ -4,6 +4,10 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage SOS switch and closing, owner's request): `components/CloseGarageSheet.tsx` (new), `components/{GarageHeader.tsx,home/SosSwitchCard.tsx}`, `context/GarageContext.tsx`, `App.tsx`. Only the switch changes SOS, with undo; closing asks whether to stop SOS; open/closed is remembered. Typecheck passes, seen on the phone, committed.
+
+2026-12-25 (garage busy/quiet Home, steps 2 to 4 of `docs/garage-home-variations/garage-home-busy-quiet.html`): `apps/garage/src/` `context/{GarageContext,HomeLayoutContext}.tsx`, `constants/homeLayout.ts`, `utils/today.ts` (new), `components/home/{GarageHome,DoNow,GarageDrawer,SosSwitchCard,TeamBlock}.tsx`, `components/sos/SosRequestDetail.tsx`, `components/ProfileHero.tsx`, `screens/SOSInboxScreen.tsx`, `App.tsx`, `e2e/lib.cjs`. Done, garage typecheck passes, checked in the browser and on the phone (quiet day and booking warning in the browser only), committed. SOS now has its own switch (`sosOn`); closing the garage no longer stops SOS.
+
 2026-12-25 (garage running SOS job card, step 1 of `docs/garage-home-variations/garage-home-busy-quiet.html`): `apps/garage/src/components/home/{RunningSosJobs,GarageHome,GarageDrawer}.tsx`, `screens/SOSDispatchScreen.tsx` (two exports). Done, garage typecheck passes, checked in the browser, not yet on the phone, not committed.
 
 2026-12-25 (garage side menu, variant B of `docs/garage-home-variations/garage-menu-variants.html`, owner's choice): `apps/garage/src/components/home/{GarageDrawer,drawerIcons}.tsx`, `drawerItems.ts`, `apps/garage/src/App.tsx`. Done, garage typecheck passes, seen on the phone.

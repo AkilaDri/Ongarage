@@ -14,7 +14,7 @@ import { DRAWER_BOXES, DRAWER_FOOT, DRAWER_ROWS, type DrawerItem } from './drawe
  * short rows, and Help and Settings pinned at the bottom.
  */
 export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onGo: (d: HomeDest) => void; martCount: number }> = ({ visible, onClose, onGo, martCount }) => {
-  const { profile, level, rating, reviews, requests, directs, bids, bookings, activeJobs } = useGarage();
+  const { profile, level, rating, reviews, requests, directs, bids, bookings, activeJobs, sosOn } = useGarage();
   const { totalUnread } = useChat();
   // The SOS box counts down, so the menu ticks while it is open.
   const [now, setNow] = useState(Date.now());
@@ -25,13 +25,13 @@ export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onG
     return () => clearInterval(t);
   }, [visible]);
 
-  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
+  const sos = (sosOn ? requests : []).filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
   const newDirects = directs.filter((d) => d.status === 'new').length;
   const sentBids = bids.filter((b) => b.status === 'pending').length;
   const open = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').sort((a, b) => a.scheduledAt - b.scheduledAt);
   const next = open.find((b) => b.scheduledAt >= now);
   const boxes: Partial<Record<HomeDest, { count: number; line: string }>> = {
-    sos: { count: sos.length, line: activeJobs.length ? 'රැකියාවක් දුවයි' : sos.length ? `${sosTimeLeft(sos[0].requestedAt, now)} ඉතිරියි` : 'ඉල්ලීම් නැත' },
+    sos: { count: sos.length, line: activeJobs.length ? 'රැකියාවක් දුවයි' : sos.length ? `${sosTimeLeft(sos[0].requestedAt, now)} ඉතිරියි` : sosOn ? 'ඉල්ලීම් නැත' : 'නවතා ඇත' },
     jobs: { count: newDirects, line: newDirects ? `නව Booking ${newDirects}` : sentBids ? `ලංසු ${sentBids} ක්` : 'ලංසු නැත' },
     schedule: { count: open.length, line: next ? whenText(next.scheduledAt) : 'ඊළඟ රැකියාවක් නැත' },
     chat: { count: totalUnread, line: totalUnread ? 'නොකියවූ' : 'නව ඒවා නැත' },

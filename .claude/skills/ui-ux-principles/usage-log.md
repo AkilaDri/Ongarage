@@ -14,6 +14,14 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home: SOS switch mis-taps and closing the garage
+- Principles used: C1, C4, C8, C9.
+- Core missing: none.
+
+## 2026-12-25 · garage Home: SOS switch, busy and quiet day, team block, booking clash warning
+- Principles used: C2, C3, C4, C6, C9, C15.
+- Core missing: none.
+
 ## 2026-12-25 · garage Home running SOS job card, and the menu's SOS box
 - Principles used: C4, C6, C11, C5.
 - Core missing: none.

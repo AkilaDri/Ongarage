@@ -179,7 +179,7 @@ const open = async (app, ready, opts = {}) => {
   // The parts app asks what the shop sells on first launch: most specs start after that.
   if (pendingOnboarding) await t.completeOnboarding();
   // The garage app asks what kind of garage it is on first launch.
-  if (app === 'garage' && (await t.has('කී දෙනෙක් වැඩ කරනවද'))) await t.clickLabel('Garage kind: තනි අයෙක්');
+  if (app === 'garage' && (await t.has('මුළු රැකියා පවරනවද'))) await t.clickLabel('Garage kind: තනි අයෙක්');
   // The owner app asks for location access on first launch.
   if (app === 'user' && (await t.has('අවසර දෙන්න'))) await t.clickText('අවසර දෙන්න');
   return t;

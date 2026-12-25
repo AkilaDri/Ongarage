@@ -12,9 +12,9 @@ const greetingFor = (hour: number) => {
 
 /** Online / offline switch, shown on the header's blue band (tap to change). */
 export const OnlineToggle: React.FC = () => {
-  const { isOpen, setOpen } = useGarage();
+  const { isOpen, toggleOpen } = useGarage();
   return (
-    <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: 'rgba(255, 255, 255, 0.14)', borderWidth: 1, borderColor: '#ffffff' }} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityState={{ checked: isOpen }} accessibilityLabel={isOpen ? 'Online, tap to go offline' : 'Offline, tap to go online'}>
+    <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 24, paddingHorizontal: 9, borderRadius: 12, backgroundColor: 'rgba(255, 255, 255, 0.14)', borderWidth: 1, borderColor: '#ffffff' }} onPress={toggleOpen} accessibilityRole="switch" accessibilityState={{ checked: isOpen }} accessibilityLabel={isOpen ? 'Online, tap to go offline' : 'Offline, tap to go online'}>
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isOpen ? '#22c55e' : '#94a3b8' }} />
       <Text style={{ fontSize: 10.5, fontFamily: FONTS.bodySemiBold, color: '#ffffff' }}>{isOpen ? 'Online' : 'Offline'}</Text>
     </Pressable>
@@ -24,7 +24,7 @@ export const OnlineToggle: React.FC = () => {
 // Same layout as the owner app's header; the garage badge pulses while the
 // garage is online, and tapping it switches availability.
 export const GarageHeader: React.FC = () => {
-  const { profile, isOpen, setOpen, level } = useGarage();
+  const { profile, isOpen, toggleOpen, level } = useGarage();
   const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
 
   return (
@@ -33,7 +33,7 @@ export const GarageHeader: React.FC = () => {
         <View style={styles.badgeCol}>
         <Pressable
           style={({ pressed }) => [styles.badgeWrap, pressed && { transform: [{ scale: 0.96 }] }]}
-          onPress={() => setOpen(!isOpen)}
+          onPress={toggleOpen}
           accessibilityRole="switch"
           accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'}
           accessibilityState={{ checked: isOpen }}

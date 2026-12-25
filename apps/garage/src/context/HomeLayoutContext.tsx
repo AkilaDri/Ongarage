@@ -4,8 +4,8 @@ import { DEFAULT_PRESET, HOME_PRESETS, TILE_INFO, moveTile, type HomeLook, type 
 
 // The garage's own Home layout, kept on the phone; the backend will keep it per garage.
 const KEY = 'og.garage.homeLayout.v2';
-type State = { look: HomeLook; /** The preset last chosen: what "reset" goes back to. */ base?: HomePresetId; mine?: HomeTile[]; /** The first-use question has been answered. */ asked: boolean };
-const START: State = { look: DEFAULT_PRESET, asked: false };
+type State = { look: HomeLook; /** The preset last chosen: what "reset" goes back to. */ base?: HomePresetId; mine?: HomeTile[]; /** Whether the owner gives whole jobs to others; undefined until asked. It is kept apart from the layout. */ delegates?: boolean; /** The day "take SOS?" was last answered with no. */ noSosDay?: string };
+const START: State = { look: DEFAULT_PRESET };
 const valid = (tiles: unknown): tiles is HomeTile[] => Array.isArray(tiles) && tiles.every((x: HomeTile) => TILE_INFO[x?.id] && ['11', '21', '12', '22'].includes(x.size));
 const parse = (raw: string | null): State => {
   try {
@@ -13,7 +13,7 @@ const parse = (raw: string | null): State => {
     if (!v) return START;
     const mine = valid(v.mine) ? v.mine : undefined;
     const look: HomeLook = v.look === 'mine' ? (mine ? 'mine' : DEFAULT_PRESET) : HOME_PRESETS[v.look] ? v.look : DEFAULT_PRESET;
-    return { look, base: v.base && HOME_PRESETS[v.base] ? v.base : undefined, mine, asked: !!v.asked };
+    return { look, base: v.base && HOME_PRESETS[v.base] ? v.base : undefined, mine, delegates: typeof v.delegates === 'boolean' ? v.delegates : undefined, noSosDay: typeof v.noSosDay === 'string' ? v.noSosDay : undefined };
   } catch {
     return START; // an unreadable saved layout starts again
   }
@@ -23,8 +23,13 @@ type Ctx = {
   look: HomeLook;
   tiles: HomeTile[];
   hasMine: boolean;
-  /** True on first use, once storage has been read: ask what kind of garage this is. */
+  /** True once storage has been read and the question is unanswered: ask what kind of garage this is. */
   askKind: boolean;
+  delegates: boolean;
+  setKind: (delegates: boolean) => void;
+  /** "Take SOS?" was already answered with no today. */
+  sosAskDone: boolean;
+  dismissSosAsk: () => void;
   editing: boolean;
   setEditing: (on: boolean) => void;
   choose: (look: HomeLook) => void;
@@ -62,10 +67,18 @@ export const HomeLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       look: state.look,
       tiles,
       hasMine: !!state.mine,
-      askKind: ready && !state.asked,
+      askKind: ready && state.delegates === undefined,
+      delegates: !!state.delegates,
+      setKind: (delegates) => {
+        const base: HomePresetId = delegates ? 'team' : 'solo';
+        set({ ...state, delegates, base, look: state.look === 'mine' ? 'mine' : base });
+      },
+      sosAskDone: state.noSosDay === new Date().toDateString(),
+      dismissSosAsk: () => set({ ...state, noSosDay: new Date().toDateString() }),
       editing,
       setEditing,
-      choose: (look) => set({ ...state, look, base: look === 'mine' ? state.base : look, asked: true }),
+      // Choosing a preset also answers the question, so the kind can be changed later.
+      choose: (look) => set(look === 'mine' ? { ...state, look } : { ...state, look, base: look, delegates: look === 'team' }),
       move: (i, d) => edit(moveTile(tiles, i, d)),
       setSize: (i, size) => edit(tiles.map((t, k) => (k === i ? { ...t, size } : t))),
       remove: (i) => edit(tiles.filter((_, k) => k !== i)),

@@ -49,6 +49,7 @@ import { HomeNavProvider } from './components/HomeHeaderButtons';
 import { AppPageHeader } from './components/AppPageHeader';
 import { GARAGE_TABS, type TabId } from './constants/tabs';
 import { GarageHome } from './components/home/GarageHome';
+import { CloseGarageSheet } from './components/CloseGarageSheet';
 import { GarageDrawer } from './components/home/GarageDrawer';
 import { HomeLayoutProvider, useHomeLayout } from './context/HomeLayoutContext';
 import type { HomeDest } from './constants/homeLayout';
@@ -105,7 +106,7 @@ function ChatTuckCount({ opacity }: { opacity: Animated.Value }) {
 function AppShell() {
   const { isDark } = useTheme();
   // The open job (if any) is held by the store; several committed jobs can run at once.
-  const { dispatch, leaveDispatch, directs, requests, bookings, activeJobs, isOpen } = useGarage();
+  const { dispatch, leaveDispatch, directs, requests, bookings, activeJobs, sosOn } = useGarage();
   // Direct bookings wait on this garage with a deadline, so the Jobs tab shows how many.
   const newDirects = directs.filter((d) => d.status === 'new').length;
   // Parts: quotes waiting for a choice, or a delivery waiting to be checked in.
@@ -116,11 +117,11 @@ function AppShell() {
   // SOS: requests waiting for an answer. Schedule: the jobs still to do (booked or in progress).
   const scheduleBadge = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').length;
   // What the SOS tab says without being opened (priority order): a technician's repair charge waits for the owner's answer right now (fast red / amber strobe), new
-  // requests while online (red strobe), a technician on the move to the site (blue radar), a job running (calm green).
+  // requests while SOS is on (red strobe), a technician on the move to the site (blue radar), a job running (calm green).
   const pendingApprovals = activeJobs.filter((d) => d.priceApproval?.status === 'pending');
   const sosAlert: NavAlert | undefined = pendingApprovals.length
     ? 'approval'
-    : isOpen && requests.length
+    : sosOn && requests.length
       ? 'incoming'
       : activeJobs.some((d) => d.stage === 'techAccept' || d.stage === 'enroute')
         ? 'enroute'
@@ -367,6 +368,7 @@ function AppShell() {
       {/* The job just closed with the owner's code: what did the customer actually pay? */}
       <PaymentPrompt />
       <PaymentReminders />
+      <CloseGarageSheet />
 
       {/* Hardware back behaves like the dispatch header button. */}
       <Modal visible={!!dispatch} animationType="slide" statusBarTranslucent onRequestClose={leaveDispatch}>

@@ -17,6 +17,8 @@ import { AssignSheet } from '../AssignSheet';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { RunningSosJobs } from './RunningSosJobs';
 import { DoNow } from './DoNow';
+import { SosSwitchCard } from './SosSwitchCard';
+import { TeamBlock } from './TeamBlock';
 import { EditBar } from './EditBar';
 import { callCustomer, openDirections } from '../../utils/contact';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
@@ -50,9 +52,9 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     }, 500);
   };
   useEffect(() => () => clearTimeout(stopTimer.current), []);
-  const { profile, isOpen, setOpen, bookings, bids, level, rating, team, crew, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
+  const { profile, isOpen, toggleOpen, bookings, bids, level, rating, team, crew, reviews, sosOn, sosBlocked, openDispatch, declineRequest } = useGarage();
   const { totalUnread, open: openChat } = useChat();
-  const { look, tiles, hasMine, askKind, editing, setEditing, choose, move, setSize, remove, add, reset, snapshot, missing } = useHomeLayout();
+  const { look, tiles, hasMine, askKind, delegates, setKind, editing, setEditing, choose, move, setSize, remove, add, reset, snapshot, missing } = useHomeLayout();
   const { notify } = useNotice();
   // The clock the SOS countdown is read against, and the SOS request whose detail is open.
   const [areaNow, setAreaNow] = useState(Date.now());
@@ -247,7 +249,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         );
       case 'sosstat': {
         const kinds = VEHICLE_CHIPS.filter((c) => (profile.sosVehicleIds ?? []).includes(c.id)).map((c) => c.label);
-        const live = isOpen && !sosBlocked;
+        const live = sosOn && !sosBlocked;
         return (
           <View style={styles.body}>
             <View style={styles.between}>
@@ -411,7 +413,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </Pressable>
           {/* One quiet line, so the work below is what the eye finds first. Level and rating are in the menu. */}
           <Text style={[styles.garageName, styles.flex1]} numberOfLines={2} accessibilityRole="header">{profile.name}</Text>
-          <Pressable style={[styles.online, !isOpen && styles.onlineOff]} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
+          <Pressable style={[styles.online, !isOpen && styles.onlineOff]} onPress={toggleOpen} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
             <View style={[styles.dot, !isOpen && styles.dotOff]} />
             <Text style={[styles.onlineText, !isOpen && styles.onlineTextOff]}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
           </Pressable>
@@ -421,9 +423,11 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, editing && styles.scrollEditing]} showsVerticalScrollIndicator={false} onLayout={(e) => { const h = e.nativeEvent.layout.height; size.current.view = h; setViewH(h); tell(); }} onContentSizeChange={(_, h) => { size.current.content = h; tell(); }} onScroll={(e) => { scrollAt.current = size.current.y = e.nativeEvent.contentOffset.y; onScroll(); }} scrollEventThrottle={16}>
           {!editing && (
             <>
-              {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
+              {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>{sosOn ? 'ගරාජය වසා ඇත · SOS තවම ගනී' : 'ගරාජය වසා ඇත · SOS නවතා ඇත'}</Text></View>}
               <RunningSosJobs />
-              <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} />
+              <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} onAssign={setAssigning} />
+              <SosSwitchCard />
+              {delegates && <TeamBlock onOpen={() => onGo('team')} />}
               <Text style={styles.zoneHead} accessibilityRole="header">මගේ කොටස්</Text>
             </>
           )}
@@ -504,16 +508,16 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
       </Sheet>
       <DirectReplySheet request={accepting} mode="accept" onClose={() => setAccepting(null)} />
       <AssignSheet booking={assigning} onClose={() => setAssigning(null)} />
-      <Sheet visible={askKind} title="" onClose={() => choose(look)} noDividers>
+      <Sheet visible={askKind} title="" onClose={() => setKind(false)} noDividers>
         {/* Three levels: the question, what answering it does, then the reassurance. (No Sheet title, so the sheet puts its ✕ in the corner.) */}
         <View style={styles.askHead}>
-          <Text style={styles.askTitle} accessibilityRole="header">{'ඔබේ ගරාජයේ\nකී දෙනෙක් වැඩ කරනවද?'}</Text>
+          <Text style={styles.askTitle} accessibilityRole="header">{'ඔබ කාර්මිකයන්ට\nමුළු රැකියා පවරනවද?'}</Text>
           <Text style={styles.askWhat}>මුල් පිටුව ඒ අනුව සැකසේ.</Text>
           <Text style={styles.small}>මෙය පසුව වෙනස් කළ හැක.</Text>
         </View>
         <View style={styles.askList}>
         {(Object.keys(HOME_PRESETS) as HomePresetId[]).map((p) => (
-          <Pressable key={p} style={styles.lookOpt} onPress={() => choose(p)} accessibilityRole="button" accessibilityLabel={`Garage kind: ${HOME_PRESETS[p].name}`}>
+          <Pressable key={p} style={styles.lookOpt} onPress={() => setKind(p === 'team')} accessibilityRole="button" accessibilityLabel={`Garage kind: ${HOME_PRESETS[p].name}`}>
             <Text style={styles.rowTitle}>{HOME_PRESETS[p].ask}</Text>
           </Pressable>
         ))}
