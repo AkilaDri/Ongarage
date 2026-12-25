@@ -14,6 +14,16 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home first-use question, header hierarchy
+- Principles used: C13 (question, then what it does, then reassurance: three sizes and two colours), UX 06 (title broken at a phrase).
+- Core missing: none.
+- Outcome: awaiting the owner's view.
+
+## 2026-12-25 · garage Home first-use question
+- Principles used: C8 (a waiting SOS stays on top of the question), C2 / UX 06 (the question now fits all three answers), C4 (each answer says what Home will show), C1 (icon and chevron), C9 (a named skip).
+- Core missing: none.
+- Outcome: rejected. The owner prefers the plain sheet (title, subtitle, ✕, text-only options); only the space between the options was reduced.
+
 ## 2026-12-07 · owner Bids card · offer and market note moved into the price box
 - Principles used: C2, C10, C13, UPD 152 (proximity), UPD 148.
 - Core missing: none.

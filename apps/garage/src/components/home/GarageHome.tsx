@@ -439,12 +439,20 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     </View>
       <DirectReplySheet request={accepting} mode="accept" onClose={() => setAccepting(null)} />
       <AssignSheet booking={assigning} onClose={() => setAssigning(null)} />
-      <Sheet visible={askKind} title="ඔබේ ගරාජයේ කී දෙනෙක් වැඩ කරනවද?" subtitle="මුල් පිටුව ඒ අනුව සකසමු. පසුව වෙනස් කළ හැක." onClose={() => choose(look)}>
+      <Sheet visible={askKind} title="" onClose={() => choose(look)} noDividers>
+        {/* Three levels: the question, what answering it does, then the reassurance. (No Sheet title, so the sheet puts its ✕ in the corner.) */}
+        <View style={styles.askHead}>
+          <Text style={styles.askTitle} accessibilityRole="header">{'ඔබේ ගරාජයේ\nකී දෙනෙක් වැඩ කරනවද?'}</Text>
+          <Text style={styles.askWhat}>මුල් පිටුව ඒ අනුව සැකසේ.</Text>
+          <Text style={styles.small}>මෙය පසුව වෙනස් කළ හැක.</Text>
+        </View>
+        <View style={styles.askList}>
         {(Object.keys(HOME_PRESETS) as HomePresetId[]).map((p) => (
           <Pressable key={p} style={styles.lookOpt} onPress={() => choose(p)} accessibilityRole="button" accessibilityLabel={`Garage kind: ${HOME_PRESETS[p].name}`}>
             <Text style={styles.rowTitle}>{HOME_PRESETS[p].ask}</Text>
           </Pressable>
         ))}
+        </View>
       </Sheet>
       <SosRequestDetail
         visible={detail !== null}
@@ -489,6 +497,10 @@ const styles = themedStyles(() =>
     look: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, ...softCard() },
     lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
     looks: { gap: 8, marginTop: 12 },
+    askList: { gap: 8 },
+    askHead: { paddingRight: 40, marginBottom: 8 },
+    askTitle: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    askWhat: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, marginTop: 8 },
     lookOpt: { borderRadius: 16, padding: 12, ...softCard() },
     lookOptOn: { borderColor: '#1c69d4' },
     chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...softCard() },
