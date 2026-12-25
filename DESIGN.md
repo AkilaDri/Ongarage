@@ -19,6 +19,7 @@ Font: Inter and Noto Sinhala Sans (`FONTS`); the UI is Sinhala, English only for
 ## How the scale is applied
 - Tokens: `apps/user/src/constants/designTokens.ts` (`RADIUS`, `SPACE`, `TYPE`). Write new styles from them.
 - Run time: `packages/shared/src/theme/designScale.ts`. `themedStyles()` snaps every themed sheet after its other passes, **only** for an app that called `setDesignScale({ radii, spacing, type })` (today only the owner app, in `App.tsx`). Other apps are unaffected.
+- `themedStyles()` also enlarges every text size in all apps (`facebookSize` in `theme/colors.ts`: a written 12 shows as 15). A sheet written in the type pairs above passes `{ exactType: true }` so they show as written (today: garage Home).
 - Inline or un-themed styles are not reached: use `rad()`, `sp()` or the tokens there. `KEEP_SPACING` in `designScale.ts` lists styles that keep their own spacing (empty now).
 
 ## Look and feel

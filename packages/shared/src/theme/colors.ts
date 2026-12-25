@@ -112,13 +112,13 @@ export const facebookSize = (n: number): number => {
   return Math.round(n * 1.1);
 };
 
-const scaleFonts = <T extends object>(sheet: T): T => {
+const scaleFonts = <T extends object>(sheet: T, exact = false): T => {
   const out: Record<string, unknown> = {};
   for (const [name, rawStyle] of Object.entries(sheet)) {
     // A text style written with one of the FONTS families also gets that family's weight (the system font takes its weight from fontWeight).
     const wt = rawStyle && typeof rawStyle === 'object' && !Array.isArray(rawStyle) ? fontWeightOf((rawStyle as { fontFamily?: unknown }).fontFamily) : undefined;
     const style = wt && !('fontWeight' in (rawStyle as object)) ? { ...(rawStyle as object), fontWeight: wt } : rawStyle;
-    if (style && typeof style === 'object' && !Array.isArray(style) && ('fontSize' in style || 'lineHeight' in style)) {
+    if (!exact && style && typeof style === 'object' && !Array.isArray(style) && ('fontSize' in style || 'lineHeight' in style)) {
       const st = style as { fontSize?: number; lineHeight?: number };
       const k = typeof st.fontSize === 'number' && st.fontSize > 0 ? facebookSize(st.fontSize) / st.fontSize : 1.1;
       out[name] = {
@@ -207,12 +207,16 @@ const reshapePickMe = <T extends object>(sheet: T): T => {
 };
 
 // Lazily builds a style sheet per theme and serves whichever matches the active one (its text sizes set the Facebook way).
-export function themedStyles<T extends object>(factory: () => T): T {
+// `exactType` keeps the sizes as written, for a sheet already written in the DESIGN.md type pairs (otherwise 12 would show as 15).
+export function themedStyles<T extends object>(factory: () => T, opts: { exactType?: boolean } = {}): T {
   // One sheet per theme and per header tone, so an app that changes its tone by area (OnMart's own colour) gets its colours redrawn.
   const cache: Record<string, T> = {};
   return new Proxy({} as T, {
     get: (_, key) => {
-      const sheet = (cache[`${current}|${appTone.header?.bg ?? ''}`] ??= applyDesignScale(shape === 'pickme' ? reshapePickMe(scaleFonts(factory())) : scaleFonts(factory())));
+      const sheet = (cache[`${current}|${appTone.header?.bg ?? ''}`] ??= (() => {
+        const typed = scaleFonts(factory(), opts.exactType);
+        return applyDesignScale(shape === 'pickme' ? reshapePickMe(typed) : typed);
+      })());
       return sheet[key as keyof T];
     },
   });

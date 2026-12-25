@@ -5,24 +5,12 @@ import { PageBand } from '../components/PageBand';
 import { useGarage } from '../context/GarageContext';
 import { CustomerHistoryList } from '../components/CustomerHistory';
 import { NewBookingSheet } from '../components/NewBookingSheet';
-import type { Customer } from '../types';
+import { customerRows, isDue, type CustomerRow } from '../utils/customers';
 
-/** One customer the garage has finished work for, with the vehicle they last brought in. */
-export type CustomerRow = {
-  name: string;
-  vehicle: string;
-  plate: string;
-  customer: Customer;
-  jobs: number;
-  lastVisit: number;
-};
+export type { CustomerRow };
 
 /** A customer comes back when the garage has finished 2 or more jobs for them. */
 const RETURNING_JOBS = 2;
-
-/** A customer is due for a service when their last completed job here was more than this many days ago (the garage's own history; no vehicle-specific interval is stored yet). */
-const DUE_DAYS = 30;
-const isDue = (r: { lastVisit: number }) => Date.now() - r.lastVisit > DUE_DAYS * 86400000;
 
 /** "අද", "දින 3 කට පෙර", "මාස 5 කට පෙර": how long ago a customer last came, as the garage would say it. */
 const agoText = (t: number) => {
@@ -45,30 +33,7 @@ export const CustomersScreen: React.FC = () => {
   const [open, setOpen] = useState<CustomerRow | null>(null);
   const [bookAt, setBookAt] = useState<number | null>(null);
 
-  const rows = useMemo<CustomerRow[]>(() => {
-    const byName = new Map<string, { jobs: number; lastVisit: number; latestAt: number; vehicle: string; plate: string; customer: Customer }>();
-    for (const b of bookings) {
-      if (b.status === 'cancelled') continue;
-      const key = b.customer.name;
-      const entry = byName.get(key) ?? { jobs: 0, lastVisit: 0, latestAt: -Infinity, vehicle: '', plate: '', customer: b.customer };
-      // The vehicle from the customer's most recent booking.
-      if (b.scheduledAt >= entry.latestAt) {
-        entry.latestAt = b.scheduledAt;
-        entry.vehicle = b.vehicle.name;
-        entry.plate = b.vehicle.plate;
-        entry.customer = b.customer;
-      }
-      if (b.status === 'completed') {
-        entry.jobs += 1;
-        entry.lastVisit = Math.max(entry.lastVisit, b.completedAt ?? b.scheduledAt);
-      }
-      byName.set(key, entry);
-    }
-    return Array.from(byName.entries())
-      .filter(([, e]) => e.jobs > 0)
-      .map(([name, e]) => ({ name, vehicle: e.vehicle, plate: e.plate, customer: e.customer, jobs: e.jobs, lastVisit: e.lastVisit }))
-      .sort((a, b) => b.lastVisit - a.lastVisit);
-  }, [bookings]);
+  const rows = useMemo(() => customerRows(bookings), [bookings]);
 
   const q = query.trim().toLowerCase();
   const count = (id: 'all' | 'regular' | 'due') => (id === 'all' ? rows : id === 'regular' ? rows.filter((r) => r.jobs >= RETURNING_JOBS) : rows.filter(isDue)).length;

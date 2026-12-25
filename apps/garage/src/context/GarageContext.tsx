@@ -81,7 +81,7 @@ import type { CustomerRating, CustomerRecord, CustomerTag } from '@ongarage/shar
 import type { GarageOffer, ServicePackage, Attendance, Booking, Customer, DirectRequest, GarageInquiry, Dispatch, DispatchStage, FeedJob, GarageProfile, JobDetails, MyBid, Notice, Review, SOSRequest, TeamMember } from '../types';
 
 const MIN = 60 * 1000;
-const REQUEST_TTL_MS = 4 * MIN; // after this another garage is assumed to have taken it
+export const REQUEST_TTL_MS = 4 * MIN; // after this another garage is assumed to have taken it
 const MAX_PENDING_REQUESTS = 3;
 const CUSTOMER_REPLY_MS = 3500;
 // Simulated technician-app steps (compressed). DRIVE_MS matches the dispatch screen's trip.
