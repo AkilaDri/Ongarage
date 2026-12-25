@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useGarage } from './GarageContext';
 import { DEFAULT_PRESET, HOME_PRESETS, TILE_INFO, moveTile, type HomeLook, type HomePresetId, type HomeSize, type HomeTile, type HomeTileId } from '../constants/homeLayout';
 
 // The garage's own Home layout, kept on the phone; the backend will keep it per garage.
@@ -55,6 +56,9 @@ export const HomeLayoutProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       .catch(() => undefined)
       .finally(() => setReady(true));
   }, []);
+  // SOS follows the chosen kind: a one-person garage is never asked who goes.
+  const { setOwnerOnly } = useGarage();
+  useEffect(() => setOwnerOnly(state.delegates === false), [state.delegates, setOwnerOnly]);
   const set = useCallback((next: State) => {
     setState(next);
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => undefined);

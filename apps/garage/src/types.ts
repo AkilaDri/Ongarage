@@ -1,4 +1,4 @@
-import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview } from '@ongarage/shared';
+import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice } from '@ongarage/shared';
 
 // Garage-side views of the records the owner app creates. When a backend exists
 // these are what the garage receives for each owner action.
@@ -54,6 +54,12 @@ export type Dispatch = {
   stage: DispatchStage;
   /** Estimated repair charge sent with the quote (on top of the call-out fee; 0 = decide after inspection). */
   quote?: { price: number; etaMin: number };
+  /** The price sent to the owner after inspection (and, once approved, the agreed one). */
+  price?: SosPrice;
+  /** True once the owner approved `price`; the amount cannot be changed without asking again. */
+  priceApproved?: boolean;
+  /** A changed price waiting for the owner; until approved, `price` stands. */
+  priceChange?: { price: SosPrice; status: 'pending' | 'rejected' };
   /** Final repair charge, settled after inspection. needed=false: call-out fee only. */
   repair?: { amount: number; needed: boolean };
   /** The customer turned the repair estimate down: only the call-out fee is paid (platform rule). */

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { breakdownInfo, Colors, FONTS, navy, softCard, themedStyles } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
-import { SOS_STAGES, sosStepIndex, sosStepLabel } from '../../screens/SOSDispatchScreen';
+import { sosSteps, sosStepIndex, sosStepLabel } from '../../screens/SOSDispatchScreen';
 import { callCustomer } from '../../utils/contact';
 
 /**
@@ -10,7 +10,7 @@ import { callCustomer } from '../../utils/contact';
  * back into it. Without it a job left on screen could only be found again through the SOS page.
  */
 export const RunningSosJobs: React.FC = () => {
-  const { activeJobs, team, resumeDispatch } = useGarage();
+  const { activeJobs, team, hasTeam, resumeDispatch } = useGarage();
   if (!activeJobs.length) return null;
   return (
     <View style={styles.zone}>
@@ -21,7 +21,8 @@ export const RunningSosJobs: React.FC = () => {
         const { customer, breakdownId, distanceKm } = job.request;
         const label = breakdownInfo(breakdownId).label;
         const who = job.mechanicId === 'owner' ? 'ඔබ' : team.find((m) => m.id === job.mechanicId)?.name;
-        const step = sosStepIndex(job.stage);
+        const step = sosStepIndex(job.stage, !hasTeam);
+        const steps = sosSteps(!hasTeam);
         const approval = job.priceApproval?.status === 'pending';
         return (
           <View key={job.id} style={[styles.card, { borderColor: navy() }]}>
@@ -33,12 +34,12 @@ export const RunningSosJobs: React.FC = () => {
               {distanceKm.toFixed(1)} km
             </Text>
             <View style={styles.steps}>
-              {SOS_STAGES.map((s, i) => (
+              {steps.map((s, i) => (
                 <View key={s} style={[styles.step, i <= step && { backgroundColor: navy() }]} />
               ))}
             </View>
             <Text style={[styles.sub, approval && styles.urgent]} numberOfLines={2}>
-              {approval ? 'මිල අනුමැතිය ඔබෙන් බලාපොරොත්තුවෙන්' : `පියවර ${step + 1} / ${SOS_STAGES.length} · ${sosStepLabel(job.stage)}`}
+              {approval ? 'මිල අනුමැතිය ඔබෙන් බලාපොරොත්තුවෙන්' : `පියවර ${step + 1} / ${steps.length} · ${sosStepLabel(job.stage)}`}
             </Text>
             <View style={styles.buttons}>
               <Pressable style={styles.call} onPress={() => callCustomer(customer.phone)} accessibilityRole="button" accessibilityLabel={`Call ${customer.name}`}>

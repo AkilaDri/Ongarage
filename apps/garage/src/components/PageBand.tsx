@@ -13,12 +13,12 @@ export const PAGE_BAND_FOLD = 24 + 48;
  * Anything passed as `children` (tabs, chips, a search field) sits inside the navy below the title row.
  * Use it as the first child of a screen. No subtitle: put extra words in the body.
  */
-export const PageBand: React.FC<{ title: string; right?: React.ReactNode; children?: React.ReactNode }> = ({ title, right, children }) => (
+export const PageBand: React.FC<{ title: string; /** Replaces the one-line title, for a header that says more. */ titleContent?: React.ReactNode; right?: React.ReactNode; children?: React.ReactNode; /** 12 above and below the row (the SOS page). */ tight?: boolean }> = ({ title, titleContent, right, children, tight }) => (
   <View>
-    <View style={[styles.band, !!children && styles.bandWithChildren]}>
+    <View style={[styles.band, !!children && styles.bandWithChildren, tight && styles.bandTight]}>
       <View style={styles.row}>
         <HomeHeaderButtons />
-        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{title}</Text>
+        {titleContent ?? <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{title}</Text>}
         {right}
       </View>
       {children}
@@ -32,6 +32,7 @@ const styles = themedStyles(
     StyleSheet.create({
       band: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, gap: 12, backgroundColor: pageHeaderBlue().from },
       bandWithChildren: { paddingBottom: 32 },
+      bandTight: { paddingTop: 12, paddingBottom: 32 },
       row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
       title: { flex: 1, fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#ffffff' },
       cap: { height: 20, marginTop: -20, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: pageBg() },

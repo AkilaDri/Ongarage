@@ -15,6 +15,8 @@ const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_PX = 28;
 /** A touch that moves less than this is a tap, not a drag. */
 const TAP_SLOP_PX = 6;
+// How far a finger that started on a pin must travel before the map takes the touch for a drag. A tap always drifts a little.
+const DRAG_CLAIM_PX = 12;
 
 interface GoogleMapProps {
   center: LatLng;
@@ -28,7 +30,8 @@ interface GoogleMapProps {
    * Giving this turns the map's gestures on: drag to pan, pinch or double-tap to zoom.
    */
   onRegionChange?: (center: LatLng, zoom: number) => void;
-  renderOverlay?: (project: Project) => React.ReactNode;
+  /** `view` is what the map shows now (also while a finger moves it), for lines that run past its edge. */
+  renderOverlay?: (project: Project, view: { center: LatLng; zoom: number }) => React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -71,6 +74,8 @@ export const GoogleMap: React.FC<GoogleMapProps> = ({
   callbacks.current = { onPressCoordinate, onRegionChange };
   const gesture = useRef({ x0: 0, y0: 0, moved: false, pinching: false, startDist: 0, startZoom: zoom, startView: { center, zoom } as MapView });
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
+  // Set while a drag takes the touch from something on the map, so that it never counts as a tap on the map.
+  const taken = useRef(false);
 
   // Every map zooms with a pinch. Drag and taps are on when the map has a handler for them; a map without one still lets a single finger
   // through to the things under it (a sheet, a pin), so only two fingers take the map.
@@ -80,12 +85,18 @@ export const GoogleMap: React.FC<GoogleMapProps> = ({
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: (e) => interactive || touchCount(e) >= 2,
-        onMoveShouldSetPanResponder: (e) => interactive || touchCount(e) >= 2,
+        // Asked only while something on the map holds the touch (a pin): it keeps it unless the finger really drags.
+        onMoveShouldSetPanResponder: (e, g) => {
+          const take = touchCount(e) >= 2 || (interactive && Math.abs(g.dx) + Math.abs(g.dy) > DRAG_CLAIM_PX);
+          if (take) taken.current = true;
+          return take;
+        },
         onPanResponderGrant: (e) => {
           const ne = e.nativeEvent as unknown as { locationX?: number; locationY?: number; offsetX?: number; offsetY?: number; touches?: { pageX: number; pageY: number }[] };
           gesture.current.x0 = ne.locationX ?? ne.offsetX ?? 0;
           gesture.current.y0 = ne.locationY ?? ne.offsetY ?? 0;
-          gesture.current.moved = false;
+          gesture.current.moved = taken.current;
+          taken.current = false;
           gesture.current.startView = live.current;
           gesture.current.startZoom = live.current.zoom;
           const touches = ne.touches ?? [];
@@ -168,7 +179,7 @@ export const GoogleMap: React.FC<GoogleMapProps> = ({
         <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} />
       )}
 
-      {size.width > 0 && renderOverlay?.(project)}
+      {size.width > 0 && renderOverlay?.(project, view)}
       {children}
     </View>
   );

@@ -14,7 +14,7 @@ import { DirectReplySheet } from '../DirectReplySheet';
 import { customerRows, isDue } from '../../utils/customers';
 import { agoText, dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
-import { VEHICLE_CHIPS } from '../sos/sosVehicles';
+import { sosVehiclesOf, VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { RunningSosJobs } from './RunningSosJobs';
 import { DoNow } from './DoNow';
 import { SosSwitchCard } from './SosSwitchCard';
@@ -248,7 +248,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </View>
         );
       case 'sosstat': {
-        const kinds = VEHICLE_CHIPS.filter((c) => (profile.sosVehicleIds ?? []).includes(c.id)).map((c) => c.label);
+        const kinds = VEHICLE_CHIPS.filter((c) => sosVehiclesOf(profile).includes(c.id)).map((c) => c.label);
         const live = sosOn && !sosBlocked;
         return (
           <View style={styles.body}>
@@ -528,6 +528,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         request={detail}
         now={areaNow}
         blocked={!!sosBlocked}
+        blockedReason={sosBlocked}
         onAccept={(id) => { setDetail(null); openDispatch(id); }}
         onDecline={(id) => { setDetail(null); declineRequest(id); }}
         onClose={() => setDetail(null)}

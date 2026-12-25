@@ -4,6 +4,24 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26: all the uncommitted garage and owner SOS work described in the notes below (2026-12-25 and 26) is committed and pushed, including the price path in both apps. None of those files is claimed now; "not committed" in the older notes is out of date.
+
+2026-12-25 (garage SOS map overlays, owner approved `docs/garage-home-variations/garage-sos-map.html`): `apps/garage/src/` `components/sos/{SosMapView,SosMapPin,SosRequestDetail}.tsx`, `components/sos/sosSpot.ts` and `utils/roadRoute.ts` (new), `components/home/SosSwitchCard.tsx`, `screens/SOSInboxScreen.tsx`; `packages/shared/src/maps/GoogleMap.tsx` (the overlay also gets the current view; backward compatible). Road route from HeiGIT; the request sheet now uses the approximate spot. Typecheck passes, seen in the browser and on the phone, not committed.
+
+2026-12-25 (SOS map pin switching, owner reported lag): `packages/shared/src/maps/GoogleMap.tsx` now takes a touch from a pin only after a 12 dp drag (affects maps in all four apps); `apps/garage/src/components/sos/SosMapView.tsx` frames all requests and stays still on selection; `SosMapPin.tsx` label is tappable. Garage typecheck passes, checked on the phone, not committed.
+
+2026-12-25 (SOS page tighter top, owner approved `docs/garage-home-variations/garage-sos-top.html`, built): `apps/garage/src/` `screens/SOSInboxScreen.tsx`, `components/sos/{SosHeader (new),SosRequestCard,SosMapView,SosMapPin}.tsx`, `components/home/SosSwitchCard.tsx` (Home only again), `components/Toast.tsx` + `App.tsx` (notices drop below the SOS header). Garage typecheck passes, seen in the browser and partly on the phone. Not committed.
+
+2026-12-25 (SOS one-row header, owner approved `docs/garage-home-variations/garage-sos-header.html`, built): `apps/garage/src/` `components/sos/{SosHeader,SosMapView}.tsx`, `components/PageBand.tsx` (new optional `titleContent` and `tight`; other pages unchanged), `screens/SOSInboxScreen.tsx`, `App.tsx` (notice offset). List / map is a floating button. Garage typecheck passes, checked in the browser. Not committed.
+
+2026-12-25 (SOS details before accepting, mock-up only, waiting for the owner): `docs/garage-home-variations/garage-sos-questions.html` (new). No app code. Not committed.
+
+2026-12-25 (map "Access blocked" on phones, owner approved): `packages/shared/src/maps/osmTiles.tsx` downloads tiles with `fetch` and the app name on phones (Android's `Image` ignores headers). Affects all four apps. The owner confirmed the maps load on the phone. Not committed.
+
+2026-12-25 (garage SOS request sheet, owner approved `docs/garage-home-variations/garage-sos-detail.html`): `apps/garage/src/` `components/sos/SosRequestDetail.tsx`, `context/GarageContext.tsx`, `components/home/GarageHome.tsx`. Accept is asked once (team owner goes to the technician step, solo owner to the trip); a garage with no technicians is no longer blocked from accepting. SOS now follows the garage type chosen on Home (also `context/HomeLayoutContext.tsx`): a one-person garage gets no technician line or step. Typecheck passes; one-person version seen on the phone, team version in the browser only. Not committed.
+
+2026-12-25 (garage SOS settings pop-up, owner approved `docs/garage-home-variations/garage-sos-settings.html`): `apps/garage/src/` `components/sos/{SosSettingsSheet.tsx,sosVehicles.ts}`, `screens/SOSInboxScreen.tsx`, `components/home/GarageHome.tsx`. Two questions, photo tiles with the shared `VehicleIcon3D`, ticks start from the profile's vehicle types. Then six tiles, three across (Car | SUV, Van | Bus, Lorry | Truck, Motorbike, Tuk, Heavy | Construction with a drawn `apps/garage/assets/vehicles/excavator.png`). Typecheck passes, seen on the phone, not committed.
+
 2026-12-25 (garage SOS settings sheet made compact, owner's request): `apps/garage/src/components/sos/SosSettingsSheet.tsx`, `components/sos/sosVehicles.ts`, `screens/SOSInboxScreen.tsx`. Vehicles are chips with "සියල්ල", the OK button is gone, Car/SUV and Van/Lorry are one choice each, and the vehicle filter now matches the request's type. Pop-up redesign mock-up: `docs/garage-home-variations/garage-sos-settings.html` (waiting for the owner's view, not built). Typecheck passes, seen on the phone, committed.
 
 2026-12-25 (garage SOS page, owner approved `docs/garage-home-variations/garage-sos-page.html`): `apps/garage/src/` `screens/SOSInboxScreen.tsx`, `components/sos/{SosRequestCard,SosRequestDetail,SosMapView,SosEstimateSentCard}.tsx`, `components/sos/SosSettingsSheet.tsx` (was `SosFilterRow.tsx`), `components/home/{SosSwitchCard,DoNow,GarageDrawer}.tsx`, `context/GarageContext.tsx`, `utils/sosClock.ts`. The 4-minute limit is gone: a request stays until accepted, declined or cancelled, and cards show the waiting time (another garage / owner cancel is simulated after 10 minutes). Call-out fee stepper removed. Typecheck passes, checked in the browser, not on the phone, committed.
@@ -172,3 +190,6 @@ New shared garage header `apps/garage/src/components/PageBand.tsx` (navy compact
 - Help support number 071 262 7364; the money commission line no longer says "temporary" (the rate stays 5%, `constants/commission.ts`).
 - Browser specs 10–13 rewritten and passing (shorter flows); `e2e/lib.cjs` has `t.checkIn()` and a retrying `t.go()`.
 - Planned, not started: OnMart buying flow in the garage app (plan waiting for the owner).
+- 2026-12-25: SOS flow audit page `docs/sos-flow-audit.html` (garage against owner, side-by-side screenshots). Analysis only, no app code changed; waiting for the owner to choose.
+- 2026-12-25: price path decided (inspect, send, owner approves that exact amount); noted in `docs/marketplace.md`. Mock-up `docs/garage-home-variations/garage-sos-price.html`. No app code yet.
+- 2026-12-26: built the SOS price path (claimed: apps/user `SOSFlowScreen.tsx`, `components/map/AppMap.tsx`; apps/garage `SOSDispatchScreen.tsx`, `components/sos/SosPriceForm.tsx`, `GarageContext.tsx`; shared `types.ts`). Also fixed an owner-app type error from the earlier map change. Typecheck (four apps), 277 unit tests and browser walks pass. Not seen on a phone. Not committed. `apps/tech` unchanged.

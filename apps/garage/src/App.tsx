@@ -377,7 +377,8 @@ function AppShell() {
         <FlyLayer />
       </SafeAreaView>
       {/* Outside the safe-area view and last, so no header band or sheet is drawn over a notice. */}
-      <Toast />
+      {/* The SOS page's header holds its switch and settings: a notice drops below it. */}
+      <Toast below={sosFull ? 56 : 0} />
 
       <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} martCount={partsBadge + attention.total} />
       <GarageCalendar visible={calendarOpen} onClose={() => setCalendarOpen(false)} view={scheduleView} />

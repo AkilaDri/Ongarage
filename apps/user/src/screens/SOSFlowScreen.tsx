@@ -20,7 +20,7 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
@@ -225,7 +225,7 @@ const SOS_TERM_GROUPS: { title: string; items: { key: string; text: string }[] }
     title: 'ගාස්තු',
     items: [
       { key: 'පැමිණීමේ ගාස්තුව', text: 'OnGarage අනුමත රු. 500 ක්. කලාපය පුළුල් වන සෑම 1 km කටම රු. 250 ක් එකතු වේ. අලුත්වැඩියාවක් අවශ්‍ය නොවුණත් මෙය කාර්මිකයාට ගෙවිය යුතුය.' },
-      { key: 'අලුත්වැඩියා ගාස්තුව', text: 'කාර්මිකයා ඇස්තමේන්තුව ඉදිරිපත් කර ඔබ අනුමත කළ පසු පමණක් අලුත්වැඩියාව ආරම්භ වේ. අනුමැතියෙන් ඔබ්බට වැඩ හෝ ගාස්තු කෙරෙන්නේ නැත.' },
+      { key: 'අලුත්වැඩියා ගාස්තුව', text: 'කාර්මිකයා වාහනය පරීක්ෂා කර මිල එවයි. ඔබ එම මිල අනුමත කළ පසු පමණක් අලුත්වැඩියාව ආරම්භ වේ. මිල වෙනස් වුවහොත් නැවත ඔබෙන් අසයි. අනුමැතියෙන් ඔබ්බට වැඩ හෝ ගාස්තු කෙරෙන්නේ නැත.' },
       { key: 'අවලංගු කිරීම', text: 'කාර්මිකයා පිටත් වූ පසු ඉල්ලීම අවලංගු කළහොත් පැමිණීමේ ගාස්තුව අය කෙරේ.' },
     ],
   },
@@ -265,6 +265,20 @@ const SURCHARGE_STEP = 250;
 /** The call-out fee for a helper that is `km` away: OnGarage's Rs. 500, plus Rs. 250 for every km the search had to be widened beyond the first one. */
 const calloutFeeFor = (km: number) => BASE_FEE + Math.max(0, Math.ceil(km) - INITIAL_RADIUS_KM) * SURCHARGE_STEP;
 const CYCLE_MS = 6000;
+// Simulated: how long the technician inspects before sending a price, and how far into the repair (percent) more work turns up.
+const INSPECT_MS = 6000;
+const CHANGE_AT = 35;
+const EXTRA_PRICE = 1200;
+/** Simulated: the price the technician sends after inspecting. */
+const inspectedPrice = (breakdown: string | null): SosPrice => ({
+  id: `sp-${Date.now()}`,
+  note: breakdown === 'battery' ? 'බැටරි ටර්මිනල් කැඩිලා.' : 'පරීක්ෂා කළා. කොටසක් හානි වෙලා.',
+  voice: { id: 'sp-voice', durationSec: 14 },
+  lines: [
+    { label: 'වැඩ කුලිය', price: 1500 },
+    { label: breakdown === 'battery' ? 'බැටරි ටර්මිනල්' : 'අමතර කොටස', price: 1500 },
+  ],
+});
 // How long the radar shows the nearest garage being reached before the owner is connected to it.
 const MATCH_MS = 3200;
 const MAX_CYCLES = 4;
@@ -354,6 +368,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [techConfirmed, setTechConfirmed] = useState(false);
   // The repair estimate shown on arrival: the owner approves it before any work starts, or stops there and pays only the call-out fee.
   const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined'>('pending');
+  // The price the technician sent (none until the vehicle has been inspected) and, once approved, the agreed one.
+  const [price, setPrice] = useState<SosPrice | null>(null);
+  // A changed price found mid-repair; until it is approved the old one stands.
+  const [change, setChange] = useState<{ price: SosPrice; status: 'pending' | 'approved' | 'declined' } | null>(null);
   const [showTerms, setShowTerms] = useState(false);
   const [showEmergency, setShowEmergency] = useState(false);
   // A part the technician needs mid-repair: the owner buys it in OnMart, or the technician orders it there (bill comes to the owner).
@@ -375,7 +393,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // Minutes still to go for the ordered part. In this prototype one minute passes every PART_MINUTE_MS so the arrival can be watched.
   const [partLeft, setPartLeft] = useState(0);
   const partBlocked = useRef(false);
-  partBlocked.current = partState === 'requested' || partState === 'ownerBuying' || partState === 'techOrdering';
+  partBlocked.current = partState === 'requested' || partState === 'ownerBuying' || partState === 'techOrdering' || change?.status === 'pending';
   const { notify } = useNotice();
   const { addRecord } = useSOSRecords();
   const chat = useChat();
@@ -568,11 +586,20 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     if (step !== 'arrived') return;
     setTechConfirmed(false);
     setEstimate('pending');
+    setPrice(null);
+    setChange(null);
     // Simulated: the technician taps "arrived" in their app, the job is attached to them, the owner is told.
     const confirm = setTimeout(() => {
       setTechConfirmed(true);
     }, 3500);
-    return () => clearTimeout(confirm);
+    const sent = setTimeout(() => {
+      setPrice(inspectedPrice(breakdown));
+      notify({ icon: '💬', title: 'අලුත්වැඩියා මිල ලැබුණා', body: 'බලා අනුමත කරන්න.', tone: 'primary' });
+    }, 3500 + INSPECT_MS);
+    return () => {
+      clearTimeout(confirm);
+      clearTimeout(sent);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -636,6 +663,16 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     }, REPAIR_MS / 100);
     return () => clearInterval(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (step !== 'repairing' || change || !price || repairP < CHANGE_AT || partBlocked.current || deferAsk) return;
+    setChange({ status: 'pending', price: { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', voice: { id: 'sp-voice-2', durationSec: 9 }, lines: [...price.lines, { label: 'අමතර වැඩ', price: EXTRA_PRICE }] } });
+  }, [step, repairP, change, price, deferAsk]);
+
+  // Each decision comes into view.
+  useEffect(() => {
+    if (change?.status === 'pending' || (baseStep === 'arrived' && price)) sheetScroll.current?.scrollTo({ y: 0, animated: true });
+  }, [change?.status, price?.id]);
 
   useEffect(() => {
     if (step === 'repairing' && repairP >= 100) setStep('qrScan');
@@ -706,7 +743,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const job = selected ?? workshops[0];
   // What the repair costs the owner: nothing when the estimate was not approved (the call-out fee is still paid).
-  const repairCharge = estimate === 'declined' ? 0 : job.bid;
+  const repairCharge = estimate === 'declined' ? 0 : sosPriceTotal(price);
   const partName = (breakdown && PART_FOR_BREAKDOWN[breakdown]) || DEFAULT_PART;
   const partPrice = partMarketPrice(partName, 'OEM');
   const orderShop = martShop(partOrder?.shopId ?? 'ps1');
@@ -727,6 +764,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
   const remainingKm = job.distanceKm * (1 - trackP);
   const baseStep: Step = step === 'consent' ? 'confirm' : step;
+  const deciding = baseStep === 'arrived' && !!price && estimate === 'pending';
+  const changing = baseStep === 'repairing' && change?.status === 'pending';
   // The cancel rule by stage (marketplace/sosCancel): free while searching, the call-out fee once the technician is on the way, locked after he arrives.
   const cancelStage: SosStage | null =
     baseStep === 'confirm' ? null : baseStep === 'searching' || baseStep === 'nearby' ? 'searching' : baseStep === 'tracking' ? 'enRoute' : baseStep === 'arrived' ? 'arrived' : baseStep === 'repairing' ? 'repairing' : 'completed';
@@ -742,8 +781,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? 'ළඟම ගරාජ සොයමින්...'
       : baseStep === 'tracking'
         ? 'කාර්මිකයා පැමිණෙමින් සිටී'
-        : baseStep === 'arrived'
-          ? 'කාර්මිකයා ළඟා විය'
+        : deciding || changing
+          ? 'මිල අනුමත කරන්න'
+          : baseStep === 'arrived'
+          ? 'වාහනය පරීක්ෂා කරමින්'
           : baseStep === 'repairing'
             ? 'අලුත්වැඩියාව සිදුවෙමින්'
             : baseStep === 'qrScan'
@@ -751,7 +792,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               : baseStep === 'rating'
                 ? 'ශ්‍රේණිගත කිරීම'
                 : 'SOS ඉල්ලීම';
-  const sosNeedsAction = (baseStep === 'arrived' && techConfirmed && estimate === 'pending') || partPopup || deferAsk || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
+  const sosNeedsAction = deciding || changing || partPopup || deferAsk || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
   useEffect(() => {
     onStatus?.({ label: sosStatusLabel, needsAction: sosNeedsAction });
   }, [sosStatusLabel, sosNeedsAction]);
@@ -760,7 +801,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'nearby' ? 'ළඟම ගරාජ සහ කාර්මිකයන් අතරින් තෝරන්න' : step === 'arrived' ? 'කාර්මිකයා පැමිණියා' : STEPS[stepIndex].label;
+  const stepLabel = step === 'nearby' ? 'ළඟම ගරාජ සහ කාර්මිකයන් අතරින් තෝරන්න' : deciding || changing ? 'මිල අනුමැතිය' : step === 'arrived' ? (techConfirmed ? 'පරීක්ෂාව' : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
 
   // ---------- Shared map overlays ----------
 
@@ -1154,30 +1195,73 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     </>
   );
 
-  /** One window for the whole wait: on the way (the ETA sits above it), then arrived, waiting for the technician to confirm. */
+  /** Who is at the vehicle, in one line with the call button (the full profile is a tap away). */
+  const techRow = () => (
+    <View style={[styles.card, styles.rowCenter]}>
+      <Pressable style={styles.flex1} onPress={() => setShowProfile(true)} accessibilityRole="button" accessibilityLabel="Open connected profile">
+        <Text style={styles.cardTitle}>{job.name}</Text>
+        <Text style={styles.cardSub}>{`${job.mechanic} · ★ ${job.rating} · ප්‍රොෆයිලය ›`}</Text>
+      </Pressable>
+      <Pressable style={[styles.callBtn, { marginLeft: 8 }]} onPress={() => Linking.openURL(`tel:${job.phone.replace(/\s/g, '')}`)} accessibilityLabel="Call connected">
+        <Text style={styles.callBtnText}>📞</Text>
+      </Pressable>
+    </View>
+  );
+
+  /** The price lines with what the technician said about the fault. */
+  const priceReason = (p: SosPrice) => (
+    <View style={styles.card}>
+      <Text style={styles.detailText}>{p.note}</Text>
+      {!!p.voice && <VoiceNotePlayer note={p.voice} index={0} compact />}
+    </View>
+  );
+
+  /** The decision comes first: the amount, why, then what makes it up. */
+  const renderApproval = (p: SosPrice) => (
+    <>
+      <View style={styles.priceHero} accessibilityLabel="Approve the repair price">
+        <Text style={styles.heroText}>අලුත්වැඩියා මිල</Text>
+        <Text style={styles.priceBig}>{money(sosPriceTotal(p))}</Text>
+      </View>
+      {priceReason(p)}
+      <View style={styles.card}>
+        {p.lines.map((l) => (
+          <FactValue key={l.label} label={l.label} value={money(l.price)} />
+        ))}
+        <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
+        <View style={styles.divider} />
+        <View style={styles.rowBetween}>
+          <Text style={styles.cardTitle}>ඔබ ගෙවන මුළු මුදල</Text>
+          <Text style={styles.cardTitle}>{money(sosPriceTotal(p) + surcharge)}</Text>
+        </View>
+      </View>
+      <Text style={styles.cardSub}>{`අනුමත නොකළොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ ${money(surcharge)} පමණි.`}</Text>
+      {techRow()}
+    </>
+  );
+
+  /** On the way: who is coming and the call-out fee. No repair price before the vehicle is inspected. Then, at the site, the inspection and the decision. */
   const renderTracking = () => {
     const arrived = baseStep === 'arrived';
+    if (arrived && price) return renderApproval(price);
+    if (arrived)
+      return (
+        <>
+          <View style={styles.hero}>
+            <Text style={styles.heroTitle}>{techConfirmed ? 'වාහනය පරීක්ෂා කරමින්' : 'කාර්මිකයා ළඟා විය'}</Text>
+            <Text style={styles.heroText}>මිලක් ලැබුණු පසු ඔබෙන් අසන්නෙමු. ඔබ අනුමත කරන තුරු වැඩ ආරම්භ නොවේ.</Text>
+          </View>
+          {techRow()}
+          {renderEmergencyChip()}
+        </>
+      );
     return (
       <>
         {renderEmergencyChip()}
-        {arrived ? (
-          <View style={styles.hero}>
-            <Animated.View style={[styles.heroCircle, styles.heroCircleSmall, styles.heroCircleSuccess, { opacity: popAnim, transform: [{ scale: popAnim }] }]}>
-              <Text style={styles.heroCircleIconSmall}>{techConfirmed ? '✓' : '📍'}</Text>
-            </Animated.View>
-            <Text style={styles.heroTitle}>{techConfirmed ? 'පැමිණීම තහවුරු විය!' : 'කාර්මිකයා ළඟා විය'}</Text>
-            <Text style={styles.arrivedLine}>
-              {techConfirmed
-                ? 'මෙම SOS රැකියාව දැන් ඔහුට සම්බන්ධ කර ඇත.'
-                : `${job.name} හි ${job.mechanic} ඔබගේ ස්ථානයට ළඟා විය.`}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.acceptedRow}>
-            <Text style={styles.acceptedIcon}>✓</Text>
-            <Text style={styles.acceptedText}>{job.name} ඉල්ලීම පිළිගත්තා</Text>
-          </View>
-        )}
+        <View style={styles.acceptedRow}>
+          <Text style={styles.acceptedIcon}>✓</Text>
+          <Text style={styles.acceptedText}>{job.name} ඉල්ලීම පිළිගත්තා</Text>
+        </View>
         <View style={styles.card}>
           {profileBody(profileOf(job))}
           <View style={styles.divider} />
@@ -1188,30 +1272,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               <Text style={styles.callBtnText}>📞</Text>
             </Pressable>
           </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailIcon}>💰</Text>
-            <View style={styles.flex1}>
-              <Text style={styles.statLabel}>ඇස්තමේන්තුගත අලුත්වැඩියා ගාස්තුව</Text>
-              <MoneyText icon style={styles.estimateValue}>{money(job.bid)}</MoneyText>
-            </View>
-          </View>
-          {!techConfirmed && (
-            <View style={[styles.statusPill, arrived ? styles.statusPillWait : styles.statusPillOn, styles.selfCenter]}>
-              <Text style={[styles.statusPillText, { color: arrived ? Colors.warning : Colors.success }]}>
-                {arrived ? '⏳ තහවුරු කරන තුරු රැඳී සිටින්න' : '🛣️ කාර්මිකයා පැමිණෙමින් සිටී'}
-              </Text>
-            </View>
-          )}
+          <FactValue label="අලුත්වැඩියා මිල" value="පරීක්ෂා කළ පසු" />
           <View style={styles.mutedTag}>
             <TxnTag kind="SOS" source={`sos-${closeCode}`} />
           </View>
         </View>
-        {arrived && techConfirmed && estimate === 'pending' && (
-          <View style={styles.card} accessibilityLabel="Approve the repair estimate">
-            <Text style={styles.cardTitle}>අලුත්වැඩියා ඇස්තමේන්තුව අනුමත කරනවාද?</Text>
-            <Text style={styles.cardSub}>{`අනුමත කළ පසු කාර්මිකයා වැඩ ආරම්භ කරයි. අනුමත නොකළොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ පැමිණීමේ ගාස්තුව (${money(surcharge)}) පමණි.`}</Text>
-          </View>
-        )}
       </>
     );
   };
@@ -1412,6 +1477,19 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         inputRange: KITT_T,
         outputRange: KITT_T.map((t) => ((1 - Math.cos(2 * Math.PI * (t - lag))) / 2) * (waitBarW - segW)),
       });
+    if (change?.status === 'pending' && price)
+      return (
+        <>
+          <View style={[styles.card, styles.changeCard]} accessibilityLabel="Price change">
+            <Text style={styles.cardTitle}>මිල වෙනස් කිරීමක්</Text>
+            <FactValue label="අනුමත කළ මිල" value={money(sosPriceTotal(price))} />
+            <FactValue label="අලුත් මිල" value={money(sosPriceTotal(change.price))} />
+          </View>
+          {priceReason(change.price)}
+          <Text style={styles.cardSub}>{`එපා කිවහොත් ${money(sosPriceTotal(price))} ට අනුමත වැඩ පමණක් කරයි.`}</Text>
+          {techRow()}
+        </>
+      );
     return (
       <>
         <View style={styles.hero}>
@@ -1445,8 +1523,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <View style={styles.detailRow}>
             <Text style={styles.detailIcon}>💰</Text>
             <View style={styles.flex1}>
-              <Text style={styles.statLabel}>ඇස්තමේන්තුගත අලුත්වැඩියා ගාස්තුව</Text>
-              <MoneyText icon style={styles.estimateValue}>{money(job.bid)}</MoneyText>
+              <Text style={styles.statLabel}>අනුමත අලුත්වැඩියා මිල</Text>
+              <MoneyText icon style={styles.estimateValue}>{money(sosPriceTotal(price))}</MoneyText>
             </View>
           </View>
         </View>
@@ -1488,7 +1566,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <Text style={styles.heroCircleIcon}>✓</Text>
         </View>
         <Text style={styles.heroTitle}>{estimate === 'declined' ? 'වැඩ නතර කළා' : 'අලුත්වැඩියාව අවසන්'}</Text>
-        <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ ඇස්තමේන්තුව අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
+        <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
       <View style={styles.codeBlock}>
         <CloseCode code={closeCode} size={190} />
@@ -1497,7 +1575,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       <View style={styles.card}>
         <Text style={styles.label}>බිල්පත් සාරාංශය</Text>
         <TxnTag kind="SOS" source={`sos-${closeCode}`} />
-        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : money(job.bid)} />
+        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : money(repairCharge)} />
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
         {partCharge > 0 && <FactValue label={`OnMart කොටස (${partName}) · ${partBill.shop}`} value={money(partCharge)} />}
         <View style={styles.divider} />
@@ -1567,28 +1645,37 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const renderBottomBar = () => {
     if (step === 'consent') return null;
-    if (baseStep === 'arrived' && techConfirmed && estimate === 'pending') {
+    if (deciding || changing) {
+      const asked = deciding ? price! : change!.price;
       return (
         <View style={styles.estimateBar}>
           <View style={styles.flex1}>
-          <ActionButton
-            label="අනුමත නොකරමි"
-            variant="ghost"
-            onPress={() => {
-              setEstimate('declined');
-              setStep('qrScan');
-            }}
-          />
+            <ActionButton
+              label="එපා"
+              variant="ghost"
+              onPress={() => {
+                if (changing) setChange({ ...change!, status: 'declined' });
+                else {
+                  setEstimate('declined');
+                  setStep('qrScan');
+                }
+              }}
+            />
           </View>
-          <View style={styles.flex1}>
-          <ActionButton
-            label="අනුමත කරමි"
-            variant="primary"
-            onPress={() => {
-              setEstimate('approved');
-              setStep('repairing');
-            }}
-          />
+          <View style={styles.flex2}>
+            <ActionButton
+              label={`${money(sosPriceTotal(asked))} අනුමත කරමි`}
+              variant="primary"
+              onPress={() => {
+                if (changing) {
+                  setPrice(asked);
+                  setChange({ ...change!, status: 'approved' });
+                } else {
+                  setEstimate('approved');
+                  setStep('repairing');
+                }
+              }}
+            />
           </View>
         </View>
       );
@@ -1786,7 +1873,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
                 </View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailIcon}>💰</Text>
-                  <Text style={styles.detailText}>ඇස්තමේන්තුගත ගාස්තුව: {money(selected.bid)}</Text>
+                  <Text style={styles.detailText}>අලුත්වැඩියා මිල: පරීක්ෂා කළ පසු</Text>
                 </View>
                 {(baseStep === 'searching' || baseStep === 'nearby') && 'kind' in selected && !selected.directory && (
                   <ActionButton
@@ -2202,6 +2289,10 @@ const styles = themedStyles(() => StyleSheet.create({
   heroCircleSuccess: { backgroundColor: Colors.success, shadowColor: Colors.success, shadowOpacity: 0.6, shadowRadius: 24, elevation: 8 },
   heroCircleGlass: { backgroundColor: Colors.bgCard, ...SOFT_SHADOW },
   heroCircleIcon: { fontSize: 36, color: '#fff', fontWeight: '900' },
+  flex2: { flex: 2 },
+  priceHero: { alignItems: 'center', paddingVertical: 8 },
+  priceBig: { fontSize: 32, lineHeight: 44, fontFamily: FONTS.titleBold, color: Colors.textMain },
+  changeCard: { borderWidth: 1, borderColor: Colors.warning },
   heroTitle: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
   heroText: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', lineHeight: 21 },
   arrivedLine: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMain, textAlign: 'center', lineHeight: 21 },

@@ -5,6 +5,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   breakdownInfo,
+  sosPriceTotal,
+  type SosPrice,
   computeIntake,
   dayStart,
   FAIRNESS,
@@ -250,8 +252,10 @@ const OPEN_KEY = 'og.garage.open';
 const SOS_PAUSED_KEY = 'og.garage.sosPaused';
 
 /** Why a new SOS cannot be taken right now (null = it can). */
-export const sosBlockReason = (sosOn: boolean, crew: Crew): string | null => {
+export const sosBlockReason = (sosOn: boolean, crew: Crew, solo: boolean): string | null => {
   if (!sosOn) return 'SOS නවතා ඇත — මුල් පිටුවේ SOS ස්විචය සක්‍රිය කරන්න';
+  // One-person garage: the owner is the only one who can go, and is free unless already on an SOS job.
+  if (solo) return crew.committedJobs ? 'ඔබ දැනට SOS රැකියාවක නිරතයි' : null;
   if (crew.free === 0) return crew.breakIds.length ? 'නිදහස් කාර්මිකයන් නැත (විවේකයේ / රැකියාවල)' : 'සියලු කාර්මිකයන් රැකියාවල';
   return null;
 };
@@ -343,13 +347,16 @@ type GarageState = {
   /** Leave the open job: done → closed, committed → minimised, considering → back to the inbox. */
   leaveDispatch: () => void;
   setStage: (stage: DispatchStage) => void;
-  /** Send the repair estimate (total of the estimate lines) from the SOS arrived step; the customer answer returns to repairing. */
-  sendSosEstimate: (repairTotal: number) => boolean;
+  /** Send the roadside price after inspecting (again for a change); the owner answers. */
+  sendSosEstimate: (price: SosPrice) => void;
+  withdrawSosPrice: () => void;
   assignCrew: (mechanicId: string, vanId: string) => void;
   /** Solo garage (no technicians): the owner takes the open SOS himself on his own vehicle. */
   assignOwnSelf: () => void;
-  /** False when the garage has no technicians on its team (the SOS assign step is skipped). */
+  /** False for a one-person garage (chosen on Home, or no technicians): the SOS assign step is skipped. */
   hasTeam: boolean;
+  /** The garage said on Home that it is one person: SOS then never asks for a technician. */
+  setOwnerOnly: (on: boolean) => void;
   toggleTask: (index: number) => void;
   /** Set the final repair charge after inspection (needed=false: call-out fee only). */
   setRepair: (amount: number, needed: boolean) => void;
@@ -528,11 +535,14 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const dismissNotice = useCallback((id: number) => setNotices((q) => removeNotice(q, id)), []);
 
   const crew = useMemo(() => computeCrew(team, attendance, dispatches), [team, attendance, dispatches]);
-  const sosBlocked = sosBlockReason(sosOn, crew);
+  // Set from the garage type chosen on Home (HomeLayoutContext). With no technicians a garage is one-person either way.
+  const [ownerOnly, setOwnerOnly] = useState(false);
+  const solo = ownerOnly || team.length === 0;
+  const sosBlocked = sosBlockReason(sosOn, crew, solo);
 
   // Latest values for timers, intervals and guards.
-  const live = useRef({ profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, requests });
-  live.current = { profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, requests };
+  const live = useRef({ profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, solo, requests });
+  live.current = { profile, sosOn, feed, directs, bids, dispatches, openId, team, attendance, crew, solo, requests };
   // Any day's room for new work (set below, once bookings and the plan are known).
   const intakeRef = useRef<(day: number) => IntakeStatus>(() => ({ limited: false, limit: Infinity, used: 0, remaining: Infinity, reached: false }));
 
@@ -822,8 +832,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const openDispatch = useCallback(
     (requestId: string) => {
-      const { sosOn: on, crew: c, dispatches: ds } = live.current;
-      const reason = sosBlockReason(on, c);
+      const { sosOn: on, crew: c, solo: alone, dispatches: ds } = live.current;
+      const reason = sosBlockReason(on, c, alone);
       if (reason) {
         notify({ icon: '⛔', title: 'නව SOS භාර ගත නොහැක', body: reason, tone: 'danger' });
         return;
@@ -842,7 +852,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       sosClaimsRef.current = claim.claims;
       logAnswer(request.requestedAt);
       setRequests((prev) => prev.filter((r) => r.id !== requestId));
-      setDispatches((list) => [...list, { id: request.id, request, stage: 'review', startedAt: Date.now(), tasks: [false, false, false] }]);
+      // Accept is asked once, on the request sheet: a team owner picks the technician next, a solo owner is on the way.
+      const taken: Dispatch = { id: request.id, request, stage: 'assign', startedAt: Date.now(), tasks: [false, false, false] };
+      setDispatches((list) => [
+        ...list,
+        !alone ? taken : { ...taken, stage: 'enroute', mechanicId: 'owner', vanId: 'own', enrouteAt: Date.now(), techMode: 'manual' },
+      ]);
       setOpenId(request.id);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -911,35 +926,59 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [patch]
   );
 
-  // The repair estimate sent from the arrived step (the garage sets no call-out price on SOS).
-  // The customer's answer comes back to the repair step; the call-out fee is unchanged.
-  const sendSosEstimate = useCallback(
-    (repairTotal: number) => {
-      const id = live.current.openId;
-      if (!id) return false;
-      patch(id, (d) => ({
-        // The arrival ETA lives on quote.etaMin and the trip is already past, so it is kept as it was.
-        quote: { price: repairTotal, etaMin: d.quote?.etaMin ?? 0 },
-        repair: { amount: repairTotal, needed: repairTotal > 0 },
-        estimateDeclined: false,
-        stage: 'awaitingCustomer',
-      }));
-      later(() => {
-        if (findDispatch(id)?.stage !== 'awaitingCustomer') return;
-        // SIMULATED: about one in four owners turn the estimate down. They pay the call-out fee only. Replace with the backend's answer.
-        if (Math.random() < 0.25) {
-          patch(id, { estimateDeclined: true, repair: { amount: 0, needed: false } });
-          notify({ icon: '🙅', title: 'පාරිභෝගිකයා ඇස්තමේන්තුව ප්‍රතික්ෂේප කළා', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
-          return;
-        }
-        patch(id, { stage: 'repairing' });
-        notify({ icon: '🤝', title: 'පාරිභෝගිකයා ඇස්තමේන්තුව අනුමත කළා!', body: 'අලුත්වැඩියාව ආරම්භ කරන්න.', tone: 'success' });
-      }, CUSTOMER_REPLY_MS);
-      return true;
-    },
+  // The price path (owner's rule): inspect first, send a price, the owner approves exactly that amount.
+  // Any later change goes back to the owner; until then the approved price stands.
+  const sendSosPrice = (id: string, price: SosPrice) => {
+    const d = findDispatch(id);
+    if (!d) return;
+    const change = !!d.priceApproved;
+    if (change) patch(id, { priceChange: { price, status: 'pending' } });
+    // The arrival ETA lives on quote.etaMin and the trip is already past, so it is kept as it was.
+    else patch(id, { price, quote: { price: sosPriceTotal(price), etaMin: d.quote?.etaMin ?? 0 }, repair: undefined, estimateDeclined: false, stage: 'awaitingCustomer' });
+    later(() => answerSosPrice(id, price.id, change), CUSTOMER_REPLY_MS);
+  };
+
+  /** SIMULATED owner answer: about one in four say no. Replace with the backend's answer. */
+  const answerSosPrice = (id: string, priceId: string, change: boolean) => {
+    const d = findDispatch(id);
+    const sent = change ? d?.priceChange?.price : d?.price;
+    // Withdrawn or replaced in the meantime: there is nothing to answer.
+    if (!d || !sent || sent.id !== priceId || (!change && d.stage !== 'awaitingCustomer')) return;
+    const total = sosPriceTotal(sent);
+    const yes = Math.random() >= 0.25;
+    if (change) {
+      if (yes) patch(id, { price: sent, priceChange: undefined, quote: { price: total, etaMin: d.quote?.etaMin ?? 0 }, repair: { amount: total, needed: true } });
+      else patch(id, { priceChange: { price: sent, status: 'rejected' } });
+      notify(yes ? { icon: '🤝', title: 'අලුත් මිල අනුමත කළා', body: `රු. ${total.toLocaleString()}`, tone: 'success' } : { icon: '🙅', title: 'අලුත් මිල අනුමත කළේ නැහැ', body: 'පැරණි මිලට අනුමත වැඩ පමණක් කරන්න.', tone: 'primary' });
+      if (isApp(id)) continueRepair(id);
+      return;
+    }
+    if (!yes) {
+      patch(id, { estimateDeclined: true, repair: { amount: 0, needed: false } });
+      notify({ icon: '🙅', title: 'පාරිභෝගිකයා මිල අනුමත කළේ නැහැ', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
+      if (isApp(id)) later(() => finishRepair(id), TECH_STEP_MS);
+      return;
+    }
+    patch(id, { stage: 'repairing', priceApproved: true, repair: { amount: total, needed: true } });
+    notify({ icon: '🤝', title: 'පාරිභෝගිකයා මිල අනුමත කළා!', body: `රු. ${total.toLocaleString()} · අලුත්වැඩියාව ආරම්භ කරන්න.`, tone: 'success' });
+    if (isApp(id)) askManagerForMore(id);
+  };
+
+  const sendSosEstimate = useCallback((price: SosPrice) => {
+    const id = live.current.openId;
+    if (id) sendSosPrice(id, price);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [later, notify, patch]
-  );
+  }, []);
+
+  /** Takes back a price the owner has not answered yet. */
+  const withdrawSosPrice = useCallback(() => {
+    const id = live.current.openId;
+    const d = findDispatch(id);
+    if (!id || !d) return;
+    if (d.priceChange) patch(id, { priceChange: undefined });
+    else if (d.stage === 'awaitingCustomer') patch(id, { stage: 'arrived', price: undefined, quote: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // No technicians on the team: the owner takes the job himself on his own vehicle, no assign step.
   const assignOwnSelf = useCallback(() => {
@@ -1069,24 +1108,23 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         notify({ icon: '📍', title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
         later(() => {
           if (!isApp(id) || findDispatch(id)?.stage !== 'arrived') return;
-          patch(id, (d) => ({ stage: 'repairing', tasks: d.tasks.map((t, i) => (i === 0 ? true : t)) }));
-          later(() => {
-            const d = findDispatch(id);
-            if (!isApp(id) || d?.stage !== 'repairing') return;
-            // The inspection found more work than estimated: ask the manager.
-            const quote = d.quote?.price ?? 0;
-            const asked = quote > 0 ? Math.round((quote * 1.3) / 50) * 50 : 2500;
-            if (asked > quote) {
-              patch(id, { priceApproval: { amount: asked, status: 'pending', askedAt: Date.now() } });
-              notify({ icon: '🚨', title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට රු. ${asked.toLocaleString()} ඉල්ලයි (ඇස්තමේන්තුව රු. ${quote.toLocaleString()}).`, tone: 'danger' });
-            } else {
-              patch(id, { repair: { amount: asked, needed: true } });
-              continueRepair(id);
-            }
-          }, TECH_STEP_MS);
+          patch(id, (d) => ({ tasks: d.tasks.map((t, i) => (i === 0 ? true : t)) }));
+          sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'පරීක්ෂා කළා. පහත වැඩ අවශ්‍යයි.', lines: [{ label: 'වැඩ කුලිය', price: 1500 }, { label: 'අමතර කොටස', price: 1500 }] });
         }, TECH_STEP_MS);
       }, DRIVE_MS);
     }, TECH_ACCEPT_MS);
+  };
+
+  /** While repairing, the technician finds more work: the manager is asked first, then the owner. */
+  const askManagerForMore = (id: string) => {
+    later(() => {
+      const d = findDispatch(id);
+      if (!isApp(id) || d?.stage !== 'repairing') return;
+      const quote = d.quote?.price ?? 0;
+      const asked = Math.round((quote * 1.3) / 50) * 50;
+      patch(id, { priceApproval: { amount: asked, status: 'pending', askedAt: Date.now() } });
+      notify({ icon: '🚨', title: 'SOS — ක්ෂණික අනුමැතියක් අවශ්‍යයි', body: `${techName(id)} අලුත්වැඩියාවට රු. ${asked.toLocaleString()} ඉල්ලයි (අනුමත මිල රු. ${quote.toLocaleString()}).`, tone: 'danger' });
+    }, TECH_STEP_MS);
   };
 
   /** After the price is settled: the remaining checklist, then the owner's QR. */
@@ -1114,9 +1152,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const approveRepairPriceFor = useCallback((id: string, approved: boolean) => {
     const d = findDispatch(id);
     if (!d?.priceApproval || d.priceApproval.status !== 'pending') return;
-    const amount = approved ? d.priceApproval.amount : d.quote?.price ?? 0;
-    patch(id, { priceApproval: { ...d.priceApproval, status: approved ? 'approved' : 'rejected' }, repair: { amount, needed: amount > 0 } });
-    if (isApp(id)) continueRepair(id);
+    patch(id, { priceApproval: { ...d.priceApproval, status: approved ? 'approved' : 'rejected' } });
+    // The manager's yes is not enough: a changed price still goes to the owner.
+    const extra = d.priceApproval.amount - (d.quote?.price ?? 0);
+    if (approved && d.price && extra > 0) sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', lines: [...d.price.lines, { label: 'අමතර වැඩ', price: extra }] });
+    else if (isApp(id)) continueRepair(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1961,10 +2001,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     resumeDispatch,
     leaveDispatch,
     setStage,
-    sendSosEstimate,
+    sendSosEstimate, withdrawSosPrice,
     assignCrew,
     assignOwnSelf,
-    hasTeam: team.length > 0,
+    hasTeam: !solo,
+    setOwnerOnly,
     toggleTask,
     setRepair,
     completeRepair,

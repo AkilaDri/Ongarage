@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOS details before accepting · mock-up</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, 'Noto Sans Sinhala', sans-serif; background: #d9dce1; color: #111827; padding: 24px; }
+  h1 { font-size: 20px; line-height: 28px; } h2 { font-size: 17px; line-height: 24px; margin: 24px 0 12px; }
+  .lead { font-size: 13px; line-height: 20px; max-width: 760px; margin-top: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  figure { width: 360px; } figcaption { font-size: 13px; line-height: 20px; margin-bottom: 8px; min-height: 72px; } figcaption b { display: block; font-size: 15px; line-height: 22px; }
+  .phone { width: 360px; height: 780px; background: #f0f0f0; overflow: hidden; position: relative; border-radius: 26px; display: flex; flex-direction: column; }
+  .band { background: #0e2a5c; color: #fff; padding: 40px 16px 32px; flex: none; }
+  .band b { display: block; font-size: 20px; line-height: 28px; } .band span { font-size: 13px; line-height: 20px; opacity: .8; }
+  .sheet { background: #f0f0f0; margin-top: -20px; border-radius: 26px 26px 0 0; flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .dim { background: #6b7280; flex: none; height: 56px; }
+  .modal { margin-top: -12px; }
+  .head { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; min-height: 32px; }
+  .card { background: #fff; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 8px rgba(30,58,138,.12); flex: none; }
+  .line { display: flex; align-items: center; gap: 12px; } .line img { width: 40px; height: 40px; object-fit: contain; }
+  .grow { flex: 1; min-width: 0; }
+  .name { font-size: 17px; line-height: 24px; font-weight: 700; } .t15 { font-size: 15px; line-height: 22px; font-weight: 700; }
+  .muted { color: #6b7280; font-size: 13px; line-height: 20px; }
+  .pill { font-size: 12px; line-height: 18px; font-weight: 700; padding: 4px 8px; border-radius: 12px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+  .voicebtn { min-height: 64px; border-radius: 32px; background: #1c69d4; color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 17px; font-weight: 700; }
+  .soft { min-height: 48px; border-radius: 24px; background: #eef1f6; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; padding: 0 16px; }
+  .warn { font-size: 13px; line-height: 20px; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 8px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; min-width: 56px; padding: 0 16px; border-radius: 22px; background: #eef1f6; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .chip.on { background: #0e2a5c; color: #fff; }
+  .ans { padding: 4px 12px; border-radius: 16px; background: #eef1f6; font-size: 13px; line-height: 20px; }
+  .ans.new { background: #dcfce7; color: #14532d; font-weight: 700; }
+  .play { display: flex; align-items: center; gap: 12px; background: #e8f0fe; border-radius: 22px; padding: 8px; min-height: 60px; }
+  .play i { width: 44px; height: 44px; border-radius: 22px; background: #1c69d4; color: #fff; display: grid; place-items: center; font-style: normal; flex: none; }
+  .wave { flex: 1; height: 24px; background: repeating-linear-gradient(90deg, #1c69d4 0 3px, transparent 3px 7px); -webkit-mask: linear-gradient(transparent 0 20%, #000 20% 80%, transparent 80%); opacity: .55; }
+  .link { color: #1c69d4; font-size: 15px; font-weight: 700; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  .map { height: 96px; border-radius: 16px; background: #aad3df linear-gradient(115deg, #eef0e6 0 55%, transparent 55%); flex: none; display: grid; place-items: center; font-size: 12px; color: #475569; }
+  .fee { color: #15803d; font-size: 20px; font-weight: 700; }
+  .foot { margin-top: auto; display: flex; gap: 8px; }
+  .btn { flex: 2; min-height: 48px; border-radius: 24px; background: #d92d20; color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 700; }
+  .btn.no { flex: 1; background: #e5e7eb; color: #111827; font-size: 15px; }
+  .btn.blue { background: #1c69d4; }
+  .q { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #e5e7eb; font-size: 13px; line-height: 20px; }
+  .box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid #94a3b8; flex: none; display: grid; place-items: center; font-size: 14px; }
+  .box.on { background: #0e2a5c; border-color: #0e2a5c; color: #fff; }
+</style>
+</head>
+<body>
+<h1>SOS · more details before a garage accepts</h1>
+<p class="lead">Example: a flat tyre. The SOS is sent first, so details never delay it. Garages can only pick ready-made questions. No garage name is shown to the owner, and the owner’s name, number and plate are not shown to garages. Everything below the send is optional.</p>
+<h2>Vehicle owner app</h2>
+<div class="row" id="owner"></div>
+<h2>Garage app</h2>
+<div class="row" id="garage"></div>
+<script>
+const ART = {"tire": "data:image/png;base64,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"};
+const tyre = ART.tire;
+const band = (t, s) => `<div class="band"><b>${t}</b><span>${s}</span></div>`;
+const play = (len, who) => `<div class="play"><i>▶</i><div class="wave"></div><span class="t15">${len}</span></div>`;
+const ask = (q, opts, on) => `<div class="t15">${q}</div><div class="chips">${opts.map((o, i) => `<div class="chip ${i === on ? 'on' : ''}">${o}</div>`).join('')}</div>`;
+const owner1 = band('SOS යවා ඇත', 'ළඟ ගරාජවලට දැනුම් දුන්නා · පිළිතුරක් එනතුරු රැඳී සිටින්න') + `<div class="sheet">
+  <div class="name">තව විස්තර දෙන්න <span class="muted">(අවශ්‍ය නම්)</span></div>
+  <div class="voicebtn">🎤 හඬ පණිවිඩයක් යවන්න</div>
+  <div class="warn">ඔබේ දුරකථන අංකය කියන්න එපා. ගරාජයක් භාරගත් පසු ඇමතිය හැක.</div>
+  <div class="soft">📷 ඡායාරූපයක් එක් කරන්න</div>
+  <div class="card">${ask('අමතර ටයරයක් තියෙනවද?', ['ඔව්', 'නැහැ', 'දන්නේ නැහැ'], 1)}</div>
+  <div class="card">${ask('ටයර් කීයක් බැහැලද?', ['1', '2', '3+'], 0)}</div>
+  <div class="card">${ask('ටයරයට මොකද වුණේ?', ['හුළං බැහැලා', 'පුපුරලා', 'දන්නේ නැහැ'])}</div></div>`;
+const owner2 = band('SOS යවා ඇත', 'ගරාජ 3ක් බලමින් සිටී') + `<div class="sheet">
+  <div class="card" style="border:2px solid #1c69d4">
+    <div class="line"><div class="grow name">ගරාජයක් අසයි</div><div class="pill">ගරාජ 2ක්</div></div>
+    ${ask('ජැක් එක සහ රෝද ස්පැනරය තියෙනවද?', ['දෙකම තියෙනවා', 'නැහැ', 'දන්නේ නැහැ'])}
+    <div class="soft">🎤 හඬින් කියන්න</div>
+    <div class="link" style="justify-content:center">මඟ හරින්න</div>
+  </div>
+  <div class="card"><div class="t15">ඔබ යැවූ විස්තර</div>${play('0:12')}<div class="chips"><span class="ans">අමතර ටයරයක්: නැහැ</span><span class="ans">ටයර් 1ක්</span></div></div>
+  <div class="muted" style="text-align:center">ඔබේ පිළිතුර SOS ලැබුණු සියලු ගරාජවලට පෙනේ.</div></div>`;
+const popup = (details, wait) => `<div class="dim"></div><div class="sheet modal">
+  <div class="head"><span>SOS ඉල්ලීම</span><span>✕</span></div>
+  <div class="line"><img src="${tyre}" alt=""><div class="grow"><div class="line"><div class="name grow">ටයර්</div><div class="pill">${wait}</div></div><div class="muted">Premio · Sedan</div></div></div>
+  ${details}
+  <div class="map">ආසන්න ස්ථානය · 1.4 km · මිනි. ~6</div>
+  <div class="card" style="flex-direction:row;align-items:center"><span class="fee">රු. 500</span><span class="muted">පැමිණීමේ ගාස්තුව</span></div>
+  <div class="foot"><div class="btn no">ප්‍රතික්ෂේප</div><div class="btn">පිළිගෙන යන්න</div></div></div>`;
+const g1 = popup(`<div class="card">${play('0:12')}<div class="chips"><span class="ans">අමතර ටයරයක්: නැහැ</span><span class="ans">ටයර් 1ක්</span></div><div class="link">තව විස්තර අසන්න <span>›</span></div></div>`, 'මිනි. 1ක් බලාසිටී');
+const g2 = `<div class="dim" style="height:120px"></div><div class="sheet modal">
+  <div class="head"><span>තව විස්තර අසන්න</span><span>✕</span></div>
+  <div class="card" style="gap:0">
+    <div class="q"><span class="box on">✓</span><span class="grow">ජැක් එක සහ රෝද ස්පැනරය තියෙනවද?</span></div>
+    <div class="q"><span class="box"></span><span class="grow">ටයරයට මොකද වුණේ?</span></div>
+    <div class="q"><span class="box"></span><span class="grow">වාහනය පාරෙන් ඉවතට ගත්තද?</span></div>
+    <div class="q"><span class="box"></span><span class="grow">අමතර රිම් එකට හුළං තියෙනවද?</span></div>
+    <div class="q"><span class="box"></span><span class="grow">📷 ටයරයේ ඡායාරූපයක් එවන්න</span></div>
+    <div class="q" style="border:0"><span class="box"></span><span class="grow">🎤 හඬ පණිවිඩයකින් කියන්න</span></div>
+  </div>
+  <div class="muted">පිළිතුර සියලු ගරාජවලට පෙනේ. අසීමෙන් රැකියාව ඔබට වෙන් නොවේ: පළමුව පිළිගන්නා ගරාජයට ලැබේ.</div>
+  <div class="foot"><div class="btn blue">අසන්න (1)</div></div></div>`;
+const g3 = popup(`<div class="card">${play('0:12')}<div class="chips"><span class="ans">අමතර ටයරයක්: නැහැ</span><span class="ans">ටයර් 1ක්</span><span class="ans new">නව · ජැක්: නැහැ</span></div><div class="muted">⏳ “ටයරයට මොකද වුණේ?” · පිළිතුර බලාපොරොත්තුවෙන්</div><div class="link">තව විස්තර අසන්න <span>›</span></div></div>`, 'මිනි. 3ක් බලාසිටී');
+const g4 = popup(`<div class="card"><div class="t15">තව විස්තර නැත</div><div class="muted">පාරිභෝගිකයා තවම හඬ හෝ ඡායාරූප යවා නැත.</div><div class="link">තව විස්තර අසන්න <span>›</span></div></div>`, 'දැන් ආවා');
+const put = (id, frames) => document.getElementById(id).innerHTML = frames.map(([t, c, h]) => `<figure><figcaption><b>${t}</b>${c}</figcaption><div class="phone">${h}</div></figure>`).join('');
+put('owner', [
+  ['1. While waiting', 'The voice button comes first. One tap answers each question; nothing has to be typed.', owner1],
+  ['2. A garage asks', 'One question at a time, without a garage name. The same question from two garages shows once.', owner2],
+]);
+put('garage', [
+  ['3. The request pop-up', 'Voice note and answers sit above the map. The plate is hidden until the job is accepted.', g1],
+  ['4. Asking for more', 'Ready-made questions for this breakdown, plus a photo or a voice note. No typing box.', g2],
+  ['5. An answer arrives', 'The new answer is green. An unanswered question says it is waiting. Accept works at any time.', g3],
+  ['6. Nothing sent yet', 'The empty state says so and offers the same ask button.', g4],
+]);
+</script>
+</body>
+</html>

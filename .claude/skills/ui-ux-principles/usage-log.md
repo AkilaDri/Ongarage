@@ -14,6 +14,17 @@ Entry format:
 
 ## Entries
 
+- 2026-12-26 · SOS price path built (both apps): inspect, send, owner approves that exact price; approval screen leads with the amount. C2, C4, C6, C10; UX 90, 92; UPD 035, 099.
+- 2026-12-25 · SOS flow audit, garage against owner (web 412x915, analysis only): price and approval path split between apps, solo step numbering, missing arrive / code / payment actions, workshop estimate form used at the roadside. C1, C2, C4, C5, C6, C7, C8, C9, C10, C11, C12; UX 90, 91; UPD 099.
+- 2026-12-25 · SOS details before accepting (plan only): owner sends voice / photo / one-tap answers; garages ask from a fixed list, answers shared and anonymous. C2, C3, C4, C10, C14; UX 35, 49, 89.
+- 2026-12-25 · garage SOS header hierarchy (phone, recommendation only): list/map toggle and settings chip outweigh the title; one title row with a quiet status line, list/map as a floating button. C2, C6, C13; UPD 069, 091, 194; Typography 52.
+- 2026-12-25 · garage SOS page, list and map (phone, recommendation only): top area too tall; move switch, settings and list/map into the header band. C1, C2, C5, C7; UX 11, 50; UPD 148, 152.
+- 2026-12-25 · garage SOS map view (plan and mock-up `docs/garage-home-variations/garage-sos-map.html`, not built) · C1, C2, C3, C10, UPD 005 · found: the request sheet's map shows the exact spot while the SOS map hides it until accept.
+- 2026-12-25 · garage SOS request sheet (recommendation and mock-up `docs/garage-home-variations/garage-sos-detail.html`, not built) · C2, C3, C4, C10, C13, UPD 099, Typography 24 · finding: the sheet's accept is followed by a second accept on the job screen; the place is missing from the sheet.
+## 2026-12-25 · garage SOS settings pop-up: two questions, photo tiles, result on the button
+- Principles used: C3, C4, C5, C6, C14.
+- Core missing: none.
+
 ## 2026-12-25 · garage SOS settings sheet: half the height
 - Principles used: C2, C3, C5.
 - Core missing: none.

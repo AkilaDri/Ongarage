@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage SOS request sheet · mock-up</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, 'Noto Sans Sinhala', sans-serif; background: #d9dce1; color: #111827; padding: 24px; }
+  h1 { font-size: 20px; line-height: 28px; }
+  .lead { font-size: 13px; line-height: 20px; max-width: 760px; margin: 8px 0 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  figure { width: 360px; }
+  figcaption { font-size: 13px; line-height: 20px; margin-bottom: 8px; min-height: 68px; }
+  figcaption b { display: block; font-size: 15px; line-height: 22px; }
+  .phone { width: 360px; height: 825px; background: #7d828c; overflow: hidden; position: relative; border-radius: 26px; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #f0f0f0; border-radius: 26px 26px 0 0; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: #c9ccd2; margin: 0 auto; }
+  .title { display: flex; align-items: center; justify-content: space-between; }
+  .title h2 { font-size: 17px; line-height: 24px; }
+  .x { width: 44px; height: 44px; border-radius: 22px; background: #e7e9ee; display: grid; place-items: center; font-size: 20px; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .head img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+  .grow { flex: 1; min-width: 0; }
+  h3 { font-size: 20px; line-height: 28px; }
+  .veh { font-size: 15px; line-height: 22px; font-weight: 600; }
+  .wait { font-size: 12px; line-height: 18px; font-weight: 700; padding: 4px 8px; border-radius: 12px; background: #fce8e6; color: #b91c1c; white-space: nowrap; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .note { font-size: 15px; line-height: 22px; background: #fff; border-radius: 16px; padding: 12px 16px; border-left: 4px solid #d92d20; }
+  .card { background: #fff; border-radius: 22px; box-shadow: 0 2px 8px rgba(30,58,138,.10); overflow: hidden; }
+  .map { display: block; width: 100%; height: 120px; }
+  .place { padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .place b { display: block; font-size: 15px; line-height: 22px; }
+  .place span { font-size: 13px; line-height: 20px; color: #6b7280; }
+  .eta { font-size: 17px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+  .money { padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+  .amt { font-size: 24px; line-height: 32px; font-weight: 700; color: #15803d; white-space: nowrap; }
+  .money b { display: block; font-size: 13px; line-height: 20px; }
+  .money span { font-size: 12px; line-height: 18px; color: #6b7280; }
+  .team { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; }
+  .team b { display: block; font-size: 15px; line-height: 22px; }
+  .faces { display: flex; }
+  .faces i { width: 32px; height: 32px; border-radius: 16px; background: #0e2a5c; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; display: grid; place-items: center; border: 2px solid #f0f0f0; }
+  .faces i + i { margin-left: -8px; }
+  .warn { background: #fff3dc; color: #8a4b00; border-radius: 16px; padding: 12px 16px; font-size: 13px; line-height: 20px; }
+  .warn b { display: block; font-size: 15px; line-height: 22px; }
+  .hint { font-size: 12px; line-height: 18px; color: #6b7280; text-align: center; }
+  .btns { display: flex; gap: 8px; }
+  .btn { min-height: 52px; border-radius: 26px; display: grid; place-items: center; font-size: 17px; line-height: 24px; font-weight: 700; }
+  .btn.no { flex: 1; background: #e4e8ef; font-size: 15px; }
+  .btn.yes { flex: 1.6; background: #d92d20; color: #fff; }
+  .btn.dim { opacity: .4; }
+</style>
+</head>
+<body>
+<h1>SOS request sheet · proposed layout</h1>
+<p class="lead">360 × 825, the size of the test phone. Order: what is wrong, where and how long to get there, what it pays, who goes. One accept only: it takes the request and moves straight on. The customer's name and phone come after accepting. Sample data; the map is a drawing.</p>
+<div class="row" id="row"></div>
+<script>
+const map = `<svg class="map" viewBox="0 0 328 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="328" height="120" fill="#e6ebe4"/>
+  <path d="M0 88 L90 80 L170 40 L328 26" stroke="#fff" stroke-width="12" fill="none"/>
+  <path d="M110 0 L130 120 M230 0 L250 120" stroke="#fff" stroke-width="8" fill="none"/>
+  <path d="M56 83 L90 80 L170 40 L262 32" stroke="#1c69d4" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="56" cy="83" r="9" fill="#0e2a5c" stroke="#fff" stroke-width="3"/>
+  <circle cx="262" cy="32" r="11" fill="#d92d20" stroke="#fff" stroke-width="3"/></svg>`;
+const sheet = ({ warn = '', team = '', yes, dim, hint = '' }) => `<div class="sheet">
+  <div class="grab"></div>
+  <div class="title"><h2>SOS ඉල්ලීම</h2><div class="x">×</div></div>
+  <div class="head"><img src="../../apps/garage/assets/sos-icons/battery.png" alt="">
+    <div class="grow"><div class="top"><h3>බැටරි</h3><div class="wait">මිනි. 9ක් බලාසිටී</div></div><div class="veh">Vezel · SUV · CAB-5510</div></div></div>
+  <div class="note">“වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.”</div>
+  ${warn}
+  <div class="card">${map}<div class="place"><div class="grow"><b>කරාපිටිය, ගාල්ල</b><span>2.6 km · ගරාජයේ සිට</span></div><div class="eta">මිනි. ~8</div></div></div>
+  <div class="card money"><div class="amt">රු. 750</div><div><b>පැමිණීමේ ගාස්තුව</b><span>අලුත්වැඩියා ගාස්තුව වෙනම</span></div></div>
+  ${team}
+  ${hint ? `<div class="hint">${hint}</div>` : ''}
+  <div class="btns"><div class="btn no">ප්‍රතික්ෂේප</div><div class="btn yes ${dim ? 'dim' : ''}">${yes}</div></div>
+</div>`;
+const free = `<div class="team"><div class="faces"><i>කස</i><i>නි</i></div><div class="grow"><b>නිදහස් කාර්මිකයන් 2</b>කසුන්, නිමල් · ඊළඟ පියවරේදී තෝරන්න</div></div>`;
+const clash = `<div class="warn"><b>15:30 ට Booking එකක් තියෙනවා</b>දුලාන් අබේසේකර · Live Diagnostics · තව මිනි. 45</div>`;
+const frames = [
+  ['A. One-person garage', 'No team line. The button means "accept and go", and the next screen is the trip.', { yes: 'පිළිගෙන යන්න' }],
+  ['B. Garage with technicians', 'Shows who is free. The button means "accept and send", and the next screen is choosing the technician.', { team: free, yes: 'පිළිගෙන යවන්න' }],
+  ['A2. One-person, booking soon', 'A booking within 2 hours is warned about before accepting. Accepting is still allowed.', { warn: clash, yes: 'පිළිගෙන යන්න' }],
+  ['B2. All technicians busy', 'The request can be read, but not accepted. The reason sits above the button.', { yes: 'පිළිගෙන යවන්න', dim: true, hint: 'සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.' }],
+];
+document.getElementById('row').innerHTML = frames.map(([t, c, o]) => `<figure><figcaption><b>${t}</b>${c}</figcaption><div class="phone">${sheet(o)}</div></figure>`).join('');
+</script>
+</body>
+</html>

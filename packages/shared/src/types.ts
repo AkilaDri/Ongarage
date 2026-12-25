@@ -93,6 +93,18 @@ export type Bid = {
 /** A voice note the owner recorded for a job; uri is set once real recording exists. */
 export type VoiceNote = { id: string; durationSec: number; uri?: string };
 
+/** A roadside repair price, sent after the technician has inspected the vehicle. The owner approves exactly this. */
+export type SosPrice = {
+  id: string;
+  lines: { label: string; price: number }[];
+  /** What is wrong, in the technician's words: typed, spoken or both. */
+  note: string;
+  voice?: VoiceNote;
+  photos?: string[];
+};
+
+export const sosPriceTotal = (p?: SosPrice | null) => (p ? p.lines.reduce((sum, l) => sum + l.price, 0) : 0);
+
 /** A parts-fitting job: the part to fit, and whether the owner brings it or the garage supplies it. */
 export type PartsFitting = { partName: string; supply: 'owner' | 'garage' };
 

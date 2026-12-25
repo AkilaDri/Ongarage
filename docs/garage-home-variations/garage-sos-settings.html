@@ -60,7 +60,7 @@
 const card = (summary) => `<div class="band"><div class="back">←</div><h2>SOS ඉල්ලීම්</h2></div><div class="cap"></div>
   <div class="card"><div class="line"><div class="disc">SOS</div><div class="grow"><div class="t15">SOS ගනී</div><div class="t13 muted">නව ඉල්ලීම් ලැබේ</div></div><div class="switch"><i></i></div></div>
   <div class="line setrow"><div class="t13 grow">${summary}</div><div class="link">වෙනස් කරන්න</div></div></div>`;
-const V = [['🚗', 'Car / SUV'], ['🚐', 'Van / Lorry'], ['🏍️', 'Motorbike'], ['🛺', 'Tuk']];
+const V = [['🚗', 'Car | SUV'], ['🚐', 'Van | Bus | Lorry'], ['🏍️', 'Motorbike'], ['🛺', 'Tuk']];
 const sheet = (km, on, button, hint = '') => `<div class="scrim"></div><div class="sheet"><div class="grab"></div>
   <div class="title"><b>SOS සැකසුම්</b><div class="x">✕</div></div>
   <div class="q">කොපමණ දුරට යනවද?</div>
@@ -71,10 +71,10 @@ const sheet = (km, on, button, hint = '') => `<div class="scrim"></div><div clas
 const phone = (title, text, inner) => `<figure><figcaption><b>${title}</b>${text}</figcaption><div class="phone">${inner}</div></figure>`;
 document.getElementById('row').innerHTML = [
   phone('1 · First time: everything ticked', 'Nothing to set up. The ticks can start from the vehicles in the garage profile.', card('5 km · සියලු වාහන') + sheet(5, [0, 1, 2, 3], 'හරි · ඉල්ලීම් 3ක් පෙන්වයි')),
-  phone('2 · A car garage', 'Unticked tiles turn grey. The button count changes at once.', card('5 km · Car / SUV') + sheet(5, [0], 'හරි · ඉල්ලීම් 2ක් පෙන්වයි')),
+  phone('2 · A car garage', 'Unticked tiles turn grey. The button count changes at once.', card('5 km · Car | SUV') + sheet(5, [0], 'හරි · ඉල්ලීම් 2ක් පෙන්වයි')),
   phone('3 · The choice shows nothing', 'Said before closing, with what would help.', card('3 km · Motorbike') + sheet(3, [2], 'හරි · ඉල්ලීම් නැත', '<div class="hint warn">මේ තේරීමට දැන් ඉල්ලීම් නැත. දුර වැඩි කර බලන්න.</div>')),
-  phone('4 · Unticking the last one', 'One type always stays ticked, and the sheet says why.', card('5 km · Car / SUV') + sheet(5, [0], 'හරි · ඉල්ලීම් 2ක් පෙන්වයි', '<div class="hint">අවම වශයෙන් එක වාහන වර්ගයක් තිබිය යුතුයි.</div>')),
-  phone('5 · Closed, on the SOS page', 'The summary stays short: the first type, then how many more.', card('10 km · Car / SUV +1')),
+  phone('4 · Unticking the last one', 'One type always stays ticked, and the sheet says why.', card('5 km · Car | SUV') + sheet(5, [0], 'හරි · ඉල්ලීම් 2ක් පෙන්වයි', '<div class="hint">අවම වශයෙන් එක වාහන වර්ගයක් තිබිය යුතුයි.</div>')),
+  phone('5 · Closed, on the SOS page', 'The summary stays short: the first type, then how many more.', card('10 km · Car | SUV +1')),
 ].join('');
 </script>
 </body>

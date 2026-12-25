@@ -11,10 +11,10 @@ type Props = React.ComponentProps<typeof GoogleMap>;
 export const AppMap: React.FC<Props> = ({ renderOverlay, ...rest }) => (
   <GoogleMap
     {...rest}
-    renderOverlay={(project: Project) => (
+    renderOverlay={(project: Project, view) => (
       <>
         <DirectoryPins project={project} />
-        {renderOverlay?.(project)}
+        {renderOverlay?.(project, view)}
       </>
     )}
   />
