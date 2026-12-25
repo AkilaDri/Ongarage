@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage side menu review (phone), mock-up of three variations
+- Principles used: C2 (UX 11), C4, C5 (UPD 035), C7, UPD 094, UPD 168, UX 24.
+- Core missing: none.
+- Outcome: review and mock-up only (docs/garage-home-variations/garage-menu-variants.html); recommended B (four daily-work boxes + short rows); the owner chose B; built into the app and seen on the phone (fits one screen).
+
 ## 2026-12-25 · garage Home header, one quiet line (photo, name, open / closed button); level and rating moved to the menu
 - Principles used: C2 (UX 11), UPD 067, C13, C4 (the toggle's toast).
 - Core missing: none. Also considered: how the header sits under the phone's status bar.

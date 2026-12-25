@@ -136,7 +136,6 @@ function AppShell() {
   // Set before the tree draws, so every colour read below already sees this area's tone.
   setAppTone(tab === 'parts' ? MART_TONE : GARAGE_TONE);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [recent, setRecent] = useState<HomeDest[]>(['jobs', 'schedule']);
   // The SOS chip on the Jobs page opens SOS full screen (no header, like the old SOS tab); the Jobs tab brings the page back.
   const [sosOpen, setSosOpen] = useState(false);
   const sosFull = tab === 'jobs' && sosOpen;
@@ -209,7 +208,6 @@ function AppShell() {
   }, [tab, header.reset]);
   // One way to a page from Home or the menu: SOS opens the Jobs page's full-screen SOS, Messages opens the inbox, OnMart opens on its Shops page.
   const go = (d: HomeDest | 'home') => {
-    if (d !== 'home') setRecent((r) => [d, ...r.filter((x) => x !== d)].slice(0, 3));
     if (d === 'home') setTab('home');
     else if (d === 'chat') openInbox();
     else if (d === 'sos') {
@@ -364,7 +362,7 @@ function AppShell() {
       {/* Outside the safe-area view and last, so no header band or sheet is drawn over a notice. */}
       <Toast />
 
-      <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} recent={recent} />
+      <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} martCount={partsBadge + attention.total} />
       <GarageCalendar visible={calendarOpen} onClose={() => setCalendarOpen(false)} view={scheduleView} />
       {/* The job just closed with the owner's code: what did the customer actually pay? */}
       <PaymentPrompt />

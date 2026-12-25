@@ -1,97 +1,136 @@
-import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, LevelBadge, softCard, themedStyles } from '@ongarage/shared';
-import { useGarage } from '../../context/GarageContext';
-import { useNotice } from '../../context/NoticeContext';
+import React, { useEffect, useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Colors, FONTS, LevelBadge, navy, softCard, softFill, themedStyles } from '@ongarage/shared';
+import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
+import { useChat } from '../../context/ChatContext';
 import type { HomeDest } from '../../constants/homeLayout';
-import { DRAWER_GROUPS, type DrawerGroup, type DrawerItem } from './drawerItems';
+import { sosTimeLeft } from '../../utils/sosClock';
+import { whenText } from '../../utils/homeWhen';
+import { DrawerIcon } from './drawerIcons';
+import { DRAWER_BOXES, DRAWER_FOOT, DRAWER_ROWS, type DrawerItem } from './drawerItems';
 
 /**
- * The garage's menu: identity, search, recent places, then the places in groups (Messages alone at the top, then Work, Money, OnMart,
- * My Shop when the parts shop is on, Garage, and Help and Settings at the bottom). A place with no screen yet is dimmed ("ඉක්මනින්").
+ * The garage's menu: a navy header (photo, name, level), the daily work as four boxes with a live line and a count, the other places as
+ * short rows, and Help and Settings pinned at the bottom.
  */
-export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onGo: (d: HomeDest | 'home') => void; recent: HomeDest[] }> = ({ visible, onClose, onGo, recent }) => {
-  const { profile, level, rating, reviews } = useGarage();
-  const { notify } = useNotice();
-  const [q, setQ] = useState('');
-  const term = q.trim().toLowerCase();
-  // My Shop is only in the menu while the garage's parts shop is switched on.
-  const groups: DrawerGroup[] = useMemo(() => DRAWER_GROUPS.filter((g) => !g.needsPartsShop || !!profile.sellsParts), [profile.sellsParts]);
-  const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
-  const matches = useMemo(() => (term ? allItems.filter((i) => i.label.toLowerCase().includes(term) || i.en.toLowerCase().includes(term)) : []), [term, allItems]);
-  const recentItems = recent.map((d) => allItems.find((i) => i.dest === d)).filter(Boolean).slice(0, 3) as DrawerItem[];
-  const open = (i: DrawerItem) => {
-    if (!i.dest) {
-      notify({ icon: i.emoji, title: i.label, body: 'ඉක්මනින් එනවා', tone: 'primary' });
-      return;
-    }
-    setQ('');
-    onClose();
-    onGo(i.dest);
+export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onGo: (d: HomeDest) => void; martCount: number }> = ({ visible, onClose, onGo, martCount }) => {
+  const { profile, level, rating, reviews, requests, directs, bids, bookings } = useGarage();
+  const { totalUnread } = useChat();
+  // The SOS box counts down, so the menu ticks while it is open.
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!visible) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [visible]);
+
+  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
+  const newDirects = directs.filter((d) => d.status === 'new').length;
+  const sentBids = bids.filter((b) => b.status === 'pending').length;
+  const open = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').sort((a, b) => a.scheduledAt - b.scheduledAt);
+  const next = open.find((b) => b.scheduledAt >= now);
+  const boxes: Partial<Record<HomeDest, { count: number; line: string }>> = {
+    sos: { count: sos.length, line: sos.length ? `${sosTimeLeft(sos[0].requestedAt, now)} ඉතිරියි` : 'ඉල්ලීම් නැත' },
+    jobs: { count: newDirects, line: newDirects ? `නව Booking ${newDirects}` : sentBids ? `ලංසු ${sentBids} ක්` : 'ලංසු නැත' },
+    schedule: { count: open.length, line: next ? whenText(next.scheduledAt) : 'ඊළඟ රැකියාවක් නැත' },
+    chat: { count: totalUnread, line: totalUnread ? 'නොකියවූ' : 'නව ඒවා නැත' },
   };
-  const row = (i: DrawerItem, label: string) => (
-    <Pressable key={i.id} style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => open(i)} accessibilityRole="button" accessibilityLabel={label}>
-      <Text style={styles.rowEmoji}>{i.emoji}</Text>
-      <View style={styles.rowBody}>
-        <Text style={[styles.rowText, !i.dest && styles.dimText]} numberOfLines={1}>
+
+  const go = (d: HomeDest) => {
+    onClose();
+    onGo(d);
+  };
+  const initials = profile.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+
+  const box = (i: DrawerItem) => {
+    const { count, line } = boxes[i.dest]!;
+    const urgent = i.dest === 'sos' && count > 0;
+    return (
+      <Pressable key={i.dest} style={({ pressed }) => [styles.box, pressed && styles.pressed]} onPress={() => go(i.dest)} accessibilityRole="button" accessibilityLabel={`Menu: ${i.en}`}>
+        <View style={styles.boxTop}>
+          <View style={[styles.disc, urgent && styles.discSos]}>
+            <DrawerIcon name={i.icon} color={urgent ? SOS_RED : Colors.textMain} />
+          </View>
+          {count > 0 && (
+            <View style={[styles.badge, urgent && styles.badgeSos]}>
+              <Text style={[styles.badgeText, urgent && styles.badgeSosText]}>{count}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={styles.boxTitle} numberOfLines={1}>
           {i.label}
         </Text>
-        {!i.dest && <Text style={styles.soonText}>ඉක්මනින්</Text>}
-      </View>
-    </Pressable>
-  );
+        <Text style={[styles.boxLine, urgent && styles.boxLineSos]} numberOfLines={1}>
+          {line}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.root}>
         <View style={styles.panel}>
-          <View style={styles.head}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{profile.name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()}</Text>
-            </View>
-            <View style={styles.headText}>
-              <Text style={styles.name} numberOfLines={1}>
+          <View style={[styles.head, { backgroundColor: navy() }]}>
+            <View style={styles.who}>
+              <View style={styles.avatar}>
+                {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatarImg} /> : <Text style={styles.avatarText}>{initials}</Text>}
+              </View>
+              <Text style={styles.name} numberOfLines={2} accessibilityRole="header">
                 {profile.name}
               </Text>
-              <Text style={styles.sub}>OnGarage ගරාජය</Text>
+              <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close menu">
+                <Text style={styles.closeText}>✕</Text>
+              </Pressable>
             </View>
-            <Pressable style={styles.close} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close menu">
-              <Text style={styles.closeText}>✕</Text>
+            <Pressable style={({ pressed }) => [styles.standing, pressed && styles.pressed]} onPress={() => go('reviews')} accessibilityRole="button" accessibilityLabel="Menu: Reviews and level">
+              <View style={styles.levelBack}>
+                <LevelBadge level={level.id} compact />
+              </View>
+              <Text style={styles.stars}>★ {rating.average.toFixed(1)}</Text>
+              <Text style={styles.reviews}>Reviews {reviews.length}</Text>
+              <Text style={styles.reviewsArrow}>›</Text>
             </Pressable>
           </View>
-          <Pressable style={({ pressed }) => [styles.standing, pressed && styles.pressed]} onPress={() => { onClose(); onGo('reviews'); }} accessibilityRole="button" accessibilityLabel="Open reviews and level">
-            <View><LevelBadge level={level.id} compact /></View>
-            <Text style={[styles.rowText, styles.rowBody]}>★ {rating.average.toFixed(1)} <Text style={styles.sub}>· Reviews {reviews.length}</Text></Text>
-            <Text style={styles.sub}>›</Text>
-          </Pressable>
-          <View style={styles.search}>
-            <Text style={styles.searchIcon}>🔍</Text>
-            <TextInput style={styles.searchInput} placeholder="මෙනුවේ සොයන්න" placeholderTextColor={Colors.textMuted} value={q} onChangeText={setQ} accessibilityLabel="Search the menu" />
-          </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-            {term ? (
-              matches.length === 0 ? (
-                <Text style={styles.empty}>කිසිවක් හමු නොවීය</Text>
-              ) : (
-                <View style={styles.card}>{matches.map((i) => row(i, `Menu: ${i.en}`))}</View>
-              )
-            ) : (
-              <>
-                {recentItems.length > 0 && (
-                  <>
-                    <Text style={styles.sec}>මෑතකදී</Text>
-                    <View style={styles.card}>{recentItems.map((i) => row(i, `Menu recent: ${i.en}`))}</View>
-                  </>
-                )}
-                {groups.map((g) => (
-                  <View key={g.id}>
-                    <Text style={styles.sec}>{g.heading}</Text>
-                    <View style={styles.card}>{g.items.map((i) => row(i, `Menu: ${i.en}`))}</View>
-                  </View>
-                ))}
-                <Text style={styles.version}>Version 1.0.0</Text>
-              </>
-            )}
+
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+            <View style={styles.boxes}>{DRAWER_BOXES.map(box)}</View>
+            {DRAWER_ROWS.map((g) => (
+              <View key={g.heading}>
+                <Text style={styles.sec}>{g.heading}</Text>
+                <View style={styles.card}>
+                  {g.items
+                    .filter((i) => i.dest !== 'shop' || !!profile.sellsParts)
+                    .map((i, n) => (
+                      <Pressable key={i.dest} style={({ pressed }) => [styles.row, n > 0 && styles.rule, pressed && styles.pressed]} onPress={() => go(i.dest)} accessibilityRole="button" accessibilityLabel={`Menu: ${i.en}`}>
+                        <DrawerIcon name={i.icon} color={Colors.textMain} />
+                        <Text style={styles.rowText} numberOfLines={1}>
+                          {i.label}
+                        </Text>
+                        {i.dest === 'parts' && martCount > 0 && (
+                          <View style={styles.badge}>
+                            <Text style={styles.badgeText}>{martCount}</Text>
+                          </View>
+                        )}
+                        <Text style={styles.arrow}>›</Text>
+                      </Pressable>
+                    ))}
+                </View>
+              </View>
+            ))}
           </ScrollView>
+
+          <View style={styles.foot}>
+            {DRAWER_FOOT.map((i) => (
+              <Pressable key={i.dest} style={({ pressed }) => [styles.footButton, pressed && styles.pressed]} onPress={() => go(i.dest)} accessibilityRole="button" accessibilityLabel={`Menu: ${i.en}`}>
+                <DrawerIcon name={i.icon} color={Colors.textMain} size={20} />
+                <Text style={styles.footText} numberOfLines={1}>
+                  {i.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
         <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close menu backdrop" />
       </View>
@@ -99,34 +138,55 @@ export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onG
   );
 };
 
-const styles = themedStyles(() =>
-  StyleSheet.create({
-    root: { flex: 1, flexDirection: 'row' },
-    scrim: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)' },
-    panel: { width: '88%', maxWidth: 364, backgroundColor: Colors.bgBody, borderTopRightRadius: 26, borderBottomRightRadius: 26, paddingTop: 48, overflow: 'hidden' },
-    head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-    avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#fcd535', borderWidth: 3, borderColor: '#0e2a5c', alignItems: 'center', justifyContent: 'center' },
-    avatarText: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
-    headText: { flex: 1 },
-    name: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
-    sub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-    closeText: { fontSize: 17, lineHeight: 24, color: Colors.textMuted },
-    standing: { marginHorizontal: 16, marginBottom: 8, minHeight: 48, paddingHorizontal: 16, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 12, ...softCard() },
-    search: { marginHorizontal: 16, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, ...softCard() },
-    searchIcon: { fontSize: 15, lineHeight: 22 },
-    searchInput: { flex: 1, fontSize: 15, fontFamily: FONTS.bodyRegular, color: Colors.textMain, padding: 0 },
-    body: { paddingBottom: 16 },
-    sec: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: Colors.textMuted, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 6 },
-    card: { marginHorizontal: 16, borderRadius: 16, overflow: 'hidden', ...softCard() },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingVertical: 8, paddingHorizontal: 14 },
-    pressed: { opacity: 0.6 },
-    rowEmoji: { fontSize: 20, lineHeight: 28 },
-    rowBody: { flex: 1 },
-    rowText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    dimText: { opacity: 0.5 },
-    soonText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    empty: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', padding: 32 },
-    version: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', marginTop: 16 },
-  })
+const SOS_RED = '#d92d20';
+
+const styles = themedStyles(
+  () =>
+    StyleSheet.create({
+      root: { flex: 1, flexDirection: 'row' },
+      scrim: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)' },
+      panel: { width: '88%', maxWidth: 364, backgroundColor: Colors.bgBody, borderTopRightRadius: 26, borderBottomRightRadius: 26, overflow: 'hidden' },
+      head: { paddingTop: 40, paddingHorizontal: 16, paddingBottom: 16, borderBottomRightRadius: 22 },
+      who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+      avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
+      avatarImg: { width: 44, height: 44, borderRadius: 22 },
+      avatarText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
+      name: { flex: 1, fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+      close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+      closeText: { fontSize: 17, lineHeight: 24, color: '#ffffff' },
+      standing: { minHeight: 44, paddingHorizontal: 12, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,255,255,0.14)' },
+      // The level badge is tinted for a light page: a white backing keeps it readable on the navy.
+      levelBack: { backgroundColor: '#ffffff', borderRadius: 16 },
+      stars: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+      reviews: { flex: 1, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#cbd5e1' },
+      reviewsArrow: { fontSize: 17, lineHeight: 24, color: '#cbd5e1' },
+
+      scroll: { flex: 1 },
+      body: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 },
+      boxes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+      box: { width: '48.5%', borderRadius: 16, padding: 12, ...softCard() },
+      boxTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 },
+      disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
+      discSos: { backgroundColor: 'rgba(217,45,32,0.12)' },
+      badge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(28,105,212,0.12)' },
+      badgeText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: Colors.primary },
+      badgeSos: { backgroundColor: SOS_RED },
+      badgeSosText: { color: '#ffffff' },
+      boxTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+      boxLine: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+      boxLineSos: { fontFamily: FONTS.bodySemiBold, color: SOS_RED },
+
+      sec: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: Colors.textMuted, paddingHorizontal: 4, paddingTop: 8, paddingBottom: 4 },
+      card: { borderRadius: 16, ...softCard() },
+      row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12 },
+      rule: { borderTopWidth: 1, borderTopColor: Colors.borderColor },
+      rowText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+      arrow: { fontSize: 17, lineHeight: 24, color: Colors.textMuted },
+
+      foot: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 24 },
+      footButton: { flex: 1, height: 44, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, ...softCard() },
+      footText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+      pressed: { opacity: 0.6 },
+    }),
+  { exactType: true },
 );

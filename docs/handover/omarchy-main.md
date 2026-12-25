@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage side menu, variant B of `docs/garage-home-variations/garage-menu-variants.html`, owner's choice): `apps/garage/src/components/home/{GarageDrawer,drawerIcons}.tsx`, `drawerItems.ts`, `apps/garage/src/App.tsx`. Done, garage typecheck passes, seen on the phone.
+
 2026-12-25 (garage Home header, variant B of `docs/garage-home-variations/garage-header-variants.html`): `apps/garage/src/components/home/{GarageHome,GarageDrawer}.tsx`. Done, typecheck passes, seen on the phone.
 
 2026-12-25 (storage version, owner's request): `apps/*/package.json`, `packages/shared/package.json`, `package-lock.json`, `apps/garage/src/App.tsx` (chat badge). `async-storage` is now 2.2.0 everywhere (what Expo SDK 57 lists; 3.1.1 kept nothing in Expo Go). Typecheck and 277 unit tests pass; the garage app remembered its Home layout on the phone. The other machine needs `npm install` after pulling.
