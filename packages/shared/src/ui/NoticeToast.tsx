@@ -6,6 +6,13 @@ import type { Notice } from '../types';
 
 const SHOW_MS = 3800;
 
+/** '#rrggbb' at a given strength as rgba(), so a tint follows whichever palette colour it is made from. */
+const withAlpha = (hex: string, a: number): string => {
+  const h = hex.replace('#', '');
+  if (h.length !== 6) return `rgba(56, 189, 248, ${a})`;
+  return `rgba(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}, ${a})`;
+};
+
 // Slides down from the top for events the user did not trigger themselves.
 // topOffset: push below a screen header the toast should not cover.
 export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => void; topOffset?: number }> = ({ notice, onDismiss: dismissNotice, topOffset = 8 }) => {
@@ -23,10 +30,8 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
 
   if (!notice) return null;
   const tone = { primary: Colors.primary, success: Colors.success, danger: Colors.error }[notice.tone] ?? Colors.primary;
-  // The blue notice's tint follows the app's own primary colour.
-  const primaryHex = String(Colors.primary).replace('#', '');
-  const primaryTint = primaryHex.length === 6 ? `rgba(${parseInt(primaryHex.slice(0, 2), 16)}, ${parseInt(primaryHex.slice(2, 4), 16)}, ${parseInt(primaryHex.slice(4, 6), 16)}, 0.14)` : 'rgba(56, 189, 248, 0.16)';
-  const tint = { primary: primaryTint, success: 'rgba(16, 185, 129, 0.16)', danger: 'rgba(239, 68, 68, 0.14)' }[notice.tone] ?? primaryTint;
+  // The icon tile's tint is the notice's own colour at a low strength (all from the palette, none hardcoded).
+  const tint = withAlpha(String(tone), getThemeMode() === 'dark' ? 0.18 : 0.14);
 
   return (
     <Animated.View
@@ -36,14 +41,14 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
         { top: topOffset, opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) }] },
       ]}
     >
-      <Pressable style={styles.card} onPress={dismissNotice}>
+      <Pressable style={styles.card} onPress={dismissNotice} accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={`Notice: ${notice.title}`}>
         <View style={[styles.toneBar, { backgroundColor: tone }]} />
         <View style={[styles.iconTile, { backgroundColor: tint }]}>
           <Text style={styles.icon}>{notice.icon}</Text>
         </View>
         <View style={styles.flex1}>
           <Text style={styles.title}>{notice.title}</Text>
-          <Text style={styles.body} numberOfLines={2}>
+          <Text style={styles.body} numberOfLines={3}>
             {notice.body}
           </Text>
         </View>
@@ -54,7 +59,8 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    wrap: { position: 'absolute', top: 8, left: 12, right: 12, zIndex: 200 },
+    // Above every header band and sheet: on Android an elevated sibling is drawn over a lower zIndex, so the wrap carries a high elevation too.
+    wrap: { position: 'absolute', top: 8, left: 12, right: 12, zIndex: 1000, elevation: 24 },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -77,7 +83,7 @@ const styles = themedStyles(() =>
     iconTile: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center' },
     icon: { fontSize: 19 },
     flex1: { flex: 1 },
-    title: { fontSize: 13, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    body: { fontSize: 11, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 1 },
+    title: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    body: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 4 },
   })
 );

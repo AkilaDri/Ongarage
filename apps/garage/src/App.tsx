@@ -333,9 +333,10 @@ function AppShell() {
         )}
         {/* A technician's repair charge waits for the owner during an SOS job: it follows the owner to every screen until answered. */}
         <SosApprovalBanner />
-        <Toast />
         <FlyLayer />
       </SafeAreaView>
+      {/* Outside the safe-area view and last, so no header band or sheet is drawn over a notice. */}
+      <Toast />
 
       <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} recent={recent} />
       <GarageCalendar visible={calendarOpen} onClose={() => setCalendarOpen(false)} view={scheduleView} />
