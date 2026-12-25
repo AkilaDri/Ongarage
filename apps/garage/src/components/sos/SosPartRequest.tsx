@@ -1,60 +1,51 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, softCard, softFill, themedStyles, type BreakdownId } from '@ongarage/shared';
+import { Colors, DEFAULT_SOS_PART, FONTS, softCard, softFill, sosPartFor, sosPartPrice, sosPartShops, themedStyles, type BreakdownId, type SosPartOrder } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { Dispatch } from '../../types';
 
-// The part the breakdown usually needs (the garage's copy of the owner app's PART_FOR_BREAKDOWN).
-const PART_FOR_BREAKDOWN: Partial<Record<BreakdownId, string>> = {
-  mechanical: 'Spark plug set',
-  battery: 'Car battery',
-  tire: 'Tyre (tubeless)',
-  fuel: 'Fuel filter',
-  overheating: 'Radiator hose',
-  accident: 'Headlamp',
-};
-const DEFAULT_PART = 'Brake pad (front)';
-
-// Typical shop prices (LKR) for the parts a technician can ask for on a roadside repair.
-const PART_PRICE: Record<string, number> = {
-  'Spark plug set': 2500,
-  'Car battery': 18500,
-  'Tyre (tubeless)': 15000,
-  'Fuel filter': 1800,
-  'Radiator hose': 1200,
-  Headlamp: 4500,
-  'Brake pad (front)': 6500,
-  'Fan belt': 1500,
-};
 // Alternatives offered next to the breakdown's own part.
-const ALTERNATIVE_PARTS = ['Brake pad (front)', 'Headlamp', 'Fan belt'];
+const ALTERNATIVE_PARTS = [DEFAULT_SOS_PART, 'Headlight', 'Fan belt'];
 
 /** Test only (dev builds): a part whose name starts with 'defer' is put aside by the simulated owner. */
 const TEST_PARTS = __DEV__ ? [{ name: 'defer test part', price: 500 }] : [];
 
 export type PartOption = { id: string; name: string; price: number };
 
-/** The breakdown's part first, then two alternatives (plus the dev-only test part). */
+const STATE_LABEL = { asked: 'පිළිතුර බලා සිටී', owner: 'පාරිභෝගිකයා ගනී', bring: 'ඔබ ගේන්න', ordered: 'ඇණවුම් කළා', deferred: 'පසුවට' } as const;
+
+/** The breakdown's part first, then two alternatives (plus the dev-only test part). Same names and prices as the owner app. */
 export const partOptionsFor = (breakdown: BreakdownId): PartOption[] => {
-  const primary = PART_FOR_BREAKDOWN[breakdown] ?? DEFAULT_PART;
+  const primary = sosPartFor(breakdown);
   const alternatives = ALTERNATIVE_PARTS.filter((n) => n !== primary).slice(0, 2);
-  return [primary, ...alternatives].map((name) => ({ id: name, name, price: PART_PRICE[name] ?? 0 })).concat(TEST_PARTS.map((p) => ({ id: p.name, ...p })));
+  return [primary, ...alternatives].map((name) => ({ id: name, name, price: sosPartPrice(name) })).concat(TEST_PARTS.map((p) => ({ id: p.name, ...p })));
 };
 
 /**
  * 'කොටසක් අවශ්‍යයි' card in the SOS repairing step: the technician picks a part and the owner's
- * answer shows here (asked, approved, or put aside). The owner's answer itself is simulated in
+ * answer shows here (they buy it, the garage brings it and picks the shop, or later). The owner's answer itself is simulated in
  * GarageContext (simulatePartAnswer); this card only shows the state.
  */
 export const SosPartRequest: React.FC<{
   dispatch: Dispatch;
   onRequest: (part: PartOption) => void;
-}> = ({ dispatch, onRequest }) => {
+  onOrder: (order: SosPartOrder) => void;
+}> = ({ dispatch, onRequest, onOrder }) => {
   const options = partOptionsFor(dispatch.request.breakdownId);
   const [picked, setPicked] = useState(options[0].id);
   const req = dispatch.partRequest;
   const asked = req?.status === 'asked';
   const chosen = options.find((o) => o.id === picked) ?? options[0];
+  // Shops that can bring the part; none near, the technician's own stock at the reference price.
+  const offers: SosPartOrder[] =
+    req?.status === 'bring'
+      ? sosPartShops(dispatch.request.location.coords, req.name)
+          .slice(0, 3)
+          .map((r) => r.order)
+      : [];
+  if (req?.status === 'bring' && !offers.length) offers.push({ shopId: 'own', shopName: 'ඔබේ තොගය', mode: 'delivery', unit: req.price, fee: 0, total: req.price, etaMin: 0 });
+  const [shopId, setShopId] = useState('');
+  const offer = offers.find((o) => o.shopId === shopId) ?? offers[0];
 
   return (
     <View style={styles.card}>
@@ -62,16 +53,45 @@ export const SosPartRequest: React.FC<{
 
       {req && (
         <View style={styles.stateRow}>
-          <Text style={[styles.stateLabel, req.status === 'approved' && styles.stateLabelApproved]}>{req.status === 'asked' ? 'අනුමැතිය බලා සිටී' : req.status === 'approved' ? 'අනුමත කළා' : 'පසුව කරන්න'}</Text>
+          <Text style={[styles.stateLabel, (req.status === 'owner' || req.status === 'ordered') && styles.stateLabelApproved]}>{STATE_LABEL[req.status]}</Text>
           <Text style={styles.stateName}>
-            {req.name} · {money(req.price)}
+            {req.name} · {req.order ? money(req.order.total) : `${money(req.price)} පමණ`}
           </Text>
-          {req.status === 'approved' && <Text style={styles.stateNote}>කොටස මෙම කාඩ්පතේ පේළියක් ලෙස පෙනේ.</Text>}
-          {req.status === 'deferred' && <Text style={styles.stateNote}>පාරිභෝගිකයා පසුවට තැබුවා. අලුත්වැඩියාව දිගටම කරගෙන යන්න.</Text>}
+          {!!req.order && <Text style={styles.stateNote}>{`${req.order.shopName}${req.order.etaMin ? ` · මිනිත්තු ${req.order.etaMin} ක් පමණ` : ''}`}</Text>}
+          {req.status === 'owner' && <Text style={styles.stateNote}>වෙළඳසැලට පාරිභෝගිකයා ගෙවයි. ඔබේ SOS බිලට එකතු නොවේ.</Text>}
+          {req.status === 'ordered' && <Text style={styles.stateNote}>මෙම මුදල SOS බිලට එකතු විය.</Text>}
+          {req.status === 'deferred' && <Text style={styles.stateNote}>පාරිභෝගිකයා පසුවට තැබුවා. බිලට එකතු නොවේ.</Text>}
         </View>
       )}
 
-      {!asked && (
+      {!!offer && (
+        <>
+          <View style={styles.options}>
+            {offers.map((o) => {
+              const on = o.shopId === offer.shopId;
+              return (
+                <Pressable
+                  key={o.shopId}
+                  style={[styles.option, on && styles.optionOn]}
+                  onPress={() => setShopId(o.shopId)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Pick shop ${o.shopName}`}
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[styles.optionName, on && styles.optionNameOn]}>{`${o.shopName}${o.etaMin ? ` · මිනි. ${o.etaMin}` : ''}`}</Text>
+                  <Text style={[styles.optionPrice, on && styles.optionNameOn]}>{money(o.total)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable style={styles.askBtn} onPress={() => onOrder(offer)} accessibilityRole="button" accessibilityLabel="Order the part">
+            <Text style={styles.askText}>{money(offer.total)} ට ඇණවුම් කරන්න</Text>
+          </Pressable>
+          <Text style={styles.hint}>මිලට ප්‍රවාහන ගාස්තුව ඇතුළත්. ඔබ වෙළඳසැලට ගෙවයි; SOS බිලෙන් ලැබේ.</Text>
+        </>
+      )}
+
+      {(!req || req.status === 'deferred' || req.status === 'owner') && (
         <>
           <View style={styles.options}>
             {options.map((o) => {
@@ -86,7 +106,7 @@ export const SosPartRequest: React.FC<{
                   accessibilityState={{ selected: on }}
                 >
                   <Text style={[styles.optionName, on && styles.optionNameOn]}>{o.name}</Text>
-                  <Text style={[styles.optionPrice, on && styles.optionNameOn]}>{money(o.price)}</Text>
+                  <Text style={[styles.optionPrice, on && styles.optionNameOn]}>{money(o.price)} පමණ</Text>
                 </Pressable>
               );
             })}

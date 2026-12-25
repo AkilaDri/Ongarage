@@ -34,6 +34,9 @@ import {
   workshopBill,
   makePayment,
   calloutFeeFor,
+  sosPartFor,
+  sosPartShops,
+  type SosPartOrder,
   collectPayment,
   canRateCustomer,
   settleCustomerRating,
@@ -99,6 +102,9 @@ const CUSTOMER_REPLY_MS = 3500;
 const TECH_ACCEPT_MS = 3000;
 const DRIVE_MS = 18000;
 const TECH_STEP_MS = 2500;
+/** The part the garage brought: it is part of the SOS bill (one the owner buys is paid to the shop). */
+export const sosPartCharge = (d: Dispatch) => (d.partRequest?.status === 'ordered' ? (d.partRequest.order?.total ?? 0) : 0);
+
 // Simulated owner answer to a technician's part request (see simulatePartAnswer).
 const PART_ANSWER_MS = 6000;
 // Simulated owner rating after the technician's QR scan (see simulateOwnerRating).
@@ -398,6 +404,7 @@ type GarageState = {
   approveRepairPriceFor: (id: string, approved: boolean) => void;
   /** The technician asks the owner to approve a part during an SOS repair (one request at a time per dispatch). */
   requestPart: (dispatchId: string, part: { id: string; name: string; price: number }) => void;
+  orderPart: (dispatchId: string, order: SosPartOrder) => void;
   /** Stop following the technician app and record the steps here. */
   takeOverDispatch: () => void;
 
@@ -1061,6 +1068,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!d) return; // SOS jobs have no quote stage, so QR close must not depend on one
     // The technician earns the call-out fee plus whatever repair was actually done.
     const repairCharge = d.repair?.needed ? d.repair.amount : 0;
+    const total = d.request.calloutFee + repairCharge + sosPartCharge(d);
     const info = breakdownInfo(d.request.breakdownId);
     setBookings((prev) => [
       {
@@ -1074,8 +1082,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         coords: d.request.location.coords,
         doorstep: false,
         scheduledAt: d.startedAt,
-        price: d.request.calloutFee + repairCharge,
-        calloutOnly: repairCharge === 0,
+        price: total,
+        calloutOnly: total === d.request.calloutFee,
         status: 'completed',
         completedAt: Date.now(),
         // Handed over, not yet paid: the same payment record as a workshop job. A technician answers it in their own app (simulated: paid in full).
@@ -1083,7 +1091,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           stage: 'closed',
           closeCode: d.closeCode ?? '',
           closedAt: Date.now(),
-          ...(d.techMode === 'app' ? { payment: makePayment(d.request.calloutFee + repairCharge, d.request.calloutFee + repairCharge) } : {}),
+          ...(d.techMode === 'app' ? { payment: makePayment(total, total) } : {}),
         },
       },
       ...prev,
@@ -1187,22 +1195,35 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   /**
-   * SIMULATED owner answer to a part request: approved after a short delay, except a part whose
-   * name starts with 'defer' (test only), which is put aside. Replace this with the backend's answer.
+   * SIMULATED owner answer to a part request, after a short delay: for the breakdown's own part the garage is asked to bring it,
+   * for another part the owner buys it themselves; a part whose name starts with 'defer' (test only) is put aside.
+   * Replace this with the backend's answer.
    */
   const simulatePartAnswer = (dispatchId: string, requestId: string, name: string) => {
     later(() => {
       const d = findDispatch(dispatchId);
       if (!d?.partRequest || d.partRequest.id !== requestId || d.partRequest.status !== 'asked') return;
-      const deferred = name.trim().toLowerCase().startsWith('defer');
-      patch(dispatchId, (cur) => ({ partRequest: { ...(cur.partRequest as NonNullable<Dispatch['partRequest']>), status: deferred ? 'deferred' : 'approved' } }));
+      const status = name.trim().toLowerCase().startsWith('defer') ? 'deferred' : name === sosPartFor(d.request.breakdownId) ? 'bring' : 'owner';
+      // An owner who buys it orders from the quickest shop near the breakdown.
+      const order = status === 'owner' ? sosPartShops(d.request.location.coords, name)[0]?.order : undefined;
+      patch(dispatchId, (cur) => ({ partRequest: { ...(cur.partRequest as NonNullable<Dispatch['partRequest']>), status, order } }));
       notify(
-        deferred
+        status === 'deferred'
           ? { icon: '⏸', duringSos: true, title: 'පාරිභෝගිකයා පසුව කරන්න කීවා', body: `${name} · අලුත්වැඩියාව දිගටම කරගෙන යන්න.`, tone: 'primary' }
-          : { icon: '✅', duringSos: true, title: 'කොටස අනුමත කළා', body: `${name} · පාරිභෝගිකයා අනුමත කළා.`, tone: 'success' }
+          : status === 'bring'
+            ? { icon: '🔩', duringSos: true, title: 'කොටස ඔබ ගේන්න', body: `${name} · මුදල SOS බිලට එකතු වේ.`, tone: 'success' }
+            : { icon: '🛍️', duringSos: true, title: 'පාරිභෝගිකයා කොටස ගනී', body: `${name} · වෙළඳසැලට පාරිභෝගිකයා ගෙවයි.`, tone: 'success' }
       );
     }, PART_ANSWER_MS);
   };
+
+  const orderPart = useCallback((dispatchId: string, order: SosPartOrder) => {
+    const d = findDispatch(dispatchId);
+    if (!d || d.stage !== 'repairing' || d.partRequest?.status !== 'bring') return;
+    patch(dispatchId, { partRequest: { ...d.partRequest, status: 'ordered', order } });
+    notify({ icon: '🧾', duringSos: true, title: 'කොටස ඇණවුම් කළා', body: `${order.shopName} · මිනිත්තු ${order.etaMin} ක් පමණ`, tone: 'success' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const requestPart = useCallback(
     (dispatchId: string, part: { id: string; name: string; price: number }) => {
@@ -2044,6 +2065,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     approveRepairPrice,
     approveRepairPriceFor,
     requestPart,
+    orderPart,
     takeOverDispatch,
     placeBid,
     withdrawBid,

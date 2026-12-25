@@ -35,7 +35,7 @@ import {
   PhotoStrip,
   type SosPrice,
 } from '@ongarage/shared';
-import { isCommitted, useGarage } from '../context/GarageContext';
+import { isCommitted, sosPartCharge, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { SosPartRequest } from '../components/sos/SosPartRequest';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
@@ -95,7 +95,7 @@ const DRIVE_MS = 18000;
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -169,7 +169,9 @@ export const SOSDispatchScreen: React.FC = () => {
   // The call-out fee is the technician's travel compensation (OnGarage approved),
   // paid even when the inspection finds no repair is needed.
   const repair = dispatch.repair ?? { amount: quotePrice, needed: quotePrice > 0 };
-  const total = request.calloutFee + (repair.needed ? repair.amount : 0);
+  const partCharge = sosPartCharge(dispatch);
+  const partLabel = partCharge > 0 ? `${dispatch.partRequest?.name} · ${dispatch.partRequest?.order?.shopName}` : '';
+  const total = request.calloutFee + (repair.needed ? repair.amount : 0) + partCharge;
   const changing = dispatch.priceChange?.status === 'pending';
   const tasksDone = REPAIR_TASKS.every((t) => dispatch.tasks[t.i]);
   const canComplete = tasksDone && !changing;
@@ -469,7 +471,7 @@ export const SOSDispatchScreen: React.FC = () => {
               {!ownerJob && crewCard}
             </View>
             {/* Outside the pointer-locked block above: the part request stays usable while the live view follows the technician app. */}
-            <SosPartRequest dispatch={dispatch} onRequest={(part) => requestPart(dispatch.id, part)} />
+            <SosPartRequest dispatch={dispatch} onRequest={(part) => requestPart(dispatch.id, part)} onOrder={(order) => orderPart(dispatch.id, order)} />
           </View>
         );
       }
@@ -520,6 +522,7 @@ export const SOSDispatchScreen: React.FC = () => {
               <Text style={styles.label}>බිල්පත</Text>
               <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
               <BillRow label="අලුත්වැඩියා ගාස්තුව" value={repair.needed ? money(repair.amount) : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය'} />
+              {partCharge > 0 && <BillRow label={partLabel} value={money(partCharge)} />}
               <View style={styles.divider} />
               <BillRow label="පාරිභෝගිකයා ගෙවන මුළු මුදල" value={money(total)} strong />
               <Text style={styles.feeNote}>මෙම සම්පූර්ණ මුදලම ඔබට (තාක්ෂණ ශිල්පියාට) ලැබේ.</Text>
@@ -545,7 +548,7 @@ export const SOSDispatchScreen: React.FC = () => {
           );
         return (
           <>
-            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
+            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}${partCharge > 0 ? ` + කොටස ${money(partCharge)}` : ''}).`} />
             {payment}
             <View style={[styles.card, styles.centerCard]}>
               <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>

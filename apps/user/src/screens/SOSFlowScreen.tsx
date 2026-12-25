@@ -20,7 +20,7 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
@@ -240,17 +240,8 @@ const SOS_TERM_GROUPS: { title: string; items: { key: string; text: string }[] }
 
 // The spare part a technician typically needs for each kind of breakdown (simulated request mid-repair).
 const PART_MINUTE_MS = 3000;
-const PART_FOR_BREAKDOWN: Record<string, string> = {
-  mechanical: 'Spark plug set',
-  battery: 'Car battery',
-  tire: 'Tyre (tubeless)',
-  fuel: 'Fuel filter',
-  overheating: 'Radiator hose',
-  accident: 'Headlamp',
-};
-const DEFAULT_PART = 'Brake pad (front)';
 // Parts that keep the car safe to drive: the owner is warned before they are put aside.
-const SAFETY_PARTS = new Set<string>([DEFAULT_PART, 'Tyre (tubeless)', 'Headlamp']);
+const SAFETY_PARTS = new Set<string>([DEFAULT_SOS_PART, 'Tyre (tubeless)', 'Headlight']);
 
 type PartState = 'none' | 'requested' | 'ownerBuying' | 'techOrdering' | 'ordered' | 'got' | 'deferred';
 
@@ -386,6 +377,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // Buying the part without leaving the job: the shop sheet, and what was ordered from it.
   const [shopSheet, setShopSheet] = useState(false);
   const [partOrder, setPartOrder] = useState<PartOrder | null>(null);
+  /** Who ordered the part: an owner pays the shop, a technician's part goes into the SOS bill. */
+  const [partPayer, setPartPayer] = useState<'owner' | 'tech'>('owner');
   // The owner asked shops (or the wall) for the part instead of ordering from one at once.
   const [partAsked, setPartAsked] = useState(false);
   // Minutes still to go for the ordered part. In this prototype one minute passes every PART_MINUTE_MS so the arrival can be watched.
@@ -607,6 +600,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     if (step !== 'repairing') return;
     waitAnim.setValue(0);
     setPartState('none');
+    setPartOrder(null);
+    setPartPayer('owner');
     const partTimer = setTimeout(() => {
       setPartState('requested');
       setPartPopup(true);
@@ -746,9 +741,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       fees: {
         repair: repairCharge,
         callout: surcharge,
-        part: partCharge > 0 ? { name: partName, shop: partBill.shop, amount: partCharge } : undefined,
+        part: partTotal > 0 ? { name: partName, shop: partBill.shop, amount: partTotal } : undefined,
       },
-      total: repairCharge + surcharge + partCharge,
+      total: repairCharge + surcharge + partTotal,
       rating,
       tags,
       points: { base: pts.base, ratingBonus: pts.ratingBonus },
@@ -767,11 +762,14 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const job = selected ?? workshops[0];
   // What the repair costs the owner: nothing when the estimate was not approved (the call-out fee is still paid).
   const repairCharge = estimate === 'declined' ? 0 : sosPriceTotal(price);
-  const partName = (breakdown && PART_FOR_BREAKDOWN[breakdown]) || DEFAULT_PART;
-  const partPrice = partMarketPrice(partName, 'OEM');
+  const partName = sosPartFor(breakdown);
+  const partPrice = sosPartPrice(partName);
   const orderShop = martShop(partOrder?.shopId ?? 'ps1');
   const partBill = { invoice: txnId('ORD', `part-${closeCode}`), shop: orderShop?.name ?? 'Galle Auto Parts', qty: 1, unit: partOrder ? partOrder.total : partPrice, total: partOrder ? partOrder.total : partPrice };
-  const partCharge = partState === 'ordered' || (partState === 'got' && !!partOrder) ? partBill.total : 0;
+  const partTotal = partState === 'ordered' || (partState === 'got' && !!partOrder) ? partBill.total : 0;
+  // What goes to the technician, and what the owner pays the shop directly.
+  const partCharge = partPayer === 'tech' ? partTotal : 0;
+  const shopPaid = partPayer === 'owner' ? partTotal : 0;
 
   const spin = spinAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   // Once a garage or technician has taken the SOS, a chat with them is in OnChat (the same thread the finished record keeps).
@@ -1310,6 +1308,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     setShopSheet(true);
   };
   const placePartOrder = (o: PartOrder) => {
+    setPartPayer('owner');
     setPartOrder(o);
     setShopSheet(false);
     setPartState('ordered');
@@ -1318,6 +1317,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
   const chooseTechnicianOrders = () => {
     setPartPopup(false);
+    setPartPayer('tech');
+    // The quickest shop that has it; none near, the technician brings their own at the reference price.
+    setPartOrder(sosPartShops(location.coords, partName)[0]?.order ?? { shopId: 'ps1', shopName: 'කාර්මිකයාගේ තොගය', mode: 'delivery', unit: partPrice, fee: 0, total: partPrice, etaMin: 15 });
     setPartState('techOrdering');
   };
   /** Not now: the job goes on without the part, and the vehicle remembers it until it is fitted. */
@@ -1373,8 +1375,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <Text style={styles.cardSub}>කාර්මිකයා මෙම කොටස ලැබෙන තුරු රැඳී සිටී.</Text>
             <Text style={styles.cardSub}>ඔබ මෙම කොටස කෙසේ ලබාගැනීමට කැමතිද?</Text>
           </View>
-          <PartOption tone="primary" title="මම ගන්නම්" sub="OnMart හි ඔබම ඇණවුම් කරන්න" onPress={chooseOwnerBuys} />
-          <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="බිල ඔබට එයි" onPress={chooseTechnicianOrders} />
+          <PartOption tone="primary" title="මම ගන්නම්" sub="වෙළඳසැලට ඔබම ගෙවන්න" onPress={chooseOwnerBuys} />
+          <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="SOS බිලට එකතු වේ" onPress={chooseTechnicianOrders} />
           <PartOption tone="tertiary" title="පසුව ගන්නම්" sub="OnGarage සේවා වාර්තාවේ සටහන් වේ" onPress={() => setDeferAsk(true)} />
         </View>
       );
@@ -1449,7 +1451,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               </Text>
               <Text style={styles.detailText}>{money(partBill.total)}</Text>
             </View>
-            <Text style={styles.cardSub}>මෙම මුදල ඔබගේ අවසාන බිල්පතට එකතු වේ.</Text>
+            <Text style={styles.cardSub}>{partPayer === 'tech' ? 'මෙම මුදල ඔබගේ අවසාන බිල්පතට එකතු වේ.' : `මෙම මුදල ඔබ ${partBill.shop} වෙත ගෙවයි. කාර්මිකයාගේ බිලට එකතු නොවේ.`}</Text>
 
             {/* The record of where it was ordered, and the way into that shop through the app */}
             <View style={styles.divider} />
@@ -1600,6 +1602,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <Text style={styles.label}>කාර්මිකයාට ගෙවන්න</Text>
         <Text style={styles.priceBig}>{money(repairCharge + surcharge + partCharge)}</Text>
         <Text style={styles.codeCaption}>මුදල් හෝ බැංකු මාරු · යෙදුම මුදල් ගන්නේ නැත</Text>
+        {shopPaid > 0 && <Text style={styles.codeCaption}>{`${partName} සඳහා ${money(shopPaid)} ${partBill.shop} වෙත වෙනම ගෙවන්න.`}</Text>}
       </View>
       <View style={styles.codeBlock}>
         <CloseCode code={closeCode} size={190} />
@@ -1611,9 +1614,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : money(repairCharge)} />
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
         {partCharge > 0 && <FactValue label={`OnMart කොටස (${partName}) · ${partBill.shop}`} value={money(partCharge)} />}
+        {shopPaid > 0 && <FactValue label={`වෙළඳසැලට වෙනම (${partName}) · ${partBill.shop}`} value={money(shopPaid)} />}
         <View style={styles.divider} />
         <View style={styles.rowBetween}>
-          <Text style={styles.cardTitle}>මුළු එකතුව</Text>
+          <Text style={styles.cardTitle}>කාර්මිකයාට මුළු එකතුව</Text>
           <MoneyText icon style={styles.cardTitle}>{money(repairCharge + surcharge + partCharge)}</MoneyText>
         </View>
       </View>
@@ -1954,8 +1958,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           body={`\nකාර්මිකයා මෙම කොටස ලැබෙන තුරු රැඳී සිටී.\nඔබ මෙම කොටස කෙසේ ලබාගැනීමට කැමතිද?`}
         >
           <View style={styles.partActions}>
-            <PartOption tone="primary" title="මම ගන්නම්" sub="OnMart හි ඔබම ඇණවුම් කරන්න" onPress={chooseOwnerBuys} />
-            <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="බිල ඔබට එයි" onPress={chooseTechnicianOrders} />
+            <PartOption tone="primary" title="මම ගන්නම්" sub="වෙළඳසැලට ඔබම ගෙවන්න" onPress={chooseOwnerBuys} />
+            <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="SOS බිලට එකතු වේ" onPress={chooseTechnicianOrders} />
             <PartOption tone="tertiary" title="පසුව ගන්නම්" sub="OnGarage සේවා වාර්තාවේ සටහන් වේ" onPress={() => { setPartPopup(false); setDeferAsk(true); }} />
           </View>
         </ModalCard>

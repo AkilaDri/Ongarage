@@ -1,4 +1,4 @@
-import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice } from '@ongarage/shared';
+import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice, SosPartOrder } from '@ongarage/shared';
 
 // Garage-side views of the records the owner app creates. When a backend exists
 // these are what the garage receives for each owner action.
@@ -84,7 +84,15 @@ export type Dispatch = {
   /** A final repair charge above the quote waits for the manager. */
   priceApproval?: { amount: number; status: 'pending' | 'approved' | 'rejected'; /** When the technician asked (for how long the customer has waited). */ askedAt?: number };
   /** A part the technician asks the owner to approve during an SOS repair (the owner answers, as in the owner app's popup). */
-  partRequest?: { id: string; name: string; price: number; status: 'asked' | 'approved' | 'deferred'; at: number };
+  partRequest?: {
+    id: string;
+    name: string;
+    price: number;
+    /** The owner's answer: they buy it themselves ('owner'), the garage brings it ('bring', then 'ordered'), or later. */
+    status: 'asked' | 'owner' | 'bring' | 'ordered' | 'deferred';
+    at: number;
+    order?: SosPartOrder;
+  };
 };
 
 /** What an owner describes for a repair, however it reaches the garage. */

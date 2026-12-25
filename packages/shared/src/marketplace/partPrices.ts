@@ -28,6 +28,11 @@ export const PART_LIST_PRICES: Record<string, number> = {
   'Air filter': 2600,
   'Battery 12V 45Ah': 27500,
   'Battery terminals': 1100,
+  'Tyre (tubeless)': 20800,
+  'Fuel filter': 2500,
+  'Radiator hose': 1700,
+  Headlight: 6250,
+  'Fan belt': 2100,
 };
 export const DEFAULT_PART_PRICE = 5000;
 

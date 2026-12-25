@@ -123,6 +123,7 @@ export * from './ui/TwinkleStar';
 export * from './ui/RelationTag';
 export * from './marketplace/callout';
 export * from './marketplace/sosCancel';
+export * from './marketplace/sosParts';
 export * from './marketplace/sosClaim';
 export * from './marketplace/loyalty';
 export * from './marketplace/towCancel';

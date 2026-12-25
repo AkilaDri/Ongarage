@@ -1,18 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, MART_SHOPS, availabilityAt, canonicalPartName, shopsNear, themedStyles, roundTo50, type LatLng, type ShopListing } from '@ongarage/shared';
+import { Colors, FONTS, canonicalPartName, sosPartShops, themedStyles, type LatLng, type SosPartOrder } from '@ongarage/shared';
 import { Sheet } from './Sheet';
 import { money } from '../utils/format';
 import { useMart } from '../context/MartContext';
 import { ProfileName } from './ProfileName';
 
 /** What the owner ordered for the technician: enough for the SOS flow to carry on (the bill, the waiting time). */
-export type PartOrder = { shopId: string; shopName: string; mode: 'delivery' | 'pickup'; unit: number; fee: number; total: number; etaMin: number };
-
-/** Minutes until the part is in the technician's hands: preparing it, then the road (a courier rides about 3.5 min per km in town; the owner walks to the counter and back). */
-const etaFor = (mode: 'delivery' | 'pickup', km: number) => (mode === 'delivery' ? 10 + Math.round(km * 3.5) : 5 + Math.round(km * 6));
-/** The delivery charge: a courier by distance, the shop's own driver a flat fee, the counter nothing. */
-const feeFor = (mode: 'delivery' | 'pickup', s: ShopListing) => (mode === 'pickup' ? 0 : s.courier ? roundTo50(250 + s.distanceKm * 80) : 200);
+export type PartOrder = SosPartOrder;
 
 /**
  * The part the technician is waiting for, ordered without leaving the SOS job: the shops that show it in stock near the breakdown, the quickest first, either
@@ -35,15 +30,7 @@ export const PartShopSheet: React.FC<{
   const { createEnquiry } = useMart();
   const [sent, setSent] = useState<'shops' | 'wall' | null>(null);
   const stockName = canonicalPartName(partName) ?? partName;
-  const rows = useMemo(() => {
-    const list = shopsNear(coords, MART_SHOPS).filter((s) => s.isOpen);
-    return list
-      .map((s) => ({ shop: s, line: availabilityAt(s.id, stockName) }))
-      .filter((r): r is { shop: ShopListing; line: NonNullable<ReturnType<typeof availabilityAt>> } => !!r.line)
-      .filter((r) => (mode === 'delivery' ? r.shop.courier || r.shop.ownDelivery : r.shop.counterPickup))
-      .map((r) => ({ ...r, eta: etaFor(mode, r.shop.distanceKm), fee: feeFor(mode, r.shop) }))
-      .sort((a, b) => a.eta - b.eta);
-  }, [coords, stockName, mode]);
+  const rows = useMemo(() => sosPartShops(coords, stockName, mode), [coords, stockName, mode]);
 
   const ask = (audience: 'shops' | 'wall') => {
     createEnquiry({
@@ -94,7 +81,7 @@ export const PartShopSheet: React.FC<{
           </Text>
         </View>
       ) : (
-        rows.map(({ shop, line, eta, fee }) => (
+        rows.map(({ shop, line, order }) => (
           <View key={shop.id} style={styles.card}>
             <View style={styles.head}>
               <View style={styles.flex1}>
@@ -103,7 +90,7 @@ export const PartShopSheet: React.FC<{
                   ★ {shop.rating.toFixed(1)} · {shop.distanceKm} km · {line.lowStock ? 'අවසන් ඒවා' : 'තොගයේ ඇත'}
                 </Text>
               </View>
-              <Text style={styles.eta}>මිනි. {eta}</Text>
+              <Text style={styles.eta}>මිනි. {order.etaMin}</Text>
             </View>
             <View style={styles.sum}>
               <View style={styles.sumLine}>
@@ -112,16 +99,16 @@ export const PartShopSheet: React.FC<{
               </View>
               <View style={styles.sumLine}>
                 <Text style={styles.sumLabel}>{mode === 'delivery' ? 'ගෙන ඒමේ ගාස්තුව' : 'කවුන්ටරයෙන් ගැනීම'}</Text>
-                <Text style={styles.sumFig}>{fee ? `+ ${money(fee)}` : 'නොමිලේ'}</Text>
+                <Text style={styles.sumFig}>{order.fee ? `+ ${money(order.fee)}` : 'නොමිලේ'}</Text>
               </View>
             </View>
             <Pressable
               style={styles.order}
-              onPress={() => onOrder({ shopId: shop.id, shopName: shop.name, mode, unit: line.price, fee, total: line.price + fee, etaMin: eta })}
+              onPress={() => onOrder(order)}
               accessibilityRole="button"
               accessibilityLabel={`Order from ${shop.name}`}
             >
-              <Text style={styles.orderText}>ඇණවුම් කරන්න · {money(line.price + fee)}</Text>
+              <Text style={styles.orderText}>ඇණවුම් කරන්න · {money(order.total)}</Text>
             </Pressable>
           </View>
         ))
