@@ -298,6 +298,8 @@ export const SOSDispatchScreen: React.FC = () => {
   const LIVE_STAGES: DispatchStage[] = ['techAccept', 'enroute', 'arrived', 'awaitingCustomer', 'repairing', 'awaitingConfirm', 'qr'];
   const following = appMode && LIVE_STAGES.includes(stage);
   const approval = dispatch.priceApproval;
+  // What the owner's cancellation left to collect (nothing before anyone set off).
+  const feeDue = dispatch.ownerCancelled?.fee ?? 0;
   const liveBanner = following && mechanic && (
     <View style={[styles.card, styles.liveCard]}>
       <View style={styles.row}>
@@ -330,18 +332,25 @@ export const SOSDispatchScreen: React.FC = () => {
     <>
       <View style={[styles.card, styles.hero]}>
         <Text style={styles.heroTitle}>පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා</Text>
-        <Text style={styles.sub}>පැමිණීමේ ගාස්තුව</Text>
-        <Text style={styles.feeBig}>{money(request.calloutFee)}</Text>
-        <Text style={styles.heroText}>{`${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.`}</Text>
+        {feeDue ? (
+          <>
+            <Text style={styles.sub}>පැමිණීමේ ගාස්තුව</Text>
+            <Text style={styles.feeBig}>{money(feeDue)}</Text>
+            <Text style={styles.heroText}>{`${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.`}</Text>
+          </>
+        ) : (
+          <Text style={styles.heroText}>කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.</Text>
+        )}
       </View>
-      {!following && (
+      {!following && !!feeDue && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>ලැබුණු මුදල</Text>
           <TextInput style={styles.gotInput} value={got ?? String(request.calloutFee)} onChangeText={(v) => setGot(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={6} accessibilityLabel="Amount received" />
           <Text style={styles.sub}>ලැබුණු ගණන වෙනස් නම් මෙහි ලියන්න. ලැබුණු මුදල පමණක් ආදායමට එකතු වේ.</Text>
         </View>
       )}
-      {requestCard}
+      {/* The request card promises the call-out fee, so it is left out when none is due. */}
+      {!!feeDue && requestCard}
     </>
   ) : (
     <>
@@ -626,7 +635,7 @@ export const SOSDispatchScreen: React.FC = () => {
   );
   const bottom = () => {
     if (dispatch.ownerCancelled)
-      return following ? (
+      return following || !feeDue ? (
         <ActionButton label="ඉන්බොක්ස් වෙත" variant="primary" onPress={() => acknowledgeOwnerCancel()} />
       ) : (
         <View style={styles.actions}>

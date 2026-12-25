@@ -2,7 +2,7 @@
 // nothing before a technician is on the way, the call-out fee once he has set off, and no cancelling at all once he has arrived,
 // because the work has started or is finished. Cancelling after the work is done must never cost less than the job.
 
-/** Where the SOS job is. */
+/** Where the SOS job is. 'searching' lasts until the technician sets off: a garage that has accepted but is still choosing who to send has not. */
 export type SosStage = 'searching' | 'enRoute' | 'arrived' | 'repairing' | 'completed';
 
 /** What cancelling costs the owner at a stage. */

@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 omarchy-main (SOS cancel free until the technician sets off; technician app backlog): `apps/user/src/` `screens/SOSFlowScreen.tsx`, `context/SOSRecordsContext.tsx`, `i18n/en-sos.ts`; `apps/garage/src/` `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`; `packages/shared/src/marketplace/sosCancel.ts`; `CLAUDE.md`, `docs/technician-app-backlog.md`. Committed and pushed 2026-12-26.
+
 2026-12-26 omarchy-main (cancelled SOS in Activity; side menu to SOS without showing Jobs): `apps/user/src/` `context/SOSRecordsContext.tsx`, `screens/{SOSFlowScreen,ActivityScreen}.tsx`, `components/{RecordDetailView,ServiceRecordsSheet}.tsx`, `i18n/en-sos.ts`; `apps/garage/src/App.tsx`. Committed and pushed 2026-12-26.
 
 2026-12-26 omarchy-main (SOS cancelling, owner approved `docs/garage-home-variations/garage-sos-cancel.html`): `packages/shared/src/types.ts`; `apps/garage/src/` `types.ts`, `utils/income.ts`, `context/GarageContext.tsx`, `screens/{SOSDispatchScreen,ScheduleScreen}.tsx`, `components/` `CustomerHistory.tsx`, `EarningsStats.tsx`, `EarningsSummaryCard.tsx`, `GarageActivityView.tsx`, `home/GarageHome.tsx`; `apps/user/src/` `screens/SOSFlowScreen.tsx`, `i18n/en-sos.ts`; `docs/marketplace.md`. Committed and pushed 2026-12-26.

@@ -896,6 +896,15 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const info = breakdownInfo(d.request.breakdownId);
     const id = `b-${d.request.id}`;
     const fee = d.ownerCancelled?.fee ?? 0;
+    // Cancelled before anyone set off: nothing is due, so it is a cancelled job and no payment is asked.
+    if (fee === 0) {
+      setBookings((prev) => [
+        { id, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: 0, status: 'cancelled', cancelled: { at: Date.now(), by: 'owner', reason: 'පිටත් වීමට පෙර', feeNote: 'පැමිණීමේ ගාස්තුවක් නැත.' } },
+        ...prev,
+      ]);
+      setDispatches((prev) => prev.filter((x) => x.id !== d.id));
+      return;
+    }
     const payment = received === undefined ? undefined : makePayment(fee, received);
     setBookings((prev) => [
       { id, source: 'sos', title: info.label, icon: info.icon, customer: d.request.customer, vehicle: d.request.vehicle, address: d.request.location.address, coords: d.request.location.coords, doorstep: false, scheduledAt: d.startedAt, price: fee, calloutOnly: true, ownerCancelFee: true, status: 'completed', completedAt: Date.now(), progress: { stage: 'closed', closeCode: '', closedAt: Date.now(), ...(payment ? { payment } : {}) } },
@@ -932,18 +941,23 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notify]);
 
-  // SIMULATED: about one owner in seven cancels while the technician is on the way (rule: the call-out fee is paid). Replace with the backend's event.
+  // SIMULATED: about one owner in seven cancels, before the technician sets off (free) or on the way (the call-out fee). Replace with the backend's event.
   const cancelRolled = useRef(new Set<string>());
   useEffect(() => {
     dispatches.forEach((d) => {
-      if (d.stage !== 'enroute' || cancelRolled.current.has(d.id)) return;
-      cancelRolled.current.add(d.id);
+      const waiting = d.stage === 'assign' || d.stage === 'techAccept';
+      if (!waiting && d.stage !== 'enroute') return;
+      const key = `${d.id}:${waiting ? 'waiting' : 'road'}`;
+      if (cancelRolled.current.has(key)) return;
+      cancelRolled.current.add(key);
       if (Math.random() > 0.15) return;
       later(() => {
         const cur = findDispatch(d.id);
-        if (!cur || cur.stage !== 'enroute' || cur.ownerCancelled) return;
-        const withFlag = { ...cur, ownerCancelled: { fee: cur.request.calloutFee, at: Date.now() } };
-        notify({ icon: '🚫', duringSos: true, title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: `පැමිණීමේ ගාස්තුව රු. ${cur.request.calloutFee.toLocaleString('en-US')} අයකරගත යුතුයි.`, tone: 'primary' });
+        if (!cur || cur.ownerCancelled) return;
+        if (waiting ? cur.stage !== 'assign' && cur.stage !== 'techAccept' : cur.stage !== 'enroute') return;
+        const fee = waiting ? 0 : cur.request.calloutFee;
+        const withFlag = { ...cur, ownerCancelled: { fee, at: Date.now() } };
+        notify({ icon: '🚫', duringSos: true, title: 'පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා', body: fee ? `පැමිණීමේ ගාස්තුව රු. ${fee.toLocaleString('en-US')} අයකරගත යුතුයි.` : 'කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.', tone: 'primary' });
         if (live.current.openId === d.id) patch(d.id, { ownerCancelled: withFlag.ownerCancelled });
         else bookCancelled(withFlag);
       }, 8000);

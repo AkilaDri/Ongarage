@@ -272,6 +272,8 @@ const inspectedPrice = (breakdown: string | null): SosPrice => ({
 const MATCH_MS = 3200;
 const MAX_CYCLES = 4;
 const TRACKING_MS = 20000;
+/** How long a garage with a team takes to pick someone and send them off (simulated). */
+const SET_OFF_MS = 7000;
 // The simulated repair takes one minute (the progress bar fills over this).
 const REPAIR_MS = 60000;
 
@@ -359,6 +361,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // The garage cannot come: why (null otherwise). `resent`: the same details went out to someone else.
   const [cantCome, setCantCome] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  // A garage with a team accepts first and sends someone after: until they set off, cancelling costs nothing. A technician who accepts is already on the way.
+  const [setOff, setSetOff] = useState(false);
   const cantComeDone = useRef(false);
   const [showVehiclePicker, setShowVehiclePicker] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -507,6 +511,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     // Charge the fee shown on the helper's card: it follows how far they travel.
     setSurcharge(calloutFeeFor(c.distanceKm));
     setSelected(c);
+    setSetOff(profileOf(c).kind !== 'garage');
     setStep('tracking');
   };
 
@@ -533,7 +538,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     // The call-out fee follows how far the technician travels.
     setRadius(Math.max(radius, Math.ceil(nearest.distanceKm)));
     setSelected(nearest);
-    notify({ icon: '✅', title: `${nearest.name} ඉල්ලීම පිළිගත්තා`, body: 'ඔබ වෙත පැමිණෙමින් සිටී.', tone: 'success' });
+    const gone = profileOf(nearest).kind !== 'garage';
+    setSetOff(gone);
+    notify({ icon: '✅', title: `${nearest.name} ඉල්ලීම පිළිගත්තා`, body: gone ? 'ඔබ වෙත පැමිණෙමින් සිටී.' : 'කාර්මිකයෙක් පවරමින් සිටී.', tone: 'success' });
     setStep('tracking');
   };
 
@@ -571,9 +578,20 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     Animated.spring(popAnim, { toValue: 1, friction: 5, tension: 40, useNativeDriver: true }).start();
   }, [step, popAnim]);
 
+  // SIMULATED: the garage picks its technician, who then sets off. Replace with the backend's event.
+  useEffect(() => {
+    if (step !== 'tracking' || setOff) return;
+    const t = setTimeout(() => {
+      setSetOff(true);
+      notify({ icon: '🚐', title: 'කාර්මිකයා පිටත් විය', body: 'මෙතැන් සිට අවලංගු කළහොත් පැමිණීමේ ගාස්තුව අය වේ.', tone: 'primary' });
+    }, SET_OFF_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, setOff]);
+
   // Step 6: quantised progress so the map overlay re-renders a few times per second, not every frame.
   useEffect(() => {
-    if (step !== 'tracking') return;
+    if (step !== 'tracking' || !setOff) return;
     trackAnim.setValue(0);
     setTrackP(0);
     const id = trackAnim.addListener(({ value }) => setTrackP(Math.round(value * 50) / 50));
@@ -583,7 +601,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       anim.stop();
       trackAnim.removeListener(id);
     };
-  }, [step, trackAnim]);
+  }, [step, setOff, trackAnim]);
 
   useEffect(() => {
     if (step !== 'arrived') return;
@@ -876,7 +894,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const deciding = baseStep === 'arrived' && !!price && estimate === 'pending';
   const changing = baseStep === 'repairing' && change?.status === 'pending';
   // The cancel rule by stage (marketplace/sosCancel): free while searching, the call-out fee once the technician is on the way, locked after he arrives.
-  const cancelStage: SosStage | null =
+  const waitingToSetOff = baseStep === 'tracking' && !setOff;
+  const cancelStage: SosStage | null = waitingToSetOff ? 'searching' :
     baseStep === 'confirm' || baseStep === 'cancelled' ? null : baseStep === 'searching' || baseStep === 'nearby' ? 'searching' : baseStep === 'tracking' ? 'enRoute' : baseStep === 'arrived' ? 'arrived' : baseStep === 'repairing' ? 'repairing' : 'completed';
   const canClose = submitted || cancelStage === null || canCancelSos(cancelStage);
   const cancelFee = cancelStage ? cancelFeeFor(cancelStage, surcharge) : 0;
@@ -889,7 +908,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       : baseStep === 'searching'
       ? 'ළඟම ගරාජ සොයමින්...'
       : baseStep === 'tracking'
-        ? 'කාර්මිකයා පැමිණෙමින් සිටී'
+        ? setOff ? 'කාර්මිකයා පැමිණෙමින් සිටී' : 'කණ්ඩායම පවරමින්'
         : deciding || changing
           ? 'මිල අනුමත කරන්න'
           : baseStep === 'arrived'
@@ -910,7 +929,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'cancelled' ? 'අවලංගු කළා' : step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const stepLabel = step === 'cancelled' ? 'අවලංගු කළා' : waitingToSetOff ? 'කණ්ඩායම පවරමින්' : step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
   const ended = step === 'cancelled';
 
   // ---------- Shared map overlays ----------
@@ -1368,6 +1387,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <Text style={styles.acceptedIcon}>✓</Text>
           <Text style={styles.acceptedText}>{job.name} ඉල්ලීම පිළිගත්තා</Text>
         </View>
+        {waitingToSetOff && <Text style={styles.codeCaption}>කාර්මිකයා පිටත් වන තුරු අවලංගු කිරීම නොමිලේ.</Text>}
         <View style={styles.card}>
           {profileBody(profileOf(job))}
           <View style={styles.divider} />
@@ -2191,7 +2211,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         confirmLabel={cancelFee > 0 ? `${money(cancelFee)} ගෙවා අවලංගු කරන්න` : 'ඔව්, අවලංගු කරන්න'}
         onKeep={() => setShowCancel(false)}
         onConfirm={() => {
-          if (cancelFee <= 0) return onClose();
+          if (cancelFee <= 0) {
+            // A garage had taken it: it stays in Activity even though nothing is owed.
+            if (waitingToSetOff) recordCancelled('owner', 0);
+            return onClose();
+          }
           // The fee stays on screen: what is owed, whom to pay, and then the garage's record.
           setShowCancel(false);
           recordCancelled('owner', cancelFee);

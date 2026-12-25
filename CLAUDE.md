@@ -79,5 +79,6 @@ The garage specs `10`–`13` were rewritten on 2026-12-22 against the current se
 - What must be done or removed before a release: `docs/before-launch.md`.
 - Changes waiting for the parts shop app: `docs/parts-shop-backlog.md`. Read it before starting work in `apps/parts`.
 - Changes waiting for the garage app: `docs/garage-app-backlog.md`. Read it before starting work in `apps/garage`.
+- Changes waiting for the technician app: `docs/technician-app-backlog.md`. Read it before starting work in `apps/tech`.
 - App architecture (how each app is built): `docs/app-architecture.md`.
 - Photos (camera and gallery): `docs/photos.md`. Use `pickPhotos(max)` for any photo.

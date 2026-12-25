@@ -27,7 +27,7 @@ export type SOSRecord = {
 export const sosCancelNote = (r: SOSRecord) => {
   const c = r.cancelled;
   if (!c) return '';
-  if (c.by === 'garage') return `${c.reason ?? ''} ඔබට ගාස්තුවක් නැත.`.trim();
+  if (c.by === 'garage' || r.total === 0) return `${c.reason ?? ''} ඔබට ගාස්තුවක් නැත.`.trim();
   if (c.received === undefined) return 'ගරාජය තවම ගෙවීම සටහන් කර නැත.';
   return c.received >= r.total ? 'ගාස්තුව ගෙවා ඇත.' : `ඉතිරිය රු. ${(r.total - c.received).toLocaleString('en-US')}`;
 };
