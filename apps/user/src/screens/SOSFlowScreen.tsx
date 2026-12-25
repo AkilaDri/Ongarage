@@ -268,6 +268,7 @@ const CYCLE_MS = 6000;
 // Simulated: how long the technician inspects before sending a price, and how far into the repair (percent) more work turns up.
 const INSPECT_MS = 6000;
 const CHANGE_AT = 35;
+const CODE_SCAN_MS = 15000;
 const EXTRA_PRICE = 1200;
 /** Simulated: the price the technician sends after inspecting. */
 const inspectedPrice = (breakdown: string | null): SosPrice => ({
@@ -677,6 +678,18 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   useEffect(() => {
     if (step === 'repairing' && repairP >= 100) setStep('qrScan');
   }, [step, repairP]);
+
+  // SIMULATED: the technician scans or types the code in the garage's app, which closes the job here. Replace with the backend's event.
+  useEffect(() => {
+    if (step !== 'qrScan') return;
+    const t = setTimeout(() => {
+      setRating(0);
+      setTags([]);
+      setSubmitted(false);
+      setStep('rating');
+    }, CODE_SCAN_MS);
+    return () => clearTimeout(t);
+  }, [step]);
 
   useEffect(() => {
     if (!submitted) return;
@@ -1568,6 +1581,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <Text style={styles.heroTitle}>{estimate === 'declined' ? 'වැඩ නතර කළා' : 'අලුත්වැඩියාව අවසන්'}</Text>
         <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
+      {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
+      <View style={[styles.card, styles.changeCard]}>
+        <Text style={styles.cardTitle}>{estimate === 'declined' ? 'පැමිණීමේ ගාස්තුව ගෙවන්න' : 'වාහනය පරීක්ෂා කරන්න'}</Text>
+        <Text style={styles.codeCaption}>{estimate === 'declined' ? 'ගෙවූ පසු පමණක් කේතය දෙන්න.' : 'හරි නම් පමණක් කේතය දෙන්න. කේතය දීමෙන් වැඩ අවසන් බව ඔබ තහවුරු කරයි.'}</Text>
+      </View>
       <View style={styles.codeBlock}>
         <CloseCode code={closeCode} size={190} />
         <Text style={styles.codeCaption}>ස්කෑන් කළ නොහැකි නම් මෙම කේතය කාර්මිකයාට කියන්න.</Text>
@@ -1693,20 +1711,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       case 'searching':
       case 'nearby':
         return <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => setShowCancel(true)} />;
-      case 'qrScan':
-        return (
-          <ActionButton
-            label="කාර්මිකයා ස්කෑන් කළා"
-            icon="📷"
-            variant="success"
-            onPress={() => {
-              setRating(0);
-              setTags([]);
-              setSubmitted(false);
-              setStep('rating');
-            }}
-          />
-        );
       case 'rating':
         return submitted ? null : (
           <ActionButton label={rating === 0 ? 'ශ්‍රේණිගත නොකර අවසන් කරන්න' : 'ශ්‍රේණිගත කිරීම යවන්න'} icon="✓" variant="primary" onPress={submitRating} />

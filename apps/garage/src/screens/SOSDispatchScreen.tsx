@@ -3,7 +3,7 @@ import { VehicleIcon3D } from '@ongarage/shared';
 import { VehicleLine } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Line } from 'react-native-svg';
@@ -28,6 +28,7 @@ import {
   softEdge,
   softShadow,
   softFill,
+  checkCloseCode,
   getThemeMode,
   sosPriceTotal,
   VoiceNotePlayer,
@@ -52,7 +53,7 @@ export const STAGE_LABEL: Record<DispatchStage, string> = {
   arrived: 'පැමිණියා',
   repairing: 'පරීක්ෂාව සහ අලුත්වැඩියාව',
   awaitingConfirm: 'පාරිභෝගික තහවුරු කිරීම',
-  qr: 'QR ස්කෑන්',
+  qr: 'කේතය',
   done: 'සම්පූර්ණයි',
 };
 
@@ -66,7 +67,7 @@ const SOS_STAGE_LABEL: Partial<Record<DispatchStage, string>> = {
   quote: 'පරීක්ෂාව',
   awaitingCustomer: 'පරීක්ෂාව',
   repairing: 'අලුත්වැඩියාව',
-  qr: 'QR ස්කෑන්',
+  qr: 'කේතය',
   done: 'ශ්‍රේණිගත කිරීම',
 };
 /** A one-person garage has nobody to assign, so its path starts on the way. */
@@ -89,9 +90,11 @@ const REPAIR_TASKS = [
   { i: 2, text: 'වාහනය භාර දීමට සූදානම්' },
 ];
 const DRIVE_MS = 18000;
+// Further than this from the pin, "I have arrived" is checked once.
+const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -103,7 +106,11 @@ export const SOSDispatchScreen: React.FC = () => {
   // The price form, open over the arrived or repair step; null when closed.
   const [draft, setDraft] = useState<SosPrice | null>(null);
   const [trip, setTrip] = useState(0);
-  const scanAnim = useRef(new Animated.Value(0)).current;
+  // "I have arrived" pressed while the pin is still far: asked once.
+  const [askFar, setAskFar] = useState(false);
+  // The owner's code typed by hand (null while the scan screen shows).
+  const [code, setCode] = useState<string | null>(null);
+  const [wrongCode, setWrongCode] = useState(false);
   const popAnim = useRef(new Animated.Value(0)).current;
 
   const stage = dispatch?.stage ?? 'review';
@@ -115,7 +122,12 @@ export const SOSDispatchScreen: React.FC = () => {
     sheetScroll.current?.scrollTo({ y: 0, animated: false });
   }, [stage, !!draft]);
   // A draft belongs to one step of one job.
-  useEffect(() => setDraft(null), [stage, dispatch?.id]);
+  useEffect(() => {
+    setDraft(null);
+    setAskFar(false);
+    setCode(null);
+    setWrongCode(false);
+  }, [stage, dispatch?.id]);
 
   const steps = sosSteps(!hasTeam);
   const stageIndex = sosStepIndex(stage, !hasTeam);
@@ -128,24 +140,11 @@ export const SOSDispatchScreen: React.FC = () => {
     const tick = () => {
       const p = Math.min(1, (Date.now() - enrouteAt) / DRIVE_MS);
       setTrip(Math.round(p * 50) / 50);
-      if (p >= 1 && !appMode) setStage('arrived');
     };
     tick();
     const t = setInterval(tick, 300);
     return () => clearInterval(t);
-  }, [stage, enrouteAt, setStage, appMode]);
-
-  useEffect(() => {
-    if (stage !== 'qr') return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scanAnim, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(scanAnim, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [stage, scanAnim]);
+  }, [stage, enrouteAt]);
 
   useEffect(() => {
     if (stage !== 'arrived' && stage !== 'done') return;
@@ -476,19 +475,46 @@ export const SOSDispatchScreen: React.FC = () => {
       case 'awaitingConfirm':
         return <Waiting icon="🔍" title="පාරිභෝගිකයා වාහනය පරීක්ෂා කරමින්" text="අලුත්වැඩියාව අවසන් බව පාරිභෝගිකයා තහවුරු කළ පසු QR ස්කෑන් කිරීම ආරම්භ වේ." />;
       case 'qr':
+        if (code !== null && !following)
+          return (
+            <>
+              <Text style={styles.heroTitle}>හිමිකරුගේ කේතය</Text>
+              <Text style={styles.heroText}>ඔවුන්ගේ තිරයේ ඇති ඉලක්කම් 6 අසන්න.</Text>
+              <View style={styles.codeRow}>
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <View key={i} style={styles.codeBox}>
+                    <Text style={styles.codeDigit}>{code[i] ?? ''}</Text>
+                  </View>
+                ))}
+                {/* One real field over the six boxes takes the typing. */}
+                <TextInput
+                  style={styles.codeInput}
+                  value={code}
+                  onChangeText={(t) => {
+                    const digits = t.replace(/\D/g, '').slice(0, 6);
+                    setCode(digits);
+                    // The keyboard would cover the button that is needed next.
+                    if (digits.length === 6) Keyboard.dismiss();
+                    setWrongCode(false);
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  autoFocus
+                  caretHidden
+                  accessibilityLabel="Owner close code"
+                />
+              </View>
+              {wrongCode && <Text style={styles.codeError}>කේතය නොගැළපේ. හිමිකරුගේ තිරයේ ඇති ඉලක්කම් නැවත අසන්න.</Text>}
+              <Text style={styles.hint}>{money(total)}</Text>
+              <Text style={styles.hint}>(අනුකරණය: නිවැරදි කේතය {dispatch.closeCode})</Text>
+            </>
+          );
         return (
           <>
-            <View style={styles.scanner}>
-              <View style={[styles.corner, styles.cornerTL]} />
-              <View style={[styles.corner, styles.cornerTR]} />
-              <View style={[styles.corner, styles.cornerBL]} />
-              <View style={[styles.corner, styles.cornerBR]} />
-              <Text style={styles.scannerEmoji}>🔳</Text>
-              <Animated.View
-                style={[styles.scanLine, { transform: [{ translateY: scanAnim.interpolate({ inputRange: [0, 1], outputRange: [-80, 80] }) }] }]}
-              />
+            <View style={styles.hero}>
+              <Text style={styles.codeTotal}>{money(total)}</Text>
+              <Text style={styles.heroText}>{following ? 'තාක්ෂණිකයා හිමිකරුගේ කේතය ස්කෑන් කරයි.' : `වාහනය පෙන්වා, ${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
             </View>
-            <Text style={styles.hint}>පාරිභෝගිකයාගේ දුරකථනයේ ඇති QR කේතය රාමුව තුළට ගන්න.</Text>
             <View style={styles.card}>
               <Text style={styles.label}>බිල්පත</Text>
               <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
@@ -497,6 +523,11 @@ export const SOSDispatchScreen: React.FC = () => {
               <BillRow label="පාරිභෝගිකයා ගෙවන මුළු මුදල" value={money(total)} strong />
               <Text style={styles.feeNote}>මෙම සම්පූර්ණ මුදලම ඔබට (තාක්ෂණ ශිල්පියාට) ලැබේ.</Text>
             </View>
+            {!following && repair.needed && (
+              <Pressable style={styles.backLink} onPress={backToRepair} accessibilityRole="button" accessibilityLabel="Back to repair">
+                <Text style={styles.takeOver}>‹ අලුත්වැඩියාවට ආපසු</Text>
+              </Pressable>
+            )}
           </>
         );
       case 'done':
@@ -605,8 +636,38 @@ export const SOSDispatchScreen: React.FC = () => {
             <ActionButton label="වැඩේ ඉවරයි" icon="✓" variant="success" disabled={!canComplete} onPress={completeRepair} />
           </View>
         );
+      case 'enroute':
+        return (
+          <ActionButton label="මම පැමිණියා" icon="📍" variant="primary" onPress={() => (remainingKm > FAR_KM ? setAskFar(true) : setStage('arrived'))} />
+        );
       case 'qr':
-        return <ActionButton label="කාර්මිකයා ස්කෑන් කළා" icon="📷" variant="success" onPress={confirmQrScan} />;
+        if (code !== null)
+          return (
+            <View style={styles.actions}>
+              <ActionButton label="‹ ආපසු" variant="ghost" compact onPress={() => setCode(null)} />
+              <ActionButton
+                label="රැකියාව අවසන් කරන්න"
+                variant="primary"
+                compact
+                disabled={code.length !== 6}
+                onPress={() => (checkCloseCode(dispatch.closeCode ?? '', code) ? confirmQrScan() : setWrongCode(true))}
+              />
+            </View>
+          );
+        return (
+          <View style={styles.actions}>
+            <ActionButton
+              label="කේතය ටයිප් කරන්න"
+              variant="ghost"
+              compact
+              onPress={() => {
+                setCode('');
+                setWrongCode(false);
+              }}
+            />
+            <ActionButton label="QR ස්කෑන්" icon="📷" variant="primary" compact onPress={confirmQrScan} />
+          </View>
+        );
       case 'done':
         return (
           <ActionButton
@@ -668,6 +729,21 @@ export const SOSDispatchScreen: React.FC = () => {
         </ScrollView>
         {bottomBar && <View style={styles.bottomBar}>{bottomBar}</View>}
       </View>
+
+      {/* Gone at once if the owner cancels while the question is up. */}
+      {askFar && stage === 'enroute' && !dispatch.ownerCancelled && (
+        <View style={styles.scrim}>
+          <Pressable style={styles.flex1} onPress={() => setAskFar(false)} accessibilityLabel="Close" />
+          <View style={[styles.askSheet, { paddingBottom: 16 + insets.bottom }]}>
+            <Text style={styles.heroTitle}>තව {remainingKm.toFixed(1)} km ඇත</Text>
+            <Text style={styles.heroText}>ඔබ දැනටමත් වාහනය ළඟද? හිමිකරුට “පැමිණියා” කියා දැනුම් දේ.</Text>
+            <View style={styles.actions}>
+              <ActionButton label="තවම නැහැ" variant="ghost" compact onPress={() => setAskFar(false)} />
+              <ActionButton label="ඔව්, පැමිණියා" variant="primary" compact onPress={() => setStage('arrived')} />
+            </View>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -841,14 +917,15 @@ const styles = themedStyles(() =>
     taskSkipped: { opacity: 0.6 },
     skipTag: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.subtleFill },
     feeNote: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.successText, lineHeight: 19 },
-    scanner: { alignSelf: 'center', width: 220, height: 220, borderRadius: 12, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: outline(), justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
-    scannerEmoji: { fontSize: 90, opacity: 0.25 },
-    scanLine: { position: 'absolute', left: 20, right: 20, height: 2, backgroundColor: Colors.success, shadowColor: Colors.success, shadowOpacity: 1, shadowRadius: 8 },
-    corner: { position: 'absolute', width: 36, height: 36, borderColor: Colors.success },
-    cornerTL: { top: 12, left: 12, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 12 },
-    cornerTR: { top: 12, right: 12, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 12 },
-    cornerBL: { bottom: 12, left: 12, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 12 },
-    cornerBR: { bottom: 12, right: 12, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 12 },
+    codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 12 },
+    codeBox: { width: 44, height: 52, borderRadius: 12, backgroundColor: softFill(), justifyContent: 'center', alignItems: 'center' },
+    codeDigit: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    codeInput: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0 },
+    codeError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.error, textAlign: 'center' },
+    codeTotal: { fontSize: 32, lineHeight: 40, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    backLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: Colors.overlay },
+    askSheet: { padding: 16, paddingTop: 20, gap: 12, backgroundColor: Colors.bgCard, borderTopLeftRadius: 26, borderTopRightRadius: 26 },
     hero: { alignItems: 'center', gap: 6, paddingVertical: 16 },
     priceHero: { alignItems: 'center', paddingVertical: 16 },
     priceBig: { fontSize: 32, lineHeight: 44, fontFamily: FONTS.titleBold, color: Colors.textMain },

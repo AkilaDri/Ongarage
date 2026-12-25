@@ -60,6 +60,8 @@ export type Dispatch = {
   priceApproved?: boolean;
   /** A changed price waiting for the owner; until approved, `price` stands. */
   priceChange?: { price: SosPrice; status: 'pending' | 'rejected' };
+  /** The owner's six-digit closing code, set when the work is finished. */
+  closeCode?: string;
   /** Final repair charge, settled after inspection. needed=false: call-out fee only. */
   repair?: { amount: number; needed: boolean };
   /** The customer turned the repair estimate down: only the call-out fee is paid (platform rule). */

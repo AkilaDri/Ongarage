@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   breakdownInfo,
   sosPriceTotal,
+  makeCloseCode,
   type SosPrice,
   computeIntake,
   dayStart,
@@ -364,6 +365,7 @@ type GarageState = {
   /** Set the final repair charge after inspection (needed=false: call-out fee only). */
   setRepair: (amount: number, needed: boolean) => void;
   completeRepair: () => void;
+  backToRepair: () => void;
   confirmQrScan: () => void;
   /** Drop the open job entirely (declined at review, or finished). */
   closeDispatch: () => void;
@@ -1035,14 +1037,16 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** The work is finished: straight to the owner's closing code. Giving the code is their confirmation that it is done. */
   const finishRepair = (id: string) => {
-    patch(id, { stage: 'awaitingConfirm' });
-    later(() => {
-      if (findDispatch(id)?.stage !== 'awaitingConfirm') return;
-      patch(id, { stage: 'qr' });
-      notify({ icon: '✅', duringSos: true, title: 'පාරිභෝගිකයා තහවුරු කළා', body: 'රැකියාව වසා දැමීමට QR කේතය ස්කෑන් කරන්න.', tone: 'success' });
-    }, CUSTOMER_REPLY_MS);
+    patch(id, (d) => ({ stage: 'qr', closeCode: d.closeCode ?? makeCloseCode() }));
   };
+
+  /** "I still have work to do": from the code step back to the repair. */
+  const backToRepair = useCallback(() => {
+    const id = live.current.openId;
+    if (id) patch(id, { stage: 'repairing' });
+  }, [patch]);
 
   const confirmQrScan = useCallback(() => {
     const id = live.current.openId;
@@ -2013,6 +2017,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     toggleTask,
     setRepair,
     completeRepair,
+    backToRepair,
     confirmQrScan,
     closeDispatch,
     acknowledgeOwnerCancel,
