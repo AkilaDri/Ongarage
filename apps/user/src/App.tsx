@@ -439,12 +439,36 @@ function AppShell() {
   const collapsePx = Math.max(1, CARD_H - COMPACT_H + Math.max(0, headerH - 56));
   const collapseRef = useRef(collapsePx);
   collapseRef.current = collapsePx;
+  // Home: while the page scrolls, the floating chat button slides half off the right edge so it covers less of the page; it comes back when the scroll stops.
+  // (JS driver: the same view carries chatHide and chatLift, which are set from JS.)
+  const chatTuck = useRef(new Animated.Value(0)).current;
+  const chatW = useRef(96);
+  const chatTucked = useRef(false);
+  const chatTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const tuckChat = useCallback((on: boolean) => {
+    if (chatTucked.current === on) return;
+    chatTucked.current = on;
+    Animated.timing(chatTuck, { toValue: on ? 1 : 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [chatTuck]);
+  const tuckWhileScrolling = useCallback(() => {
+    tuckChat(true);
+    clearTimeout(chatTimer.current);
+    chatTimer.current = setTimeout(() => tuckChat(false), 500);
+  }, [tuckChat]);
   const handleHomeScroll = useCallback((y: number) => {
+    // Only a real movement tucks the button (the page also reports its position when it first lays out).
+    if (Math.abs(y - scrollY.current) > 1) tuckWhileScrolling();
     scrollY.current = y;
     sheetScroll.setValue(Math.min(1, Math.max(0, y / collapseRef.current)));
     // The banners fold over the same distance as the sheet rises, so the sheet always meets the banners (a quicker fold leaves an empty gap between them).
     bannerFold.setValue(Math.min(1, Math.max(0, y / collapseRef.current)));
-  }, [sheetScroll, bannerFold]);
+  }, [sheetScroll, bannerFold, tuckWhileScrolling]);
+  // Leaving Home brings the button straight back.
+  useEffect(() => {
+    clearTimeout(chatTimer.current);
+    tuckChat(false);
+    return () => clearTimeout(chatTimer.current);
+  }, [activeTab, tuckChat]);
 
   React.useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -645,10 +669,12 @@ function AppShell() {
         {/* The chat icon floats at the bottom right, just above the tab bar, in the same place on every tab. */}
         {(
           <Animated.View
-            style={[styles.floatChat, styles.floatChatHome, { marginBottom: NAV_BAR_INSET },{ opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatLift }, { translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }] }]}
+            style={[styles.floatChat, styles.floatChatHome, { marginBottom: NAV_BAR_INSET },{ opacity: chatHide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: chatLift }, { translateY: chatHide.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) }, { translateX: chatTuck.interpolate({ inputRange: [0, 1], outputRange: [0, chatW.current / 2 + 14] }) }] }]}
             pointerEvents={chatBlocked ? 'none' : 'box-none'}
           >
-            <ChatHeaderButton scrolled={activeTab === 'home' ? sheetScroll : martHeaderCollapse} />
+            <View onLayout={(e) => (chatW.current = e.nativeEvent.layout.width)}>
+              <ChatHeaderButton scrolled={activeTab === 'home' ? sheetScroll : martHeaderCollapse} />
+            </View>
           </Animated.View>
         )}
       </SafeAreaView>

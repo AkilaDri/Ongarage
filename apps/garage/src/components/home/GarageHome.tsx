@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, navy, softCard, themedStyles, LevelBadge, Sheet } from '@ongarage/shared';
 import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
@@ -15,7 +15,6 @@ import { DirectReplySheet } from '../DirectReplySheet';
 import { customerRows, isDue } from '../../utils/customers';
 import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
-import { ChatHeaderButton } from '../ChatHeaderButton';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { DoNow } from './DoNow';
 import { callCustomer, openDirections } from '../../utils/contact';
@@ -34,7 +33,21 @@ const TINT: Partial<Record<HomeTileId, { bg: string; border: string }>> = {
   parts: { bg: '#eefbe0', border: '#d4f0b0' },
 };
 /** The garage's Home: a header with the garage photo (opens the menu), what needs doing now, and a grid of tiles the garage can arrange. */
-export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: () => void; onOpenParts: (requestId: string) => void }> = ({ onGo, onOpenDrawer, onOpenParts }) => {
+export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: () => void; onOpenParts: (requestId: string) => void; /** True while the page is scrolling, false once it has stopped. */ onScrolling: (on: boolean) => void }> = ({ onGo, onOpenDrawer, onOpenParts, onScrolling }) => {
+  const scrolling = useRef(false);
+  const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onScroll = () => {
+    if (!scrolling.current) {
+      scrolling.current = true;
+      onScrolling(true);
+    }
+    clearTimeout(stopTimer.current);
+    stopTimer.current = setTimeout(() => {
+      scrolling.current = false;
+      onScrolling(false);
+    }, 500);
+  };
+  useEffect(() => () => clearTimeout(stopTimer.current), []);
   const { profile, isOpen, setOpen, requests, bookings, bids, level, rating, team, crew, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
   const { totalUnread, open: openChat } = useChat();
   const { look, tiles, hasMine, askKind, editing, setEditing, choose, move, resize, remove, add, missing } = useHomeLayout();
@@ -356,14 +369,10 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         <View style={styles.flex1}>
           <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
           <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
-          {/* Chat sits in the header on Home: floating over the page it covered the tiles' own buttons. */}
-          <View style={styles.levelLine}>
-            <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
-              <LevelBadge level={level.id} compact />
-              <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
-            </Pressable>
-            <ChatHeaderButton />
-          </View>
+          <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
+            <LevelBadge level={level.id} compact />
+            <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
+          </Pressable>
         </View>
         <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
           <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
@@ -371,7 +380,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         </Pressable>
       </View>
       <View style={styles.sheet}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
           {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
           <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} />
           <Text style={styles.zoneHead} accessibilityRole="header">මගේ කොටස්</Text>
@@ -497,7 +506,7 @@ const styles = themedStyles(() =>
     knobOn: { alignSelf: 'flex-end' },
     onlineText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     sheet: { flex: 1, marginTop: -20, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', backgroundColor: Colors.bgBody },
-    scroll: { padding: 16, paddingBottom: 32 },
+    scroll: { padding: 16, paddingBottom: 120 },
     presetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
     look: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, ...softCard() },
     lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
@@ -540,7 +549,6 @@ const styles = themedStyles(() =>
     stateBusyText: { color: '#a85b00' },
     stateFreeText: { color: '#166534' },
     pair: { flexDirection: 'row', gap: 8, marginTop: 8 },
-    levelLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     levelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     closed: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8, marginBottom: 12, backgroundColor: '#fff8ec' },
     closedText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#a85b00' },

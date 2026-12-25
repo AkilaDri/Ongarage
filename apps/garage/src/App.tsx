@@ -215,6 +215,13 @@ function AppShell() {
     setMartTop('jobs');
     setTab('parts');
   };
+  // Home: while the page scrolls, the floating chat button slides half off the right edge so it covers less of the tiles' own buttons; it comes back when the scroll stops.
+  const chatTuck = useRef(new Animated.Value(0)).current;
+  const chatW = useRef(96);
+  const tuckChat = useCallback((on: boolean) => {
+    Animated.timing(chatTuck, { toValue: on ? 1 : 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [chatTuck]);
+  useEffect(() => tuckChat(false), [tab, tuckChat]);
   const fade = useRef(new Animated.Value(0)).current;
   // Changing page (a bottom tab, or SOS opening / closing) brings the new page in: it fades up and rises a little.
   const pageAnim = useRef(new Animated.Value(1)).current;
@@ -309,7 +316,7 @@ function AppShell() {
         ) : (
           <>
             {/* SOS is full screen: its own navy header (avatar, Home button) replaces the old back bar. */}
-            {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} onOpenParts={openParts} />}
+            {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} onOpenParts={openParts} onScrolling={tuckChat} />}
             {/* The tab's screen overlaps the header band with rounded top corners, like the owner app. */}
             {tab !== 'home' && <View style={[styles.sheet, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || sosFull) && styles.sheetFull]}>
               {sosFull && <SOSInboxScreen />}
@@ -326,9 +333,11 @@ function AppShell() {
         )}
         </Animated.View>
         {/* The chat icon floats at the bottom right, just above the tab bar. */}
-        {!sosFull && tab !== 'home' && (
-        <Animated.View style={styles.floatChat} pointerEvents="box-none">
-          <ChatHeaderButton />
+        {!sosFull && (
+        <Animated.View style={[styles.floatChat, { transform: [{ translateX: chatTuck.interpolate({ inputRange: [0, 1], outputRange: [0, chatW.current / 2 + 14] }) }] }]} pointerEvents="box-none">
+          <View onLayout={(e) => (chatW.current = e.nativeEvent.layout.width)}>
+            <ChatHeaderButton />
+          </View>
         </Animated.View>
         )}
         {/* A technician's repair charge waits for the owner during an SOS job: it follows the owner to every screen until answered. */}
