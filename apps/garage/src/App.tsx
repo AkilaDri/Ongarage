@@ -4,7 +4,7 @@ import { GarageActivityView } from './components/GarageActivityView';
 import { GarageCalendar } from './components/GarageCalendar';
 import { pageBg } from './utils/pageBg';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -46,6 +46,7 @@ import { WallProvider } from './context/WallContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import { ChatHeaderButton } from './components/ChatHeaderButton';
 import { HomeNavProvider } from './components/HomeHeaderButtons';
+import { PAGE_BAND_FOLD } from './components/PageBand';
 import { AppPageHeader } from './components/AppPageHeader';
 import { GARAGE_TABS, type TabId } from './constants/tabs';
 import { GarageHome } from './components/home/GarageHome';
@@ -132,6 +133,13 @@ function AppShell() {
   
   // Home (the Bento tiles) is the screen the garage opens on; the menu on its photo and the tiles reach every other page.
   const [tab, setTab] = useState<TabId>('home');
+  // The phone's back button does what the header arrow does; on Home it leaves the app as usual.
+  const backHome = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => backHome.current());
+    return () => sub.remove();
+  }, []);
   // Home's edit mode has its own bar at the bottom: the floating chat button gives way to it.
   const { editing: editingHome } = useHomeLayout();
   // Set before the tree draws, so every colour read below already sees this area's tone.
@@ -240,6 +248,12 @@ function AppShell() {
   const fade = useRef(new Animated.Value(0)).current;
   // Changing page (a bottom tab, or SOS opening / closing) brings the new page in: it fades up and rises a little.
   const pageAnim = useRef(new Animated.Value(1)).current;
+  backHome.current = () => {
+    if (tab === 'home') return false;
+    setSosOpen(false);
+    go('home');
+    return true;
+  };
   const pageKey = `${tab}|${sosFull}`;
   const lastPage = useRef(pageKey);
   useEffect(() => {
@@ -275,7 +289,9 @@ function AppShell() {
 
   // Jobs, Schedule and OnMart have a top header band; SOS and Profile start right at the top.
   // On OnMart only the title header folds away; the four section words (and the page's own pinned bar) stay at the top, as in the owner app.
-  const band = (tab === 'jobs' && !sosFull) || onSchedulePage || tab === 'parts' ? bandH : 0;
+  // Jobs and Schedule draw their own PageBand inside the page, so there is nothing to measure here: they fold by its title row.
+  const ownBand = (tab === 'jobs' && !sosFull) || tab === 'schedule' || tab === 'activity';
+  const band = ownBand ? PAGE_BAND_FOLD : onSchedulePage || tab === 'parts' ? bandH : 0;
   const fold = tab === 'parts' && martTop === 'mart' ? martHeadH : band;
 
   return (

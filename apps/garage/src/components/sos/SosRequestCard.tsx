@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { breakdownInfo, Colors, FONTS, softCard, themedStyles } from '@ongarage/shared';
+import { breakdownInfo, Colors, FONTS, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { BreakdownArt } from '../BreakdownArt';
-import { sosTimeLeft } from '../../utils/sosClock';
+import { money } from '../../utils/format';
+import { sosWaiting } from '../../utils/sosClock';
 import type { SOSRequest } from '../../types';
 
 // The SOS red from DESIGN.md (white text on a fixed colour is the intended exception).
@@ -15,66 +16,76 @@ export const sinceArrived = (ms: number) => {
 };
 
 /**
- * One live request, as in the mock-up: kind art and title, customer · distance,
- * the time left to answer and the accept action.
- * Decline is kept as a small secondary text button under the card.
+ * One live request with everything needed to decide: what broke, the vehicle, how far and where, the call-out fee and
+ * how long the person has waited. The red button opens the details, where the request is accepted.
+ * `address` is what the owner typed for the place; a backend should send only the area until a garage accepts.
  */
 export const SosRequestCard: React.FC<{
   request: SOSRequest;
   now: number;
   blocked: boolean;
-  /** Why accepting is off (from sosBlockReason); falls back to a general line. */
-  blockedReason?: string | null;
   onAccept: () => void;
   onDecline: () => void;
-}> = ({ request: r, now, blocked, blockedReason, onAccept, onDecline }) => {
+}> = ({ request: r, now, blocked, onAccept, onDecline }) => {
   const info = breakdownInfo(r.breakdownId);
+  const wait = sosWaiting(r.requestedAt, now);
   return (
     <View style={styles.card}>
+      {/* The inner block sets the line spacing: themedStyles widens the gap of a card itself to 24. */}
+      <View style={styles.stack}>
       <View style={styles.row}>
-        <BreakdownArt id={r.breakdownId} size={52} />
-        <View style={styles.flex1}>
-          <Text style={styles.title} numberOfLines={1}>{info.label}</Text>
-          <Text style={styles.sub} numberOfLines={1}>
-            {r.customer.name} · {r.distanceKm} km
-          </Text>
-          <Text style={styles.age}>පිළිතුරු දීමට {sosTimeLeft(r.requestedAt, now)}</Text>
-        </View>
+        <BreakdownArt id={r.breakdownId} size={32} />
+        <Text style={[styles.title, styles.flex1]} numberOfLines={1}>{info.label}</Text>
+        <Text style={[styles.wait, wait.long && styles.waitLong]}>{wait.text}</Text>
+      </View>
+      <Text style={styles.body} numberOfLines={1}>{[r.vehicle.name, r.vehicle.type].filter(Boolean).join(' · ')}</Text>
+      <View style={styles.row}>
+        <Text style={[styles.where, styles.flex1]} numberOfLines={1}>{`${r.distanceKm} km · ${r.location.address}`}</Text>
+        <Text style={styles.fee}>{money(r.calloutFee)}</Text>
+      </View>
+      {!!r.note && <Text style={styles.note}>“{r.note}”</Text>}
+      <View style={styles.buttons}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Decline SOS request" onPress={onDecline} style={({ pressed }) => [styles.btn, styles.no, pressed && styles.pressed]}>
+          <Text style={styles.noText}>ප්‍රතික්ෂේප</Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Accept SOS request"
           accessibilityState={{ disabled: blocked }}
           disabled={blocked}
           onPress={onAccept}
-          style={({ pressed }) => [styles.accept, blocked && styles.off, pressed && !blocked && styles.pressed]}
+          style={({ pressed }) => [styles.btn, styles.yes, blocked && styles.off, pressed && !blocked && styles.pressed]}
         >
-          <Text style={styles.acceptText}>පිළිගන්න</Text>
+          <Text style={styles.yesText}>බලා පිළිගන්න</Text>
         </Pressable>
       </View>
-      {!!r.note && <Text style={styles.note}>“{r.note}”</Text>}
-      <Pressable accessibilityRole="button" accessibilityLabel="Decline SOS request" onPress={onDecline} style={styles.decline}>
-        <Text style={styles.declineText}>ප්‍රතික්ෂේප</Text>
-      </Pressable>
-      {blocked && <Text style={styles.hint}>{blockedReason || 'සියලු කාර්මිකයන් SOS රැකියාවල — එකක් අවසන් වූ පසු නව ඉල්ලීමක් භාර ගත හැක.'}</Text>}
+      </View>
     </View>
   );
 };
 
-const styles = themedStyles(() =>
-  StyleSheet.create({
-    flex1: { flex: 1 },
-    card: { ...softCard(), borderRadius: 22, borderLeftWidth: 4, borderLeftColor: SOS_RED, padding: 16, gap: 8 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    title: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    age: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: SOS_RED },
-    note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, fontStyle: 'italic' },
-    accept: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: SOS_RED },
-    off: { opacity: 0.4 },
-    pressed: { opacity: 0.85 },
-    acceptText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#fff' },
-    decline: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-    declineText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, textDecorationLine: 'underline' },
-    hint: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
-  })
+const styles = themedStyles(
+  () =>
+    StyleSheet.create({
+      flex1: { flex: 1 },
+      card: { ...softCard(), borderRadius: 22, padding: 16 },
+      stack: { gap: 8 },
+      row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+      title: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+      wait: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#92400e', backgroundColor: '#fef3c7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' },
+      waitLong: { color: '#b91c1c', backgroundColor: '#fce8e6' },
+      body: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
+      where: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+      fee: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.successText },
+      note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, backgroundColor: softFill(), paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, overflow: 'hidden' },
+      buttons: { flexDirection: 'row', gap: 8, marginTop: 4 },
+      btn: { minHeight: 48, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },
+      no: { flex: 1, backgroundColor: softFill() },
+      noText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+      yes: { flex: 1.6, backgroundColor: SOS_RED },
+      yesText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#fff' },
+      off: { opacity: 0.4 },
+      pressed: { opacity: 0.85 },
+    }),
+  { exactType: true }
 );

@@ -87,6 +87,9 @@ const open = async (app, ready, opts = {}) => {
       await t.clickLabel('Close sheet').catch(() => {});
       await wait(1400);
       // Opening the menu is sometimes missed while a page is still settling: try again.
+      // The menu opens from Home only: other pages have a back arrow.
+      await t.clickLabel('Go to Home').catch(() => {});
+      await wait(900);
       for (let i = 0; ; i++) {
         await t.clickLabel('Open menu');
         await wait(1600);

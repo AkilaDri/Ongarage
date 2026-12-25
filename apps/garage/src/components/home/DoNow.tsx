@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { breakdownInfo, Colors, FONTS, paymentDue, PaymentReceivedSheet, softCard, softFill, themedStyles } from '@ongarage/shared';
-import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
+import { useGarage } from '../../context/GarageContext';
 import { useParts } from '../../context/PartsContext';
 import { useMart } from '../../context/MartContext';
 import { useChat } from '../../context/ChatContext';
@@ -10,7 +10,7 @@ import { billOf } from '../PaymentNote';
 import { useHomeLayout } from '../../context/HomeLayoutContext';
 import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { firstName, freeForSos, inShop, isBusyDay } from '../../utils/today';
-import { sosTimeLeft } from '../../utils/sosClock';
+import { sosWaiting } from '../../utils/sosClock';
 import { Toast } from '../Toast';
 import type { HomeDest } from '../../constants/homeLayout';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
@@ -66,13 +66,13 @@ export const DoNow: React.FC<{
   );
   // The first booking request has a deadline too: it stays within the three, after one job to assign.
   if (toAssign > 1 && items.length > toAssign) items.splice(1, 0, ...items.splice(toAssign, 1));
-  const sos = sosOn ? requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt) : [];
+  const sos = sosOn ? requests.filter((r) => r.distanceKm <= profile.coverageKm).sort((a, b) => a.distanceKm - b.distanceKm) : [];
   const first = sos[0];
   // One request opens here; with more, the SOS page lists them all.
   const viewSos = () => (sos.length > 1 ? onGo('sos') : onSos(first));
   const free = first && delegates ? freeForSos(team, bookings, crew.onJobIds) : undefined;
   const more = sos.length > 1 ? ` · තව ${sos.length - 1}` : '';
-  const sosSub = !first ? '' : delegates ? `${sosTimeLeft(first.requestedAt, now)} · ${free ? `${firstName(free)} නිදහස්` : 'කවුරුත් නිදහස් නැත'}${more}` : `පිළිතුරු දීමට ${sosTimeLeft(first.requestedAt, now)}${more}`;
+  const sosSub = !first ? '' : delegates ? `${sosWaiting(first.requestedAt, now).text} · ${free ? `${firstName(free)} නිදහස්` : 'කවුරුත් නිදහස් නැත'}${more}` : `${sosWaiting(first.requestedAt, now).text}${more}`;
   const sosTitle = first ? `${breakdownInfo(first.breakdownId).label} · ${first.distanceKm.toFixed(1)} km` : '';
   // With nothing booked today the SOS request is the day's work: a large card. Otherwise it is a row, kept within the three shown.
   const large = !!first && !busy;

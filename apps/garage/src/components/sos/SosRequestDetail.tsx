@@ -8,7 +8,7 @@ import { BreakdownArt } from '../BreakdownArt';
 import { Sheet } from '../Sheet';
 import type { SOSRequest } from '../../types';
 import { SOS_RED } from './SosRequestCard';
-import { sosTimeLeft } from '../../utils/sosClock';
+import { sosWaiting } from '../../utils/sosClock';
 
 /** The vehicle kind in plain words, so the garage knows what it is taking on (car, van, bike, tuk...). */
 const VEHICLE_KIND_LABEL: Record<string, string> = {
@@ -89,7 +89,7 @@ const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
         <BreakdownArt id={r.breakdownId} size={52} />
         <View style={styles.flex1}>
           <Text style={styles.title} numberOfLines={2}>{info.label}</Text>
-          <Text style={styles.sub} numberOfLines={1}>{`${r.distanceKm} km · පිළිතුරු දීමට ${sosTimeLeft(r.requestedAt, now)}`}</Text>
+          <Text style={styles.sub} numberOfLines={1}>{`${r.distanceKm} km · ${sosWaiting(r.requestedAt, now).text}`}</Text>
         </View>
       </View>
 
@@ -150,5 +150,6 @@ const styles = themedStyles(() =>
     off: { opacity: 0.4 },
     pressed: { opacity: 0.85 },
     primaryText: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#fff' },
-  })
+  }),
+  { exactType: true }
 );

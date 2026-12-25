@@ -14,6 +14,14 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage SOS page: cards that decide, waiting time, one settings row
+- Principles used: C2, C4, C9, C14, C15, UPD 099, UPD 171.
+- Core missing: none.
+
+## 2026-12-25 · garage page header: Home's shape, back arrow, one SOS switch
+- Principles used: C2, C5, UX 29.
+- Core missing: none.
+
 ## 2026-12-25 · garage Home: SOS switch mis-taps and closing the garage
 - Principles used: C1, C4, C8, C9.
 - Core missing: none.

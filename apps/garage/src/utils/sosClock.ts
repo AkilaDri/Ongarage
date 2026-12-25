@@ -1,7 +1,8 @@
-import { REQUEST_TTL_MS } from '../context/GarageContext';
+/** From this many minutes the waiting time turns red. */
+const LONG_WAIT_MIN = 5;
 
-/** The one SOS clock: m:ss left to answer before the request is given to another garage (REQUEST_TTL_MS; the backend must confirm the real limit). */
-export const sosTimeLeft = (requestedAt: number, now: number) => {
-  const s = Math.max(0, Math.round((requestedAt + REQUEST_TTL_MS - now) / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+/** How long the person has been waiting. A request has no time limit: it stays until a garage accepts it or they cancel. */
+export const sosWaiting = (requestedAt: number, now: number) => {
+  const min = Math.max(0, Math.floor((now - requestedAt) / 60000));
+  return { text: min < 1 ? 'දැන් ආවා' : `මිනි. ${min}ක් බලාසිටී`, long: min >= LONG_WAIT_MIN };
 };

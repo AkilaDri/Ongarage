@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, LevelBadge, navy, softCard, softFill, themedStyles } from '@ongarage/shared';
-import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
+import { useGarage } from '../../context/GarageContext';
 import { useChat } from '../../context/ChatContext';
 import type { HomeDest } from '../../constants/homeLayout';
-import { sosTimeLeft } from '../../utils/sosClock';
+import { sosWaiting } from '../../utils/sosClock';
 import { whenText } from '../../utils/homeWhen';
 import { DrawerIcon } from './drawerIcons';
 import { DRAWER_BOXES, DRAWER_FOOT, DRAWER_ROWS, type DrawerItem } from './drawerItems';
@@ -25,13 +25,13 @@ export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onG
     return () => clearInterval(t);
   }, [visible]);
 
-  const sos = (sosOn ? requests : []).filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
+  const sos = (sosOn ? requests : []).filter((r) => r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
   const newDirects = directs.filter((d) => d.status === 'new').length;
   const sentBids = bids.filter((b) => b.status === 'pending').length;
   const open = bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled').sort((a, b) => a.scheduledAt - b.scheduledAt);
   const next = open.find((b) => b.scheduledAt >= now);
   const boxes: Partial<Record<HomeDest, { count: number; line: string }>> = {
-    sos: { count: sos.length, line: activeJobs.length ? 'රැකියාවක් දුවයි' : sos.length ? `${sosTimeLeft(sos[0].requestedAt, now)} ඉතිරියි` : sosOn ? 'ඉල්ලීම් නැත' : 'නවතා ඇත' },
+    sos: { count: sos.length, line: activeJobs.length ? 'රැකියාවක් දුවයි' : sos.length ? sosWaiting(sos[0].requestedAt, now).text : sosOn ? 'ඉල්ලීම් නැත' : 'නවතා ඇත' },
     jobs: { count: newDirects, line: newDirects ? `නව Booking ${newDirects}` : sentBids ? `ලංසු ${sentBids} ක්` : 'ලංසු නැත' },
     schedule: { count: open.length, line: next ? whenText(next.scheduledAt) : 'ඊළඟ රැකියාවක් නැත' },
     chat: { count: totalUnread, line: totalUnread ? 'නොකියවූ' : 'නව ඒවා නැත' },

@@ -17,7 +17,7 @@ import {
 import { BreakdownArt } from '../BreakdownArt';
 import type { SOSRequest } from '../../types';
 import { SosMapPin } from './SosMapPin';
-import { sosTimeLeft } from '../../utils/sosClock';
+import { sosWaiting } from '../../utils/sosClock';
 
 export type SosView = 'list' | 'map';
 
@@ -194,7 +194,7 @@ export const SosMapView: React.FC<{
                   <View style={[styles.disc, on && styles.discOn]}>
                     <BreakdownArt id={r.breakdownId} size={30} />
                   </View>
-                  <Text style={styles.itemTime}>{sosTimeLeft(r.requestedAt, now)}</Text>
+                  <Text style={styles.itemTime}>{sosWaiting(r.requestedAt, now).text}</Text>
                 </Pressable>
               );
             })}
@@ -207,10 +207,10 @@ export const SosMapView: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    toggle: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: 26, backgroundColor: softFill(), gap: 2, flexShrink: 0 },
-    seg: { minHeight: 44, minWidth: 72, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    toggle: { flexDirection: 'row', borderRadius: 22, backgroundColor: softFill(), flexShrink: 0 },
+    seg: { minHeight: 44, minWidth: 72, paddingHorizontal: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
     segOn: { backgroundColor: navy() },
-    segText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+    segText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     segTextOn: { color: '#ffffff' },
 
     box: { flex: 1, overflow: 'hidden', backgroundColor: Colors.bgCard },
@@ -244,5 +244,6 @@ const styles = themedStyles(() =>
     },
     discOn: { borderColor: navy(), borderWidth: 3 },
     itemTime: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMain, backgroundColor: Colors.bgCard, paddingHorizontal: 8, borderRadius: 8, overflow: 'hidden' },
-  })
+  }),
+  { exactType: true }
 );

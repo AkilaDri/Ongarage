@@ -82,7 +82,10 @@ import type { CustomerRating, CustomerRecord, CustomerTag } from '@ongarage/shar
 import type { GarageOffer, ServicePackage, Attendance, Booking, Customer, DirectRequest, GarageInquiry, Dispatch, DispatchStage, FeedJob, GarageProfile, JobDetails, MyBid, Notice, Review, SOSRequest, TeamMember } from '../types';
 
 const MIN = 60 * 1000;
-export const REQUEST_TTL_MS = 4 * MIN; // after this another garage is assumed to have taken it
+// Simulation only: a request nobody here answers ends elsewhere in the end (another garage takes it, or the owner cancels). The garage app itself sets no time limit.
+const SOS_ELSEWHERE_MS = 10 * MIN;
+// How long the line saying why a request left (with its undo after a decline) stays in the list.
+const SOS_GONE_MS = 8000;
 const MAX_PENDING_REQUESTS = 3;
 const CUSTOMER_REPLY_MS = 3500;
 // Simulated technician-app steps (compressed). DRIVE_MS matches the dispatch screen's trip.
@@ -253,6 +256,9 @@ export const sosBlockReason = (sosOn: boolean, crew: Crew): string | null => {
   return null;
 };
 
+/** Why a request left the list: shown there for a few seconds. */
+export type GoneRequest = { request: SOSRequest; reason: 'declined' | 'taken' | 'cancelled' };
+
 type GarageState = {
   profile: GarageProfile;
   isOpen: boolean;
@@ -329,6 +335,9 @@ type GarageState = {
   setOnBreak: (id: string, onBreak: boolean) => boolean;
 
   declineRequest: (id: string) => void;
+  /** Requests that have just left the list, with why. */
+  goneRequests: GoneRequest[];
+  undoDecline: (id: string) => void;
   openDispatch: (requestId: string) => void;
   resumeDispatch: (id: string) => void;
   /** Leave the open job: done → closed, committed → minimised, considering → back to the inbox. */
@@ -485,6 +494,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const now = Date.now();
     return [makeRequest(0, GARAGE, now - 40 * 1000), makeRequest(1, GARAGE, now - 95 * 1000)];
   });
+  const [goneRequests, setGoneRequests] = useState<GoneRequest[]>([]);
   // Which garage holds each SOS request (first accept wins, final). Kept in a ref so two taps read the same record at once.
   const sosClaimsRef = useRef<SosClaims>({});
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
@@ -549,13 +559,23 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return () => clearInterval(arrive);
   }, [sosOn, notify]);
 
+  const showGone = useCallback((request: SOSRequest, reason: GoneRequest['reason']) => {
+    const entry: GoneRequest = { request, reason };
+    setGoneRequests((prev) => [...prev.filter((g) => g.request.id !== request.id), entry]);
+    later(() => setGoneRequests((prev) => prev.filter((g) => g !== entry)), SOS_GONE_MS);
+  }, [later]);
+
+  // Stand-in for the other apps (see SOS_ELSEWHERE_MS): taken and cancelled turn about.
+  const elsewhere = useRef(0);
   useEffect(() => {
     const sweep = setInterval(() => {
-      const cutoff = Date.now() - REQUEST_TTL_MS;
-      setRequests((prev) => (prev.some((r) => r.requestedAt < cutoff) ? prev.filter((r) => r.requestedAt >= cutoff) : prev));
+      const old = live.current.requests.find((r) => Date.now() - r.requestedAt > SOS_ELSEWHERE_MS);
+      if (!old) return;
+      setRequests((prev) => prev.filter((r) => r.id !== old.id));
+      showGone(old, elsewhere.current++ % 2 ? 'cancelled' : 'taken');
     }, 5000);
     return () => clearInterval(sweep);
-  }, []);
+  }, [showGone]);
 
   // One more owner posts a job a little later, so the feed is visibly live.
   useEffect(() => {
@@ -775,10 +795,22 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const declineRequest = useCallback(
     (id: string) => {
       const r = live.current.requests.find((x) => x.id === id);
-      if (r) logAnswer(r.requestedAt);
+      if (!r) return;
+      logAnswer(r.requestedAt);
       setRequests((prev) => prev.filter((x) => x.id !== id));
+      showGone(r, 'declined');
     },
-    [logAnswer]
+    [logAnswer, showGone]
+  );
+
+  const undoDecline = useCallback(
+    (id: string) => {
+      const g = goneRequests.find((x) => x.request.id === id && x.reason === 'declined');
+      if (!g) return;
+      setGoneRequests((prev) => prev.filter((x) => x !== g));
+      setRequests((prev) => [g.request, ...prev.filter((r) => r.id !== id)]);
+    },
+    [goneRequests]
   );
 
   const returnToInbox = (d: Dispatch) => {
@@ -1923,6 +1955,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setOnBreak,
     replyReview,
     declineRequest,
+    goneRequests,
+    undoDecline,
     openDispatch,
     resumeDispatch,
     leaveDispatch,

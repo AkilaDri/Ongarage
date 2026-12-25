@@ -44,5 +44,6 @@ const styles = themedStyles(() =>
     sub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     pill: { minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 18, backgroundColor: Colors.success },
     pillText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#fff' },
-  })
+  }),
+  { exactType: true }
 );
