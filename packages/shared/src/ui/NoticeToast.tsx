@@ -5,6 +5,10 @@ import { FONTS } from '../theme/fonts';
 import type { Notice } from '../types';
 
 const SHOW_MS = 3800;
+// With others waiting each one moves on sooner.
+const SHOW_BUSY_MS = 2500;
+// A danger notice (a reported problem, a cancellation) stays long enough to be read.
+const SHOW_DANGER_MS = 7000;
 
 /** '#rrggbb' at a given strength as rgba(), so a tint follows whichever palette colour it is made from. */
 const withAlpha = (hex: string, a: number): string => {
@@ -15,11 +19,16 @@ const withAlpha = (hex: string, a: number): string => {
 
 // Slides down from the top for events the user did not trigger themselves.
 // topOffset: push below a screen header the toast should not cover.
-export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => void; topOffset?: number; /** Called when a notice that has a `target` is tapped; the toast closes after it. */ onOpen?: (notice: Notice) => void }> = ({ notice, onDismiss: dismissNotice, topOffset = 8, onOpen }) => {
+export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: (id: number) => void; topOffset?: number; /** Notices queued behind this one. */ waiting?: number; /** Called when a notice that has a `target` is tapped; the toast closes after it. */ onOpen?: (notice: Notice) => void }> = ({ notice, onDismiss: dismissNotice, topOffset = 8, onOpen, waiting = 0 }) => {
   const anim = useRef(new Animated.Value(0)).current;
   // A drag upwards sweeps the notice away (the same gesture as any phone notification).
-  const dismissRef = useRef(dismissNotice);
-  dismissRef.current = dismissNotice;
+  const dismiss = () => {
+    if (notice) dismissNotice(notice.id);
+  };
+  const dismissRef = useRef(dismiss);
+  dismissRef.current = dismiss;
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
   const swipe = useRef(
     PanResponder.create({
       // Capture: the drag is taken from the Pressable inside, which would otherwise keep the touch.
@@ -31,14 +40,28 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
     })
   ).current;
 
+  // The closing countdown is stopped while a finger holds the toast and starts again when it lifts.
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hold = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const countDown = () => {
+    hold();
+    if (!notice) return;
+    const ms = notice.tone === 'danger' ? SHOW_DANGER_MS : waitingRef.current ? SHOW_BUSY_MS : SHOW_MS;
+    timer.current = setTimeout(() => {
+      Animated.timing(anim, { toValue: 0, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => dismissNotice(notice.id));
+    }, ms);
+  };
+
   useEffect(() => {
     if (!notice) return;
     anim.setValue(0);
     Animated.spring(anim, { toValue: 1, stiffness: 220, damping: 22, useNativeDriver: true }).start();
-    const t = setTimeout(() => {
-      Animated.timing(anim, { toValue: 0, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(dismissNotice);
-    }, SHOW_MS);
-    return () => clearTimeout(t);
+    countDown();
+    return hold;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notice, anim, dismissNotice]);
 
   if (!notice) return null;
@@ -58,9 +81,11 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
       <View {...swipe.panHandlers}>
         <Pressable
           style={styles.card}
+          onPressIn={hold}
+          onPressOut={countDown}
           onPress={() => {
             if (notice.target && onOpen) onOpen(notice);
-            dismissNotice();
+            dismiss();
           }}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
@@ -71,13 +96,14 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
             <Text style={styles.icon}>{notice.icon}</Text>
           </View>
           <View style={styles.flex1}>
-            <Text style={styles.title}>{notice.title}</Text>
+            <Text style={styles.title}>{notice.count ? `${notice.title} · ${notice.count}` : notice.title}</Text>
             <Text style={styles.body} numberOfLines={3}>
               {notice.body}
             </Text>
+          {waiting > 0 && <Text style={styles.more}>+{waiting} තව</Text>}
           </View>
           {notice.target && onOpen ? <Text style={styles.chevron}>›</Text> : null}
-          <Pressable style={styles.close} onPress={dismissNotice} hitSlop={4} accessibilityRole="button" accessibilityLabel="Dismiss notice">
+          <Pressable style={styles.close} onPress={dismiss} hitSlop={4} accessibilityRole="button" accessibilityLabel="Dismiss notice">
             <Text style={styles.closeMark}>✕</Text>
           </Pressable>
         </Pressable>
@@ -114,6 +140,7 @@ const styles = themedStyles(() =>
     iconTile: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center' },
     icon: { fontSize: 19 },
     flex1: { flex: 1 },
+    more: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.primary, marginTop: 4 },
     chevron: { fontSize: 24, lineHeight: 32, color: Colors.textMuted },
     // A 44px target for the close mark (the card around it opens the notice).
     close: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.subtleFill },

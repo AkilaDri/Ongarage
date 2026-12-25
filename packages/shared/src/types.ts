@@ -310,7 +310,7 @@ export type PartsCollectTask = {
 
 /** A short in-app message (toast) about something the user did not trigger themselves. */
 /** `target` is an opaque string the app resolves when the notice is tapped (for example 'job:b2'); without one the tap only closes it. */
-export type Notice = { id: number; icon: string; title: string; body: string; tone: 'primary' | 'success' | 'danger'; target?: string };
+export type Notice = { id: number; icon: string; title: string; body: string; tone: 'primary' | 'success' | 'danger'; target?: string; /** How many like it were merged into this one. */ count?: number };
 
 // ---------- Technicians (garage ⇄ technician app) ----------
 // A garage assigns an SOS job or a workshop job to one of its technicians, who runs

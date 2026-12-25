@@ -60,6 +60,19 @@ const open = async (app, ready, opts = {}) => {
     const h = await page.$('[data-t="x"]');
     await page.evaluate((e) => e.scrollIntoView({ block: 'center' }), h);
     await wait(150);
+    // A toast over the spot is closed first, as a person would (queued notices can stay up for a while).
+    for (let i = 0; i < 6; i++) {
+      const covered = await page.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        const toast = top && !e.contains(top) && top.closest('[aria-label^="Notice:"]');
+        const close = toast && toast.querySelector('[aria-label="Dismiss notice"]');
+        if (close) close.click();
+        return !!toast;
+      }, h);
+      if (!covered) break;
+      await wait(500);
+    }
     const b = await h.boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await wait(700);

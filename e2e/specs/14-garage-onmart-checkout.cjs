@@ -27,6 +27,8 @@ module.exports = spec('Garage · OnMart checkout steps', 'garage', async (t) => 
   t.check('the request goes to the shops around', (await t.labels('ඉල්ලීම වෙළඳසැල් වෙත යවන්න')).length > 0);
   await t.clickLabel((await t.labels('ඉල්ලීම වෙළඳසැල් වෙත යවන්න'))[0]);
   await t.wait(1500);
+  // Notices wait their turn, so the confirmation can take a few seconds to appear.
+  for (let i = 0; i < 20 && !(await t.has('කොටස් ඉල්ලීම යැව්වා')); i++) await t.wait(500);
   t.check('the request was sent for the job', await t.has('කොටස් ඉල්ලීම යැව්වා'));
   await t.go('OnMart');
   await t.wait(1500);

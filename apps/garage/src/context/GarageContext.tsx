@@ -1,4 +1,5 @@
 import { flyTo } from '../utils/fly';
+import { enqueueNotice, removeNotice } from '../utils/noticeQueue';
 import { setOwnBusiness } from '../utils/ownShop';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -434,7 +435,9 @@ type GarageState = {
 
   replyReview: (id: string, text: string) => void;
 
-  dismissNotice: () => void;
+  /** How many more notices are waiting behind the one on screen. */
+  noticesWaiting: number;
+  dismissNotice: (id: number) => void;
   /** Show a toast (used by the parts store). */
   notify: (n: Omit<Notice, 'id'>) => void;
   /** Add received parts to a booking's separate parts bill. */
@@ -467,7 +470,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const logAnswer = useCallback((arrivedAt: number) => setAnswerMins((p) => [...p, Math.max(0, (Date.now() - arrivedAt) / 60000)].slice(-30)), []);
   const [bookings, setBookings] = useState<Booking[]>(BOOKINGS);
   const [reviews, setReviews] = useState<Review[]>(REVIEWS);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const notice = notices[0] ?? null;
 
   // The provider sits at the app root, so these run to completion. Do not clear them in an effect
   // cleanup: a dev hot reload (Fast Refresh) re-runs effect cleanups without remounting, and a
@@ -478,8 +482,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const noticeId = useRef(0);
-  const notify = useCallback((n: Omit<Notice, 'id'>) => setNotice({ ...n, id: ++noticeId.current }), []);
-  const dismissNotice = useCallback(() => setNotice(null), []);
+  const notify = useCallback((n: Omit<Notice, 'id'>) => {
+    const next = { ...n, id: ++noticeId.current };
+    setNotices((q) => enqueueNotice(q, next));
+  }, []);
+  const dismissNotice = useCallback((id: number) => setNotices((q) => removeNotice(q, id)), []);
 
   const crew = useMemo(() => computeCrew(team, attendance, dispatches), [team, attendance, dispatches]);
   const sosBlocked = sosBlockReason(isOpen, crew);
@@ -1899,6 +1906,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     removePackage,
     addWalkIn,
     dismissNotice,
+    noticesWaiting: Math.max(0, notices.length - 1),
   };
 
   return <GarageContext.Provider value={value}>{children}</GarageContext.Provider>;
