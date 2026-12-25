@@ -17,13 +17,22 @@ export const billOf = (b: Booking) => b.progress?.handover?.bill.total ?? b.pric
  * "I paid" to confirm or deny.
  */
 export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
-  const { recordPayment, collectPayment, markPaymentMissed, answerPaymentClaim } = useGarage();
+  const { recordPayment, correctPayment, collectPayment, markPaymentMissed, answerPaymentClaim } = useGarage();
   const [open, setOpen] = useState(false);
   const [collect, setCollect] = useState(false);
+  const [fix, setFix] = useState(false);
   const p = b.progress;
   if (!p || p.stage !== 'closed') return null;
   const pay = p.payment;
   const subject = { title: b.title, vehicle: `${b.vehicle.name} · ${b.vehicle.plate}` };
+
+  // A disputed record is put right here and sent back to the customer.
+  const fixRecord = pay?.confirm === 'disputed' && (
+    <>
+      <ActionButton label="මුදල නිවැරදි කර යවන්න" icon="✎" variant="primary" compact onPress={() => setFix(true)} />
+      <PaymentReceivedSheet visible={fix} onClose={() => setFix(false)} overlay={<Toast topOffset={40} />} subject={subject} total={pay.total} onSubmit={(r) => correctPayment(b.id, r)} />
+    </>
+  );
 
   if (!pay) {
     return (
@@ -40,9 +49,14 @@ export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
     return (
       <View style={[styles.box, styles.danger]} accessibilityLabel="Payment disputed">
         <Text style={styles.title}>⚠️ පාරිභෝගිකයා එකඟ නොවේ</Text>
-        <Text style={styles.text}>ඔබ {money(pay.received)} ලැබුණු බව සටහන් කළා. {b.customer.name} එය වැරදි බව කියයි. ඔවුන් අමතා විසඳා ගන්න.</Text>
+        <Text style={styles.text}>ඔබ {money(pay.received)} ලැබුණු බව සටහන් කළා. {b.customer.name} එය වැරදි බව කියයි. ඔවුන් අමතා විසඳා, මුදල නිවැරදි කරන්න.</Text>
+        {fixRecord}
       </View>
     );
+  }
+
+  if (pay.status === 'paid' && pay.confirm === 'pending') {
+    return <Text style={[styles.text, { color: Colors.warning }]} accessibilityLabel="Corrected payment waiting">⏳ නිවැරදි කළ සටහන ({money(pay.received)}) පාරිභෝගිකයාගේ තහවුරු කිරීම බලාපොරොත්තුවෙන්</Text>;
   }
 
   if (pay.status === 'paid') {
@@ -63,6 +77,7 @@ export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
       <Text style={[styles.text, { color: pay.confirm === 'confirmed' ? Colors.successText : pay.confirm === 'disputed' ? Colors.errorText : Colors.warning }]}>
         {pay.confirm === 'confirmed' ? '✓ පාරිභෝගිකයා තහවුරු කළා' : pay.confirm === 'disputed' ? `⚠️ පාරිභෝගිකයා එකඟ නොවේ${pay.disputeNote ? `: ${pay.disputeNote}` : ''}` : '⏳ පාරිභෝගිකයාගේ තහවුරු කිරීම බලාපොරොත්තුවෙන්'}
       </Text>
+      {fixRecord}
       <NewDateRow booking={b} />
       {!!pay.missedCount && <Text style={styles.text}>⏰ ලැබුණේ නැති බව {pay.missedCount} වතාවක් දැනුම් දී ඇත{pay.missedAt ? ' — පාරිභෝගිකයා නව දිනයක් දන්වන තුරු' : ''}.</Text>}
 

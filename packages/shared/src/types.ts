@@ -589,6 +589,8 @@ export type JobPayment = {
   confirm: 'pending' | 'confirmed' | 'disputed';
   disputeNote?: string;
   decidedAt?: number;
+  /** The garage changed a disputed record and sent it back: the owner answers again. */
+  corrected?: boolean;
   /** How many times the garage said the promised payment did not arrive. */
   missedCount?: number;
   /** Set when the garage said it did not arrive, until the customer names a new day. */

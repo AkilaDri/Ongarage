@@ -731,6 +731,19 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, payment]);
 
+  // SIMULATED: after "වැරදියි" the garage puts its record right and sends it back, once. Replace with the backend's event.
+  useEffect(() => {
+    if (payAnswer !== 'no' || !payment || payment.corrected) return;
+    const t = setTimeout(() => {
+      const fixed = payment.received >= payment.total ? Math.round(payment.total / 2) : payment.total;
+      setPayment({ ...makePayment(payment.total, fixed), confirm: 'pending', corrected: true });
+      setPayAnswer(null);
+      notify({ icon: '📝', title: 'ගරාජය සටහන නිවැරදි කළා', body: 'නැවත බලා තහවුරු කරන්න.', tone: 'primary' });
+    }, 8000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payAnswer, payment]);
+
   useEffect(() => {
     if (!submitted) return;
     const timer = setTimeout(onClose, 5000);
@@ -1735,7 +1748,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const paymentCard = () =>
     payment && (
         <View style={[styles.card, payment.balance > 0 && styles.changeCard]}>
-          <Text style={styles.cardTitle}>ගෙවීම</Text>
+          <Text style={styles.cardTitle}>{payment.corrected ? 'ගරාජය නිවැරදි කළ සටහන' : 'ගෙවීම'}</Text>
           <FactValue label={payment.balance > 0 ? 'ගෙවූ මුදල' : 'ගරාජය ලැබුණු බව'} value={money(payment.received)} />
           {payment.balance > 0 && <FactValue label="ඉතිරිය" value={money(payment.balance)} />}
           {payment.balance > 0 && <Text style={styles.codeCaption}>{dayText(payment.promisedAt ?? Date.now())} දිනට ගෙවිය යුතුයි</Text>}

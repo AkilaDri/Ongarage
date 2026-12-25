@@ -45,6 +45,8 @@ export const paymentRecordedText = (p: JobPayment) =>
   p.status === 'paid'
     ? `💰 ගෙවීම ලැබුණා: ${rs(p.received)} — සම්පූර්ණයි ✓.`
     : `💰 ගෙවීම් සටහන: බිල ${rs(p.total)}, ලැබුණු ${rs(p.received)}, ඉතිරි ${rs(p.balance)} — ${dayText(p.promisedAt ?? p.recordedAt)} දිනට ගෙවන බවට පොරොන්දු වී ඇත. අයිතිකරු තහවුරු කරන්න.`;
+export const paymentCorrectedText = (p: JobPayment) =>
+  `💰 ගෙවීම් සටහන නිවැරදි කළා: බිල ${rs(p.total)}, ලැබුණු ${rs(p.received)}${p.balance > 0 ? `, ඉතිරි ${rs(p.balance)}` : ''}. අයිතිකරු නැවත තහවුරු කරන්න.`;
 export const paymentConfirmedText = (p: JobPayment) => `✅ අයිතිකරු ගෙවීම් සටහන තහවුරු කළා — ඉතිරි ${rs(p.balance)} ${dayText(p.promisedAt ?? p.recordedAt)} දිනට ගෙවනවා.`;
 export const paymentDisputedText = (p: JobPayment) => `⚠️ අයිතිකරු ගෙවීම් සටහනට එකඟ නොවේ${p.disputeNote ? `: ${p.disputeNote}` : ''}.`;
 

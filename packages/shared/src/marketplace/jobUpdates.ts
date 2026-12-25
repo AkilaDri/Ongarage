@@ -3,7 +3,7 @@ import { approvedLines } from './workshop';
 import type { ChatSide, DiagnosisLine, WorkshopProgress } from '../types';
 import { fitAcceptedText, fitDeclinedText, fitRequestText } from './fitting';
 import { customerDisputeText, customerRatedText, customerReplyText } from './customerRating';
-import { paymentClaimDeniedText, paymentClaimText, paymentCollectedText, paymentConfirmedText, paymentDisputedText, paymentMissedText, paymentRecordedText, paymentRescheduledText } from './payment';
+import { paymentClaimDeniedText, paymentClaimText, paymentCollectedText, paymentConfirmedText, paymentCorrectedText, paymentDisputedText, paymentMissedText, paymentRecordedText, paymentRescheduledText } from './payment';
 
 /** One line for the chat and whose it is: what the garage does reads as a message from the garage, an answer from the owner as theirs. */
 export type JobUpdate = { from: ChatSide; text: string; /** The report this message is about; the chat offers a chip to open it. */ report?: { kind: 'diagnosis' | 'extra' | 'handover'; id?: string }; /** The photos that belong to that moment (the vehicle on arrival, the diagnosis, extra work, the finished job). */ photos?: string[] };
@@ -144,7 +144,9 @@ export const workshopUpdateTexts = (prev: WorkshopProgress | undefined, next: Wo
 
   // What was paid once the job closed: the garage records it, the owner confirms or disputes it.
   if (next.payment && !prev.payment) garage(paymentRecordedText(next.payment));
-  if (prev.payment?.confirm === 'pending' && next.payment) {
+  if (next.payment?.corrected && prev.payment?.confirm === 'disputed' && next.payment.confirm !== 'disputed') garage(paymentCorrectedText(next.payment));
+  // Any change of answer: a full payment starts as confirmed and can still be disputed.
+  else if (prev.payment && next.payment && prev.payment.confirm !== next.payment.confirm) {
     if (next.payment.confirm === 'confirmed') owner(paymentConfirmedText(next.payment));
     else if (next.payment.confirm === 'disputed') owner(paymentDisputedText(next.payment));
   }

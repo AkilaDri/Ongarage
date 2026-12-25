@@ -34,6 +34,7 @@ import {
   workshopBill,
   makePayment,
   calloutFeeFor,
+  type JobPayment,
   sosPartFor,
   sosPartShops,
   type SosPartOrder,
@@ -387,6 +388,7 @@ type GarageState = {
   payPromptId: string | null;
   /** What the customer actually paid for a closed job: full, or a balance with a promised date (the customer confirms it). */
   recordPayment: (id: string, input: { received: number; promisedAt?: number; note?: string }) => boolean;
+  correctPayment: (id: string, input: { received: number; promisedAt?: number; note?: string }) => boolean;
   dismissPayPrompt: () => void;
   /** Customers' inquiries (from this garage's card in the owner app): each is a chat the garage answers. */
   inquiries: GarageInquiry[];
@@ -1701,6 +1703,35 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [patchProgress]
   );
 
+  // Simulated customer: confirms a record a little later, or says it is wrong. Only dev builds can ask for that, by typing "dispute" in the record's note.
+  // With the backend these are the owner app's "හරි" and "වැරදියි".
+  const asksDispute = (p: JobPayment) => __DEV__ && !!p.note?.toLowerCase().includes('dispute');
+  const simulateCustomerAnswer = (id: string, b: Booking, sent: JobPayment) =>
+    later(() => {
+      const cur = findBooking(id)?.progress?.payment;
+      if (!cur || cur.recordedAt !== sent.recordedAt) return;
+      if (asksDispute(sent)) {
+        patchProgress(id, { payment: { ...cur, confirm: 'disputed', decidedAt: Date.now() } });
+        notify({ duringSos: b.source === 'sos', icon: '⚠️', title: 'ගෙවීම් සටහනට එකඟ නැත', body: `${b.customer.name} ඔබේ සටහන වැරදි බව කියයි.`, tone: 'danger' });
+      } else if (cur.confirm === 'pending') patchProgress(id, { payment: { ...cur, confirm: 'confirmed', decidedAt: Date.now() } });
+    }, CUSTOMER_REPLY_MS);
+
+  /** A disputed record put right: it goes back to the customer to answer, a full payment too. */
+  const correctPayment = useCallback(
+    (id: string, input: { received: number; promisedAt?: number; note?: string }) => {
+      const b = findBooking(id);
+      const old = b?.progress?.payment;
+      if (!b || old?.confirm !== 'disputed') return false;
+      const payment: JobPayment = { ...makePayment(old.total, input.received, input), confirm: 'pending', corrected: true, firstPromisedAt: old.firstPromisedAt, missedCount: old.missedCount, installments: old.installments };
+      patchProgress(id, { payment });
+      notify({ duringSos: b.source === 'sos', icon: '📝', title: 'නිවැරදි සටහන යැව්වා', body: `${b.customer.name}ගේ තහවුරු කිරීම බලාපොරොත්තුවෙන්.`, tone: 'primary' });
+      simulateCustomerAnswer(id, b, payment);
+      return true;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [later, notify, patchProgress]
+  );
+
   const recordPayment = useCallback(
     (id: string, input: { received: number; promisedAt?: number; note?: string }) => {
       const b = findBooking(id);
@@ -1714,18 +1745,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ? { duringSos: b.source === 'sos', icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
           : { duringSos: b.source === 'sos', icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
       );
-      // Simulated customer: confirms a part-payment record a little later, or says the record is wrong (a full one too). Only dev builds can ask for that, by
-      // typing "dispute" in the record's note. With the backend this is the owner app's "වැරදියි".
-      const disputes = __DEV__ && !!payment.note?.toLowerCase().includes('dispute');
-      if (payment.status === 'partial' || disputes)
-        later(() => {
-          const cur = findBooking(id)?.progress?.payment;
-          if (!cur) return;
-          if (disputes) {
-            patchProgress(id, { payment: { ...cur, confirm: 'disputed', decidedAt: Date.now() } });
-            notify({ duringSos: b.source === 'sos', icon: '⚠️', title: 'ගෙවීම් සටහනට එකඟ නැත', body: `${b.customer.name} ඔබේ සටහන වැරදි බව කියයි.`, tone: 'danger' });
-          } else if (cur.confirm === 'pending') patchProgress(id, { payment: { ...cur, confirm: 'confirmed', decidedAt: Date.now() } });
-        }, CUSTOMER_REPLY_MS);
+      if (payment.status === 'partial' || asksDispute(payment)) simulateCustomerAnswer(id, b, payment);
       return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2103,6 +2123,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     dropAccepted,
     payPromptId,
     recordPayment,
+    correctPayment,
     dismissPayPrompt,
     inquiries,
     customerRecord,
