@@ -20,7 +20,7 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, dayText, type JobPayment, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
@@ -256,14 +256,8 @@ type PartState = 'none' | 'requested' | 'ownerBuying' | 'techOrdering' | 'ordere
 
 const INITIAL_RADIUS_KM = 1;
 const RADIUS_STEP_KM = 1;
-// Call-out fee paid to the technician for travelling to the breakdown (OnGarage
-// approved); due even if no repair is needed. A wider search means farther travel.
-const BASE_FEE = 500;
 // "රු." and the amount stay on one line in running text (no break between them).
-const feeText = () => money(BASE_FEE).replace(' ', '\u00A0');
-const SURCHARGE_STEP = 250;
-/** The call-out fee for a helper that is `km` away: OnGarage's Rs. 500, plus Rs. 250 for every km the search had to be widened beyond the first one. */
-const calloutFeeFor = (km: number) => BASE_FEE + Math.max(0, Math.ceil(km) - INITIAL_RADIUS_KM) * SURCHARGE_STEP;
+const feeText = () => money(CALLOUT_BASE_FEE).replace(' ', '\u00A0');
 const CYCLE_MS = 6000;
 // Simulated: how long the technician inspects before sending a price, and how far into the repair (percent) more work turns up.
 const INSPECT_MS = 6000;
@@ -351,7 +345,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [closeCode] = useState(makeCloseCode);
   const [breakdown, setBreakdown] = useState<string | null>(null);
   const [radius, setRadius] = useState(INITIAL_RADIUS_KM);
-  const [surcharge, setSurcharge] = useState(BASE_FEE);
+  const [surcharge, setSurcharge] = useState(CALLOUT_BASE_FEE);
   const [cycle, setCycle] = useState(0);
   const [expansionPrompt, setExpansionPrompt] = useState(false);
   const [selected, setSelected] = useState<Workshop | Candidate | null>(null);
@@ -440,7 +434,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         van: 'ගරාජයේ සේවා වාහනය',
         phone: g.phone,
         rating: g.rating,
-        bid: BASE_FEE + Math.ceil(km) * SURCHARGE_STEP,
+        bid: calloutFeeFor(km),
         distanceKm: km,
         bearing: 0,
         coords: g.coords,
@@ -461,7 +455,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       van: t.van,
       phone: t.phone,
       rating: t.rating,
-      bid: BASE_FEE + Math.ceil(t.distanceKm) * SURCHARGE_STEP,
+      bid: calloutFeeFor(t.distanceKm),
       distanceKm: t.distanceKm,
       bearing: t.bearing,
       coords: offsetCoordinate(location.coords, t.distanceKm, t.bearing),
@@ -481,7 +475,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         van: d.category,
         phone: d.phones[0] ?? '',
         rating: 0,
-        bid: BASE_FEE + Math.ceil(km) * SURCHARGE_STEP,
+        bid: calloutFeeFor(km),
         distanceKm: km,
         bearing: 0,
         coords: d.coords,
@@ -507,19 +501,21 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
 
   const connectTo = (c: Candidate) => {
+    // Charge the fee shown on the helper's card: it follows how far they travel.
+    setSurcharge(calloutFeeFor(c.distanceKm));
     setSelected(c);
     setStep('tracking');
   };
 
   const expandSearch = () => {
     setRadius((r) => r + RADIUS_STEP_KM);
-    setSurcharge((s) => s + SURCHARGE_STEP);
+    setSurcharge((s) => s + CALLOUT_FEE_PER_KM);
     setCycle((c) => c + 1);
   };
 
   const startSearch = () => {
     setRadius(INITIAL_RADIUS_KM);
-    setSurcharge(BASE_FEE);
+    setSurcharge(CALLOUT_BASE_FEE);
     setCycle(0);
     setExpansionPrompt(false);
     setStep('searching');
@@ -1010,12 +1006,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <>
           <View style={styles.card}>
             <FactValue label="Breakdown වර්ගය" value={breakdownInfo(breakdown ?? '').label} />
-            <FactValue label="පැමිණීමේ ගාස්තුව" value={money(BASE_FEE)} />
+            <FactValue label="පැමිණීමේ ගාස්තුව" value={money(CALLOUT_BASE_FEE)} />
             <View style={styles.consentList}>
               <Text style={styles.consentLine}>{`✓  ඔබගේ ස්ථානයේ සිට ${INITIAL_RADIUS_KM} km ක් ඇතුළත ගරාජ වලට දැනුම් දෙයි.`}</Text>
               <Text style={styles.consentLine}>{`✓  කාර්මිකයා පිටත් වූ පසු පමණක් ${feeText()} ගාස්තුව අය කෙරේ.`}</Text>
               <Text style={styles.consentLine}>✓  කාර්මිකයෙක් පිළිගන්නා තුරු නොමිලේ අවලංගු කළ හැක.</Text>
-              <Text style={styles.consentLine}>{`!  සෙවුම් කලාපය වැඩි කළහොත් කිලෝමීටරයකට ${money(SURCHARGE_STEP)} බැගින් ගාස්තුව වැඩි වේ. වැඩි කිරීමට පෙර ඔබෙන් අසයි.`}</Text>
+              <Text style={styles.consentLine}>{`!  සෙවුම් කලාපය වැඩි කළහොත් කිලෝමීටරයකට ${money(CALLOUT_FEE_PER_KM)} බැගින් ගාස්තුව වැඩි වේ. වැඩි කිරීමට පෙර ඔබෙන් අසයි.`}</Text>
             </View>
           </View>
           <View style={styles.consentActions}>

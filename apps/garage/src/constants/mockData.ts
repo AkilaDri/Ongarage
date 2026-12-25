@@ -99,13 +99,12 @@ export const SOS_POOL: {
   address: string;
   km: number;
   bearing: number;
-  calloutFee: number;
 }[] = [
-  { customer: c('අකිල ද්‍රිශාන්', '0779876501'), vehicle: v('Premio', 'CAD-8821', 'Sedan'), breakdownId: 'tire', note: 'පසු දකුණු ටයරය සම්පූර්ණයෙන්ම බැස්සා.', address: 'ගාලු පාර, රිච්මන්ඩ් කන්ද', km: 1.4, bearing: 120, calloutFee: 500 },
-  { customer: c('හිරුනි සේනානායක', '0779876502'), vehicle: v('Vezel', 'CAB-5510', 'SUV'), breakdownId: 'battery', note: 'වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.', address: 'කරාපිටිය, ගාල්ල', km: 2.6, bearing: 60, calloutFee: 750 },
-  { customer: c('ලහිරු බණ්ඩාර', '0779876503'), vehicle: v('Alto K6A', 'KV-4412', 'Hatchback'), breakdownId: 'overheating', address: 'උනවටුන හන්දිය', km: 3.1, bearing: 150, calloutFee: 500 },
-  { customer: c('තරිඳු සමරවීර', '0779876504'), vehicle: v('Pulsar 150', 'BCD-2231', 'Motorbike'), breakdownId: 'fuel', address: 'මාතර පාර, දඩැල්ල', km: 1.9, bearing: 300, calloutFee: 500 },
-  { customer: c('නදීශා විජේසිංහ', '0779876505'), vehicle: v('Aqua', 'CBD-7712', 'Hatchback'), breakdownId: 'mechanical', note: 'ධාවනය කරමින් සිටියදී එන්ජිම නතර වුණා.', address: 'බද්දේගම පාර, ගාල්ල', km: 3.8, bearing: 20, calloutFee: 1000 },
+  { customer: c('අකිල ද්‍රිශාන්', '0779876501'), vehicle: v('Premio', 'CAD-8821', 'Sedan'), breakdownId: 'tire', note: 'පසු දකුණු ටයරය සම්පූර්ණයෙන්ම බැස්සා.', address: 'ගාලු පාර, රිච්මන්ඩ් කන්ද', km: 1.4, bearing: 120 },
+  { customer: c('හිරුනි සේනානායක', '0779876502'), vehicle: v('Vezel', 'CAB-5510', 'SUV'), breakdownId: 'battery', note: 'වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.', address: 'කරාපිටිය, ගාල්ල', km: 2.6, bearing: 60 },
+  { customer: c('ලහිරු බණ්ඩාර', '0779876503'), vehicle: v('Alto K6A', 'KV-4412', 'Hatchback'), breakdownId: 'overheating', address: 'උනවටුන හන්දිය', km: 3.1, bearing: 150 },
+  { customer: c('තරිඳු සමරවීර', '0779876504'), vehicle: v('Pulsar 150', 'BCD-2231', 'Motorbike'), breakdownId: 'fuel', address: 'මාතර පාර, දඩැල්ල', km: 1.9, bearing: 300 },
+  { customer: c('නදීශා විජේසිංහ', '0779876505'), vehicle: v('Aqua', 'CBD-7712', 'Hatchback'), breakdownId: 'mechanical', note: 'ධාවනය කරමින් සිටියදී එන්ජිම නතර වුණා.', address: 'බද්දේගම පාර, ගාල්ල', km: 3.8, bearing: 20 },
 ];
 
 // Stand-ins for the photos owners attach to a job until uploads exist.

@@ -107,17 +107,17 @@ export const SOS_POOL: SOSSeed[] = [
   {
     garageId: 'g1', kind: 'sos', title: 'බැටරි ජම්ප්ස්ටාර්ට්', icon: '🔋', breakdownId: 'battery', note: 'වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.',
     customer: { name: 'හිරුනි සේනානායක', phone: '0779876502' }, vehicle: { name: 'Vezel', plate: 'CAB-5510', type: 'SUV' },
-    location: { address: 'කරාපිටිය, ගාල්ල', coords: { latitude: 6.0618, longitude: 80.2284 } }, calloutFee: 750, quote: 2500, etaMin: 12,
+    location: { address: 'කරාපිටිය, ගාල්ල', coords: { latitude: 6.0618, longitude: 80.2284 } }, calloutFee: 1000, quote: 2500, etaMin: 12,
   },
   {
     garageId: 'g2', kind: 'sos', title: 'එන්ජිම රත්වීම', icon: '🌡️', breakdownId: 'overheating', note: 'ටෙම්පරේචර් මීටරය රතු පැත්තට ගියා.',
     customer: { name: 'ලහිරු බණ්ඩාර', phone: '0779876503' }, vehicle: { name: 'Alto K6A', plate: 'KV-4412', type: 'Hatchback' },
-    location: { address: 'උනවටුන හන්දිය', coords: { latitude: 6.0141, longitude: 80.2468 } }, calloutFee: 500, quote: 3500, etaMin: 15,
+    location: { address: 'උනවටුන හන්දිය', coords: { latitude: 6.0141, longitude: 80.2468 } }, calloutFee: 1250, quote: 3500, etaMin: 15,
   },
   {
     garageId: 'g3', kind: 'sos', title: 'ඉන්ධන ගෙන්වීම', icon: '⛽', breakdownId: 'fuel',
     customer: { name: 'තරිඳු සමරවීර', phone: '0779876504' }, vehicle: { name: 'Pulsar 150', plate: 'BCD-2231', type: 'Motorbike' },
-    location: { address: 'මාතර පාර, දඩැල්ල', coords: { latitude: 6.0232, longitude: 80.2441 } }, calloutFee: 500, quote: 1500, etaMin: 10,
+    location: { address: 'මාතර පාර, දඩැල්ල', coords: { latitude: 6.0232, longitude: 80.2441 } }, calloutFee: 750, quote: 1500, etaMin: 10,
   },
 ];
 

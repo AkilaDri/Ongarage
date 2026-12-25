@@ -33,6 +33,7 @@ import {
   warrantyEnd,
   workshopBill,
   makePayment,
+  calloutFeeFor,
   collectPayment,
   canRateCustomer,
   settleCustomerRating,
@@ -163,6 +164,7 @@ const bookingFrom = (job: JobDetails, source: Booking['source'], at: number, pri
 const makeRequest = (i: number, garage: GarageProfile, at: number): SOSRequest => {
   const seed = SOS_POOL[i % SOS_POOL.length];
   const coords = offsetCoordinate(garage.coords, seed.km, seed.bearing);
+  const km = Number(distanceKm(garage.coords, coords).toFixed(1));
   return {
     id: `sos-${at}-${i}`,
     customer: seed.customer,
@@ -170,8 +172,8 @@ const makeRequest = (i: number, garage: GarageProfile, at: number): SOSRequest =
     breakdownId: seed.breakdownId,
     note: seed.note,
     location: { address: seed.address, coords },
-    distanceKm: Number(distanceKm(garage.coords, coords).toFixed(1)),
-    calloutFee: seed.calloutFee,
+    distanceKm: km,
+    calloutFee: calloutFeeFor(km),
     requestedAt: at,
   };
 };
