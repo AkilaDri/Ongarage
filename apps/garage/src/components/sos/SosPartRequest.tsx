@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_SOS_PART, FONTS, PartTypeChip, softCard, softFill, sosPartFor, sosPartPrice, sosPartShops, themedStyles, type BreakdownId, type SosPartOrder } from '@ongarage/shared';
+import { Colors, DEFAULT_SOS_PART, FONTS, Icon, PartTypeChip, softCard, softFill, sosPartFor, sosPartPrice, sosPartShops, themedStyles, type BreakdownId, type SosPartOrder } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { Dispatch } from '../../types';
 
@@ -35,6 +35,9 @@ export const SosPartRequest: React.FC<{
   const [picked, setPicked] = useState(options[0].id);
   const req = dispatch.partRequest;
   const asked = req?.status === 'asked';
+  // The part list is folded until it is wanted: the repair step's own tasks and button come first.
+  const [open, setOpen] = useState(false);
+  const canAsk = !req || req.status === 'deferred' || req.status === 'owner';
   const chosen = options.find((o) => o.id === picked) ?? options[0];
   // Shops that can bring the part; none near, the technician's own stock at the reference price.
   const offers: SosPartOrder[] =
@@ -49,8 +52,6 @@ export const SosPartRequest: React.FC<{
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>කොටසක් අවශ්‍යයි</Text>
-
       {req && (
         <View style={styles.stateRow}>
           <Text style={[styles.stateLabel, (req.status === 'owner' || req.status === 'ordered') && styles.stateLabelApproved]}>{STATE_LABEL[req.status]}</Text>
@@ -95,7 +96,16 @@ export const SosPartRequest: React.FC<{
         </>
       )}
 
-      {(!req || req.status === 'deferred' || req.status === 'owner') && (
+      {canAsk && (
+        <Pressable style={styles.foldRow} onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel="Request a part" accessibilityState={{ expanded: open }}>
+          <Text style={styles.title}>{req ? '🔩 තවත් කොටසක් අවශ්‍යයි' : '🔩 කොටසක් අවශ්‍යයි'}</Text>
+          <View style={open && styles.flipped}>
+            <Icon name="chevron-down" size={20} color={Colors.textMuted} />
+          </View>
+        </Pressable>
+      )}
+
+      {canAsk && open && (
         <>
           <View style={styles.options}>
             {options.map((o) => {
@@ -115,7 +125,10 @@ export const SosPartRequest: React.FC<{
               );
             })}
           </View>
-          <Pressable style={styles.askBtn} onPress={() => onRequest(chosen)} accessibilityRole="button" accessibilityLabel="Ask customer to approve the part">
+          <Pressable style={styles.askBtn} onPress={() => {
+              setOpen(false);
+              onRequest(chosen);
+            }} accessibilityRole="button" accessibilityLabel="Ask customer to approve the part">
             <Text style={styles.askText}>🔩 පාරිභෝගිකයාගෙන් අනුමැතිය ඉල්ලන්න</Text>
           </Pressable>
         </>
@@ -127,8 +140,10 @@ export const SosPartRequest: React.FC<{
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    card: { ...softCard(), borderRadius: 16, padding: 16, gap: 12 },
-    title: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    card: { ...softCard(), borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
+    foldRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    flipped: { transform: [{ rotate: '180deg' }] },
+    title: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.textMain },
     stateRow: { borderRadius: 12, padding: 12, gap: 4, backgroundColor: softFill() },
     stateLabel: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: Colors.primary },
     stateLabelApproved: { color: Colors.successText },
@@ -143,11 +158,12 @@ const styles = themedStyles(() =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
+      gap: 8,
       backgroundColor: softFill(),
     },
     optionOn: { backgroundColor: Colors.primary },
     optionName: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain, flexShrink: 1 },
-    optionPrice: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    optionPrice: { flexShrink: 0, fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     optionNameOn: { color: '#ffffff' },
     askBtn: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.primary },
     askText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff', textAlign: 'center' },
