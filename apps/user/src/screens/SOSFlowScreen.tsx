@@ -359,7 +359,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // The technician confirms arrival in their own app; the owner only sees that it happened (no button here).
   const [techConfirmed, setTechConfirmed] = useState(false);
   // The repair estimate shown on arrival: the owner approves it before any work starts, or stops there and pays only the call-out fee.
-  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined'>('pending');
+  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined' | 'notNeeded'>('pending');
   // The price the technician sent (none until the vehicle has been inspected) and, once approved, the agreed one.
   const [price, setPrice] = useState<SosPrice | null>(null);
   // A changed price found mid-repair; until it is approved the old one stands.
@@ -589,6 +589,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       setTechConfirmed(true);
     }, 3500);
     const sent = setTimeout(() => {
+      // Simulated: the technician finds nothing to repair. Only dev builds can ask for it, by typing "no repair" in the description.
+      if (__DEV__ && told.note.toLowerCase().includes('no repair')) {
+        setEstimate('notNeeded');
+        setStep('qrScan');
+        notify({ icon: '✓', title: 'අලුත්වැඩියාවක් අවශ්‍ය නැත', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
+        return;
+      }
       setPrice(inspectedPrice(breakdown));
       notify({ icon: '💬', title: 'අලුත්වැඩියා මිල ලැබුණා', body: 'බලා අනුමත කරන්න.', tone: 'primary' });
     }, 3500 + INSPECT_MS);
@@ -763,8 +770,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
 
   const job = selected ?? workshops[0];
-  // What the repair costs the owner: nothing when the estimate was not approved (the call-out fee is still paid).
-  const repairCharge = estimate === 'declined' ? 0 : sosPriceTotal(price);
+  // Ended without a repair: the price was not approved, or the technician found none was needed.
+  const noRepair = estimate === 'declined' || estimate === 'notNeeded';
+  // What the repair costs the owner: nothing without a repair (the call-out fee is still paid).
+  const repairCharge = noRepair ? 0 : sosPriceTotal(price);
   const partName = sosPartFor(breakdown);
   const partPrice = sosPartPrice(partName);
   const orderShop = martShop(partOrder?.shopId ?? 'ps1');
@@ -1590,13 +1599,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <View style={[styles.heroCircle, styles.heroCircleSuccess]}>
           <Text style={styles.heroCircleIcon}>✓</Text>
         </View>
-        <Text style={styles.heroTitle}>{estimate === 'declined' ? 'වැඩ නතර කළා' : 'අලුත්වැඩියාව අවසන්'}</Text>
-        <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
+        <Text style={styles.heroTitle}>{estimate === 'declined' ? 'වැඩ නතර කළා' : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
+        <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
       {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
       <View style={[styles.card, styles.changeCard]}>
-        <Text style={styles.cardTitle}>{estimate === 'declined' ? 'පැමිණීමේ ගාස්තුව ගෙවන්න' : 'වාහනය පරීක්ෂා කරන්න'}</Text>
-        <Text style={styles.codeCaption}>{estimate === 'declined' ? 'ගෙවූ පසු පමණක් කේතය දෙන්න.' : 'හරි නම් කාර්මිකයාට ගෙවා, කේතය දෙන්න. කේතය දීමෙන් වැඩ අවසන් බව ඔබ තහවුරු කරයි.'}</Text>
+        <Text style={styles.cardTitle}>{noRepair ? 'පැමිණීමේ ගාස්තුව ගෙවන්න' : 'වාහනය පරීක්ෂා කරන්න'}</Text>
+        <Text style={styles.codeCaption}>{noRepair ? 'ගෙවූ පසු පමණක් කේතය දෙන්න.' : 'හරි නම් කාර්මිකයාට ගෙවා, කේතය දෙන්න. කේතය දීමෙන් වැඩ අවසන් බව ඔබ තහවුරු කරයි.'}</Text>
       </View>
       <View style={[styles.card, styles.centerCard]}>
         <Text style={styles.label}>කාර්මිකයාට ගෙවන්න</Text>
@@ -1611,7 +1620,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       <View style={styles.card}>
         <Text style={styles.label}>බිල්පත් සාරාංශය</Text>
         <TxnTag kind="SOS" source={`sos-${closeCode}`} />
-        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : money(repairCharge)} />
+        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : estimate === 'notNeeded' ? 'අවශ්‍ය නොවීය · රු. 0' : money(repairCharge)} />
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
         {partCharge > 0 && <FactValue label={`OnMart කොටස (${partName}) · ${partBill.shop}`} value={money(partCharge)} />}
         {shopPaid > 0 && <FactValue label={`වෙළඳසැලට වෙනම (${partName}) · ${partBill.shop}`} value={money(shopPaid)} />}

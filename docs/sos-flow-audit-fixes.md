@@ -106,6 +106,11 @@ Record of the corrections made against [sos-flow-audit.html](sos-flow-audit.html
 - The phone's clock and battery stay readable on the map step and in chats.
 - A second shop's price no longer breaks onto two lines.
 
+Found by walking one job through both apps side by side:
+
+- The owner app had no screen for a job the garage ends as "no repair needed". It now says so, asks for the call-out fee only and shows the closing code. In dev builds the simulation does this when the owner's description contains "no repair".
+- While a changed price waits for approval, the garage header now reads "මිල අනුමැතිය", as the owner's does.
+
 ## Still open
 
 | Item | Note |

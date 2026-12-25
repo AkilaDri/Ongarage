@@ -738,7 +738,7 @@ export const SOSDispatchScreen: React.FC = () => {
                 <View style={styles.stepChip}>
                   <Text style={styles.stepChipText}>{stageIndex + 1}/{steps.length}</Text>
                 </View>
-                <Text style={styles.stepPillSub} numberOfLines={1}>{SOS_STAGE_LABEL[stage] ?? STAGE_LABEL[stage]}</Text>
+                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : sosStepLabel(stage)}</Text>
               </View>
             </View>
           </View>
