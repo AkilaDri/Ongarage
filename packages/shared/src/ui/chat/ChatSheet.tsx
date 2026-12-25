@@ -4,7 +4,7 @@ import { blankPhoto, canEditPhotos, pickPhotos } from '../../utils/photos';
 import { ChatComposerBar, ComposerMoreMenu, type ComposerMore } from './ChatComposerBar';
 import { PhotoComposeSheet } from './PhotoComposeSheet';
 import { MART_SHOPS } from '../../constants/martShops';
-import { Animated, Easing, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, StatusBar } from 'react-native';
 import { Colors, getThemeMode, themedStyles } from '../../theme/colors';
 import { FONTS } from '../../theme/fonts';
 import { formatDate, formatTime } from '../../utils/format';
@@ -454,7 +454,13 @@ export const ChatSheet: React.FC<{
       title={title}
       subtitle={subtitle}
       onClose={onClose}
-      overlay={overlay}
+      // The chat's bar is light: a screen underneath with a navy top would leave the clock and battery white on it.
+      overlay={
+        <>
+          <StatusBar barStyle={dk() ? 'light-content' : 'dark-content'} />
+          {overlay}
+        </>
+      }
       fullScreen={whatsapp}
       bare={whatsapp}
       headerRight={

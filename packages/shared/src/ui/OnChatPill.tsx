@@ -8,8 +8,8 @@ import { OnChatLogo } from './OnChatLogo';
  * The OnChat button of every app: the OnChat logo, which opens the messages when it is touched. The unread count sits on its top corner.
  * (`variant` is kept so the callers do not change; the logo looks the same on every background.)
  */
-export const OnChatPill: React.FC<{ onPress: () => void; count?: number; variant?: 'glass' | 'solid' }> = ({ onPress, count = 0 }) => (
-  <Pressable style={styles.btn} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }} accessibilityRole="button" accessibilityLabel="Messages">
+export const OnChatPill: React.FC<{ onPress: () => void; count?: number; variant?: 'glass' | 'solid'; label?: string }> = ({ onPress, count = 0, label = 'Messages' }) => (
+  <Pressable style={styles.btn} onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }} accessibilityRole="button" accessibilityLabel={label}>
     <OnChatLogo height={30} />
     {count > 0 && (
       <View style={styles.count}>

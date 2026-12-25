@@ -10,7 +10,6 @@ import Svg, { Line } from 'react-native-svg';
 import {
   ActionButton,
   breakdownInfo,
-  ChatIconButton,
   Colors,
   directionsUrl,
   etaMinutes,
@@ -40,6 +39,7 @@ import { useChat } from '../context/ChatContext';
 import { isCommitted, sosPartCharge, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { SosPartRequest } from '../components/sos/SosPartRequest';
+import { SosFloatingChat } from '../components/sos/SosFloatingChat';
 import { OwnerSaid } from '../components/sos/OwnerSaid';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
 import { PaymentNote } from '../components/PaymentNote';
@@ -99,7 +99,14 @@ const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
   const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
-  const { open: openChat, unread, unreadCalls } = useChat();
+  const { open: openChat, unread } = useChat();
+  // The floating chat stays half off the edge while there is more of the step below it, as on Home.
+  const [chatTucked, setChatTucked] = useState(false);
+  const scrollAt = useRef({ y: 0, view: 0, content: 0 });
+  const checkTuck = () => {
+    const { y, view, content } = scrollAt.current;
+    setChatTucked(view > 0 && content - view - y > 24);
+  };
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -733,19 +740,6 @@ export const SOSDispatchScreen: React.FC = () => {
               </View>
             </View>
           </View>
-          {/* Once the job is accepted the owner can be answered in writing, as well as rung. */}
-          {activeJobs.some((j) => j.id === dispatch.id) && (
-            <View style={styles.roundBtn}>
-              <ChatIconButton
-                plain
-                size={46}
-                unread={unread(dispatch.id)}
-                calls={unreadCalls(dispatch.id)}
-                label={`Chat with ${request.customer.name}`}
-                onPress={() => openChat({ id: dispatch.id, title: request.customer.name, subtitle: `SOS · ${breakdownInfo(request.breakdownId).label} · ${request.vehicle.plate}`, phone: request.customer.phone, vehicle: request.vehicle })}
-              />
-            </View>
-          )}
         </View>
       </View>
 
@@ -756,9 +750,39 @@ export const SOSDispatchScreen: React.FC = () => {
             <View key={s} style={[styles.stepSeg, i < stageIndex && styles.stepSegDone, i === stageIndex && styles.stepSegActive]} />
           ))}
         </View>
-        <ScrollView ref={sheetScroll} style={styles.flex1} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {body()}
-        </ScrollView>
+        <View style={styles.flex1}>
+          <ScrollView
+            ref={sheetScroll}
+            style={styles.flex1}
+            contentContainerStyle={styles.body}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              scrollAt.current.y = e.nativeEvent.contentOffset.y;
+              checkTuck();
+            }}
+            onLayout={(e) => {
+              scrollAt.current.view = e.nativeEvent.layout.height;
+              checkTuck();
+            }}
+            onContentSizeChange={(_, h) => {
+              scrollAt.current.content = h;
+              checkTuck();
+            }}
+          >
+            {body()}
+          </ScrollView>
+          {/* Once the job is accepted the owner can be answered in writing: OnChat, where Home has it. */}
+          {activeJobs.some((j) => j.id === dispatch.id) && (
+            <SosFloatingChat
+              tucked={chatTucked}
+              unread={unread(dispatch.id)}
+              label={`Chat with ${request.customer.name}`}
+              onPress={() => openChat({ id: dispatch.id, title: request.customer.name, subtitle: `SOS · ${breakdownInfo(request.breakdownId).label} · ${request.vehicle.plate}`, phone: request.customer.phone, vehicle: request.vehicle })}
+            />
+          )}
+        </View>
         {bottomBar && <View style={styles.bottomBar}>{bottomBar}</View>}
       </View>
 
@@ -875,7 +899,7 @@ const styles = themedStyles(() =>
     stepSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder },
     stepSegDone: { backgroundColor: 'rgba(239, 68, 68, 0.6)' },
     stepSegActive: { backgroundColor: '#ef4444' },
-    body: { paddingVertical: 16, paddingHorizontal: 6, paddingTop: 6, gap: 12, paddingBottom: 24 },
+    body: { paddingHorizontal: 6, paddingTop: 6, gap: 12, paddingBottom: 48 },
     stack: { gap: 12 },
     liveCard: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     liveCall: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(16, 185, 129, 0.14)', justifyContent: 'center', alignItems: 'center' },
