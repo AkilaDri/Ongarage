@@ -810,8 +810,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     });
   };
   useEffect(() => {
-    if (step === 'cancelled' && payment && cancelledId.current) setReceived(cancelledId.current, payment.received);
-  }, [step, payment, setReceived]);
+    if (step === 'cancelled' && payment && cancelledId.current) setReceived(cancelledId.current, payment.received, payAnswer === 'no');
+  }, [step, payment, payAnswer, setReceived]);
 
   // SIMULATED: the garage says it cannot come. Only dev builds can ask for it, by typing "cannot come" in the description.
   useEffect(() => {

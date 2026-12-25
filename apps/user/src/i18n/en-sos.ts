@@ -50,6 +50,7 @@ export const EN_SOS: Record<string, string> = {
   'මෙතැන් සිට අවලංගු කළහොත් පැමිණීමේ ගාස්තුව අය වේ.': 'Cancelling from now costs the call-out fee.',
   'කණ්ඩායම පවරමින්': 'Assigning the team',
   'කාර්මිකයා පිටත් වන තුරු අවලංගු කිරීම නොමිලේ.': 'Free to cancel until the technician sets off.',
+  'ගරාජයේ ගෙවීම් සටහනට ඔබ එකඟ නැත.': 'You disagreed with the garage’s payment record.',
   'ගමනේ': 'Garage / mechanic connected · on the way',
   'කාර්මිකයා පැමිණියා': 'Arrived',
   'අලුත්වැඩියාව': 'Repair',

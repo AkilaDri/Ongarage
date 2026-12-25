@@ -36,6 +36,15 @@ export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
     );
   }
 
+  if (pay.status === 'paid' && pay.confirm === 'disputed') {
+    return (
+      <View style={[styles.box, styles.danger]} accessibilityLabel="Payment disputed">
+        <Text style={styles.title}>⚠️ පාරිභෝගිකයා එකඟ නොවේ</Text>
+        <Text style={styles.text}>ඔබ {money(pay.received)} ලැබුණු බව සටහන් කළා. {b.customer.name} එය වැරදි බව කියයි. ඔවුන් අමතා විසඳා ගන්න.</Text>
+      </View>
+    );
+  }
+
   if (pay.status === 'paid') {
     return <Text style={[styles.text, { color: Colors.successText }]}>💰 ගෙවීම සම්පූර්ණයි — {money(pay.total)}{pay.installments?.length ? ` (වාරික ${pay.installments.length + 1}කින්)` : ''}</Text>;
   }

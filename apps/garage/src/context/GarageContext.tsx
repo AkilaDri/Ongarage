@@ -1714,11 +1714,17 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ? { duringSos: b.source === 'sos', icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
           : { duringSos: b.source === 'sos', icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
       );
-      // Simulated customer: confirms the record a little later.
-      if (payment.status === 'partial')
+      // Simulated customer: confirms a part-payment record a little later, or says the record is wrong (a full one too). Only dev builds can ask for that, by
+      // typing "dispute" in the record's note. With the backend this is the owner app's "වැරදියි".
+      const disputes = __DEV__ && !!payment.note?.toLowerCase().includes('dispute');
+      if (payment.status === 'partial' || disputes)
         later(() => {
           const cur = findBooking(id)?.progress?.payment;
-          if (cur?.confirm === 'pending') patchProgress(id, { payment: { ...cur, confirm: 'confirmed', decidedAt: Date.now() } });
+          if (!cur) return;
+          if (disputes) {
+            patchProgress(id, { payment: { ...cur, confirm: 'disputed', decidedAt: Date.now() } });
+            notify({ duringSos: b.source === 'sos', icon: '⚠️', title: 'ගෙවීම් සටහනට එකඟ නැත', body: `${b.customer.name} ඔබේ සටහන වැරදි බව කියයි.`, tone: 'danger' });
+          } else if (cur.confirm === 'pending') patchProgress(id, { payment: { ...cur, confirm: 'confirmed', decidedAt: Date.now() } });
         }, CUSTOMER_REPLY_MS);
       return true;
     },
