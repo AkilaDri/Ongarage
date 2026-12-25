@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home running SOS job card, and the menu's SOS box
+- Principles used: C4, C6, C11, C5.
+- Core missing: none.
+- Outcome: built from the busy / quiet day mock-up; checked in the browser.
+
 ## 2026-12-25 · garage Home by kind of garage (one person, team, SOS), mock-up
 - Principles used: C2, C4, C6, C7, C14, C15, UPD 035.
 - Core missing: none.

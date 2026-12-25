@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage running SOS job card, step 1 of `docs/garage-home-variations/garage-home-busy-quiet.html`): `apps/garage/src/components/home/{RunningSosJobs,GarageHome,GarageDrawer}.tsx`, `screens/SOSDispatchScreen.tsx` (two exports). Done, garage typecheck passes, checked in the browser, not yet on the phone, not committed.
+
 2026-12-25 (garage side menu, variant B of `docs/garage-home-variations/garage-menu-variants.html`, owner's choice): `apps/garage/src/components/home/{GarageDrawer,drawerIcons}.tsx`, `drawerItems.ts`, `apps/garage/src/App.tsx`. Done, garage typecheck passes, seen on the phone.
 
 2026-12-25 (garage Home header, variant B of `docs/garage-home-variations/garage-header-variants.html`): `apps/garage/src/components/home/{GarageHome,GarageDrawer}.tsx`. Done, typecheck passes, seen on the phone.

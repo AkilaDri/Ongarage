@@ -67,7 +67,7 @@ const SOS_STAGE_LABEL: Partial<Record<DispatchStage, string>> = {
   done: 'ශ්‍රේණිගත කිරීම',
 };
 /** Position on the SOS path. Before accept (review) it sits on the first step; every other stage maps to the step it belongs to. */
-const sosStepIndex = (stage: DispatchStage): number => {
+export const sosStepIndex = (stage: DispatchStage): number => {
   const i = SOS_STAGES.indexOf(stage);
   if (i >= 0) return i;
   switch (stage) {
@@ -82,6 +82,9 @@ const sosStepIndex = (stage: DispatchStage): number => {
       return 0; // review
   }
 };
+
+/** The short name of the step a job is on. */
+export const sosStepLabel = (stage: DispatchStage) => SOS_STAGE_LABEL[stage] ?? STAGE_LABEL[stage];
 
 // Typical roadside charge (LKR) per breakdown, used to suggest the quote.
 const ROADSIDE_PRICE: Record<BreakdownId, number> = {

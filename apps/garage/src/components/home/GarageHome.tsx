@@ -15,6 +15,7 @@ import { customerRows, isDue } from '../../utils/customers';
 import { agoText, dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
+import { RunningSosJobs } from './RunningSosJobs';
 import { DoNow } from './DoNow';
 import { EditBar } from './EditBar';
 import { callCustomer, openDirections } from '../../utils/contact';
@@ -421,6 +422,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           {!editing && (
             <>
               {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
+              <RunningSosJobs />
               <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} />
               <Text style={styles.zoneHead} accessibilityRole="header">මගේ කොටස්</Text>
             </>
