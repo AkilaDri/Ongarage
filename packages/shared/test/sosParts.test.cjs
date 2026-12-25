@@ -17,3 +17,12 @@ test('a shop offer totals the part and the delivery', () => {
   const [first] = sosPartShops({ latitude: 6.0535, longitude: 80.221 }, 'Battery 12V 45Ah');
   assert.equal(first.order.total, first.order.unit + first.order.fee);
 });
+
+test('offers are within an hour, new parts before reconditioned ones', () => {
+  const offers = sosPartShops({ latitude: 6.0535, longitude: 80.221 }, 'Battery 12V 45Ah');
+  assert.ok(offers.length > 1);
+  assert.ok(offers.every((o) => o.order.etaMin <= 60));
+  assert.notEqual(offers[0].order.partType, 'Recon');
+  const firstRecon = offers.findIndex((o) => o.order.partType === 'Recon');
+  if (firstRecon >= 0) assert.ok(offers.slice(firstRecon).every((o) => o.order.partType === 'Recon'));
+});

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, canonicalPartName, sosPartShops, themedStyles, type LatLng, type SosPartOrder } from '@ongarage/shared';
+import { Colors, FONTS, PartTypeChip, canonicalPartName, sosPartShops, themedStyles, type LatLng, type SosPartOrder } from '@ongarage/shared';
 import { Sheet } from './Sheet';
 import { money } from '../utils/format';
 import { useMart } from '../context/MartContext';
@@ -92,6 +92,7 @@ export const PartShopSheet: React.FC<{
               </View>
               <Text style={styles.eta}>මිනි. {order.etaMin}</Text>
             </View>
+            <PartTypeChip type={line.partType} />
             <View style={styles.sum}>
               <View style={styles.sumLine}>
                 <Text style={styles.sumLabel}>{line.brand ? `${stockName} · ${line.brand}` : stockName}</Text>

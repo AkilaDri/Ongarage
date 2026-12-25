@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, DEFAULT_SOS_PART, FONTS, softCard, softFill, sosPartFor, sosPartPrice, sosPartShops, themedStyles, type BreakdownId, type SosPartOrder } from '@ongarage/shared';
+import { Colors, DEFAULT_SOS_PART, FONTS, PartTypeChip, softCard, softFill, sosPartFor, sosPartPrice, sosPartShops, themedStyles, type BreakdownId, type SosPartOrder } from '@ongarage/shared';
 import { money } from '../../utils/format';
 import type { Dispatch } from '../../types';
 
@@ -58,6 +58,7 @@ export const SosPartRequest: React.FC<{
             {req.name} · {req.order ? money(req.order.total) : `${money(req.price)} පමණ`}
           </Text>
           {!!req.order && <Text style={styles.stateNote}>{`${req.order.shopName}${req.order.etaMin ? ` · මිනිත්තු ${req.order.etaMin} ක් පමණ` : ''}`}</Text>}
+          <PartTypeChip type={req.order?.partType} compact />
           {req.status === 'owner' && <Text style={styles.stateNote}>වෙළඳසැලට පාරිභෝගිකයා ගෙවයි. ඔබේ SOS බිලට එකතු නොවේ.</Text>}
           {req.status === 'ordered' && <Text style={styles.stateNote}>මෙම මුදල SOS බිලට එකතු විය.</Text>}
           {req.status === 'deferred' && <Text style={styles.stateNote}>පාරිභෝගිකයා පසුවට තැබුවා. බිලට එකතු නොවේ.</Text>}
@@ -78,7 +79,10 @@ export const SosPartRequest: React.FC<{
                   accessibilityLabel={`Pick shop ${o.shopName}`}
                   accessibilityState={{ selected: on }}
                 >
-                  <Text style={[styles.optionName, on && styles.optionNameOn]}>{`${o.shopName}${o.etaMin ? ` · මිනි. ${o.etaMin}` : ''}`}</Text>
+                  <View style={styles.offer}>
+                    <Text style={[styles.optionName, on && styles.optionNameOn]}>{`${o.shopName}${o.etaMin ? ` · මිනි. ${o.etaMin}` : ''}`}</Text>
+                    <PartTypeChip type={o.partType} compact />
+                  </View>
                   <Text style={[styles.optionPrice, on && styles.optionNameOn]}>{money(o.total)}</Text>
                 </Pressable>
               );
@@ -145,8 +149,9 @@ const styles = themedStyles(() =>
     optionName: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain, flexShrink: 1 },
     optionPrice: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     optionNameOn: { color: '#ffffff' },
-    askBtn: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.primary },
-    askText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff' },
+    askBtn: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.primary },
+    askText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#ffffff', textAlign: 'center' },
+    offer: { flexShrink: 1, gap: 4 },
     hint: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center' },
   })
 );

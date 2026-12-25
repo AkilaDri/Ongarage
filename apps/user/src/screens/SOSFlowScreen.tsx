@@ -20,7 +20,7 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, PartTypeChip, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
@@ -1451,6 +1451,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               </Text>
               <Text style={styles.detailText}>{money(partBill.total)}</Text>
             </View>
+            <PartTypeChip type={partOrder?.partType} />
             <Text style={styles.cardSub}>{partPayer === 'tech' ? 'මෙම මුදල ඔබගේ අවසාන බිල්පතට එකතු වේ.' : `මෙම මුදල ඔබ ${partBill.shop} වෙත ගෙවයි. කාර්මිකයාගේ බිලට එකතු නොවේ.`}</Text>
 
             {/* The record of where it was ordered, and the way into that shop through the app */}
