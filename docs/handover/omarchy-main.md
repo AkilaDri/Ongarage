@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 (SOS payment step, owner approved `docs/garage-home-variations/garage-sos-payment.html`, part payment allowed): `apps/garage/src/` `App.tsx`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`; `apps/user/src/screens/SOSFlowScreen.tsx`. Built; garage side checked on the phone (part payment and unanswered box); owner app screens not checked; not typechecked; not committed.
+
 2026-12-26 (SOS arrived button, closing code, no owner-check wait; owner approved `docs/garage-home-variations/garage-sos-finish.html`, 3A): `apps/garage/src/` `types.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`; `apps/user/src/screens/SOSFlowScreen.tsx`. Built; the garage side checked on the phone, not typechecked, the owner side not seen; committed and pushed, files no longer claimed.
 
 2026-12-26 (four SOS fixes from the phone check, owner asked): `apps/garage/src/` `App.tsx`, `context/{GarageContext,ChatContext}.tsx`, `components/sos/SosPriceForm.tsx`, `screens/SOSDispatchScreen.tsx`. Checked on the phone (the last withdraw-button change after that was not), not typechecked, committed and pushed; files no longer claimed.

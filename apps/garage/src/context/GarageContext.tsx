@@ -1076,11 +1076,19 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         calloutOnly: repairCharge === 0,
         status: 'completed',
         completedAt: Date.now(),
+        // Handed over, not yet paid: the same payment record as a workshop job. A technician answers it in their own app (simulated: paid in full).
+        progress: {
+          stage: 'closed',
+          closeCode: d.closeCode ?? '',
+          closedAt: Date.now(),
+          ...(d.techMode === 'app' ? { payment: makePayment(d.request.calloutFee + repairCharge, d.request.calloutFee + repairCharge) } : {}),
+        },
       },
       ...prev,
     ]);
     // 'done' is not committed, so the mechanic is free again. The done step waits for the owner's rating.
     patch(d.id, { stage: 'done' });
+    if (d.techMode !== 'app') setPayPromptId(`b-${d.request.id}`);
     simulateOwnerRating(d.request);
   };
 
@@ -1638,8 +1646,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setPayPromptId(null);
       notify(
         payment.status === 'paid'
-          ? { icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
-          : { icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
+          ? { duringSos: b.source === 'sos', icon: '💰', title: 'ගෙවීම සටහන් කළා', body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' }
+          : { duringSos: b.source === 'sos', icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
       );
       // Simulated customer: confirms the record a little later.
       if (payment.status === 'partial')

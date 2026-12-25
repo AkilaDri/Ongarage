@@ -39,6 +39,7 @@ import { isCommitted, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { SosPartRequest } from '../components/sos/SosPartRequest';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
+import { PaymentNote } from '../components/PaymentNote';
 import { emptyPrice, priceBlock, SosPriceForm } from '../components/sos/SosPriceForm';
 import { money } from '../utils/format';
 import type { DispatchStage } from '../types';
@@ -94,7 +95,7 @@ const DRIVE_MS = 18000;
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -530,12 +531,22 @@ export const SOSDispatchScreen: React.FC = () => {
             )}
           </>
         );
-      case 'done':
+      case 'done': {
+        // The payment record, or the question again if its sheet was closed.
+        const done = bookings.find((b) => b.id === `b-${request.id}`);
+        const payment = done && <PaymentNote booking={done} />;
         // The owner rates after the QR scan; the stars and tags show once they arrive.
-        if (!doneReview) return <Waiting icon="⭐" title="පාරිභෝගිකයා ශ්‍රේණිගත කරමින්" text="පාරිභෝගිකයා ශ්‍රේණිගත කළ පසු ඔබගේ ශ්‍රේණිගත කිරීම මෙහි පෙන්වේ." />;
+        if (!doneReview)
+          return (
+            <>
+              {payment}
+              <Waiting icon="⭐" title="පාරිභෝගිකයා ශ්‍රේණිගත කරමින්" text="පාරිභෝගිකයා ශ්‍රේණිගත කළ පසු ඔබගේ ශ්‍රේණිගත කිරීම මෙහි පෙන්වේ." />
+            </>
+          );
         return (
           <>
-            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`${money(total)} ඔබගේ ආදායමට එක් විය (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
+            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
+            {payment}
             <View style={[styles.card, styles.centerCard]}>
               <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>
               <Text style={styles.stars}>{'★'.repeat(doneReview.rating)}{'☆'.repeat(5 - doneReview.rating)}</Text>
@@ -552,6 +563,7 @@ export const SOSDispatchScreen: React.FC = () => {
             </View>
           </>
         );
+      }
     }
   };
 

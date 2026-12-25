@@ -383,13 +383,15 @@ function AppShell() {
       <GarageDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} onGo={go} martCount={partsBadge + attention.total} />
       <GarageCalendar visible={calendarOpen} onClose={() => setCalendarOpen(false)} view={scheduleView} />
       {/* The job just closed with the owner's code: what did the customer actually pay? */}
-      <PaymentPrompt />
+      {/* During an SOS job the question is asked inside its screen (below), so it is not hidden behind it. */}
+      {!dispatch && <PaymentPrompt />}
       <PaymentReminders />
       <CloseGarageSheet />
 
       {/* Hardware back behaves like the dispatch header button. */}
       <Modal visible={!!dispatch} animationType="slide" statusBarTranslucent onRequestClose={leaveDispatch}>
         {dispatch && <SOSDispatchScreen key={dispatch.id} />}
+        {dispatch && <PaymentPrompt />}
         {/* Below the SOS header, so the step number stays readable. */}
         <Toast below={68} />
       </Modal>

@@ -20,7 +20,7 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, dayText, type JobPayment, martShop, partMarketPrice, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
@@ -359,6 +359,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [repairP, setRepairP] = useState(0);
   const [rating, setRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  // What the garage says it received (simulated), and the owner's answer to it.
+  const [payment, setPayment] = useState<JobPayment | null>(null);
+  const [payAnswer, setPayAnswer] = useState<'yes' | 'no' | null>(null);
   // Optional one-tap reasons shown after the stars (good ones for 4-5 stars, the problems for fewer).
   const [tags, setTags] = useState<string[]>([]);
   const [reward, setReward] = useState({ title: '', description: '', points: 0 });
@@ -690,6 +693,17 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     }, CODE_SCAN_MS);
     return () => clearTimeout(t);
   }, [step]);
+
+  // SIMULATED: the garage records the money a little after the code (about one in four records a part payment).
+  useEffect(() => {
+    if (step !== 'rating' || payment) return;
+    const t = setTimeout(() => {
+      const total = repairCharge + surcharge + partCharge;
+      setPayment(makePayment(total, Math.random() < 0.25 ? Math.round((total * 0.6) / 50) * 50 : total));
+    }, 2500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, payment]);
 
   useEffect(() => {
     if (!submitted) return;
@@ -1584,7 +1598,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
       <View style={[styles.card, styles.changeCard]}>
         <Text style={styles.cardTitle}>{estimate === 'declined' ? 'පැමිණීමේ ගාස්තුව ගෙවන්න' : 'වාහනය පරීක්ෂා කරන්න'}</Text>
-        <Text style={styles.codeCaption}>{estimate === 'declined' ? 'ගෙවූ පසු පමණක් කේතය දෙන්න.' : 'හරි නම් පමණක් කේතය දෙන්න. කේතය දීමෙන් වැඩ අවසන් බව ඔබ තහවුරු කරයි.'}</Text>
+        <Text style={styles.codeCaption}>{estimate === 'declined' ? 'ගෙවූ පසු පමණක් කේතය දෙන්න.' : 'හරි නම් කාර්මිකයාට ගෙවා, කේතය දෙන්න. කේතය දීමෙන් වැඩ අවසන් බව ඔබ තහවුරු කරයි.'}</Text>
+      </View>
+      <View style={[styles.card, styles.centerCard]}>
+        <Text style={styles.label}>කාර්මිකයාට ගෙවන්න</Text>
+        <Text style={styles.priceBig}>{money(repairCharge + surcharge + partCharge)}</Text>
+        <Text style={styles.codeCaption}>මුදල් හෝ බැංකු මාරු · යෙදුම මුදල් ගන්නේ නැත</Text>
       </View>
       <View style={styles.codeBlock}>
         <CloseCode code={closeCode} size={190} />
@@ -1607,6 +1626,26 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const renderRating = () => (
     <>
+      {payment && (
+        <View style={[styles.card, payment.balance > 0 && styles.changeCard]}>
+          <Text style={styles.cardTitle}>ගෙවීම</Text>
+          <FactValue label={payment.balance > 0 ? 'ගෙවූ මුදල' : 'ගරාජය ලැබුණු බව'} value={money(payment.received)} />
+          {payment.balance > 0 && <FactValue label="ඉතිරිය" value={money(payment.balance)} />}
+          {payment.balance > 0 && <Text style={styles.codeCaption}>{dayText(payment.promisedAt ?? Date.now())} දිනට ගෙවිය යුතුයි</Text>}
+          {payAnswer ? (
+            <Text style={styles.codeCaption}>{payAnswer === 'yes' ? '✓ ඔබ මෙම සටහන තහවුරු කළා' : 'මෙය වැරදි බව ගරාජයට දැනුම් දුන්නා'}</Text>
+          ) : (
+            <View style={styles.payRow}>
+              <View style={styles.payNo}>
+                <ActionButton label="වැරදියි" variant="ghost" onPress={() => setPayAnswer('no')} />
+              </View>
+              <View style={styles.flex2}>
+                <ActionButton label="හරි" icon="✓" variant="primary" onPress={() => setPayAnswer('yes')} />
+              </View>
+            </View>
+          )}
+        </View>
+      )}
       <View style={[styles.card, styles.centerCard, styles.rateCard]}>
         <View style={[styles.avatarRing, { borderColor: Colors.subtleBorder }]}>
           <View style={[styles.avatar, styles.avatarLarge]}>
@@ -2296,6 +2335,8 @@ const styles = themedStyles(() => StyleSheet.create({
   flex2: { flex: 2 },
   priceHero: { alignItems: 'center', paddingVertical: 8 },
   priceBig: { fontSize: 32, lineHeight: 44, fontFamily: FONTS.titleBold, color: Colors.textMain },
+  payRow: { flexDirection: 'row', gap: 8 },
+  payNo: { flex: 1 },
   changeCard: { borderWidth: 1, borderColor: Colors.warning },
   heroTitle: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
   heroText: { fontSize: 14, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, textAlign: 'center', lineHeight: 21 },
