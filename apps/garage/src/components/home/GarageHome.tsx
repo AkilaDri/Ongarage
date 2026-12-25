@@ -15,6 +15,7 @@ import { DirectReplySheet } from '../DirectReplySheet';
 import { customerRows, isDue } from '../../utils/customers';
 import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
+import { ChatHeaderButton } from '../ChatHeaderButton';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { DoNow } from './DoNow';
 import { callCustomer, openDirections } from '../../utils/contact';
@@ -355,10 +356,14 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         <View style={styles.flex1}>
           <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
           <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
-          <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
-            <LevelBadge level={level.id} compact />
-            <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
-          </Pressable>
+          {/* Chat sits in the header on Home: floating over the page it covered the tiles' own buttons. */}
+          <View style={styles.levelLine}>
+            <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
+              <LevelBadge level={level.id} compact />
+              <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
+            </Pressable>
+            <ChatHeaderButton />
+          </View>
         </View>
         <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
           <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
@@ -492,7 +497,7 @@ const styles = themedStyles(() =>
     knobOn: { alignSelf: 'flex-end' },
     onlineText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
     sheet: { flex: 1, marginTop: -20, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', backgroundColor: Colors.bgBody },
-    scroll: { padding: 16, paddingBottom: 120 },
+    scroll: { padding: 16, paddingBottom: 32 },
     presetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
     look: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, ...softCard() },
     lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
@@ -535,6 +540,7 @@ const styles = themedStyles(() =>
     stateBusyText: { color: '#a85b00' },
     stateFreeText: { color: '#166534' },
     pair: { flexDirection: 'row', gap: 8, marginTop: 8 },
+    levelLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     levelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     closed: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8, marginBottom: 12, backgroundColor: '#fff8ec' },
     closedText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#a85b00' },

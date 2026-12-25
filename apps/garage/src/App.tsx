@@ -326,7 +326,7 @@ function AppShell() {
         )}
         </Animated.View>
         {/* The chat icon floats at the bottom right, just above the tab bar. */}
-        {!sosFull && (
+        {!sosFull && tab !== 'home' && (
         <Animated.View style={styles.floatChat} pointerEvents="box-none">
           <ChatHeaderButton />
         </Animated.View>
