@@ -309,7 +309,7 @@ function AppShell() {
         ) : (
           <>
             {/* SOS is full screen: its own navy header (avatar, Home button) replaces the old back bar. */}
-            {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} />}
+            {tab === 'home' && <GarageHome onGo={go} onOpenDrawer={() => setDrawerOpen(true)} onOpenParts={openParts} />}
             {/* The tab's screen overlaps the header band with rounded top corners, like the owner app. */}
             {tab !== 'home' && <View style={[styles.sheet, (tab === 'garage' || tab === 'shop' || tab === 'team' || tab === 'customers' || tab === 'reviews' || tab === 'offers' || tab === 'help' || tab === 'settings' || sosFull) && styles.sheetFull]}>
               {sosFull && <SOSInboxScreen />}

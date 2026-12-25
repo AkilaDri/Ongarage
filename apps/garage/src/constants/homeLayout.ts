@@ -1,9 +1,12 @@
-// The garage Home: a two-column grid of tiles (Bento). A tile spans 1 or 2 columns and 1 or 2 rows ("21" = 2 wide, 1 tall); the garage picks a preset or edits its own.
+// The garage Home: a fixed "do now" list (components/home/DoNow.tsx) above a two-column grid of tiles (Bento). A tile spans 1 or 2 columns and 1 or 2 rows ("21" = 2 wide, 1 tall);
+// the garage picks a preset for its kind of work or edits its own.
 export type HomeDest = 'jobs' | 'sos' | 'schedule' | 'activity' | 'parts' | 'garage' | 'chat' | 'shop' | 'team' | 'customers' | 'reviews' | 'offers' | 'help' | 'settings';
-export type HomeTileId = 'sos' | 'earn' | 'bids' | 'book' | 'jobs' | 'recv' | 'level' | 'team' | 'cap' | 'msg' | 'cust' | 'next' | 'parts' | 'quick';
+export type HomeTileId = 'earn' | 'bids' | 'jobs' | 'recv' | 'level' | 'team' | 'cap' | 'msg' | 'cust' | 'next' | 'parts' | 'quick' | 'unassigned' | 'inshop' | 'sosstat' | 'sostoday';
 export type HomeSize = '11' | '21' | '12' | '22';
 export type HomeTile = { id: HomeTileId; size: HomeSize };
-export type HomePresetId = 'booking' | 'sos' | 'money' | 'team' | 'simple';
+export type HomePresetId = 'solo' | 'team' | 'sos';
+/** 'mine' is the garage's own arrangement, kept when a preset is chosen. */
+export type HomeLook = HomePresetId | 'mine';
 
 export const SIZES: HomeSize[] = ['11', '21', '22', '12'];
 export const nextSize = (s: HomeSize): HomeSize => SIZES[(SIZES.indexOf(s) + 1) % SIZES.length];
@@ -11,32 +14,32 @@ export const nextSize = (s: HomeSize): HomeSize => SIZES[(SIZES.indexOf(s) + 1) 
 // `dest` is the screen a tap opens. null = not built yet: the tile is dimmed and a tap shows "ඉක්මනින් එනවා" (none today).
 // Screens that exist today: home, jobs, schedule, sos, activity, parts, garage (Profile), chat (inbox), team, customers, reviews. Keep the drawer (drawerItems.ts) in step.
 export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | null }> = {
-  sos: { label: 'SOS ඉල්ලීම්', dest: 'sos' },
   earn: { label: 'අද ආදායම', dest: 'activity' },
-  bids: { label: 'ලංසු', dest: 'jobs' },
-  book: { label: 'Booking', dest: 'schedule' },
+  bids: { label: 'ඔබ යැවූ ලංසු', dest: 'jobs' },
   jobs: { label: 'අද රැකියා', dest: 'schedule' },
-  recv: { label: 'ලබා ගත යුතු', dest: 'activity' },
+  recv: { label: 'ලැබිය යුතු මුදල්', dest: 'activity' },
   level: { label: 'මට්ටම සහ ★', dest: 'reviews' },
-  team: { label: 'කණ්ඩායම', dest: 'team' },
+  team: { label: 'කවුද මොකක් කරන්නේ', dest: 'team' },
   cap: { label: 'සතියේ බර', dest: 'schedule' },
   msg: { label: 'පණිවිඩ', dest: 'chat' },
   cust: { label: 'නැවත එන්න ඕනේ', dest: 'customers' },
   next: { label: 'ඊළඟ රැකියාව', dest: 'schedule' },
   parts: { label: 'OnMart ඇණවුම්', dest: 'parts' },
   quick: { label: 'ඉක්මන් ක්‍රියා', dest: 'schedule' },
+  unassigned: { label: 'පවරා නැති රැකියා', dest: 'schedule' },
+  inshop: { label: 'ගරාජයේ වාහන', dest: 'schedule' },
+  sosstat: { label: 'SOS තත්ත්වය', dest: 'sos' },
+  sostoday: { label: 'අද SOS', dest: 'activity' },
 };
 
 const t = (id: HomeTileId, size: HomeSize): HomeTile => ({ id, size });
-// Same tile sets and sizes as the approved mock-up (docs/garage-home-variations/garage-bento-app.html).
-export const HOME_PRESETS: Record<HomePresetId, { name: string; about: string; tiles: HomeTile[] }> = {
-  booking: { name: 'Booking වැඩි ගරාජ', about: 'කල් දී වෙන් කරන වැඩ ගොඩක්: Booking, දවසේ කාලසටහන, නැවත එන්න ඕනේ අය', tiles: [t('sos', '21'), t('book', '22'), t('earn', '11'), t('recv', '11'), t('jobs', '21'), t('cap', '21'), t('cust', '21'), t('level', '11'), t('msg', '11')] },
-  sos: { name: 'SOS ප්‍රධාන ගරාජ', about: 'ඉක්මන් SOS ඉල්ලීම් බොහෝමයක්: ලොකු SOS කොටස, ඉක්මන් පිළිගැනීම', tiles: [t('sos', '22'), t('earn', '11'), t('bids', '11'), t('jobs', '21'), t('level', '11'), t('recv', '11'), t('book', '21')] },
-  money: { name: 'මුදල් අවධානය', about: 'ආදායම, ලැබිය යුතු මුදල් සහ ගෙවීම් මුලින්', tiles: [t('earn', '22'), t('recv', '21'), t('bids', '11'), t('book', '11'), t('jobs', '21'), t('sos', '21'), t('level', '21')] },
-  team: { name: 'කණ්ඩායම් ගරාජ', about: 'මෙකැනික්වරු කිහිප දෙනෙක්: කවුද මොකක් කරන්නේ කියා', tiles: [t('sos', '21'), t('team', '22'), t('earn', '11'), t('recv', '11'), t('jobs', '22'), t('cap', '21')] },
-  simple: { name: 'සරල', about: 'අවශ්‍යම දේවල් පමණයි; අලුත් අයට', tiles: [t('sos', '21'), t('jobs', '22'), t('earn', '11'), t('bids', '11'), t('book', '21')] },
+// The three views of the approved mock-up (docs/garage-home-variations/garage-home-two-zones.html).
+export const HOME_PRESETS: Record<HomePresetId, { name: string; about: string; ask: string; tiles: HomeTile[] }> = {
+  solo: { name: 'තනි අයෙක්', about: 'ඊළඟ රැකියාව, මුදල් සහ පණිවිඩ', ask: 'මම විතරයි', tiles: [t('next', '21'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('msg', '11'), t('cust', '22')] },
+  team: { name: 'කණ්ඩායමක්', about: 'කවුද මොකක් කරන්නේ, පවරා නැති වැඩ', ask: 'අපි කිහිප දෙනෙක්', tiles: [t('team', '22'), t('unassigned', '22'), t('inshop', '11'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('cap', '21')] },
+  sos: { name: 'SOS සහ ටෝ', about: 'SOS තත්ත්වය, අද කළ වැඩ', ask: 'ප්‍රධාන වශයෙන් SOS / ටෝ', tiles: [t('sosstat', '21'), t('sostoday', '11'), t('earn', '11'), t('recv', '11'), t('bids', '11'), t('next', '21')] },
 };
-export const DEFAULT_PRESET: HomePresetId = 'booking';
+export const DEFAULT_PRESET: HomePresetId = 'solo';
 
 /** Moves a tile one place (-1 earlier, +1 later). */
 export const moveTile = (tiles: HomeTile[], i: number, d: -1 | 1): HomeTile[] => {

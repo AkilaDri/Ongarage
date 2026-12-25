@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { breakdownInfo, Colors, FONTS, paymentDue, PaymentReceivedSheet, softCard, themedStyles } from '@ongarage/shared';
+import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
+import { useParts } from '../../context/PartsContext';
+import { useMart } from '../../context/MartContext';
+import { useChat } from '../../context/ChatContext';
+import { chatTargetOf } from '../ChatButton';
+import { billOf } from '../PaymentNote';
+import { dayWord, timeOf } from '../../utils/homeWhen';
+import { Toast } from '../Toast';
+import type { HomeDest } from '../../constants/homeLayout';
+import type { Booking, DirectRequest, SOSRequest } from '../../types';
+
+const SHOWN = 3;
+const UNRECORDED_MS = 48 * 60 * 60 * 1000;
+const money = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
+
+type Tone = 'sos' | 'book' | 'job' | 'pay';
+type Item = { key: string; tone: Tone; tag: string; title: string; sub: string; urgent?: boolean; button: string; label: string; act: () => void };
+
+/**
+ * Everything waiting on the garage right now, most urgent first: SOS, booking requests, what a customer asked on a job, parts that arrived, money to take.
+ * It sits above the tiles in every layout and cannot be removed, so an urgent item is never hidden by the arrangement.
+ */
+export const DoNow: React.FC<{
+  now: number;
+  onSos: (r: SOSRequest) => void;
+  onBook: (d: DirectRequest) => void;
+  onGo: (d: HomeDest) => void;
+  onOpenParts: (requestId: string) => void;
+}> = ({ now, onSos, onBook, onGo, onOpenParts }) => {
+  const { requests, directs, bookings, activeJobs, recordPayment, collectPayment } = useGarage();
+  const { orders, requests: partRequests } = useParts();
+  const { purchases } = useMart();
+  const { open: openChat } = useChat();
+  const [all, setAll] = useState(false);
+  const [paying, setPaying] = useState<Booking | null>(null);
+
+  const items: Item[] = [];
+  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now).sort((a, b) => a.requestedAt - b.requestedAt);
+  if (sos.length) {
+    const r = sos[0];
+    const left = Math.max(0, Math.round((r.requestedAt + REQUEST_TTL_MS - now) / 1000));
+    items.push({
+      key: r.id, tone: 'sos', tag: 'SOS', urgent: true,
+      title: `${breakdownInfo(r.breakdownId).label} · ${r.distanceKm.toFixed(1)} km`,
+      sub: `පිළිතුරු දීමට ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}${sos.length > 1 ? ` · තව ${sos.length - 1}` : ''}`,
+      button: 'බලන්න', label: 'View SOS request', act: () => onSos(r),
+    });
+  }
+  directs.filter((d) => d.status === 'new').sort((a, b) => a.respondBy - b.respondBy).forEach((d, i) =>
+    items.push({
+      key: d.id, tone: 'book', tag: timeOf(d.preferredAt),
+      title: `${d.customer.name}${d.service ? ' · ' + d.service : ''}`,
+      sub: `${dayWord(d.preferredAt, now)} · මිනි. ${Math.max(0, Math.round((d.respondBy - now) / 60000))} ඇතුළත පිළිතුරු දෙන්න`,
+      button: 'පිළිගන්න', label: i === 0 ? 'Accept booking request' : `Accept booking request: ${d.customer.name}`, act: () => onBook(d),
+    })
+  );
+  const jobItem = (b: Booking, what: string, title: string, dest: HomeDest) =>
+    items.push({ key: `${what}-${b.id}`, tone: 'job', tag: '!', title, sub: `${b.title} · ${b.customer.name}`, button: 'බලන්න', label: `View ${what}: ${b.customer.name}`, act: () => onGo(dest) });
+  for (const b of bookings) {
+    const p = b.progress;
+    if (!p || b.status === 'cancelled') continue;
+    if (p.cancelRequest?.status === 'requested') jobItem(b, 'cancel request', 'අවලංගු කිරීමේ ඉල්ලීමක්', 'schedule');
+    if (p.warrantyClaim?.status === 'open') jobItem(b, 'warranty claim', 'වගකීම් ඉල්ලීමක්', 'jobs');
+    if (p.fitRequests?.some((f) => f.status === 'requested')) jobItem(b, 'fit request', 'වෙනත් කොටසක් සවි කිරීමේ ඉල්ලීමක්', 'schedule');
+  }
+  for (const o of orders.filter((x) => x.status === 'arrived')) {
+    const r = partRequests.find((x) => x.id === o.requestId);
+    items.push({ key: o.id, tone: 'job', tag: '⚙', title: 'කොටස් ලැබිලා', sub: r ? `${r.lines.map((l) => l.name).join(', ')} · ${r.vehicle.plate}` : 'පරීක්ෂා කර ලබාගන්න', button: 'බලන්න', label: 'View arrived parts', act: () => onOpenParts(o.requestId) });
+  }
+  for (const m of purchases.filter((x) => x.stage === 'arrived' && x.delivery?.toGarage)) {
+    items.push({ key: m.purchase.id, tone: 'job', tag: '⚙', title: 'OnMart කොටස ලැබිලා', sub: m.brief.name, button: 'බලන්න', label: `View arrived part: ${m.brief.name}`, act: () => onGo('parts') });
+  }
+  for (const b of bookings) {
+    const p = b.progress;
+    if (b.status !== 'completed' || p?.stage !== 'closed') continue;
+    const pay = p.payment;
+    if (!pay) {
+      if (now - (p.closedAt ?? 0) < UNRECORDED_MS)
+        items.push({ key: `record-${b.id}`, tone: 'pay', tag: 'රු.', title: `${money(billOf(b))} ගෙවීම සටහන් කරන්න`, sub: `${b.customer.name} · ${b.title}`, button: 'සටහන් කරන්න', label: `Record payment: ${b.customer.name}`, act: () => setPaying(b) });
+      continue;
+    }
+    if (pay.balance <= 0) continue;
+    const due = paymentDue(pay);
+    const answer = pay.claim?.status === 'pending' || pay.newDate === 'pending';
+    if (answer) {
+      items.push({ key: `pay-${b.id}`, tone: 'pay', tag: 'රු.', title: 'ගෙවීම ගැන පිළිතුරක් ඕනේ', sub: `${b.customer.name} · ${money(pay.balance)}`, button: 'බලන්න', label: `View payment: ${b.customer.name}`, act: () => openChat(chatTargetOf(b)) });
+    } else if ((due === 'today' || due === 'overdue') && pay.confirm !== 'disputed' && !pay.missedAt) {
+      items.push({ key: `pay-${b.id}`, tone: 'pay', tag: 'රු.', title: `${money(pay.balance)} ලැබිය යුතුයි`, sub: `${b.customer.name} · ${due === 'today' ? 'අද දිනට පොරොන්දුයි' : 'පොරොන්දු දිනය ඉක්මවා ඇත'}`, button: 'ලැබුණා', label: `Payment received: ${b.customer.name}`, act: () => setPaying(b) });
+    }
+  }
+
+  // What the garage is waiting for from others: shown in one quiet line.
+  const approvals =
+    activeJobs.filter((d) => d.priceApproval?.status === 'pending').length +
+    bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled' && (b.progress?.stage === 'awaitingApproval' || b.progress?.extras?.some((e) => !e.decision && !e.noteOnly))).length;
+  const coming = orders.filter((o) => o.status === 'confirming' || o.status === 'dispatched').length;
+  const waiting = [approvals ? `මිල අනුමැතිය ${approvals}` : '', coming ? `කොටස් ඇණවුම් ${coming}` : ''].filter(Boolean).join(' · ');
+
+  const shown = all ? items : items.slice(0, SHOWN);
+  const pay = paying?.progress?.payment;
+  return (
+    <View style={styles.zone}>
+      <View style={styles.head}>
+        <Text style={styles.headText} accessibilityRole="header">දැන් කරන්න</Text>
+        {!!items.length && <Text style={styles.headText}>{items.length}</Text>}
+      </View>
+      <View style={styles.card}>
+        {!items.length && (
+          <View style={styles.row}>
+            <View style={[styles.tag, styles.tagPay]}><Text style={[styles.tagText, styles.tagPayText]}>✓</Text></View>
+            <View style={styles.flex1}>
+              <Text style={styles.title}>දැන් කරන්න දෙයක් නැත</Text>
+              <Text style={styles.sub}>නව ඉල්ලීම් ආවොත් මෙතැන පෙන්වයි</Text>
+            </View>
+          </View>
+        )}
+        {shown.map((x, i) => (
+          <View key={x.key} style={[styles.row, i > 0 && styles.line]}>
+            <View style={[styles.tag, x.tone === 'sos' && styles.tagSos, x.tone === 'book' && styles.tagBook, x.tone === 'pay' && styles.tagPay]}>
+              <Text style={[styles.tagText, x.tone === 'sos' && styles.white, x.tone === 'book' && styles.tagBookText, x.tone === 'pay' && styles.tagPayText]} numberOfLines={1}>{x.tag}</Text>
+            </View>
+            <View style={styles.flex1}>
+              <Text style={styles.title} numberOfLines={2}>{x.title}</Text>
+              <Text style={[styles.sub, x.urgent && styles.urgent]} numberOfLines={2}>{x.sub}</Text>
+            </View>
+            <Pressable style={[styles.btn, x.tone === 'sos' && styles.btnRed, x.tone === 'book' && styles.btnGreen]} onPress={x.act} accessibilityRole="button" accessibilityLabel={x.label}>
+              <Text style={[styles.btnText, (x.tone === 'sos' || x.tone === 'book') && styles.white]}>{x.button}</Text>
+            </Pressable>
+          </View>
+        ))}
+        {items.length > SHOWN && (
+          <Pressable style={styles.more} onPress={() => setAll(!all)} accessibilityRole="button" accessibilityLabel={all ? 'Show fewer actions' : 'Show all actions'} accessibilityState={{ expanded: all }}>
+            <Text style={styles.moreText}>{all ? 'අඩුවෙන් පෙන්වන්න' : `තව ${items.length - SHOWN} ක් බලන්න`}</Text>
+          </Pressable>
+        )}
+      </View>
+      {!!waiting && (
+        <Pressable style={styles.wait} onPress={() => onGo('schedule')} accessibilityRole="button" accessibilityLabel="View what you are waiting for">
+          <Text style={styles.sub}>ඔබ බලා සිටින්නේ: {waiting} ›</Text>
+        </Pressable>
+      )}
+      {!!paying && (
+        <PaymentReceivedSheet
+          visible
+          onClose={() => setPaying(null)}
+          overlay={<Toast topOffset={40} />}
+          subject={{ title: paying.title, vehicle: `${paying.vehicle.name} · ${paying.vehicle.plate}` }}
+          total={pay ? pay.balance : billOf(paying)}
+          onSubmit={(r) => (pay ? collectPayment(paying.id, r.received, r.promisedAt) : recordPayment(paying.id, r))}
+        />
+      )}
+    </View>
+  );
+};
+
+const styles = themedStyles(
+  () =>
+    StyleSheet.create({
+      zone: { marginBottom: 16 },
+      head: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 8 },
+      headText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
+      card: { borderRadius: 22, paddingHorizontal: 16, paddingVertical: 4, ...softCard() },
+      row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+      line: { borderTopWidth: 1, borderTopColor: Colors.borderColor },
+      flex1: { flex: 1 },
+      tag: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
+      tagSos: { backgroundColor: '#d92d20' },
+      tagBook: { backgroundColor: '#fde8c4' },
+      tagPay: { backgroundColor: '#dcfce7' },
+      tagText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
+      tagBookText: { color: '#a85b00' },
+      tagPayText: { color: '#166534' },
+      title: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
+      sub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+      urgent: { color: '#d92d20', fontFamily: FONTS.bodyBold },
+      btn: { minHeight: 44, minWidth: 88, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#e8f0fc', alignItems: 'center', justifyContent: 'center' },
+      btnRed: { backgroundColor: '#d92d20' },
+      btnGreen: { backgroundColor: '#16a34a' },
+      btnText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
+      white: { color: '#ffffff' },
+      more: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+      moreText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
+      wait: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+    }),
+  { exactType: true }
+);
