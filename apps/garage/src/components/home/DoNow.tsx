@@ -30,7 +30,7 @@ export const DoNow: React.FC<{
   onGo: (d: HomeDest) => void;
   onOpenParts: (requestId: string) => void;
 }> = ({ now, onSos, onBook, onGo, onOpenParts }) => {
-  const { requests, directs, bookings, activeJobs, recordPayment, collectPayment } = useGarage();
+  const { profile, requests, directs, bookings, activeJobs, recordPayment, collectPayment } = useGarage();
   const { orders, requests: partRequests } = useParts();
   const { purchases } = useMart();
   const { open: openChat } = useChat();
@@ -38,7 +38,7 @@ export const DoNow: React.FC<{
   const [paying, setPaying] = useState<Booking | null>(null);
 
   const items: Item[] = [];
-  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now).sort((a, b) => a.requestedAt - b.requestedAt);
+  const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
   if (sos.length) {
     const r = sos[0];
     const left = Math.max(0, Math.round((r.requestedAt + REQUEST_TTL_MS - now) / 1000));
@@ -46,7 +46,8 @@ export const DoNow: React.FC<{
       key: r.id, tone: 'sos', tag: 'SOS', urgent: true,
       title: `${breakdownInfo(r.breakdownId).label} · ${r.distanceKm.toFixed(1)} km`,
       sub: `පිළිතුරු දීමට ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}${sos.length > 1 ? ` · තව ${sos.length - 1}` : ''}`,
-      button: 'බලන්න', label: 'View SOS request', act: () => onSos(r),
+      // One request opens here; with more, the SOS page lists them all.
+      button: 'බලන්න', label: 'View SOS request', act: () => (sos.length > 1 ? onGo('sos') : onSos(r)),
     });
   }
   directs.filter((d) => d.status === 'new').sort((a, b) => a.respondBy - b.respondBy).forEach((d, i) =>

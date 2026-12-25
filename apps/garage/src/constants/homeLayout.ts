@@ -35,7 +35,7 @@ export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | nul
 const t = (id: HomeTileId, size: HomeSize): HomeTile => ({ id, size });
 // The three views of the approved mock-up (docs/garage-home-variations/garage-home-two-zones.html).
 export const HOME_PRESETS: Record<HomePresetId, { name: string; about: string; ask: string; tiles: HomeTile[] }> = {
-  solo: { name: 'තනි අයෙක්', about: 'ඊළඟ රැකියාව, මුදල් සහ පණිවිඩ', ask: 'මම විතරයි', tiles: [t('next', '21'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('msg', '11'), t('cust', '22')] },
+  solo: { name: 'තනි අයෙක්', about: 'ඊළඟ රැකියාව, මුදල් සහ පැරණි පාරිභෝගිකයන්', ask: 'මම විතරයි', tiles: [t('next', '21'), t('recv', '11'), t('earn', '11'), t('bids', '21'), t('cust', '22')] },
   team: { name: 'කණ්ඩායමක්', about: 'කවුද මොකක් කරන්නේ, පවරා නැති වැඩ', ask: 'අපි කිහිප දෙනෙක්', tiles: [t('team', '22'), t('unassigned', '22'), t('inshop', '11'), t('recv', '11'), t('earn', '11'), t('bids', '11'), t('cap', '21')] },
   sos: { name: 'SOS සහ ටෝ', about: 'SOS තත්ත්වය, අද කළ වැඩ', ask: 'ප්‍රධාන වශයෙන් SOS / ටෝ', tiles: [t('sosstat', '21'), t('sostoday', '11'), t('earn', '11'), t('recv', '11'), t('bids', '11'), t('next', '21')] },
 };

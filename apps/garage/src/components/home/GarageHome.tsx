@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Colors, FONTS, navy, softCard, themedStyles, LevelBadge, Sheet } from '@ongarage/shared';
-import { REQUEST_TTL_MS, useGarage } from '../../context/GarageContext';
+import { useGarage } from '../../context/GarageContext';
 import { useChat } from '../../context/ChatContext';
 import { useHomeLayout } from '../../context/HomeLayoutContext';
 import { useNotice } from '../../context/NoticeContext';
@@ -9,7 +9,6 @@ import { HOME_PRESETS, TILE_INFO, packTiles, type HomeDest, type HomeLook, type 
 
 const GAP = 12;
 import { chatTargetOf } from '../ChatButton';
-import { SosRequestPopup } from '../sos/SosRequestPopup';
 import { SosRequestDetail } from '../sos/SosRequestDetail';
 import { DirectReplySheet } from '../DirectReplySheet';
 import { customerRows, isDue } from '../../utils/customers';
@@ -20,8 +19,6 @@ import { DoNow } from './DoNow';
 import { callCustomer, openDirections } from '../../utils/contact';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
 
-// The area pop-up shows once per app session (not on every visit to Home).
-let areaPopupShown = false;
 const UNIT = 72; // one grid row at least; a tile grows to fit its content
 const greetingFor = (hour: number) => (hour < 12 ? 'සුභ උදෑසනක්' : hour < 17 ? 'සුභ දහවලක්' : hour < 20 ? 'සුභ සන්ධ්‍යාවක්' : 'සුභ රාත්‍රියක්');
 const rs = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
@@ -48,31 +45,20 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     }, 500);
   };
   useEffect(() => () => clearTimeout(stopTimer.current), []);
-  const { profile, isOpen, setOpen, requests, bookings, bids, level, rating, team, crew, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
+  const { profile, isOpen, setOpen, bookings, bids, level, rating, team, crew, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
   const { totalUnread, open: openChat } = useChat();
   const { look, tiles, hasMine, askKind, editing, setEditing, choose, move, resize, remove, add, missing } = useHomeLayout();
   const { notify } = useNotice();
-  // SOS: the requests in the garage's area pop up here, and a request opens its detail from the pop-up.
+  // The clock the SOS countdown is read against, and the SOS request whose detail is open.
   const [areaNow, setAreaNow] = useState(Date.now());
-  const [areaOpen, setAreaOpen] = useState(false);
   const [detail, setDetail] = useState<SOSRequest | null>(null);
   // "පිළිගන්න" on the Booking tile opens the same answer sheet as the booking's own page.
   const [accepting, setAccepting] = useState<DirectRequest | null>(null);
   const [assigning, setAssigning] = useState<Booking | null>(null);
-  // A request past its answer time is gone, even before the context's sweep removes it.
-  const liveSos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > Date.now());
-  const inArea = liveSos.filter((r) => r.distanceKm <= profile.coverageKm);
   useEffect(() => {
     const t = setInterval(() => setAreaNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  useEffect(() => {
-    // The first-use question comes first; the pop-up waits for its answer.
-    if (!askKind && !areaPopupShown && inArea.length > 0) {
-      areaPopupShown = true;
-      setAreaOpen(true);
-    }
-  }, [inArea.length, askKind]);
   // A tile with no screen yet (dest null) is dimmed and says so; it never opens a blank page.
   const tapTile = (id: HomeTileId) => {
     const meta = TILE_INFO[id];
@@ -460,14 +446,6 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </Pressable>
         ))}
       </Sheet>
-      <SosRequestPopup
-        visible={areaOpen}
-        requests={inArea}
-        now={areaNow}
-        rangeKm={profile.coverageKm}
-        onPick={(r) => { setAreaOpen(false); setTimeout(() => setDetail(r), 350); }}
-        onClose={() => setAreaOpen(false)}
-      />
       <SosRequestDetail
         visible={detail !== null}
         request={detail}
