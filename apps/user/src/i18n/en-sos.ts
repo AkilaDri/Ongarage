@@ -88,7 +88,7 @@ export const EN_SOS: Record<string, string> = {
   'කාර්මිකයා ඇණවුම් කළ කොටසේ බිල්පත ඔබගේ යෙදුමට එක් විය.': 'The bill for the part the mechanic ordered has been added to your app.',
   'සහායකයා': 'Helper',
   'ඇමතුම් ගාස්තුව': 'Call-out fee',
-  'ළඟම ගරාජ සහ කාර්මිකයන් අතරින් තෝරන්න': 'Choose from the nearest garages and mechanics',
+  'කාර්මිකයෙක් තෝරන්න': 'Choose a mechanic',
   'වාහනය': 'Vehicle',
   'වෙනස් කරන්න': 'Change',
   'ස්ථානය': 'Location',

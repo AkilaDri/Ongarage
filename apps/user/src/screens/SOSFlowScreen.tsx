@@ -825,7 +825,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'nearby' ? 'ළඟම ගරාජ සහ කාර්මිකයන් අතරින් තෝරන්න' : deciding || changing ? 'මිල අනුමැතිය' : step === 'arrived' ? (techConfirmed ? 'පරීක්ෂාව' : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const stepLabel = step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? 'මිල අනුමැතිය' : step === 'arrived' ? (techConfirmed ? 'පරීක්ෂාව' : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
 
   // ---------- Shared map overlays ----------
 
@@ -1005,6 +1005,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
       {step === 'consent' && (
         <>
+          <SosTellCard title="මොකක්ද වුණේ?" hint="ඕනෑනම් පමණක්" value={told} onChange={setTold} withText />
           <View style={styles.card}>
             <FactValue label="Breakdown වර්ගය" value={breakdownInfo(breakdown ?? '').label} />
             <FactValue label="පැමිණීමේ ගාස්තුව" value={money(CALLOUT_BASE_FEE)} />
@@ -1015,7 +1016,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               <Text style={styles.consentLine}>{`!  සෙවුම් කලාපය වැඩි කළහොත් කිලෝමීටරයකට ${money(CALLOUT_FEE_PER_KM)} බැගින් ගාස්තුව වැඩි වේ. වැඩි කිරීමට පෙර ඔබෙන් අසයි.`}</Text>
             </View>
           </View>
-          <SosTellCard title="මොකක්ද වුණේ?" hint="ඕනෑනම් පමණක්" value={told} onChange={setTold} withText />
         </>
       )}
       {step !== 'consent' && (
@@ -1790,11 +1790,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               <Text style={styles.headerIconText}>🚨</Text>
             </View>
             <View style={styles.flex1}>
-              <Text style={styles.stepPillTitle} numberOfLines={1}>Ongarage SOS</Text>
               <View style={styles.stepPillRow}>
+                <Text style={styles.stepPillTitle} numberOfLines={1}>Ongarage SOS</Text>
                 <Text style={styles.stepPillCount}>{stepIndex + 1}/{STEPS.length}</Text>
-                <Text style={styles.stepPillSub} numberOfLines={1}>{stepLabel}</Text>
               </View>
+              <Text style={styles.stepPillSub} numberOfLines={1}>{stepLabel}</Text>
             </View>
           </View>
           {/* The slot exists only while minimise is offered: otherwise the pill runs to the right edge, as the towing pill does. */}
@@ -2150,17 +2150,17 @@ const styles = themedStyles(() => StyleSheet.create({
   topArea: { overflow: 'hidden' },
   topAreaMap: { height: '42%' },
   topAreaBand: { height: 130 },
-  topBar: { position: 'absolute', top: 12, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  topBar: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
   topSlot: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
   roundBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center', ...FLOAT_SHADOW },
   roundBtnText: { fontSize: 16, fontWeight: '700', color: Colors.textMain },
-  stepPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard, ...FLOAT_SHADOW },
+  stepPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 52, paddingLeft: 8, paddingRight: 12, borderRadius: 26, backgroundColor: Colors.bgCard, ...FLOAT_SHADOW },
   stepPillIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.18)' : '#fee2e2', justifyContent: 'center', alignItems: 'center' },
   stepPillTitle: { fontSize: 13.5, fontFamily: FONTS.titleBold, color: Colors.textMain },
-  // The title sits on top; under it the step count as a small tinted tag, then the step's name in a calmer weight.
-  stepPillRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  stepPillCount: { fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#dc2626', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.18)' : '#fee2e2' },
-  stepPillSub: { flexShrink: 1, fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
+  // The title and the step count (a small tinted tag) on top; the step's name has the whole line under them.
+  stepPillRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stepPillCount: { flexShrink: 0, fontSize: 10.5, fontFamily: FONTS.bodyBold, color: '#dc2626', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, overflow: 'hidden', backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.18)' : '#fee2e2' },
+  stepPillSub: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
   // The step lives in a rounded sheet that overlaps the map, like the location picker's card.
   sheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
