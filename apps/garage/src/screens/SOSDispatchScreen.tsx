@@ -842,7 +842,8 @@ export const SOSDispatchScreen: React.FC = () => {
             <Text style={styles.dropNote}>හිමිකරුට ගාස්තුවක් නැත. ඔබටද පැමිණීමේ ගාස්තුව නොලැබේ. මෙය ඔබේ වාර්තාවේ සටහන් වේ.</Text>
             <View style={styles.actions}>
               <ActionButton label="ආපසු" variant="ghost" compact onPress={() => setDropping(null)} />
-              <ActionButton label="එන්න බැරි බව යවන්න" variant="sos" compact disabled={!dropping} onPress={() => dropAccepted(dropping)} />
+              {/* Re-made when it turns on: on Android the red fill is not painted on a button that started greyed out. */}
+              <ActionButton key={dropping ? 'on' : 'off'} label="එන්න බැරි බව යවන්න" variant="sos" compact disabled={!dropping} onPress={() => dropAccepted(dropping)} />
             </View>
           </View>
         </View>
