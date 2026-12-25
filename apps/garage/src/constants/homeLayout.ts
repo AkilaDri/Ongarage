@@ -8,9 +8,6 @@ export type HomePresetId = 'solo' | 'team' | 'sos';
 /** 'mine' is the garage's own arrangement, kept when a preset is chosen. */
 export type HomeLook = HomePresetId | 'mine';
 
-export const SIZES: HomeSize[] = ['11', '21', '22', '12'];
-export const nextSize = (s: HomeSize): HomeSize => SIZES[(SIZES.indexOf(s) + 1) % SIZES.length];
-
 // `dest` is the screen a tap opens. null = not built yet: the tile is dimmed and a tap shows "ඉක්මනින් එනවා" (none today).
 // Screens that exist today: home, jobs, schedule, sos, activity, parts, garage (Profile), chat (inbox), team, customers, reviews. Keep the drawer (drawerItems.ts) in step.
 export const TILE_INFO: Record<HomeTileId, { label: string; dest: HomeDest | null }> = {

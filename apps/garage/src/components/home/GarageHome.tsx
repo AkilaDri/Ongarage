@@ -16,6 +16,7 @@ import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { DoNow } from './DoNow';
+import { EditBar } from './EditBar';
 import { callCustomer, openDirections } from '../../utils/contact';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
 
@@ -47,7 +48,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
   useEffect(() => () => clearTimeout(stopTimer.current), []);
   const { profile, isOpen, setOpen, bookings, bids, level, rating, team, crew, reviews, sosBlocked, openDispatch, declineRequest } = useGarage();
   const { totalUnread, open: openChat } = useChat();
-  const { look, tiles, hasMine, askKind, editing, setEditing, choose, move, resize, remove, add, missing } = useHomeLayout();
+  const { look, tiles, hasMine, askKind, editing, setEditing, choose, move, setSize, remove, add, reset, snapshot, missing } = useHomeLayout();
   const { notify } = useNotice();
   // The clock the SOS countdown is read against, and the SOS request whose detail is open.
   const [areaNow, setAreaNow] = useState(Date.now());
@@ -65,6 +66,29 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     if (editing) return;
     if (meta.dest) onGo(meta.dest);
     else notify({ icon: '⏳', title: meta.label, body: 'ඉක්මනින් එනවා', tone: 'primary' });
+  };
+  // Edit mode: the selected box, the "add a box" list, and the last removal or reset that can be undone.
+  const [selected, setSelected] = useState<HomeTileId | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [undo, setUndo] = useState<{ text: string; run: () => void } | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const [viewH, setViewH] = useState(0);
+  const scrollAt = useRef(0);
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(t);
+  }, [undo]);
+  const startEditing = (withAdd = false) => {
+    setSelected(null);
+    setAdding(withAdd);
+    setUndo(null);
+    setPickLook(false);
+    setEditing(true);
+  };
+  const stopEditing = () => {
+    setEditing(false);
+    if (look === 'mine') notify({ icon: '✓', title: 'ඔබේ පිළිවෙළ සුරැකුණා', body: '“මගේ පෙනුම” ලෙස තබා ඇත.', tone: 'success' });
   };
   const [width, setWidth] = useState(0);
   const [need, setNeed] = useState<Record<string, number>>({});
@@ -343,33 +367,59 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
   const rowTop = rowH.map((_, k) => rowH.slice(0, k).reduce((a, b) => a + b + GAP, 0));
   const tileH = (p: { row: number; r: number }) => rowH.slice(p.row, p.row + p.r).reduce((a, b) => a + b, 0) + (p.r - 1) * GAP;
   const gridH = packed.rows ? rowH.reduce((a, b) => a + b, 0) + (packed.rows - 1) * GAP : 0;
+  const at = selected ? shown.findIndex((t) => t.id === selected) : -1;
+  // The bar takes the bottom of the screen: keep the selected box in view above it.
+  const selTop = at >= 0 ? 16 + rowTop[packed.at[at].row] : -1;
+  const selH = at >= 0 ? tileH(packed.at[at]) : 0;
+  useEffect(() => {
+    if (!editing || selTop < 0 || !viewH) return;
+    const y = scrollAt.current;
+    if (selTop < y) scrollRef.current?.scrollTo({ y: selTop - 16, animated: true });
+    else if (selTop + selH > y + viewH) scrollRef.current?.scrollTo({ y: selTop + selH - viewH + 16, animated: true });
+  }, [editing, selTop, selH, viewH]);
 
   return (
     <>
     <View style={styles.root}>
-      <View style={styles.band}>
-        <Pressable style={styles.avatar} onPress={onOpenDrawer} accessibilityRole="button" accessibilityLabel="Open menu">
-          {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatarImg} /> : <Text style={styles.avatarText}>{initials}</Text>}
-          <View style={styles.burger}><Text style={styles.burgerText}>≡</Text></View>
-        </Pressable>
-        <View style={styles.flex1}>
-          <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
-          <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
-          <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
-            <LevelBadge level={level.id} compact />
-            <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
+      {editing ? (
+        <View style={styles.band}>
+          <View style={styles.flex1}>
+            <Text style={styles.name} accessibilityRole="header">මුල් පිටුව සකසන්න</Text>
+            <Text style={styles.hi}>“දැන් කරන්න” කොටස සැමවිටම ඉහළින් තිබේ</Text>
+          </View>
+          <Pressable style={styles.done} onPress={stopEditing} accessibilityRole="button" accessibilityLabel="Finish editing Home">
+            <Text style={styles.doneText}>ඉවරයි</Text>
           </Pressable>
         </View>
-        <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
-          <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
-          <Text style={styles.onlineText}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
-        </Pressable>
-      </View>
+      ) : (
+        <View style={styles.band}>
+          <Pressable style={styles.avatar} onPress={onOpenDrawer} accessibilityRole="button" accessibilityLabel="Open menu">
+            {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatarImg} /> : <Text style={styles.avatarText}>{initials}</Text>}
+            <View style={styles.burger}><Text style={styles.burgerText}>≡</Text></View>
+          </Pressable>
+          <View style={styles.flex1}>
+            <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
+            <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
+            <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
+              <LevelBadge level={level.id} compact />
+              <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
+            </Pressable>
+          </View>
+          <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
+            <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
+            <Text style={styles.onlineText}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.sheet}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
-          {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
-          <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} />
-          <Text style={styles.zoneHead} accessibilityRole="header">මගේ කොටස්</Text>
+        <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, editing && styles.scrollEditing]} showsVerticalScrollIndicator={false} onLayout={(e) => setViewH(e.nativeEvent.layout.height)} onScroll={(e) => { scrollAt.current = e.nativeEvent.contentOffset.y; onScroll(); }} scrollEventThrottle={16}>
+          {!editing && (
+            <>
+              {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
+              <DoNow now={areaNow} onSos={setDetail} onBook={setAccepting} onGo={onGo} onOpenParts={onOpenParts} />
+              <Text style={styles.zoneHead} accessibilityRole="header">මගේ කොටස්</Text>
+            </>
+          )}
           <View style={{ height: gridH }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
             {width > 0 && shown.map((t, i) => {
               const p = packed.at[i];
@@ -379,22 +429,19 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
               return (
                 <View key={t.id} style={[styles.abs, { left: p.col * (half + GAP), top: rowTop[p.row] }, col(p.c === 2 ? width : half, tileH(p))]}>
                   <Pressable
-                    style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy, !meta.dest && styles.tileSoon]}
-                    onPress={() => tapTile(t.id)}
+                    style={[styles.tile, tint && { backgroundColor: tint.bg, borderColor: tint.border }, navyTile && styles.tileNavy, !meta.dest && styles.tileSoon, editing && styles.tileEditing, editing && selected === t.id && styles.tileSelected]}
+                    onPress={() => {
+                      if (!editing) return tapTile(t.id);
+                      setAdding(false);
+                      setSelected(selected === t.id ? null : t.id);
+                    }}
                     // No button role: tiles hold their own buttons (accept, message), and on the web a button inside a button is invalid HTML.
-                    accessibilityLabel={`Home tile: ${meta.label}`}
+                    accessibilityLabel={`${editing ? 'Select tile' : 'Home tile'}: ${meta.label}`}
+                    accessibilityState={editing ? { selected: selected === t.id } : undefined}
                   >
-                    <View style={editing ? styles.editPad : undefined} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height) + 24; setNeed((m) => (m[t.id] === h ? m : { ...m, [t.id]: h })); }}>{body(t.id, t.size)}</View>
+                    {/* While editing, a tap anywhere on the box selects it: its own buttons are off. */}
+                    <View pointerEvents={editing ? 'none' : 'auto'} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height) + 24; setNeed((m) => (m[t.id] === h ? m : { ...m, [t.id]: h })); }}>{body(t.id, t.size)}</View>
                   </Pressable>
-                  {editing && (
-                    <View style={styles.tools}>
-                      {([['‹', 'Move earlier', () => move(i, -1)], ['›', 'Move later', () => move(i, 1)], ['⤢', 'Change size', () => resize(i)], ['✕', 'Remove tile', () => remove(i)]] as [string, string, () => void][]).map(([g, l, fn]) => (
-                        <Pressable key={l} style={styles.tool} hitSlop={4} onPress={fn} accessibilityRole="button" accessibilityLabel={`${l}: ${meta.label}`}>
-                          <Text style={[styles.toolText, g === '✕' && styles.red]}>{g}</Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                  )}
                 </View>
               );
             })}
@@ -413,28 +460,43 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
               })}
             </View>
           )}
-          <View style={styles.presetRow}>
-            <Pressable style={styles.look} onPress={() => setPickLook(!pickLook)} accessibilityRole="button" accessibilityLabel="Choose Home layout" accessibilityState={{ expanded: pickLook }}>
-              <Text style={styles.lookText} numberOfLines={1}>▦ පෙනුම: <Text style={styles.bold}>{look === 'mine' ? 'මගේ පෙනුම' : HOME_PRESETS[look].name}</Text></Text>
-              <Text style={styles.lookText}>{pickLook ? '⌃' : '⌄'}</Text>
-            </Pressable>
-            <Pressable style={[styles.editBtn, editing && styles.chipOn]} onPress={() => setEditing(!editing)} accessibilityRole="button" accessibilityLabel={editing ? 'Finish editing Home' : 'Edit Home'}>
-              <Text style={[styles.chipText, editing && styles.chipTextOn]}>{editing ? 'ඉවරයි' : 'සකසන්න'}</Text>
-            </Pressable>
-          </View>
-          <Pressable style={styles.addTile} onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Add or rearrange tiles">
-            <Text style={styles.addTileText}>＋ ටයිල් එක් කරන්න · තැන් මාරු කරන්න</Text>
-          </Pressable>
-          {editing && missing.length > 0 && (
-            <View style={styles.addRow}>
-              {missing.map((id) => (
-                <Pressable key={id} style={styles.chip} onPress={() => add(id)} accessibilityRole="button" accessibilityLabel={`Add tile: ${TILE_INFO[id].label}`}>
-                  <Text style={styles.chipText}>+ {TILE_INFO[id].label}</Text>
+          {!editing && (
+            <>
+              <View style={styles.presetRow}>
+                <Pressable style={styles.look} onPress={() => setPickLook(!pickLook)} accessibilityRole="button" accessibilityLabel="Choose Home layout" accessibilityState={{ expanded: pickLook }}>
+                  <Text style={styles.lookText} numberOfLines={1}>▦ පෙනුම: <Text style={styles.bold}>{look === 'mine' ? 'මගේ පෙනුම' : HOME_PRESETS[look].name}</Text></Text>
+                  <Text style={styles.lookText}>{pickLook ? '⌃' : '⌄'}</Text>
                 </Pressable>
-              ))}
-            </View>
+                <Pressable style={styles.editBtn} onPress={() => startEditing()} accessibilityRole="button" accessibilityLabel="Edit Home">
+                  <Text style={styles.chipText}>සකසන්න</Text>
+                </Pressable>
+              </View>
+              <Pressable style={styles.addTile} onPress={() => startEditing(true)} accessibilityRole="button" accessibilityLabel="Add or rearrange tiles">
+                <Text style={styles.addTileText}>＋ ටයිල් එක් කරන්න · තැන් මාරු කරන්න</Text>
+              </Pressable>
+            </>
           )}
         </ScrollView>
+        {editing && (
+          <EditBar
+            selected={at >= 0 ? { id: shown[at].id, size: shown[at].size, first: at === 0, last: at === shown.length - 1 } : undefined}
+            adding={adding}
+            missing={missing}
+            undoText={undo?.text}
+            onUndo={() => { undo?.run(); setUndo(null); }}
+            onClose={() => { setSelected(null); setAdding(false); }}
+            onMove={(d) => move(at, d)}
+            onSize={(size) => setSize(at, size)}
+            onRemove={() => {
+              setUndo({ text: `${TILE_INFO[shown[at].id].label} ඉවත් කළා`, run: snapshot() });
+              remove(at);
+              setSelected(null);
+            }}
+            onAddOpen={() => setAdding(true)}
+            onAdd={(id) => { add(id); setAdding(false); setSelected(id); }}
+            onReset={() => { setUndo({ text: 'මුල් පිළිවෙළට ගත්තා', run: snapshot() }); reset(); }}
+          />
+        )}
       </View>
     </View>
       <DirectReplySheet request={accepting} mode="accept" onClose={() => setAccepting(null)} />
@@ -472,7 +534,6 @@ const styles = themedStyles(() =>
     root: { flex: 1, backgroundColor: navy() },
     flex1: { flex: 1 },
     body: {},
-    editPad: { paddingTop: 40 },
     bold: { fontFamily: FONTS.bodyBold },
     abs: { position: 'absolute' },
     band: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, backgroundColor: navy(), borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
@@ -498,16 +559,18 @@ const styles = themedStyles(() =>
     lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
     looks: { gap: 8, marginTop: 12 },
     askList: { gap: 8 },
+    scrollEditing: { paddingBottom: 16 },
+    tileEditing: { borderWidth: 2 },
+    tileSelected: { borderWidth: 2, borderColor: '#1c69d4' },
+    done: { minHeight: 44, paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+    doneText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     askHead: { paddingRight: 40, marginBottom: 8 },
     askTitle: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     askWhat: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, marginTop: 8 },
     lookOpt: { borderRadius: 16, padding: 12, ...softCard() },
     lookOptOn: { borderColor: '#1c69d4' },
-    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...softCard() },
     editBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...softCard(), borderColor: '#fcd535', borderWidth: 1.5 },
-    chipOn: { backgroundColor: '#0e2a5c', borderColor: '#0e2a5c' },
     chipText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
-    chipTextOn: { color: '#ffffff' },
     tile: { flex: 1, ...softCard(), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, justifyContent: 'center' },
     tileNavy: { backgroundColor: '#0e2a5c' },
     tileSoon: { opacity: 0.55 },
@@ -547,12 +610,8 @@ const styles = themedStyles(() =>
     qa: { alignItems: 'center', minWidth: 44, minHeight: 44, gap: 4 },
     qDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
     qEmoji: { fontSize: 17, lineHeight: 24 },
-    tools: { position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 },
-    tool: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.bgCard, borderWidth: 1, borderColor: Colors.borderColor, alignItems: 'center', justifyContent: 'center' },
-    toolText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     addTile: { marginTop: 12, minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#94a3b8', alignItems: 'center', justifyContent: 'center' },
     addTileText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
-    addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   }),
   { exactType: true },
 );

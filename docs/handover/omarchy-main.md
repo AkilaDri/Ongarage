@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage Home edit mode, approved mock-up `docs/garage-home-variations/garage-home-edit-mode.html`): `apps/garage/src/components/home/EditBar.tsx` (new), `GarageHome.tsx`, `context/HomeLayoutContext.tsx`, `constants/homeLayout.ts`, `App.tsx`. Done. Garage typecheck passes, browser-checked, not yet seen on a phone.
+
 2026-12-25 (chat button slides half off while Home scrolls, owner's request): `apps/user/src/App.tsx`, `apps/garage/src/App.tsx`, `apps/garage/src/components/home/GarageHome.tsx`. Done.
 
 2026-12-25 (garage Home review, owner's request; claim: `apps/garage/src/components/home/GarageHome.tsx`, `apps/garage/src/screens/CustomersScreen.tsx`, `apps/garage/src/utils/customers.ts`, `apps/garage/src/context/GarageContext.tsx`, `packages/shared/src/theme/colors.ts`, `DESIGN.md`). Uncommitted: Home text and box sizes, the four misleading tiles (real unpaid balances, Booking accept opens the reply sheet, due customers only, today plus in-workshop jobs), Sinhala SOS kind names. Mock-up for the owner to judge: `docs/garage-home-variations/garage-home-two-zones.html`. Committed as `55cb901`. Then the approved mock-up was built into Home: `components/home/DoNow.tsx`, `GarageHome.tsx`, `constants/homeLayout.ts` (three views), `context/HomeLayoutContext.tsx` (own layout kept, first-use question), `utils/homeWhen.ts`, `App.tsx` (`onOpenParts`), `e2e/lib.cjs` (answers the question). Garage typecheck and unit tests pass, browser-checked; specs not run, not seen on a phone.

@@ -50,7 +50,7 @@ import { AppPageHeader } from './components/AppPageHeader';
 import { GARAGE_TABS, type TabId } from './constants/tabs';
 import { GarageHome } from './components/home/GarageHome';
 import { GarageDrawer } from './components/home/GarageDrawer';
-import { HomeLayoutProvider } from './context/HomeLayoutContext';
+import { HomeLayoutProvider, useHomeLayout } from './context/HomeLayoutContext';
 import type { HomeDest } from './constants/homeLayout';
 import { Toast } from './components/Toast';
 import { SOSDispatchScreen } from './screens/SOSDispatchScreen';
@@ -120,6 +120,8 @@ function AppShell() {
   
   // Home (the Bento tiles) is the screen the garage opens on; the menu on its photo and the tiles reach every other page.
   const [tab, setTab] = useState<TabId>('home');
+  // Home's edit mode has its own bar at the bottom: the floating chat button gives way to it.
+  const { editing: editingHome } = useHomeLayout();
   // Set before the tree draws, so every colour read below already sees this area's tone.
   setAppTone(tab === 'parts' ? MART_TONE : GARAGE_TONE);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -333,7 +335,7 @@ function AppShell() {
         )}
         </Animated.View>
         {/* The chat icon floats at the bottom right, just above the tab bar. */}
-        {!sosFull && (
+        {!sosFull && !(tab === 'home' && editingHome) && (
         <Animated.View style={[styles.floatChat, { transform: [{ translateX: chatTuck.interpolate({ inputRange: [0, 1], outputRange: [0, chatW.current / 2 + 14] }) }] }]} pointerEvents="box-none">
           <View onLayout={(e) => (chatW.current = e.nativeEvent.layout.width)}>
             <ChatHeaderButton />
