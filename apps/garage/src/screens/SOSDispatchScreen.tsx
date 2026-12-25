@@ -10,6 +10,7 @@ import Svg, { Line } from 'react-native-svg';
 import {
   ActionButton,
   breakdownInfo,
+  ChatIconButton,
   Colors,
   directionsUrl,
   etaMinutes,
@@ -35,6 +36,7 @@ import {
   PhotoStrip,
   type SosPrice,
 } from '@ongarage/shared';
+import { useChat } from '../context/ChatContext';
 import { isCommitted, sosPartCharge, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { SosPartRequest } from '../components/sos/SosPartRequest';
@@ -97,6 +99,7 @@ const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
   const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { open: openChat, unread, unreadCalls } = useChat();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
@@ -730,6 +733,19 @@ export const SOSDispatchScreen: React.FC = () => {
               </View>
             </View>
           </View>
+          {/* Once the job is accepted the owner can be answered in writing, as well as rung. */}
+          {activeJobs.some((j) => j.id === dispatch.id) && (
+            <View style={styles.roundBtn}>
+              <ChatIconButton
+                plain
+                size={46}
+                unread={unread(dispatch.id)}
+                calls={unreadCalls(dispatch.id)}
+                label={`Chat with ${request.customer.name}`}
+                onPress={() => openChat({ id: dispatch.id, title: request.customer.name, subtitle: `SOS · ${breakdownInfo(request.breakdownId).label} · ${request.vehicle.plate}`, phone: request.customer.phone, vehicle: request.vehicle })}
+              />
+            </View>
+          )}
         </View>
       </View>
 
