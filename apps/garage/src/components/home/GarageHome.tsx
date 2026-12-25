@@ -12,7 +12,7 @@ import { chatTargetOf } from '../ChatButton';
 import { SosRequestDetail } from '../sos/SosRequestDetail';
 import { DirectReplySheet } from '../DirectReplySheet';
 import { customerRows, isDue } from '../../utils/customers';
-import { dayWord, timeOf, whenText } from '../../utils/homeWhen';
+import { agoText, dayWord, timeOf, whenText } from '../../utils/homeWhen';
 import { AssignSheet } from '../AssignSheet';
 import { VEHICLE_CHIPS } from '../sos/sosVehicles';
 import { DoNow } from './DoNow';
@@ -32,17 +32,21 @@ const TINT: Partial<Record<HomeTileId, { bg: string; border: string }>> = {
 };
 /** The garage's Home: a header with the garage photo (opens the menu), what needs doing now, and a grid of tiles the garage can arrange. */
 export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: () => void; onOpenParts: (requestId: string) => void; /** True while the page is scrolling, false once it has stopped. */ onScrolling: (on: boolean) => void }> = ({ onGo, onOpenDrawer, onOpenParts, onScrolling }) => {
+  // The floating chat button sits half off the edge while it would cover a box: while the page moves, and at rest anywhere but the end (which has clear space for it).
   const scrolling = useRef(false);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const size = useRef({ view: 0, content: 0, y: 0 });
+  const tell = () => {
+    const { view, content, y } = size.current;
+    onScrolling(scrolling.current || (view > 0 && content - view - y > 24));
+  };
   const onScroll = () => {
-    if (!scrolling.current) {
-      scrolling.current = true;
-      onScrolling(true);
-    }
+    scrolling.current = true;
+    tell();
     clearTimeout(stopTimer.current);
     stopTimer.current = setTimeout(() => {
       scrolling.current = false;
-      onScrolling(false);
+      tell();
     }, 500);
   };
   useEffect(() => () => clearTimeout(stopTimer.current), []);
@@ -79,9 +83,9 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     const t = setTimeout(() => setUndo(null), 6000);
     return () => clearTimeout(t);
   }, [undo]);
-  const startEditing = (withAdd = false) => {
+  const startEditing = () => {
     setSelected(null);
-    setAdding(withAdd);
+    setAdding(false);
     setUndo(null);
     setPickLook(false);
     setEditing(true);
@@ -139,6 +143,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
     const tall = size[1] === '2';
     switch (id) {
       case 'earn':
+        if (!earnedToday) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>තවම නැත</Text></View>;
         return (
           <View style={styles.body}>
             <Lbl />
@@ -147,6 +152,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </View>
         );
       case 'bids':
+        if (!sentBids) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>ලංසු නැත</Text></View>;
         return (
           <View style={styles.body}>
             <Lbl />
@@ -158,7 +164,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         return (
           <View style={styles.body}>
             <View style={styles.between}>
-              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.label}>{label}</Text>
               <Text style={styles.link}>{jobsNow.length} ›</Text>
             </View>
             {jobsNow.slice(0, tall ? 3 : 2).map((b) => <Row key={b.id} title={b.title} sub={`${b.customer.name} · ${inShop(b) ? 'ගරාජයේ' : timeOf(b.scheduledAt)}`} />)}
@@ -166,6 +172,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </View>
         );
       case 'recv':
+        if (!owed) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>ලැබිය යුතු මුදල් නැත</Text></View>;
         return (
           <View style={styles.body}>
             <Lbl />
@@ -184,7 +191,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         return (
           <View style={styles.body}>
             <View style={styles.between}>
-              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.label}>{label}</Text>
               <Text style={styles.link}>{team.length}</Text>
             </View>
             {team.slice(0, tall ? 5 : 2).map((m) => {
@@ -209,10 +216,11 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
           </View>
         );
       case 'unassigned':
+        if (!unassigned.length) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>සියලු රැකියා පවරා ඇත</Text></View>;
         return (
           <View style={styles.body}>
             <View style={styles.between}>
-              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.label}>{label}</Text>
               <Text style={styles.link}>{unassigned.length}</Text>
             </View>
             {unassigned.slice(0, tall ? 3 : 1).map((x) => (
@@ -226,10 +234,10 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
                 </Pressable>
               </View>
             ))}
-            {!unassigned.length && <Text style={styles.small} numberOfLines={1}>සියලු රැකියා පවරා ඇත</Text>}
           </View>
         );
       case 'inshop':
+        if (!vehiclesIn.length) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>වාහන නැත</Text></View>;
         return (
           <View style={styles.body}>
             <Lbl />
@@ -243,7 +251,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         return (
           <View style={styles.body}>
             <View style={styles.between}>
-              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.label}>{label}</Text>
               <Text style={[styles.small, live && styles.green]}>{live ? 'සක්‍රියයි' : 'නවතා ඇත'}</Text>
             </View>
             <View style={styles.listRow}>
@@ -259,6 +267,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         );
       }
       case 'sostoday':
+        if (!sosToday) return <View style={styles.body}><Lbl /><Text style={styles.small} numberOfLines={1}>තවම නැත</Text></View>;
         return (
           <View style={styles.body}>
             <Lbl />
@@ -292,12 +301,15 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         return (
           <View style={styles.body}>
             <View style={styles.between}>
-              <Text style={styles.h3}>{label}</Text>
+              <Text style={styles.label}>{label}</Text>
               <Text style={styles.link}>{dueCustomers.length}</Text>
             </View>
             {dueCustomers.slice(0, tall ? 3 : 2).map((c) => (
               <View key={c.name} style={styles.listRow}>
-                <Text style={[styles.rowTitle, styles.flex1]} numberOfLines={1}>{c.name}</Text>
+                <View style={styles.flex1}>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{c.name}</Text>
+                  <Text style={styles.small} numberOfLines={1}>{c.latest.title} · {agoText(c.lastVisit)}</Text>
+                </View>
                 <Pressable style={styles.msgPill} onPress={() => !editing && openChat(chatTargetOf(c.latest))} accessibilityRole="button" accessibilityLabel={`Message ${c.name}`}>
                   <Text style={styles.msgText}>පණිවිඩය</Text>
                 </Pressable>
@@ -412,7 +424,7 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         </View>
       )}
       <View style={styles.sheet}>
-        <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, editing && styles.scrollEditing]} showsVerticalScrollIndicator={false} onLayout={(e) => setViewH(e.nativeEvent.layout.height)} onScroll={(e) => { scrollAt.current = e.nativeEvent.contentOffset.y; onScroll(); }} scrollEventThrottle={16}>
+        <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, editing && styles.scrollEditing]} showsVerticalScrollIndicator={false} onLayout={(e) => { const h = e.nativeEvent.layout.height; size.current.view = h; setViewH(h); tell(); }} onContentSizeChange={(_, h) => { size.current.content = h; tell(); }} onScroll={(e) => { scrollAt.current = size.current.y = e.nativeEvent.contentOffset.y; onScroll(); }} scrollEventThrottle={16}>
           {!editing && (
             <>
               {!isOpen && <View style={styles.closed}><Text style={styles.closedText}>වසා ඇත · නව SOS ඉල්ලීම් නොලැබේ</Text></View>}
@@ -446,34 +458,17 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
               );
             })}
           </View>
-          {pickLook && (
-            <View style={styles.looks}>
-              <Text style={styles.small}>“දැන් කරන්න” කොටස හැම පෙනුමකම ඉහළින් තිබේ</Text>
-              {([...Object.keys(HOME_PRESETS), ...(hasMine ? ['mine'] : [])] as HomeLook[]).map((p) => {
-                const meta = p === 'mine' ? { name: 'මගේ පෙනුම', about: 'ඔබ සකසූ කොටස්' } : HOME_PRESETS[p as HomePresetId];
-                return (
-                  <Pressable key={p} style={[styles.lookOpt, look === p && styles.lookOptOn]} onPress={() => { choose(p); setPickLook(false); }} accessibilityRole="button" accessibilityLabel={`Home layout: ${meta.name}`} accessibilityState={{ selected: look === p }}>
-                    <Text style={styles.rowTitle}>{meta.name}</Text>
-                    <Text style={styles.small}>{meta.about}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
           {!editing && (
             <>
               <View style={styles.presetRow}>
-                <Pressable style={styles.look} onPress={() => setPickLook(!pickLook)} accessibilityRole="button" accessibilityLabel="Choose Home layout" accessibilityState={{ expanded: pickLook }}>
+                <Pressable style={styles.look} onPress={() => setPickLook(true)} accessibilityRole="button" accessibilityLabel="Choose Home layout" accessibilityState={{ expanded: pickLook }}>
                   <Text style={styles.lookText} numberOfLines={1}>▦ පෙනුම: <Text style={styles.bold}>{look === 'mine' ? 'මගේ පෙනුම' : HOME_PRESETS[look].name}</Text></Text>
-                  <Text style={styles.lookText}>{pickLook ? '⌃' : '⌄'}</Text>
+                  <Text style={styles.lookText}>⌄</Text>
                 </Pressable>
                 <Pressable style={styles.editBtn} onPress={() => startEditing()} accessibilityRole="button" accessibilityLabel="Edit Home">
                   <Text style={styles.chipText}>සකසන්න</Text>
                 </Pressable>
               </View>
-              <Pressable style={styles.addTile} onPress={() => startEditing(true)} accessibilityRole="button" accessibilityLabel="Add or rearrange tiles">
-                <Text style={styles.addTileText}>＋ ටයිල් එක් කරන්න · තැන් මාරු කරන්න</Text>
-              </Pressable>
             </>
           )}
         </ScrollView>
@@ -499,6 +494,19 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
         )}
       </View>
     </View>
+      <Sheet visible={pickLook} title="මුල් පිටුවේ පෙනුම" subtitle="“දැන් කරන්න” කොටස හැම පෙනුමකම ඉහළින් තිබේ" onClose={() => setPickLook(false)} noDividers>
+        <View style={styles.askList}>
+          {([...Object.keys(HOME_PRESETS), ...(hasMine ? ['mine'] : [])] as HomeLook[]).map((p) => {
+            const meta = p === 'mine' ? { name: 'මගේ පෙනුම', about: 'ඔබ සකසූ කොටස්' } : HOME_PRESETS[p as HomePresetId];
+            return (
+              <Pressable key={p} style={[styles.lookOpt, look === p && styles.lookOptOn]} onPress={() => { choose(p); setPickLook(false); }} accessibilityRole="button" accessibilityLabel={`Home layout: ${meta.name}`} accessibilityState={{ selected: look === p }}>
+                <Text style={styles.rowTitle}>{meta.name}</Text>
+                <Text style={styles.small}>{meta.about}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Sheet>
       <DirectReplySheet request={accepting} mode="accept" onClose={() => setAccepting(null)} />
       <AssignSheet booking={assigning} onClose={() => setAssigning(null)} />
       <Sheet visible={askKind} title="" onClose={() => choose(look)} noDividers>
@@ -557,7 +565,6 @@ const styles = themedStyles(() =>
     presetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
     look: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, ...softCard() },
     lookText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMain, flexShrink: 1 },
-    looks: { gap: 8, marginTop: 12 },
     askList: { gap: 8 },
     scrollEditing: { paddingBottom: 16 },
     tileEditing: { borderWidth: 2 },
@@ -574,9 +581,8 @@ const styles = themedStyles(() =>
     tile: { flex: 1, ...softCard(), borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, justifyContent: 'center' },
     tileNavy: { backgroundColor: '#0e2a5c' },
     tileSoon: { opacity: 0.55 },
-    label: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    label: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
     small: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    h3: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     big: { fontSize: 24, lineHeight: 32, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     mid: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     red: { color: '#d92d20' },
@@ -610,8 +616,6 @@ const styles = themedStyles(() =>
     qa: { alignItems: 'center', minWidth: 44, minHeight: 44, gap: 4 },
     qDisc: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e6eefb', alignItems: 'center', justifyContent: 'center' },
     qEmoji: { fontSize: 17, lineHeight: 24 },
-    addTile: { marginTop: 12, minHeight: 48, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#94a3b8', alignItems: 'center', justifyContent: 'center' },
-    addTileText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#1c69d4' },
   }),
   { exactType: true },
 );

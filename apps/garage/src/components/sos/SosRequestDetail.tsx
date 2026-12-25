@@ -5,7 +5,8 @@ import { money } from '../../utils/format';
 import { BreakdownArt } from '../BreakdownArt';
 import { Sheet } from '../Sheet';
 import type { SOSRequest } from '../../types';
-import { SOS_RED, sinceArrived } from './SosRequestCard';
+import { SOS_RED } from './SosRequestCard';
+import { sosTimeLeft } from '../../utils/sosClock';
 
 /** The vehicle kind in plain words, so the garage knows what it is taking on (car, van, bike, tuk...). */
 const VEHICLE_KIND_LABEL: Record<string, string> = {
@@ -73,14 +74,13 @@ export const SosRequestDetail: React.FC<{
 
 const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
   const info = breakdownInfo(r.breakdownId);
-  const ago = plainAgo(now - r.requestedAt);
   return (
     <View style={styles.body}>
       <View style={styles.head}>
         <BreakdownArt id={r.breakdownId} size={52} />
         <View style={styles.flex1}>
           <Text style={styles.title} numberOfLines={2}>{info.label}</Text>
-          <Text style={styles.sub} numberOfLines={1}>{`${r.distanceKm} km · ${ago}`}</Text>
+          <Text style={styles.sub} numberOfLines={1}>{`${r.distanceKm} km · පිළිතුරු දීමට ${sosTimeLeft(r.requestedAt, now)}`}</Text>
         </View>
       </View>
 
@@ -99,13 +99,6 @@ const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
       )}
     </View>
   );
-};
-
-/** Plain Sinhala 'ago' text: seconds under a minute, then minutes. Never reads like a countdown. */
-const plainAgo = (ms: number) => {
-  const sec = Math.max(0, Math.floor(ms / 1000));
-  if (sec < 60) return `තත්පර ${sec} කට පෙර`;
-  return `මිනිත්තු ${Math.floor(sec / 60)} කට පෙර`;
 };
 
 const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => (

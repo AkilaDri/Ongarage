@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home, seven fixes after the preset review (picker sheet, one SOS countdown, customer reasons, empty boxes, one edit button, one box title style, chat button half off at rest)
+- Principles used: C4, C5, C2, C13, C15, UPD 067, UX 06.
+- Core missing: none.
+- Outcome: checked on the phone; awaiting the owner and garage owners.
+
 ## 2026-12-25 · garage Home first-use question, header hierarchy
 - Principles used: C13 (question, then what it does, then reassurance: three sizes and two colours), UX 06 (title broken at a phrase).
 - Core missing: none.

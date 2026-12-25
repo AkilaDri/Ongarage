@@ -91,6 +91,17 @@ export default function App() {
 
 // Reading the theme here re-renders the whole tree on a switch (same approach as
 // the owner app), so screens pick up the new palette without remounting.
+/** The unread number on the chat button's left corner, shown while the button is half off the screen and its own number is out of sight. */
+function ChatTuckCount({ opacity }: { opacity: Animated.Value }) {
+  const { totalUnread } = useChat();
+  if (!totalUnread) return null;
+  return (
+    <Animated.View style={[styles.tuckCount, { opacity }]} pointerEvents="none">
+      <Text style={styles.tuckCountText}>{totalUnread > 9 ? '9+' : totalUnread}</Text>
+    </Animated.View>
+  );
+}
+
 function AppShell() {
   const { isDark } = useTheme();
   // The open job (if any) is held by the store; several committed jobs can run at once.
@@ -220,7 +231,10 @@ function AppShell() {
   // Home: while the page scrolls, the floating chat button slides half off the right edge so it covers less of the tiles' own buttons; it comes back when the scroll stops.
   const chatTuck = useRef(new Animated.Value(0)).current;
   const chatW = useRef(96);
+  const tucked = useRef(false);
   const tuckChat = useCallback((on: boolean) => {
+    if (tucked.current === on) return;
+    tucked.current = on;
     Animated.timing(chatTuck, { toValue: on ? 1 : 0, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [chatTuck]);
   useEffect(() => tuckChat(false), [tab, tuckChat]);
@@ -340,6 +354,7 @@ function AppShell() {
           <View onLayout={(e) => (chatW.current = e.nativeEvent.layout.width)}>
             <ChatHeaderButton />
           </View>
+          <ChatTuckCount opacity={chatTuck} />
         </Animated.View>
         )}
         {/* A technician's repair charge waits for the owner during an SOS job: it follows the owner to every screen until answered. */}
@@ -382,5 +397,7 @@ const styles = themedStyles(() =>
     calendarBtnMoney: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
     // The OnChat pill floats at the bottom right, just above the tab bar (72px high).
     floatChat: { position: 'absolute', top: 'auto', bottom: 24, right: 14, zIndex: 50 },
+    tuckCount: { position: 'absolute', left: -8, top: -8, zIndex: 4, minWidth: 24, height: 24, paddingHorizontal: 4, borderRadius: 12, backgroundColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
+    tuckCountText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
   })
 );

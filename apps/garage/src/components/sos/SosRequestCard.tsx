@@ -2,12 +2,13 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { breakdownInfo, Colors, FONTS, softCard, themedStyles } from '@ongarage/shared';
 import { BreakdownArt } from '../BreakdownArt';
+import { sosTimeLeft } from '../../utils/sosClock';
 import type { SOSRequest } from '../../types';
 
 // The SOS red from DESIGN.md (white text on a fixed colour is the intended exception).
 export const SOS_RED = '#d92d20';
 
-/** Time since the request arrived as m:ss. The app has no respond-by time, so the pill counts up, not down. */
+/** Time since the request arrived as m:ss (only the unused pop-up reads it; the screens show the time left, utils/sosClock). */
 export const sinceArrived = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -15,7 +16,7 @@ export const sinceArrived = (ms: number) => {
 
 /**
  * One live request, as in the mock-up: kind art and title, customer · distance,
- * and a red pill with the time since it came in and the accept action.
+ * the time left to answer and the accept action.
  * Decline is kept as a small secondary text button under the card.
  */
 export const SosRequestCard: React.FC<{
@@ -37,7 +38,7 @@ export const SosRequestCard: React.FC<{
           <Text style={styles.sub} numberOfLines={1}>
             {r.customer.name} · {r.distanceKm} km
           </Text>
-          <Text style={styles.age}>ඉල්ලීම ආවේ {sinceArrived(now - r.requestedAt)} කට පෙර</Text>
+          <Text style={styles.age}>පිළිතුරු දීමට {sosTimeLeft(r.requestedAt, now)}</Text>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -66,7 +67,7 @@ const styles = themedStyles(() =>
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     title: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain },
     sub: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
-    age: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
+    age: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: SOS_RED },
     note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, fontStyle: 'italic' },
     accept: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: SOS_RED },
     off: { opacity: 0.4 },

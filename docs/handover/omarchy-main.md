@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage Home review fixes, owner's request): `apps/garage/src/components/home/{GarageHome,DoNow}.tsx`, `components/sos/{SosRequestCard,SosRequestDetail,SosMapView}.tsx`, `utils/{sosClock,homeWhen}.ts`, `App.tsx`. Done, garage typecheck passes, seen on the phone, committed. Open: `@react-native-async-storage/async-storage` is 3.1.1 in all four apps while Expo SDK 57 lists 2.2.0; likely why the Home layout is forgotten after a reload in Expo Go (not yet verified).
+
 2026-12-25 (garage Home edit mode, approved mock-up `docs/garage-home-variations/garage-home-edit-mode.html`): `apps/garage/src/components/home/EditBar.tsx` (new), `GarageHome.tsx`, `context/HomeLayoutContext.tsx`, `constants/homeLayout.ts`, `App.tsx`. Done. Garage typecheck passes, browser-checked, not yet seen on a phone.
 
 2026-12-25 (chat button slides half off while Home scrolls, owner's request): `apps/user/src/App.tsx`, `apps/garage/src/App.tsx`, `apps/garage/src/components/home/GarageHome.tsx`. Done.

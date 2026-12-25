@@ -17,6 +17,7 @@ import {
 import { BreakdownArt } from '../BreakdownArt';
 import type { SOSRequest } from '../../types';
 import { SosMapPin } from './SosMapPin';
+import { sosTimeLeft } from '../../utils/sosClock';
 
 export type SosView = 'list' | 'map';
 
@@ -60,12 +61,6 @@ const hashUnit = (text: string, salt: number) => {
  */
 export const approxLocation = (r: SOSRequest): LatLng =>
   offsetCoordinate(r.location.coords, 0.3 * Math.sqrt(hashUnit(r.id, 1)), 360 * hashUnit(r.id, 2));
-
-/** Time since arrival in the short Sinhala form for the bottom strip ('තත්පර 48', 'මිනි. 3'). */
-const shortSince = (ms: number) => {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return s < 60 ? `තත්පර ${s}` : `මිනි. ${Math.floor(s / 60)}`;
-};
 
 /** Zoom at which the request range covers about 40% of the shorter side of the map. */
 const zoomFor = (minDim: number, coverageKm: number, lat: number) => {
@@ -199,7 +194,7 @@ export const SosMapView: React.FC<{
                   <View style={[styles.disc, on && styles.discOn]}>
                     <BreakdownArt id={r.breakdownId} size={30} />
                   </View>
-                  <Text style={styles.itemTime}>{shortSince(now - r.requestedAt)}</Text>
+                  <Text style={styles.itemTime}>{sosTimeLeft(r.requestedAt, now)}</Text>
                 </Pressable>
               );
             })}

@@ -8,6 +8,7 @@ import { useChat } from '../../context/ChatContext';
 import { chatTargetOf } from '../ChatButton';
 import { billOf } from '../PaymentNote';
 import { dayWord, timeOf } from '../../utils/homeWhen';
+import { sosTimeLeft } from '../../utils/sosClock';
 import { Toast } from '../Toast';
 import type { HomeDest } from '../../constants/homeLayout';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
@@ -41,11 +42,10 @@ export const DoNow: React.FC<{
   const sos = requests.filter((r) => r.requestedAt + REQUEST_TTL_MS > now && r.distanceKm <= profile.coverageKm).sort((a, b) => a.requestedAt - b.requestedAt);
   if (sos.length) {
     const r = sos[0];
-    const left = Math.max(0, Math.round((r.requestedAt + REQUEST_TTL_MS - now) / 1000));
     items.push({
       key: r.id, tone: 'sos', tag: 'SOS', urgent: true,
       title: `${breakdownInfo(r.breakdownId).label} · ${r.distanceKm.toFixed(1)} km`,
-      sub: `පිළිතුරු දීමට ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}${sos.length > 1 ? ` · තව ${sos.length - 1}` : ''}`,
+      sub: `පිළිතුරු දීමට ${sosTimeLeft(r.requestedAt, now)}${sos.length > 1 ? ` · තව ${sos.length - 1}` : ''}`,
       // One request opens here; with more, the SOS page lists them all.
       button: 'බලන්න', label: 'View SOS request', act: () => (sos.length > 1 ? onGo('sos') : onSos(r)),
     });
