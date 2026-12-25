@@ -397,7 +397,8 @@ const styles = themedStyles(() =>
     calendarBtnMoney: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(129, 201, 149, 0.16)' : '#e6f4ea' },
     // The OnChat pill floats at the bottom right, just above the tab bar (72px high).
     floatChat: { position: 'absolute', top: 'auto', bottom: 24, right: 14, zIndex: 50 },
-    tuckCount: { position: 'absolute', left: -8, top: -8, zIndex: 4, minWidth: 24, height: 24, paddingHorizontal: 4, borderRadius: 12, backgroundColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
-    tuckCountText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
+    // The same badge as on the whole button (OnChatPill), moved to the left corner. top 1 = the pill sits 7 down in its 44 box, less the badge's 6.
+    tuckCount: { position: 'absolute', left: -6, top: 1, zIndex: 4, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffed2f', borderWidth: 1.5, borderColor: '#003089' },
+    tuckCountText: { fontSize: 9, fontFamily: FONTS.bodyBold, color: '#003089' },
   })
 );

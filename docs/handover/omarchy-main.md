@@ -4,7 +4,9 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-25 (garage Home review fixes, owner's request): `apps/garage/src/components/home/{GarageHome,DoNow}.tsx`, `components/sos/{SosRequestCard,SosRequestDetail,SosMapView}.tsx`, `utils/{sosClock,homeWhen}.ts`, `App.tsx`. Done, garage typecheck passes, seen on the phone, committed. Open: `@react-native-async-storage/async-storage` is 3.1.1 in all four apps while Expo SDK 57 lists 2.2.0; likely why the Home layout is forgotten after a reload in Expo Go (not yet verified).
+2026-12-25 (storage version, owner's request): `apps/*/package.json`, `packages/shared/package.json`, `package-lock.json`, `apps/garage/src/App.tsx` (chat badge). `async-storage` is now 2.2.0 everywhere (what Expo SDK 57 lists; 3.1.1 kept nothing in Expo Go). Typecheck and 277 unit tests pass; the garage app remembered its Home layout on the phone. The other machine needs `npm install` after pulling.
+
+2026-12-25 (garage Home review fixes, owner's request): `apps/garage/src/components/home/{GarageHome,DoNow}.tsx`, `components/sos/{SosRequestCard,SosRequestDetail,SosMapView}.tsx`, `utils/{sosClock,homeWhen}.ts`, `App.tsx`. Done, garage typecheck passes, seen on the phone, committed.
 
 2026-12-25 (garage Home edit mode, approved mock-up `docs/garage-home-variations/garage-home-edit-mode.html`): `apps/garage/src/components/home/EditBar.tsx` (new), `GarageHome.tsx`, `context/HomeLayoutContext.tsx`, `constants/homeLayout.ts`, `App.tsx`. Done. Garage typecheck passes, browser-checked, not yet seen on a phone.
 
