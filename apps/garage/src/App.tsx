@@ -148,7 +148,8 @@ function AppShell() {
   // The SOS chip on the Jobs page opens SOS full screen (no header, like the old SOS tab); the Jobs tab brings the page back.
   const [sosOpen, setSosOpen] = useState(false);
   const sosFull = tab === 'jobs' && sosOpen;
-  useEffect(() => setSosOpen(false), [tab]);
+  // Closed on leaving Jobs only, so another page can switch to Jobs and open SOS in one step (no frame of the Jobs page between).
+  useEffect(() => { if (tab !== 'jobs') setSosOpen(false); }, [tab]);
   // Schedule and Activity (every transaction, with the commissions) are two bottom tabs that share one page layout.
   const [calendarOpen, setCalendarOpen] = useState(false);
   const scheduleView: 'schedule' | 'activity' = tab === 'activity' ? 'activity' : 'schedule';
@@ -221,7 +222,7 @@ function AppShell() {
     else if (d === 'chat') openInbox();
     else if (d === 'sos') {
       setTab('jobs');
-      setTimeout(() => setSosOpen(true), 0);
+      setSosOpen(true);
     } else {
       if (d === 'parts') {
         setMartTop('mart');

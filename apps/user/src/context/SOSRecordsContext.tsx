@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 
-// Every SOS job that was carried right through (to the owner's rating) is kept here and listed in Activity as its own record.
+// Every SOS job carried right through (to the owner's rating), or cancelled after a responder was on it, is kept here and listed in Activity as its own record.
 
 export type SOSRecord = {
   id: string;
@@ -19,11 +19,24 @@ export type SOSRecord = {
   tags: string[];
   /** OnGarage points this job earned (see marketplace/loyalty). */
   points?: { base: number; ratingBonus: number };
+  /** Ended early: the owner cancelled on the way (the call-out fee is due), or the garage could not come (nothing is due). `received`: what the garage recorded, once it has. */
+  cancelled?: { by: 'owner' | 'garage'; reason?: string; received?: number };
+};
+
+/** One line on a cancelled SOS: why it ended, or where the call-out fee stands. */
+export const sosCancelNote = (r: SOSRecord) => {
+  const c = r.cancelled;
+  if (!c) return '';
+  if (c.by === 'garage') return `${c.reason ?? ''} ඔබට ගාස්තුවක් නැත.`.trim();
+  if (c.received === undefined) return 'ගරාජය තවම ගෙවීම සටහන් කර නැත.';
+  return c.received >= r.total ? 'ගාස්තුව ගෙවා ඇත.' : `ඉතිරිය රු. ${(r.total - c.received).toLocaleString('en-US')}`;
 };
 
 type SOSRecordsState = {
   records: SOSRecord[];
   addRecord: (record: SOSRecord) => void;
+  /** The garage's record of the money arrives after the cancellation. */
+  setReceived: (id: string, received: number) => void;
 };
 
 const SOSRecordsContext = createContext<SOSRecordsState | null>(null);
@@ -32,7 +45,8 @@ export const SOSRecordsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [records, setRecords] = useState<SOSRecord[]>([]);
   // A job is recorded once, however many times the rating is re-submitted.
   const addRecord = useCallback((record: SOSRecord) => setRecords((prev) => (prev.some((r) => r.id === record.id) ? prev : [record, ...prev])), []);
-  return <SOSRecordsContext.Provider value={{ records, addRecord }}>{children}</SOSRecordsContext.Provider>;
+  const setReceived = useCallback((id: string, received: number) => setRecords((prev) => prev.map((r) => (r.id === id && r.cancelled ? { ...r, cancelled: { ...r.cancelled, received } } : r))), []);
+  return <SOSRecordsContext.Provider value={{ records, addRecord, setReceived }}>{children}</SOSRecordsContext.Provider>;
 };
 
 export const useSOSRecords = () => {

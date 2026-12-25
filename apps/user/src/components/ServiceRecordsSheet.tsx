@@ -59,7 +59,7 @@ export const useServiceRecords = (vehicle: Vehicle): ServiceRecord[] => {
         service: w.progress.handover?.service,
       }));
     const sos: ServiceRecord[] = records
-      .filter((r) => r.vehiclePlate === vehicle.plate)
+      .filter((r) => r.vehiclePlate === vehicle.plate && !r.cancelled)
       .map((r) => ({ id: r.id, icon: r.breakdown.icon, title: `SOS · ${r.breakdown.label}`, garage: r.responder.name, at: r.completedAt, amount: r.total, rating: r.rating, kind: 'sos' as const }));
     return [...jobs, ...sos].sort((a, b) => b.at - a.at);
   }, [workshops, records, vehicle.id, vehicle.plate]);

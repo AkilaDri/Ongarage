@@ -12,7 +12,7 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { useVehicles } from '../context/VehiclesContext';
 import { formatDate, money } from '../utils/format';
 import type { OwnerWorkshop } from '../context/WorkshopContext';
-import type { SOSRecord } from '../context/SOSRecordsContext';
+import { sosCancelNote, type SOSRecord } from '../context/SOSRecordsContext';
 import { ProfileName } from './ProfileName';
 
 export type RecordTarget = { kind: 'history'; workshop: OwnerWorkshop } | { kind: 'sos'; record: SOSRecord };
@@ -41,7 +41,7 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
             <Pressable style={styles.iconBtn} onPress={onClose} hitSlop={8} accessibilityLabel="Close details">
               <Icon name="x" size={16} color={Colors.textMain} />
             </Pressable>
-            <Text style={styles.headerTitle}>{w ? 'සම්පූර්ණ කළ රැකියාව' : 'SOS සේවා විස්තර'}</Text>
+            <Text style={styles.headerTitle}>{w ? 'සම්පූර්ණ කළ රැකියාව' : r!.cancelled ? 'අවලංගු කළ SOS' : 'SOS සේවා විස්තර'}</Text>
           </View>
 
           <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
@@ -54,7 +54,7 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
                     <ProfileName garage={w?.garageName}  style={[styles.who, styles.shrink]}>{w ? w.garageName : r!.responder.name}</ProfileName>
                     {!!w && <GarageHistoryTag garage={{ id: w.garageId, name: w.garageName }} compact />}
                   </View>
-                  <Text style={styles.meta}>{doneAt ? `${formatDate(doneAt)} සම්පූර්ණ කළා` : 'සම්පූර්ණයි'}</Text>
+                  <Text style={styles.meta}>{r?.cancelled ? `${formatDate(doneAt)} අවලංගු කළා` : doneAt ? `${formatDate(doneAt)} සම්පූර්ණ කළා` : 'සම්පූර්ණයි'}</Text>
                 </View>
                 <View style={styles.rowChat}>
                   {w ? (
@@ -71,11 +71,12 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
                   <Text style={styles.vehicleName}>{w ? vehicle?.name : r!.vehicleName}</Text>
                 </View>
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceLabel}>මුළු මුදල</Text>
+                  <Text style={styles.priceLabel}>{r?.cancelled ? 'පැමිණීමේ ගාස්තුව' : 'මුළු මුදල'}</Text>
                   <MoneyText icon style={styles.price}>{money(total)}</MoneyText>
                 </View>
               </View>
-              {!!r && <Text style={styles.facts}>{`${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ඔබගේ ශ්‍රේණිගත කිරීම`}</Text>}
+              {!!r?.cancelled && <Text style={styles.facts}>{sosCancelNote(r)}</Text>}
+              {!!r && !r.cancelled && <Text style={styles.facts}>{`${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ඔබගේ ශ්‍රේණිගත කිරීම`}</Text>}
               <TxnTag kind={w ? 'JOB' : 'SOS'} source={w ? w.id : r!.id} />
             </View>
 
@@ -85,7 +86,7 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
             {/* Who answered the SOS (a workshop job keeps this under its history). */}
             {r && (
               <>
-                <Text style={styles.section}>සේවාව ලබා දුන්නේ</Text>
+                <Text style={styles.section}>{r.cancelled ? 'භාර ගත්තේ' : 'සේවාව ලබා දුන්නේ'}</Text>
                 <View style={styles.card}>
                   <Rows>
                     <Fact icon={r.responder.kind === 'garage' ? '🛠️' : '👷'} label={r.responder.kind === 'garage' ? 'ගරාජය' : 'කාර්මිකයා'} value={r.responder.name} />
@@ -97,7 +98,7 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
               </>
             )}
 
-            {r && (
+            {r && !r.cancelled && (
               <>
                 <Text style={styles.section}>ගාස්තු</Text>
                 <View style={styles.card}>

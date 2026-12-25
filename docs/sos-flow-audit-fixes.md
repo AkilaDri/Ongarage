@@ -119,7 +119,7 @@ Not in the audit; found by testing cancellation. Built from `garage-home-variati
 - The garage records what it received instead of the fee being added to income by itself.
 - A garage can say it cannot come until it has arrived; the owner can search again or end the SOS.
 
-Limit: the cancelled SOS is not saved in the owner's Activity history.
+A cancelled SOS is kept in the owner's Activity, under the cancelled tab, when a garage had taken it: the owner cancelled on the way, or the garage could not come. A request cancelled while still searching is not kept.
 
 ## Still open
 

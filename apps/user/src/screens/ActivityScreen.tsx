@@ -29,7 +29,7 @@ import { isHandedOver, useBids } from '../context/BidsContext';
 import { useUserLocation } from '../context/LocationContext';
 import { directionsUrl } from '@ongarage/shared';
 import { useBookings } from '../context/BookingsContext';
-import { useSOSRecords } from '../context/SOSRecordsContext';
+import { sosCancelNote, useSOSRecords } from '../context/SOSRecordsContext';
 import { TxnTag } from '../components/TxnTag';
 import { useMart } from '../context/MartContext';
 import { DirectBookingCard } from '../components/DirectBookingCard';
@@ -101,7 +101,9 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const plateInScope = (plate?: string) => showAllVehicles || plate === activeVehicle.plate;
   const needOf = useOwnerNeed();
   const { records: allSosRecords } = useSOSRecords();
-  const sosRecords = allSosRecords.filter((r) => plateInScope(r.vehiclePlate));
+  const scopedSos = allSosRecords.filter((r) => plateInScope(r.vehiclePlate));
+  const sosRecords = scopedSos.filter((r) => !r.cancelled);
+  const sosCancelled = scopedSos.filter((r) => !!r.cancelled);
   const { purchases: allPurchases } = useMart();
   const purchases = allPurchases.filter((m) => plateInScope(m.brief.vehicle?.plate));
   // A workshop job that is over: stopped by the owner at the report, or closed and seen.
@@ -352,7 +354,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
           open: () => (isJob ? setDetail({ kind: 'job', id: w.id }) : isBooking ? setDetail({ kind: 'booking', id: w.id }) : setRecord({ kind: 'history', workshop: w })),
         };
       }),
-    ...sosRecords.map((r): CalendarItem => ({ id: r.id, at: r.completedAt, icon: r.breakdown.icon, title: `SOS · ${r.breakdown.label}`, sub: r.responder.name, amount: r.total, open: () => setRecord({ kind: 'sos', record: r }) })),
+    ...scopedSos.filter((r) => !r.cancelled || r.total > 0).map((r): CalendarItem => ({ id: r.id, at: r.completedAt, icon: r.breakdown.icon, title: `SOS · ${r.breakdown.label}`, sub: r.responder.name, amount: r.total, open: () => setRecord({ kind: 'sos', record: r }) })),
   ];
 
   // Whether the open list is empty: its message then fills the page, in the middle, as on Bids (the completed lists keep their cards above it, so theirs sits inline).
@@ -361,7 +363,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const martEmpty = !purchases.some(martShown) && !(tab === 'current' && jobPartsTodo.length > 0);
   const activityEmpty =
     (kind === 'current' && ((currentKind === 'direct' && liveBookings.length === 0) || (currentKind === 'bids' && ongoing.length === 0) || currentKind === 'sos')) ||
-    (kind === 'ended' && ((endedKind === 'direct' && endedBookings.length === 0) || (endedKind === 'bids' && cancelledJobs.length === 0) || endedKind === 'sos')) ||
+    (kind === 'ended' && ((endedKind === 'direct' && endedBookings.length === 0) || (endedKind === 'bids' && cancelledJobs.length === 0) || (endedKind === 'sos' && sosCancelled.length === 0))) ||
     (kind === 'mart' && martEmpty);
 
   const spendRows = [
@@ -411,7 +413,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             onChange={(k) => {
               setKind(k);
               // Opening a tab lands on the chip that has something in it (the one with the notification), not an empty one.
-              const counts = k === 'current' ? [ongoing.length, liveBookings.length, 0] : k === 'done' ? [doneJobs.length + history.length, doneBookings.length, sosRecords.length] : [cancelledJobs.length, endedBookings.length, 0];
+              const counts = k === 'current' ? [ongoing.length, liveBookings.length, 0] : k === 'done' ? [doneJobs.length + history.length, doneBookings.length, sosRecords.length] : [cancelledJobs.length, endedBookings.length, sosCancelled.length];
               const ids = ['bids', 'direct', 'sos'] as const;
               const cur = k === 'current' ? currentKind : k === 'done' ? doneKind : endedKind;
               if (counts[ids.indexOf(cur)] > 0) return;
@@ -430,7 +432,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
             items={
               tab === 'current' ? withMart(kindItems([ongoing.length, liveBookings.length, 0]))
                 : tab === 'done' ? withMart(kindItems([doneJobs.length + history.length, doneBookings.length, sosRecords.length]))
-                : withMart(kindItems([cancelledJobs.length, endedBookings.length, 0]))
+                : withMart(kindItems([cancelledJobs.length, endedBookings.length, sosCancelled.length]))
             }
             value={martOn ? 'mart' : tab === 'current' ? currentKind : tab === 'done' ? doneKind : endedKind}
             onChange={(id) => pickKind(id as 'bids' | 'direct' | 'sos' | 'mart' | null, tab === 'current' ? setCurrentKind : tab === 'done' ? setDoneKind : setEndedKind)}
@@ -492,7 +494,31 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
         {show('ended') && endedKind === 'direct' && (endedBookings.length > 0 ? endedBookings.map(bookingCard) : <EmptyPage icon="📅" title="අවලංගු වෙන්කිරීම් නැත" text="අවලංගු වූ හෝ ප්‍රතික්ෂේප වූ වෙන්කිරීම් මෙහි පෙන්වනු ඇත." />)}
         {show('ended') && endedKind === 'bids' && cancelledJobs.length > 0 && <TurnCount ended total={cancelledJobs.length} />}
         {show('ended') && endedKind === 'bids' && (cancelledJobs.length > 0 ? cancelledJobs.map(({ job, bid }) => bidCard(job, bid)) : <EmptyPage icon="🤝" title="අවලංගු ලංසු නැත" text="අවලංගු වූ ලංසු රැකියා මෙහි පෙන්වනු ඇත." />)}
-        {show('ended') && endedKind === 'sos' && <EmptyPage icon="🚨" title="අවලංගු SOS නැත" text="අවලංගු වූ SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත." />}
+        {show('ended') && endedKind === 'sos' && sosCancelled.length === 0 && <EmptyPage icon="🚨" title="අවලංගු SOS නැත" text="අවලංගු වූ SOS ඉල්ලීම් මෙහි පෙන්වනු ඇත." />}
+        {show('ended') && endedKind === 'sos' && sosCancelled.length > 0 && <TurnCount ended total={sosCancelled.length} />}
+        {show('ended') && endedKind === 'sos' && sosCancelled.map((r) => {
+          const c = r.cancelled!;
+          const open = () => setRecord({ kind: 'sos', record: r });
+          return (
+            <SwipeCard key={r.id} style={[styles.card, styles.cardDone, styles.edgeSos]} onOpen={open}>
+              <Pressable style={styles.cardInner} onPress={open} accessibilityLabel={`Cancelled SOS ${r.breakdown.label}`}>
+                <PostHead
+                  bleed={5}
+                  photo={<View style={styles.sosIcon}>{r.breakdown.id && BREAKDOWN_IMAGES[r.breakdown.id] ? <Image source={BREAKDOWN_IMAGES[r.breakdown.id]} style={styles.sosImage} resizeMode="contain" /> : <Text style={styles.sosIconText}>{r.breakdown.icon}</Text>}</View>}
+                  name={r.responder.name}
+                  meta={`${r.responder.mechanic} · ${formatDate(new Date(r.completedAt))}`}
+                  kind="sos"
+                />
+                <PostBody price={money(r.total)} vehicle={vehicles.find((x) => x.plate === r.vehiclePlate) ?? { type: 'Sedan', name: r.vehicleName, plate: r.vehiclePlate }} kind="sos" subject={`SOS · ${r.breakdown.label}`}>
+                  <Text style={[styles.statusText, { color: Colors.errorText }]}>{c.by === 'garage' ? '✕ ගරාජයට පැමිණිය නොහැකි විය' : '✕ ඔබ අවලංගු කළා'}</Text>
+                  <TxnTag kind="SOS" source={r.id} />
+                </PostBody>
+                <View style={styles.divider} />
+                <Text style={styles.sub}>{sosCancelNote(r)}</Text>
+              </Pressable>
+            </SwipeCard>
+          );
+        })}
 
         {kind === 'done' && doneKind === 'sos' && sosRecords.length === 0 && (
           <EmptyPage inline icon="🚨" title="SOS සේවා නැත" text="සම්පූර්ණ කළ SOS සේවා මෙහි වාර්තා වේ." />

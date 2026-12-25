@@ -395,7 +395,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const partBlocked = useRef(false);
   partBlocked.current = partState === 'requested' || partState === 'ownerBuying' || partState === 'techOrdering' || change?.status === 'pending';
   const { notify } = useNotice();
-  const { addRecord } = useSOSRecords();
+  const { addRecord, setReceived } = useSOSRecords();
+  const cancelledId = useRef<string | null>(null);
   const chat = useChat();
   const [showConfetti, setShowConfetti] = useState(false);
   const vehicleRef = useRef<View>(null);
@@ -770,12 +771,37 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     Animated.spring(rewardScale, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
   };
 
+  /** A cancelled SOS stays in Activity, with what is owed (nothing when the garage could not come). */
+  const recordCancelled = (by: 'owner' | 'garage', fee: number, reason?: string) => {
+    const kind = breakdownInfo(breakdown ?? '');
+    const id = `sos-x-${Date.now()}`;
+    cancelledId.current = id;
+    addRecord({
+      id,
+      completedAt: Date.now(),
+      breakdown: { icon: kind.icon, label: kind.label, id: kind.id },
+      vehicleName: vehicle.name,
+      vehiclePlate: vehicle.plate,
+      address: location.address,
+      responder: { name: job.name, mechanic: job.mechanic, kind: profileOf(job).kind, phone: job.phone, rating: job.rating },
+      fees: { repair: 0, callout: fee },
+      total: fee,
+      rating: 0,
+      tags: [],
+      cancelled: { by, reason },
+    });
+  };
+  useEffect(() => {
+    if (step === 'cancelled' && payment && cancelledId.current) setReceived(cancelledId.current, payment.received);
+  }, [step, payment, setReceived]);
+
   // SIMULATED: the garage says it cannot come. Only dev builds can ask for it, by typing "cannot come" in the description.
   useEffect(() => {
     if (step !== 'tracking' || cantComeDone.current || !__DEV__ || !told.note.toLowerCase().includes('cannot come')) return;
     const t = setTimeout(() => {
       cantComeDone.current = true;
       setCantCome('වාහනය කැඩුණා.');
+      recordCancelled('garage', 0, 'වාහනය කැඩුණා.');
       setStep('cancelled');
     }, 5000);
     return () => clearTimeout(t);
@@ -790,6 +816,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const findAnother = () => {
     setCantCome(null);
+    cancelledId.current = null;
     setSelected(null);
     setResent(true);
     startSearch();
@@ -2167,6 +2194,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           if (cancelFee <= 0) return onClose();
           // The fee stays on screen: what is owed, whom to pay, and then the garage's record.
           setShowCancel(false);
+          recordCancelled('owner', cancelFee);
           setStep('cancelled');
         }}
       />
