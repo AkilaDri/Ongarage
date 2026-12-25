@@ -38,6 +38,7 @@ import {
 import { isCommitted, sosPartCharge, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { SosPartRequest } from '../components/sos/SosPartRequest';
+import { OwnerSaid } from '../components/sos/OwnerSaid';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
 import { PaymentNote } from '../components/PaymentNote';
 import { emptyPrice, priceBlock, SosPriceForm } from '../components/sos/SosPriceForm';
@@ -412,8 +413,8 @@ export const SOSDispatchScreen: React.FC = () => {
                   <Text style={styles.callText}>📞</Text>
                 </Pressable>
               </View>
-              {!!request.note && <Text style={styles.detailText}>“{request.note}”</Text>}
             </View>
+            <OwnerSaid request={request} title="පාරිභෝගිකයා කීවේ" />
             <View style={styles.card}>
               <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
             </View>

@@ -57,6 +57,12 @@ export const SosRequestCard: React.FC<{
         <Text style={styles.fee}>{money(r.calloutFee)}</Text>
       </View>
       {!!r.note && <Text style={styles.note}>“{r.note}”</Text>}
+      {(!!r.voice || !!r.photos?.length) && (
+        <View style={styles.sent} accessibilityLabel="The customer sent a voice message or photos">
+          {!!r.voice && <Text style={styles.sentTag}>{`🎙️ 0:${String(r.voice.durationSec).padStart(2, '0')}`}</Text>}
+          {!!r.photos?.length && <Text style={styles.sentTag}>{`📷 ${r.photos.length}`}</Text>}
+        </View>
+      )}
       <View style={styles.buttons}>
         <Pressable accessibilityRole="button" accessibilityLabel="Decline SOS request" onPress={onDecline} style={({ pressed }) => [styles.btn, styles.no, pressed && styles.pressed]}>
           <Text style={styles.noText}>ප්‍රතික්ෂේප</Text>
@@ -91,6 +97,8 @@ const styles = themedStyles(
       way: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
       where: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
       fee: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.successText },
+      sent: { flexDirection: 'row', gap: 8 },
+      sentTag: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft, backgroundColor: softFill(), paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
       note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textSoft, backgroundColor: softFill(), paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, overflow: 'hidden' },
       buttons: { flexDirection: 'row', gap: 8, marginTop: 4 },
       btn: { minHeight: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center' },

@@ -177,6 +177,8 @@ const makeRequest = (i: number, garage: GarageProfile, at: number): SOSRequest =
     vehicle: seed.vehicle,
     breakdownId: seed.breakdownId,
     note: seed.note,
+    voice: seed.voice,
+    photos: seed.photos,
     location: { address: seed.address, coords },
     distanceKm: km,
     calloutFee: calloutFeeFor(km),

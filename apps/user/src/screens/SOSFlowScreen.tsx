@@ -33,6 +33,7 @@ import { useChat } from '../context/chatApi';
 import { jobRecordText } from '@ongarage/shared';
 import { TxnTag } from '../components/TxnTag';
 import { PartShopSheet, type PartOrder } from '../components/PartShopSheet';
+import { SosTellCard, NOTHING_TOLD, type SosTold } from '../components/SosTellCard';
 import { txnId } from '../utils/txn';
 import { BREAKDOWN_TYPES, breakdownInfo, getThemeMode } from '@ongarage/shared';
 import { VehiclePicker } from '../components/Header';
@@ -335,6 +336,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // The owner's closing code: the technician scans the QR or types these six digits.
   const [closeCode] = useState(makeCloseCode);
   const [breakdown, setBreakdown] = useState<string | null>(null);
+  /** What the owner says about the breakdown (optional). */
+  const [told, setTold] = useState<SosTold>(NOTHING_TOLD);
   const [radius, setRadius] = useState(INITIAL_RADIUS_KM);
   const [surcharge, setSurcharge] = useState(CALLOUT_BASE_FEE);
   const [cycle, setCycle] = useState(0);
@@ -1012,12 +1015,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               <Text style={styles.consentLine}>{`!  සෙවුම් කලාපය වැඩි කළහොත් කිලෝමීටරයකට ${money(CALLOUT_FEE_PER_KM)} බැගින් ගාස්තුව වැඩි වේ. වැඩි කිරීමට පෙර ඔබෙන් අසයි.`}</Text>
             </View>
           </View>
-          <View style={styles.consentActions}>
-            <ActionButton label={`SOS යවන්න · ${feeText()} සිට`} variant="sos" onPress={startSearch} />
-            <Pressable style={styles.consentCancel} onPress={() => setStep('confirm')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel">
-              <Text style={styles.consentCancelText}>අවලංගු</Text>
-            </Pressable>
-          </View>
+          <SosTellCard title="මොකක්ද වුණේ?" hint="ඕනෑනම් පමණක්" value={told} onChange={setTold} withText />
         </>
       )}
       {step !== 'consent' && (
@@ -1298,6 +1296,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <TxnTag kind="SOS" source={`sos-${closeCode}`} />
           </View>
         </View>
+        <SosTellCard title="කාර්මිකයාට තොරතුරු යවන්න" value={told} onChange={setTold} />
       </>
     );
   };
@@ -1702,7 +1701,15 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   );
 
   const renderBottomBar = () => {
-    if (step === 'consent') return null;
+    if (step === 'consent')
+      return (
+        <View style={styles.consentActions}>
+          <ActionButton label={`SOS යවන්න · ${feeText()} සිට`} variant="sos" onPress={startSearch} />
+          <Pressable style={styles.consentCancel} onPress={() => setStep('confirm')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel">
+            <Text style={styles.consentCancelText}>අවලංගු</Text>
+          </Pressable>
+        </View>
+      );
     if (deciding || changing) {
       const asked = deciding ? price! : change!.price;
       return (
@@ -2294,7 +2301,7 @@ const styles = themedStyles(() => StyleSheet.create({
   consentLine: { fontSize: 14, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textMain },
   consentCancel: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 20 },
   consentCancelText: { fontSize: 14, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted },
-  consentActions: { gap: 4, marginTop: 8 },
+  consentActions: { gap: 4 },
   codeBlock: { alignItems: 'center', gap: 12, alignSelf: 'stretch' },
   codeCaption: { fontSize: 13, fontFamily: FONTS.bodyRegular, color: Colors.textMain, textAlign: 'center', lineHeight: 19, paddingHorizontal: 12 },
   termGroup: { gap: 10, marginBottom: 18 },

@@ -12,6 +12,7 @@ import { SOS_RED } from './SosRequestCard';
 import { sosWaiting } from '../../utils/sosClock';
 import { useRoute } from '../../utils/roadRoute';
 import { approxLocation } from './sosSpot';
+import { OwnerSaid } from './OwnerSaid';
 
 /**
  * One SOS request in full, opened from a card. Top to bottom, in the order the garage decides: what is wrong (with the
@@ -98,11 +99,7 @@ const Body: React.FC<{ r: SOSRequest; now: number }> = ({ r, now }) => {
         </View>
       </View>
 
-      {!!r.note && (
-        <View style={styles.noteBox}>
-          <Text style={styles.note}>“{r.note}”</Text>
-        </View>
-      )}
+      <OwnerSaid request={r} />
 
       {!!clash && (
         <View style={styles.warn}>
@@ -181,8 +178,6 @@ const styles = themedStyles(() =>
     waitLong: { backgroundColor: '#fce8e6' },
     waitText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#92400e' },
     waitTextLong: { color: '#b91c1c' },
-    noteBox: { ...softCard(), borderRadius: 16, padding: 16, borderLeftWidth: 4, borderLeftColor: SOS_RED },
-    note: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyRegular, color: Colors.textSoft },
     warn: { borderRadius: 16, padding: 16, backgroundColor: '#fff3dc' },
     warnTitle: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: '#8a4b00' },
     warnText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: '#8a4b00' },

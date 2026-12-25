@@ -22,6 +22,9 @@ export type SOSRequest = {
   vehicle: CustomerVehicle;
   breakdownId: BreakdownId;
   note?: string;
+  /** The owner's voice message and photos, both optional. */
+  voice?: VoiceNote;
+  photos?: string[];
   location: PickedLocation;
   distanceKm: number;
   /**

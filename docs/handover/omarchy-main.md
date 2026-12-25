@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 omarchy-main (SOS owner voice and photos, owner approved `docs/garage-home-variations/garage-sos-voice.html`): `apps/user/src/` `screens/SOSFlowScreen.tsx`, `components/SosTellCard.tsx`, `i18n/en-sos.ts`; `apps/garage/src/` `types.ts`, `constants/mockData.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`, `components/sos/` `OwnerSaid.tsx`, `SosRequestCard.tsx`, `SosRequestDetail.tsx`. Committed and pushed 2026-12-26; not seen on a screen.
+
 2026-12-26 omarchy-main (SOS part prices, owner approved `docs/garage-home-variations/garage-sos-parts.html`): new `packages/shared/src/marketplace/sosParts.ts` + test, `partPrices.ts`, `index.ts`; `apps/user/src/` `screens/SOSFlowScreen.tsx`, `components/PartShopSheet.tsx`, `i18n/en-sos.ts`; `apps/garage/src/` `types.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`, `components/sos/SosPartRequest.tsx`. Committed and pushed 2026-12-26; not seen on a screen.
 
 2026-12-26 omarchy-main (SOS call-out fee rule): new `packages/shared/src/marketplace/callout.ts` + test, `packages/shared/src/index.ts`, `apps/user/src/screens/SOSFlowScreen.tsx`, `apps/garage/src/` `constants/mockData.ts`, `context/GarageContext.tsx`, `apps/tech/src/constants/mockData.ts`, `docs/marketplace.md`. Committed and pushed 2026-12-26.

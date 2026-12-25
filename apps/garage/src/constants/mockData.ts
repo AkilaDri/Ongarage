@@ -1,5 +1,5 @@
 import { VEHICLE_REGISTRY } from './vehicleRegistry';
-import { makePayment, newWorkshopProgress, promiseAt, type BreakdownId, type CustomerRating, type CustomerTag, type JobPayment, type LevelId } from '@ongarage/shared';
+import { makePayment, newWorkshopProgress, promiseAt, type BreakdownId, type CustomerRating, type CustomerTag, type JobPayment, type LevelId, type VoiceNote } from '@ongarage/shared';
 import type { GarageInquiry, Booking, Customer, CustomerVehicle, DirectRequest, FeedJob, GarageProfile, Review, ServiceVan, TeamMember } from '../types';
 
 const MIN = 60 * 1000;
@@ -90,29 +90,32 @@ export const RATING_HISTORY = { count: 86, sum: 86 * 4.9 };
 const c = (name: string, phone: string): Customer => ({ name, phone });
 const v = (name: string, plate: string, type: string): CustomerVehicle => ({ name, plate, type, ...VEHICLE_REGISTRY[plate] });
 
+// Stand-ins for the photos owners attach to a job until uploads exist.
+const PHOTO = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=80`;
+const voice = (id: string, durationSec: number) => ({ id, durationSec });
+
 // Owners' SOS broadcasts, placed relative to the garage (km, compass bearing).
 export const SOS_POOL: {
   customer: Customer;
   vehicle: CustomerVehicle;
   breakdownId: BreakdownId;
   note?: string;
+  voice?: VoiceNote;
+  photos?: string[];
   address: string;
   km: number;
   bearing: number;
 }[] = [
-  { customer: c('අකිල ද්‍රිශාන්', '0779876501'), vehicle: v('Premio', 'CAD-8821', 'Sedan'), breakdownId: 'tire', note: 'පසු දකුණු ටයරය සම්පූර්ණයෙන්ම බැස්සා.', address: 'ගාලු පාර, රිච්මන්ඩ් කන්ද', km: 1.4, bearing: 120 },
-  { customer: c('හිරුනි සේනානායක', '0779876502'), vehicle: v('Vezel', 'CAB-5510', 'SUV'), breakdownId: 'battery', note: 'වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.', address: 'කරාපිටිය, ගාල්ල', km: 2.6, bearing: 60 },
+  { customer: c('අකිල ද්‍රිශාන්', '0779876501'), vehicle: v('Premio', 'CAD-8821', 'Sedan'), breakdownId: 'tire', photos: [PHOTO('1625047509248-ec889cbff17f')], note: 'පසු දකුණු ටයරය සම්පූර්ණයෙන්ම බැස්සා.', address: 'ගාලු පාර, රිච්මන්ඩ් කන්ද', km: 1.4, bearing: 120 },
+  { customer: c('හිරුනි සේනානායක', '0779876502'), vehicle: v('Vezel', 'CAB-5510', 'SUV'), breakdownId: 'battery', voice: voice('sos-v1', 12), photos: [PHOTO('1517524008697-84bbe3c3fd98'), PHOTO('1625047509248-ec889cbff17f')], note: 'වාහනය පණගන්නේ නැහැ, ලයිට් අඳුරුයි.', address: 'කරාපිටිය, ගාල්ල', km: 2.6, bearing: 60 },
   { customer: c('ලහිරු බණ්ඩාර', '0779876503'), vehicle: v('Alto K6A', 'KV-4412', 'Hatchback'), breakdownId: 'overheating', address: 'උනවටුන හන්දිය', km: 3.1, bearing: 150 },
   { customer: c('තරිඳු සමරවීර', '0779876504'), vehicle: v('Pulsar 150', 'BCD-2231', 'Motorbike'), breakdownId: 'fuel', address: 'මාතර පාර, දඩැල්ල', km: 1.9, bearing: 300 },
   { customer: c('නදීශා විජේසිංහ', '0779876505'), vehicle: v('Aqua', 'CBD-7712', 'Hatchback'), breakdownId: 'mechanical', note: 'ධාවනය කරමින් සිටියදී එන්ජිම නතර වුණා.', address: 'බද්දේගම පාර, ගාල්ල', km: 3.8, bearing: 20 },
 ];
 
-// Stand-ins for the photos owners attach to a job until uploads exist.
-const PHOTO = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=80`;
 export const JOB_PHOTOS = [PHOTO('1625047509248-ec889cbff17f'), PHOTO('1517524008697-84bbe3c3fd98'), PHOTO('1503376780353-7e6692767b70')];
 /** The sample photos OnMart forms attach (until the camera is wired). */
 export const SAMPLE_UPLOAD_PHOTOS = JOB_PHOTOS;
-const voice = (id: string, durationSec: number) => ({ id, durationSec });
 
 // Owners' posted repair jobs (owner app: PostJobScreen), relative to the garage.
 type FeedSeed = Omit<FeedJob, 'id' | 'postedAt' | 'location' | 'distanceKm'> & { address: string; km: number; bearing: number; postedMinAgo: number };
