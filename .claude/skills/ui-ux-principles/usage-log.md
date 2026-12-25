@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home by kind of garage (one person, team, SOS), mock-up
+- Principles used: C2, C4, C6, C7, C14, C15, UPD 035.
+- Core missing: none.
+- Outcome: mock-up only (docs/garage-home-variations/garage-home-by-kind.html), waiting for the owner.
+
 ## 2026-12-25 · garage side menu review (phone), mock-up of three variations
 - Principles used: C2 (UX 11), C4, C5 (UPD 035), C7, UPD 094, UPD 168, UX 24.
 - Core missing: none.
