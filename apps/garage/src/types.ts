@@ -230,6 +230,8 @@ export type ServicePackage = { id: string; name: string; includes: string[]; pri
 
 export type GarageProfile = {
   id: string;
+  /** What the garage charges to come out to an SOS call; the SOS inbox falls back to 500 when it is not set. */
+  calloutFee?: number;
   name: string;
   specialization: string;
   phone: string;

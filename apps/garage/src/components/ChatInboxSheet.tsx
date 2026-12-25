@@ -9,7 +9,7 @@ const tint = (on: boolean) => (on ? '#fcd535' : '#ffffff');
 /** The garage's chips: bookings, bids, inquiries and customer chats are all "customers"; parts shops are "shops". */
 const GARAGE_INBOX_FILTERS: InboxFilter[] = [
   { id: 'all', label: 'සියල්ල', icon: (on, color) => <Icon name="message-circle" size={16} color={color ?? tint(on)} /> },
-  { id: 'customers', label: 'පාරිභෝගික', icon: (on, color) => <JobsLineIcon active size={16} color={color ?? tint(on)} />, match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry' || t.kind === 'customer', empty: { icon: '🔧', title: 'පාරිභෝගික කතාබහ නැත', text: 'ඍජු ඉල්ලීමක් හෝ දිනූ ලංසුවක් ඇති විට පාරිභෝගිකයා සමඟ මෙහි කතා කළ හැක.' } },
+  { id: 'customer', label: 'පාරිභෝගික', icon: (on, color) => <JobsLineIcon active size={16} color={color ?? tint(on)} />, match: (t) => t.kind === 'direct' || t.kind === 'job' || t.kind === 'inquiry' || t.kind === 'customer', empty: { icon: '🔧', title: 'පාරිභෝගික කතාබහ නැත', text: 'ඍජු ඉල්ලීමක් හෝ දිනූ ලංසුවක් ඇති විට පාරිභෝගිකයා සමඟ මෙහි කතා කළ හැක.' } },
   { id: 'shops', label: 'වෙළඳසැල්', icon: (on, color) => <OnMartIcon size={16} color={color ?? tint(on)} />, match: (t) => t.kind === 'mart' || t.kind === 'order', empty: { icon: '🏪', title: 'වෙළඳසැල් කතාබහ නැත', text: 'OnMart හි කොටසක් ඉල්ලූ විට පිළිතුරු දුන් වෙළඳසැල් මෙහි පෙනේ.' } },
   { id: 'sos', label: 'SOS', icon: (on, color) => <SosLineIcon active size={16} color={color ?? tint(on)} />, empty: { icon: '🚨', title: 'SOS කතාබහ නැත', text: 'SOS ඉල්ලීමක් පිළිගත් විට පාරිභෝගිකයා සමඟ මෙහි කතා කළ හැක.' } },
 ];
