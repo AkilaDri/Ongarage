@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 omarchy-main (SOS payment record kept in the owner's Activity): `apps/user/src/` `context/SOSRecordsContext.tsx`, `screens/{SOSFlowScreen,ActivityScreen}.tsx`, `components/{SosPaymentCard,RecordDetailView}.tsx`, `i18n/en-sos.ts`; `docs/marketplace.md`. Committed and pushed 2026-12-26.
+
 2026-12-26 omarchy-main (garage corrects a disputed payment record): `packages/shared/src/` `types.ts`, `marketplace/{payment,jobUpdates}.ts`; `apps/garage/src/` `context/GarageContext.tsx`, `components/PaymentNote.tsx`; `apps/user/src/` `screens/SOSFlowScreen.tsx`, `i18n/en-sos.ts`; `docs/marketplace.md`. Committed and pushed 2026-12-26.
 
 2026-12-26 omarchy-main (a disputed payment record, full payment too): `apps/garage/src/` `context/GarageContext.tsx`, `components/PaymentNote.tsx`; `apps/user/src/` `context/SOSRecordsContext.tsx`, `screens/SOSFlowScreen.tsx`, `i18n/en-sos.ts`; `docs/marketplace.md`. Committed and pushed 2026-12-26.

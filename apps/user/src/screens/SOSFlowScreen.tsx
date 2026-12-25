@@ -20,14 +20,15 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, makePayment, PartTypeChip, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, PartTypeChip, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { useNotice } from '../context/NoticeContext';
 import { MartIcon } from '../components/MartBagIcon';
-import { useSOSRecords } from '../context/SOSRecordsContext';
+import { simulatedCorrection, simulatedRecord, useSOSRecords } from '../context/SOSRecordsContext';
+import { SosPaymentCard } from '../components/SosPaymentCard';
 import { usePendingRepairs } from '../context/PendingRepairsContext';
 import { useChat } from '../context/chatApi';
 import { jobRecordText } from '@ongarage/shared';
@@ -399,8 +400,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const partBlocked = useRef(false);
   partBlocked.current = partState === 'requested' || partState === 'ownerBuying' || partState === 'techOrdering' || change?.status === 'pending';
   const { notify } = useNotice();
-  const { addRecord, setReceived } = useSOSRecords();
-  const cancelledId = useRef<string | null>(null);
+  const { records, addRecord, answerPayment } = useSOSRecords();
+  // Once the SOS is in Activity, its record holds the money and the answer, so both places show the same.
+  const recordId = useRef<string | null>(null);
   const chat = useChat();
   const [showConfetti, setShowConfetti] = useState(false);
   const vehicleRef = useRef<View>(null);
@@ -722,27 +724,25 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   // SIMULATED: the garage records the money a little after the code (about one in four records a part payment).
   useEffect(() => {
-    if (step !== 'rating' || payment) return;
+    if (step !== 'rating' || payment || recordId.current) return;
     const t = setTimeout(() => {
-      const total = repairCharge + surcharge + partCharge;
-      setPayment(makePayment(total, Math.random() < 0.25 ? Math.round((total * 0.6) / 50) * 50 : total));
+      setPayment(simulatedRecord(repairCharge + surcharge + partCharge));
     }, 2500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, payment]);
+  }, [step, payment, submitted]);
 
   // SIMULATED: after "වැරදියි" the garage puts its record right and sends it back, once. Replace with the backend's event.
   useEffect(() => {
-    if (payAnswer !== 'no' || !payment || payment.corrected) return;
+    if (payAnswer !== 'no' || !payment || payment.corrected || recordId.current) return;
     const t = setTimeout(() => {
-      const fixed = payment.received >= payment.total ? Math.round(payment.total / 2) : payment.total;
-      setPayment({ ...makePayment(payment.total, fixed), confirm: 'pending', corrected: true });
+      setPayment(simulatedCorrection(payment));
       setPayAnswer(null);
       notify({ icon: '📝', title: 'ගරාජය සටහන නිවැරදි කළා', body: 'නැවත බලා තහවුරු කරන්න.', tone: 'primary' });
     }, 8000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payAnswer, payment]);
+  }, [payAnswer, payment, submitted]);
 
   useEffect(() => {
     if (!submitted) return;
@@ -778,6 +778,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       description: rating > 0 ? 'රැකියාව සහ ශ්‍රේණිගත කිරීම' : 'රැකියාව අවසන් කිරීම',
       points: pts.total,
     });
+    recordId.current = `sos-${closeCode}`;
     addRecord({
       id: `sos-${closeCode}`,
       completedAt: Date.now(),
@@ -792,6 +793,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         part: partTotal > 0 ? { name: partName, shop: partBill.shop, amount: partTotal } : undefined,
       },
       total: repairCharge + surcharge + partTotal,
+      billed: repairCharge + surcharge + partCharge,
+      payment: payment ?? undefined,
+      payAnswer: payAnswer ?? undefined,
       rating,
       tags,
       points: { base: pts.base, ratingBonus: pts.ratingBonus },
@@ -806,7 +810,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const recordCancelled = (by: 'owner' | 'garage', fee: number, reason?: string) => {
     const kind = breakdownInfo(breakdown ?? '');
     const id = `sos-x-${Date.now()}`;
-    cancelledId.current = id;
+    recordId.current = id;
     addRecord({
       id,
       completedAt: Date.now(),
@@ -822,9 +826,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       cancelled: { by, reason },
     });
   };
-  useEffect(() => {
-    if (step === 'cancelled' && payment && cancelledId.current) setReceived(cancelledId.current, payment.received, payAnswer === 'no');
-  }, [step, payment, payAnswer, setReceived]);
 
   // SIMULATED: the garage says it cannot come. Only dev builds can ask for it, by typing "cannot come" in the description.
   useEffect(() => {
@@ -838,20 +839,18 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     return () => clearTimeout(t);
   }, [step, told.note]);
 
-  // SIMULATED: after the owner cancels on the way, the garage records the fee (about one in four: not received yet).
-  useEffect(() => {
-    if (step !== 'cancelled' || cantCome || payment) return;
-    const t = setTimeout(() => setPayment(makePayment(surcharge, Math.random() < 0.25 ? 0 : surcharge)), 6000);
-    return () => clearTimeout(t);
-  }, [step, cantCome, payment, surcharge]);
-
   const findAnother = () => {
     setCantCome(null);
-    cancelledId.current = null;
+    recordId.current = null;
     setSelected(null);
     setResent(true);
     startSearch();
   };
+
+  const kept = records.find((r) => r.id === recordId.current);
+  const shownPayment = kept ? kept.payment : payment;
+  const shownAnswer = kept ? kept.payAnswer : payAnswer;
+  const answer = (a: 'yes' | 'no') => (kept ? answerPayment(kept.id, a) : setPayAnswer(a));
 
   const renderCancelled = () =>
     cantCome ? null : (
@@ -867,7 +866,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <Text style={styles.cardSub}>මුදල් හෝ බැංකු මාරු · යෙදුම මුදල් ගන්නේ නැත</Text>
           <ActionButton label="අමතන්න" icon="📞" variant="ghost" compact onPress={() => Linking.openURL(`tel:${job.phone.replace(/\s/g, '')}`)} />
         </View>
-        {!payment && <Text style={styles.codeCaption}>ගරාජය මුදල සටහන් කළ පසු ඔබෙන් තහවුරු කරගනී.</Text>}
+        {!shownPayment && <Text style={styles.codeCaption}>ගරාජය මුදල සටහන් කළ පසු ඔබෙන් තහවුරු කරගනී.</Text>}
       </>
     );
 
@@ -1744,28 +1743,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     </>
   );
 
-  /** What the garage says it received, for the owner to agree with or not. */
-  const paymentCard = () =>
-    payment && (
-        <View style={[styles.card, payment.balance > 0 && styles.changeCard]}>
-          <Text style={styles.cardTitle}>{payment.corrected ? 'ගරාජය නිවැරදි කළ සටහන' : 'ගෙවීම'}</Text>
-          <FactValue label={payment.balance > 0 ? 'ගෙවූ මුදල' : 'ගරාජය ලැබුණු බව'} value={money(payment.received)} />
-          {payment.balance > 0 && <FactValue label="ඉතිරිය" value={money(payment.balance)} />}
-          {payment.balance > 0 && <Text style={styles.codeCaption}>{dayText(payment.promisedAt ?? Date.now())} දිනට ගෙවිය යුතුයි</Text>}
-          {payAnswer ? (
-            <Text style={styles.codeCaption}>{payAnswer === 'yes' ? '✓ ඔබ මෙම සටහන තහවුරු කළා' : 'මෙය වැරදි බව ගරාජයට දැනුම් දුන්නා'}</Text>
-          ) : (
-            <View style={styles.payRow}>
-              <View style={styles.payNo}>
-                <ActionButton label="වැරදියි" variant="ghost" onPress={() => setPayAnswer('no')} />
-              </View>
-              <View style={styles.flex2}>
-                <ActionButton label="හරි" icon="✓" variant="primary" onPress={() => setPayAnswer('yes')} />
-              </View>
-            </View>
-          )}
-        </View>
-      );
+  const paymentCard = () => shownPayment && <SosPaymentCard payment={shownPayment} answer={shownAnswer} onAnswer={answer} />;
 
   const renderRating = () => (
     <>

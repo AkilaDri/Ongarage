@@ -12,7 +12,8 @@ import { MOCK_GARAGES } from '../constants/mockData';
 import { useVehicles } from '../context/VehiclesContext';
 import { formatDate, money } from '../utils/format';
 import type { OwnerWorkshop } from '../context/WorkshopContext';
-import { sosCancelNote, type SOSRecord } from '../context/SOSRecordsContext';
+import { sosCancelNote, useSOSRecords, type SOSRecord } from '../context/SOSRecordsContext';
+import { SosPaymentCard } from './SosPaymentCard';
 import { ProfileName } from './ProfileName';
 
 export type RecordTarget = { kind: 'history'; workshop: OwnerWorkshop } | { kind: 'sos'; record: SOSRecord };
@@ -20,6 +21,7 @@ export type RecordTarget = { kind: 'history'; workshop: OwnerWorkshop } | { kind
 /** Everything about one finished job that has no booking or post of its own in this session: a past workshop job or an SOS service. */
 export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: () => void }> = ({ target, onClose }) => {
   const { findVehicle } = useVehicles();
+  const { records, answerPayment } = useSOSRecords();
   const [shown, setShown] = React.useState<RecordTarget | null>(target);
   React.useEffect(() => {
     if (target) setShown(target);
@@ -27,7 +29,8 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
   if (!target || !shown) return null;
 
   const w = shown.kind === 'history' ? shown.workshop : null;
-  const r = shown.kind === 'sos' ? shown.record : null;
+  // The live record: the garage's payment record and its correction arrive after it was opened.
+  const r = shown.kind === 'sos' ? records.find((x) => x.id === shown.record.id) ?? shown.record : null;
   const vehicle = w?.vehicleId ? findVehicle(w.vehicleId) : null;
   const total = w ? w.progress.handover?.bill.total ?? 0 : r!.total;
   const doneAt = w ? w.progress.closedAt ?? 0 : r!.completedAt;
@@ -79,6 +82,8 @@ export const RecordDetailView: React.FC<{ target: RecordTarget | null; onClose: 
               {!!r && !r.cancelled && <Text style={styles.facts}>{`${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} ඔබගේ ශ්‍රේණිගත කිරීම`}</Text>}
               <TxnTag kind={w ? 'JOB' : 'SOS'} source={w ? w.id : r!.id} />
             </View>
+
+            {!!r?.payment && <SosPaymentCard payment={r.payment} answer={r.payAnswer} onAnswer={(a) => answerPayment(r.id, a)} />}
 
             {/* A past job: the bill, the cover and the history. */}
             {w && <CompletedRecord id={w.id} />}

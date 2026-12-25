@@ -515,6 +515,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
                 </PostBody>
                 <View style={styles.divider} />
                 <Text style={styles.sub}>{sosCancelNote(r)}</Text>
+                {!!r.payment && !r.payAnswer && <Text style={[styles.statusText, { color: Colors.warning }]}>💰 ගෙවීම් සටහන තහවුරු කරන්න</Text>}
               </Pressable>
             </SwipeCard>
           );
@@ -545,6 +546,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
                     </View>
                   </View>
                   <TxnTag kind="SOS" source={r.id} />
+                  {!!r.payment && !r.payAnswer && <Text style={[styles.statusText, { color: Colors.warning }]}>💰 ගෙවීම් සටහන තහවුරු කරන්න</Text>}
                 </PostBody>
                 <View style={styles.divider} />
                 <Text style={styles.sub} numberOfLines={2}>
