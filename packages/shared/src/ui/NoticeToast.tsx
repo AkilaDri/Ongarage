@@ -22,7 +22,9 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
   dismissRef.current = dismissNotice;
   const swipe = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_e, g) => g.dy < -8 && Math.abs(g.dy) > Math.abs(g.dx),
+      // Capture: the drag is taken from the Pressable inside, which would otherwise keep the touch.
+      onMoveShouldSetPanResponderCapture: (_e, g) => g.dy < -8 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderTerminationRequest: () => false,
       onPanResponderRelease: (_e, g) => {
         if (g.dy < -24) dismissRef.current();
       },
@@ -52,32 +54,34 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
         { top: topOffset, opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) }] },
       ]}
     >
-      <Pressable
-        style={styles.card}
-        onPress={() => {
-          if (notice.target && onOpen) onOpen(notice);
-          dismissNotice();
-        }}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={`Notice: ${notice.title}`}
-        {...swipe.panHandlers}
-      >
-        <View style={[styles.toneBar, { backgroundColor: tone }]} />
-        <View style={[styles.iconTile, { backgroundColor: tint }]}>
-          <Text style={styles.icon}>{notice.icon}</Text>
-        </View>
-        <View style={styles.flex1}>
-          <Text style={styles.title}>{notice.title}</Text>
-          <Text style={styles.body} numberOfLines={3}>
-            {notice.body}
-          </Text>
-        </View>
-        {notice.target && onOpen ? <Text style={styles.chevron}>›</Text> : null}
-        <Pressable style={styles.close} onPress={dismissNotice} hitSlop={4} accessibilityRole="button" accessibilityLabel="Dismiss notice">
-          <Text style={styles.closeMark}>✕</Text>
+      {/* The gesture sits on a wrapper: Pressable replaces the responder handlers given to it. */}
+      <View {...swipe.panHandlers}>
+        <Pressable
+          style={styles.card}
+          onPress={() => {
+            if (notice.target && onOpen) onOpen(notice);
+            dismissNotice();
+          }}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={`Notice: ${notice.title}`}
+        >
+          <View style={[styles.toneBar, { backgroundColor: tone }]} />
+          <View style={[styles.iconTile, { backgroundColor: tint }]}>
+            <Text style={styles.icon}>{notice.icon}</Text>
+          </View>
+          <View style={styles.flex1}>
+            <Text style={styles.title}>{notice.title}</Text>
+            <Text style={styles.body} numberOfLines={3}>
+              {notice.body}
+            </Text>
+          </View>
+          {notice.target && onOpen ? <Text style={styles.chevron}>›</Text> : null}
+          <Pressable style={styles.close} onPress={dismissNotice} hitSlop={4} accessibilityRole="button" accessibilityLabel="Dismiss notice">
+            <Text style={styles.closeMark}>✕</Text>
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </View>
     </Animated.View>
   );
 };
@@ -87,6 +91,8 @@ const styles = themedStyles(() =>
     // Above every header band and sheet: on Android an elevated sibling is drawn over a lower zIndex, so the wrap carries a high elevation too.
     wrap: { position: 'absolute', top: 8, left: 12, right: 12, zIndex: 1000, elevation: 24 },
     card: {
+      // In a browser a drag across the words would start a text selection, which cancels the swipe.
+      userSelect: 'none',
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,

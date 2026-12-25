@@ -89,7 +89,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return first ? { ...asked, [chatKey(first.id)]: [{ id: 'm-seed', from: 'owner', text: 'වාහනය ගන්න එන්න ඕනේ වෙලාවක් කියන්න පුළුවන්ද?', at: Date.now() - 8 * 60 * 1000 }] } : {};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const store = useChatStore('garage', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary' }));
+  // A message from a job's customer can be tapped to open that job's chat.
+  const jobChats = useRef<string[]>([]);
+  jobChats.current = bookings.map((x) => chatKey(x.id));
+  const store = useChatStore('garage', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary', target: jobChats.current.includes(id) ? `chat:${id}` : undefined }));
 
   // Every conversation the garage can have: an accepted SOS, a booked job (bid or direct), a direct request still waiting.
   const threads = useMemo<ChatThreadInfo[]>(() => {
