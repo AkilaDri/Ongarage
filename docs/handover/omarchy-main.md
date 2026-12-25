@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-25 (garage SOS settings sheet made compact, owner's request): `apps/garage/src/components/sos/SosSettingsSheet.tsx`, `components/sos/sosVehicles.ts`, `screens/SOSInboxScreen.tsx`. Vehicles are chips with "සියල්ල", the OK button is gone, Car/SUV and Van/Lorry are one choice each, and the vehicle filter now matches the request's type. Pop-up redesign mock-up: `docs/garage-home-variations/garage-sos-settings.html` (waiting for the owner's view, not built). Typecheck passes, seen on the phone, committed.
+
 2026-12-25 (garage SOS page, owner approved `docs/garage-home-variations/garage-sos-page.html`): `apps/garage/src/` `screens/SOSInboxScreen.tsx`, `components/sos/{SosRequestCard,SosRequestDetail,SosMapView,SosEstimateSentCard}.tsx`, `components/sos/SosSettingsSheet.tsx` (was `SosFilterRow.tsx`), `components/home/{SosSwitchCard,DoNow,GarageDrawer}.tsx`, `context/GarageContext.tsx`, `utils/sosClock.ts`. The 4-minute limit is gone: a request stays until accepted, declined or cancelled, and cards show the waiting time (another garage / owner cancel is simulated after 10 minutes). Call-out fee stepper removed. Typecheck passes, checked in the browser, not on the phone, committed.
 
 2026-12-25 (garage page header, owner's choice of version B in `docs/garage-home-variations/garage-page-header.html`): `apps/garage/src/` `components/{PageBand,HomeHeaderButtons,home/SosSwitchCard}.tsx`, `screens/SOSInboxScreen.tsx`, `App.tsx`, `e2e/lib.cjs`. Back arrow on every page except Home, Android back goes Home, SOS page uses Home's SOS card. Garage typecheck passes, checked in the browser and on the phone, committed.

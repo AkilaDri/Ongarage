@@ -1,22 +1,24 @@
-import type { CustomerVehicle } from '../../types';
-
-export type VehicleKindId = CustomerVehicle['type'];
-
 /**
- * Vehicle chips from the mock-up. A chip filters requests by the vehicle kind
- * the owner's vehicle already carries. Van / Lorry and Car / SUV share one kind
- * in the data today, so each pair filters the same requests.
+ * The vehicle groups a garage takes on SOS. A garage that works on cars works on SUVs too, and one that takes lorries
+ * takes vans too, so each pair is one choice.
  */
-export type VehicleChip = { id: string; label: string; kind: VehicleKindId };
+export type VehicleChip = { id: string; label: string };
 
 export const VEHICLE_CHIPS: VehicleChip[] = [
-  { id: 'car', label: 'Car', kind: 'car' },
-  { id: 'van', label: 'Van', kind: 'commercial' },
-  { id: 'suv', label: 'SUV', kind: 'car' },
-  { id: 'motorbike', label: 'Motorbike', kind: 'bike' },
-  { id: 'tuk', label: 'Tuk', kind: 'threewheeler' },
-  { id: 'lorry', label: 'Lorry', kind: 'commercial' },
+  { id: 'car', label: 'Car / SUV' },
+  { id: 'van', label: 'Van / Lorry' },
+  { id: 'motorbike', label: 'Motorbike' },
+  { id: 'tuk', label: 'Tuk' },
 ];
+
+/** The group a vehicle belongs to, from the type the owner gave (Sedan, Hatchback, SUV, Van, Motorbike, …). */
+export const vehicleGroup = (type: string | undefined): string => {
+  const t = (type ?? '').toLowerCase();
+  if (t.includes('bike')) return 'motorbike';
+  if (t.includes('tuk') || t.includes('three')) return 'tuk';
+  if (/van|lorry|truck|commercial/.test(t)) return 'van';
+  return 'car';
+};
 
 /** Range choices (km) from the mock-up. */
 export const RANGE_CHOICES = [3, 5, 10, 15];

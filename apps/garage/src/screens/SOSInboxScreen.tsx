@@ -8,7 +8,7 @@ import { SosMapView, SosViewToggle, type SosView } from '../components/sos/SosMa
 import { SosEstimateSentCard } from '../components/sos/SosEstimateSentCard';
 import { SosRequestCard } from '../components/sos/SosRequestCard';
 import { SosRequestDetail } from '../components/sos/SosRequestDetail';
-import { VEHICLE_CHIPS } from '../components/sos/sosVehicles';
+import { VEHICLE_CHIPS, vehicleGroup } from '../components/sos/sosVehicles';
 import { breakdownInfo, Colors, FONTS, softCard, softFill, themedStyles } from '@ongarage/shared';
 import { pageBg } from '../utils/material';
 import { useGarage } from '../context/GarageContext';
@@ -57,10 +57,9 @@ export const SOSInboxScreen: React.FC = () => {
     declineRequest(id);
   };
 
-  const kinds = VEHICLE_CHIPS.filter((c) => vehicleIds.includes(c.id)).map((c) => c.kind);
   const toggleVehicle = (id: string) => setVehicleIds(vehicleIds.includes(id) ? vehicleIds.filter((x) => x !== id) : [...vehicleIds, id]);
   // The list and the map show the same requests: inside the garage's range, then the vehicle filter, nearest first.
-  const listed = inRange.filter((r) => !kinds.length || kinds.includes(r.vehicle.type)).sort((a, b) => a.distanceKm - b.distanceKm);
+  const listed = inRange.filter((r) => !vehicleIds.length || vehicleIds.includes(vehicleGroup(r.vehicle.type))).sort((a, b) => a.distanceKm - b.distanceKm);
   const vehicleHidden = vehicleIds.length > 0 && inRange.length > 0;
   const selectOnMap = (r: SOSRequest) => {
     setSelectedId(r.id);
@@ -186,6 +185,7 @@ export const SOSInboxScreen: React.FC = () => {
         onRange={setCoverage}
         vehicleIds={vehicleIds}
         onToggleVehicle={toggleVehicle}
+        onAllVehicles={() => setVehicleIds([])}
       />
 
       <SosRequestDetail

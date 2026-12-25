@@ -14,6 +14,10 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage SOS settings sheet: half the height
+- Principles used: C2, C3, C5.
+- Core missing: none.
+
 ## 2026-12-25 · garage SOS page: cards that decide, waiting time, one settings row
 - Principles used: C2, C4, C9, C14, C15, UPD 099, UPD 171.
 - Core missing: none.
