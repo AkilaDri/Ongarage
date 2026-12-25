@@ -777,7 +777,7 @@ export const MartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (job) {
         const cost = cur.offer.total + (cur.delivery?.fee ?? 0);
         addPartsCost(job.id, cost);
-        notify({ icon: '🔧', title: `${job.title}: කොටස ලැබුණා`, body: `${cur.brief.name} · ${cur.offer.shop.name} · රු. ${cost.toLocaleString()} ජොබ් එකට එක් විය.`, tone: 'success' });
+        notify({ icon: '🔧', title: `${job.title}: කොටස ලැබුණා`, body: `${cur.brief.name} · ${cur.offer.shop.name} · රු. ${cost.toLocaleString()} ජොබ් එකට එක් විය.`, tone: 'success', target: `job:${job.id}` });
       }
       notify({ icon: '✅', title: 'කොටස මිලදී ගත්තා', body: `${cur.offer.shop.name} · ${cur.brief.name} · රු. ${cur.offer.total.toLocaleString()}`, tone: 'success' });
     },

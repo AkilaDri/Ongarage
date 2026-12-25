@@ -1185,7 +1185,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             return { ...x, progress: { ...x.progress, handoverConfirmedAt: Date.now() } };
           })
         );
-        setTimeout(() => who && notify({ icon: '✅', title: 'පාරිභෝගිකයා වාහනය ලබා දුන් බව සනාථ කළා', body: who, tone: 'success' }), 0);
+        setTimeout(() => who && notify({ icon: '✅', title: 'පාරිභෝගිකයා වාහනය ලබා දුන් බව සනාථ කළා', body: who, tone: 'success', target: `job:${id}` }), 0);
       }, 20000);
       // Half an hour on and still no answer: a reminder (the garage's check-in photos stay as its record).
       later(() => {
@@ -1319,7 +1319,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!cur?.progress || !x || x.decision || x.waitingSince) return;
         const decision = { approvedLineIds: x.lines.map((l) => l.id), declinedLineIds: [], decidedAt: Date.now() };
         patchProgress(id, { extras: cur.progress.extras!.map((e) => (e.id === extra.id ? { ...e, decision } : e)) });
-        notify({ icon: '✅', title: `${cur.customer.name} අමතර වැඩ අනුමත කළා`, body: x.lines.some((l) => l.kind === 'part' && l.source === 'order') ? 'දැන් එම කොටස් ඇණවුම් කරන්න.' : 'වැඩ කරගෙන යන්න.', tone: 'success' });
+        notify({ icon: '✅', title: `${cur.customer.name} අමතර වැඩ අනුමත කළා`, body: x.lines.some((l) => l.kind === 'part' && l.source === 'order') ? 'දැන් එම කොටස් ඇණවුම් කරන්න.' : 'වැඩ කරගෙන යන්න.', tone: 'success', target: `job:${id}` });
       }, CUSTOMER_REPLY_MS + 1500);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1390,7 +1390,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!cur?.progress || !x || x.decision) return;
         const decision = { approvedLineIds: x.lines.map((l) => l.id), declinedLineIds: [], decidedAt: Date.now() };
         patchProgress(id, { extras: cur.progress.extras!.map((e) => (e.id === extraId ? { ...e, decision } : e)) });
-        notify({ icon: '✅', title: `${cur.customer.name} අමතර වැඩ අනුමත කළා`, body: 'වැඩ කරගෙන යන්න.', tone: 'success' });
+        notify({ icon: '✅', title: `${cur.customer.name} අමතර වැඩ අනුමත කළා`, body: 'වැඩ කරගෙන යන්න.', tone: 'success', target: `job:${id}` });
       }, CUSTOMER_REPLY_MS * 4);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1443,7 +1443,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         later(() => {
           if (findBooking(id)?.progress?.stage !== 'readyForHandover') return;
           patchProgress(id, { stage: 'disputed', dispute: { id: `dp-${id}`, topic: 'quality', text: 'ඩෑෂ්බෝඩ් බැටරි ලයිට් එක තවමත් දැල්වෙනවා. ටර්මිනල් හරියට සවි කළාද?', raisedAt: Date.now(), status: 'open' } });
-          notify({ icon: '⚠️', title: `${b.customer.name} ගැටලුවක් වාර්තා කළා`, body: 'නැවත පරීක්ෂා කර හදා භාර දෙන්න.', tone: 'danger' });
+          notify({ icon: '⚠️', title: `${b.customer.name} ගැටලුවක් වාර්තා කළා`, body: 'නැවත පරීක්ෂා කර හදා භාර දෙන්න.', tone: 'danger', target: `job:${id}` });
         }, CUSTOMER_REPLY_MS);
       }
     },

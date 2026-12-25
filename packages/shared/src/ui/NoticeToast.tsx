@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, getThemeMode, themedStyles } from '../theme/colors';
 import { FONTS } from '../theme/fonts';
 import type { Notice } from '../types';
@@ -15,8 +15,19 @@ const withAlpha = (hex: string, a: number): string => {
 
 // Slides down from the top for events the user did not trigger themselves.
 // topOffset: push below a screen header the toast should not cover.
-export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => void; topOffset?: number }> = ({ notice, onDismiss: dismissNotice, topOffset = 8 }) => {
+export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => void; topOffset?: number; /** Called when a notice that has a `target` is tapped; the toast closes after it. */ onOpen?: (notice: Notice) => void }> = ({ notice, onDismiss: dismissNotice, topOffset = 8, onOpen }) => {
   const anim = useRef(new Animated.Value(0)).current;
+  // A drag upwards sweeps the notice away (the same gesture as any phone notification).
+  const dismissRef = useRef(dismissNotice);
+  dismissRef.current = dismissNotice;
+  const swipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => g.dy < -8 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy < -24) dismissRef.current();
+      },
+    })
+  ).current;
 
   useEffect(() => {
     if (!notice) return;
@@ -41,7 +52,17 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
         { top: topOffset, opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-30, 0] }) }] },
       ]}
     >
-      <Pressable style={styles.card} onPress={dismissNotice} accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel={`Notice: ${notice.title}`}>
+      <Pressable
+        style={styles.card}
+        onPress={() => {
+          if (notice.target && onOpen) onOpen(notice);
+          dismissNotice();
+        }}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`Notice: ${notice.title}`}
+        {...swipe.panHandlers}
+      >
         <View style={[styles.toneBar, { backgroundColor: tone }]} />
         <View style={[styles.iconTile, { backgroundColor: tint }]}>
           <Text style={styles.icon}>{notice.icon}</Text>
@@ -52,6 +73,10 @@ export const NoticeToast: React.FC<{ notice: Notice | null; onDismiss: () => voi
             {notice.body}
           </Text>
         </View>
+        {notice.target && onOpen ? <Text style={styles.chevron}>›</Text> : null}
+        <Pressable style={styles.close} onPress={dismissNotice} hitSlop={4} accessibilityRole="button" accessibilityLabel="Dismiss notice">
+          <Text style={styles.closeMark}>✕</Text>
+        </Pressable>
       </Pressable>
     </Animated.View>
   );
@@ -83,6 +108,10 @@ const styles = themedStyles(() =>
     iconTile: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center' },
     icon: { fontSize: 19 },
     flex1: { flex: 1 },
+    chevron: { fontSize: 24, lineHeight: 32, color: Colors.textMuted },
+    // A 44px target for the close mark (the card around it opens the notice).
+    close: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.subtleFill },
+    closeMark: { fontSize: 15, lineHeight: 22, color: Colors.textMuted },
     title: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     body: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginTop: 4 },
   })
