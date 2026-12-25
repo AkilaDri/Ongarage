@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, navy, softCard, themedStyles, LevelBadge, Sheet } from '@ongarage/shared';
+import { Colors, FONTS, navy, softCard, themedStyles, Sheet } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
 import { useChat } from '../../context/ChatContext';
 import { useHomeLayout } from '../../context/HomeLayoutContext';
@@ -21,7 +21,6 @@ import { callCustomer, openDirections } from '../../utils/contact';
 import type { Booking, DirectRequest, SOSRequest } from '../../types';
 
 const UNIT = 72; // one grid row at least; a tile grows to fit its content
-const greetingFor = (hour: number) => (hour < 12 ? 'සුභ උදෑසනක්' : hour < 17 ? 'සුභ දහවලක්' : hour < 20 ? 'සුභ සන්ධ්‍යාවක්' : 'සුභ රාත්‍රියක්');
 const rs = (n: number) => `රු. ${Math.round(n).toLocaleString('en-US')}`;
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
 
@@ -409,17 +408,11 @@ export const GarageHome: React.FC<{ onGo: (d: HomeDest) => void; onOpenDrawer: (
             {profile.photo ? <Image source={{ uri: profile.photo }} style={styles.avatarImg} /> : <Text style={styles.avatarText}>{initials}</Text>}
             <View style={styles.burger}><Text style={styles.burgerText}>≡</Text></View>
           </Pressable>
-          <View style={styles.flex1}>
-            <Text style={styles.hi} numberOfLines={1}>{greetingFor(new Date().getHours())}</Text>
-            <Text style={styles.name} numberOfLines={1}>{profile.name}</Text>
-            <Pressable style={styles.levelRow} onPress={() => onGo('reviews')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Open reviews and level">
-              <LevelBadge level={level.id} compact />
-              <Text style={styles.hi}>★ {rating.average.toFixed(1)}</Text>
-            </Pressable>
-          </View>
-          <Pressable style={styles.online} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
-            <View style={[styles.sw, isOpen && styles.swOn]}><View style={[styles.knob, isOpen && styles.knobOn]} /></View>
-            <Text style={styles.onlineText}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
+          {/* One quiet line, so the work below is what the eye finds first. Level and rating are in the menu. */}
+          <Text style={[styles.garageName, styles.flex1]} numberOfLines={2} accessibilityRole="header">{profile.name}</Text>
+          <Pressable style={[styles.online, !isOpen && styles.onlineOff]} onPress={() => setOpen(!isOpen)} accessibilityRole="switch" accessibilityLabel={isOpen ? 'Online — tap to go offline' : 'Offline — tap to go online'} accessibilityState={{ checked: isOpen }}>
+            <View style={[styles.dot, !isOpen && styles.dotOff]} />
+            <Text style={[styles.onlineText, !isOpen && styles.onlineTextOff]}>{isOpen ? 'විවෘතයි' : 'වසා ඇත'}</Text>
           </Pressable>
         </View>
       )}
@@ -544,9 +537,9 @@ const styles = themedStyles(() =>
     body: {},
     bold: { fontFamily: FONTS.bodyBold },
     abs: { position: 'absolute' },
-    band: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, backgroundColor: navy(), borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
-    avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#fcd535', borderWidth: 2, borderColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
-    avatarImg: { width: 52, height: 52, borderRadius: 26 },
+    band: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 24, paddingBottom: 40, backgroundColor: navy(), borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
+    avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#fcd535', borderWidth: 2, borderColor: '#fcd535', alignItems: 'center', justifyContent: 'center' },
+    avatarImg: { width: 44, height: 44, borderRadius: 22 },
     msgPill: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#e8f0fc', alignItems: 'center', justifyContent: 'center' },
     msgText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#1c69d4' },
     avatarText: { fontSize: 15, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
@@ -554,12 +547,13 @@ const styles = themedStyles(() =>
     burgerText: { fontSize: 12, lineHeight: 14, color: '#ffffff', fontFamily: FONTS.bodyBold },
     hi: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: '#dbe4f5' },
     name: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#ffffff' },
-    online: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', gap: 4 },
-    sw: { width: 40, height: 24, borderRadius: 12, backgroundColor: '#64748b', padding: 2, justifyContent: 'center' },
-    swOn: { backgroundColor: '#22c55e' },
-    knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' },
-    knobOn: { alignSelf: 'flex-end' },
-    onlineText: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    online: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255, 255, 255, 0.14)' },
+    onlineOff: { backgroundColor: '#fde8c4' },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#22c55e' },
+    dotOff: { backgroundColor: '#a85b00' },
+    onlineText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#ffffff' },
+    onlineTextOff: { color: '#a85b00' },
+    garageName: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.bodyBold, color: '#ffffff' },
     sheet: { flex: 1, marginTop: -20, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', backgroundColor: Colors.bgBody },
     scroll: { padding: 16, paddingBottom: 120 },
     presetRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
@@ -608,7 +602,6 @@ const styles = themedStyles(() =>
     stateBusyText: { color: '#a85b00' },
     stateFreeText: { color: '#166534' },
     pair: { flexDirection: 'row', gap: 8, marginTop: 8 },
-    levelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     closed: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 8, marginBottom: 12, backgroundColor: '#fff8ec' },
     closedText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: '#a85b00' },
     zoneHead: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 4, marginBottom: 8 },

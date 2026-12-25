@@ -1,0 +1,46 @@
+<!doctype html><html lang="si"><head><meta charset="utf-8"><title>Garage Home header: two variants</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9dde3;font-family:'Noto Sans Sinhala',Inter,sans-serif;color:#111827;display:flex;gap:24px;padding:24px;flex-wrap:wrap}
+h2{font-size:15px;line-height:22px;margin-bottom:8px}
+.phone{width:360px;height:600px;overflow:hidden;background:#f1f1f2;position:relative}
+.top{background:#0e2a5c;color:#fff}
+.status{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px}
+.row{display:flex;align-items:center;gap:12px;padding:0 16px}
+.av{border-radius:50%;background:#fcd535;color:#0e2a5c;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.av i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:10px;background:#0e2a5c;border:2px solid #fff;color:#fff;font:700 11px/16px sans-serif;text-align:center}
+.grow{flex:1;min-width:0}
+.sm{font-size:12px;line-height:18px;color:#dbe4f5}
+.sw{width:48px;height:28px;border-radius:14px;background:#22c55e;position:relative;flex:none}
+.sw:after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:12px;background:#fff}
+.off .sw{background:#64748b}.off .sw:after{right:22px}
+.sheet{background:#f1f1f2;border-radius:26px 26px 0 0;margin-top:-20px;padding:16px;position:relative}
+.zone{display:flex;justify-content:space-between;font-size:12px;line-height:18px;font-weight:600;color:#64748b;padding:0 4px 8px}
+.card{background:#fff;border-radius:22px;padding:4px 16px;box-shadow:0 4px 12px #0001}
+.it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5e7eb}
+.it:last-child{border:0}
+.tag{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.t{font-size:13px;line-height:20px;font-weight:600}.s{font-size:12px;line-height:18px;color:#64748b}
+.b{min-width:88px;height:44px;border-radius:22px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* current */
+.cur .row{padding-bottom:32px;padding-top:8px}
+/* A */
+.a .row{padding-top:16px;padding-bottom:44px}
+.a .hero{font-size:24px;line-height:32px;font-weight:700}
+/* B */
+.b2 .row{padding-top:12px;padding-bottom:32px}
+.pill{height:44px;padding:0 16px;border-radius:22px;background:#ffffff1f;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;flex:none}
+.dot{width:8px;height:8px;border-radius:4px;background:#22c55e}
+/* B with more room */
+.b3 .row{padding-top:24px;padding-bottom:40px}
+</style></head><body>
+<script>
+const status='<div class="status"><span>3:46 &nbsp;◔ ◎</span><span>▾ ◢ ▮ 87%</span></div>';
+const list='<div class="sheet"><div class="zone"><span>දැන් කරන්න</span><span>9</span></div><div class="card"><div class="it"><div class="tag" style="background:#d92d20;color:#fff">SOS</div><div class="grow"><div class="t">හීට් වීම · 3.1 km</div><div class="s" style="color:#d92d20;font-weight:700">පිළිතුරු දීමට 0:18 · තව 2</div></div><div class="b" style="background:#d92d20">බලන්න</div></div><div class="it"><div class="tag" style="background:#fde8c4;color:#a85b00">16:00</div><div class="grow"><div class="t">දුලාන් අබේසේකර · Live Diagnostics</div><div class="s">අද · මිනි. 73 ඇතුළත පිළිතුරු දෙන්න</div></div><div class="b" style="background:#16a34a">පිළිගන්න</div></div><div class="it"><div class="tag" style="background:#fde8c4;color:#a85b00">09:00</div><div class="grow"><div class="t">ශෙහාන් ගුණවර්ධන · Battery Replacement</div><div class="s">හෙට · මිනි. 100 ඇතුළත පිළිතුරු දෙන්න</div></div><div class="b" style="background:#16a34a">පිළිගන්න</div></div></div></div>';
+const av=(n)=>`<div class="av" style="width:${n}px;height:${n}px;font-size:${n>48?15:13}px">TOP<i>≡</i></div>`;
+const phone=(title,cls,head)=>document.write(`<div><h2>${title}</h2><div class="phone ${cls}"><div class="top">${status}${head}</div>${list}</div></div>`);
+phone('Now: 8 things, nothing leads','cur',`<div class="row">${av(56)}<div class="grow"><div class="sm">සුභ දහවලක්</div><div style="font-size:15px;line-height:24px;font-weight:700;white-space:nowrap">TOPCODE Tuning &amp; Service</div><div class="sm">⛨ විශ්වාසනීය &nbsp;★ 4.9</div></div><div style="text-align:center"><div class="sw"></div><div class="sm">විවෘතයි</div></div></div>`);
+phone('A: open / closed leads','a',`<div class="row">${av(44)}<div class="grow"><div class="hero">විවෘතයි</div><div class="sm">SOS ඉල්ලීම් ලැබේ</div></div><div class="sw"></div></div>`);
+phone('B: one quiet line','b2',`<div class="row">${av(44)}<div class="grow" style="font-size:15px;line-height:22px;font-weight:700">TOPCODE Tuning &amp; Service</div><div class="pill"><span class="dot"></span>විවෘතයි</div></div>`);
+phone('B+: same three things, more room','b3',`<div class="row">${av(48)}<div class="grow" style="font-size:17px;line-height:24px;font-weight:700">TOPCODE Tuning &amp; Service</div><div class="pill"><span class="dot"></span>විවෘතයි</div></div>`);
+</script></body></html>

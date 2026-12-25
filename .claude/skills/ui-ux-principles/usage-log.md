@@ -14,6 +14,11 @@ Entry format:
 
 ## Entries
 
+## 2026-12-25 · garage Home header, one quiet line (photo, name, open / closed button); level and rating moved to the menu
+- Principles used: C2 (UX 11), UPD 067, C13, C4 (the toggle's toast).
+- Core missing: none. Also considered: how the header sits under the phone's status bar.
+- Outcome: owner chose variant B over A (status as the large word), then asked for the roomier B+ (band 16 taller, photo 48, name 17/24).
+
 ## 2026-12-25 · garage Home, seven fixes after the preset review (picker sheet, one SOS countdown, customer reasons, empty boxes, one edit button, one box title style, chat button half off at rest)
 - Principles used: C4, C5, C2, C13, C15, UPD 067, UX 06.
 - Core missing: none.

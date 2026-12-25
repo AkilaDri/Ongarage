@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Colors, FONTS, softCard, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, LevelBadge, softCard, themedStyles } from '@ongarage/shared';
 import { useGarage } from '../../context/GarageContext';
 import { useNotice } from '../../context/NoticeContext';
 import type { HomeDest } from '../../constants/homeLayout';
@@ -11,7 +11,7 @@ import { DRAWER_GROUPS, type DrawerGroup, type DrawerItem } from './drawerItems'
  * My Shop when the parts shop is on, Garage, and Help and Settings at the bottom). A place with no screen yet is dimmed ("ඉක්මනින්").
  */
 export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onGo: (d: HomeDest | 'home') => void; recent: HomeDest[] }> = ({ visible, onClose, onGo, recent }) => {
-  const { profile } = useGarage();
+  const { profile, level, rating, reviews } = useGarage();
   const { notify } = useNotice();
   const [q, setQ] = useState('');
   const term = q.trim().toLowerCase();
@@ -58,6 +58,11 @@ export const GarageDrawer: React.FC<{ visible: boolean; onClose: () => void; onG
               <Text style={styles.closeText}>✕</Text>
             </Pressable>
           </View>
+          <Pressable style={({ pressed }) => [styles.standing, pressed && styles.pressed]} onPress={() => { onClose(); onGo('reviews'); }} accessibilityRole="button" accessibilityLabel="Open reviews and level">
+            <View><LevelBadge level={level.id} compact /></View>
+            <Text style={[styles.rowText, styles.rowBody]}>★ {rating.average.toFixed(1)} <Text style={styles.sub}>· Reviews {reviews.length}</Text></Text>
+            <Text style={styles.sub}>›</Text>
+          </Pressable>
           <View style={styles.search}>
             <Text style={styles.searchIcon}>🔍</Text>
             <TextInput style={styles.searchInput} placeholder="මෙනුවේ සොයන්න" placeholderTextColor={Colors.textMuted} value={q} onChangeText={setQ} accessibilityLabel="Search the menu" />
@@ -107,6 +112,7 @@ const styles = themedStyles(() =>
     sub: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
     close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     closeText: { fontSize: 17, lineHeight: 24, color: Colors.textMuted },
+    standing: { marginHorizontal: 16, marginBottom: 8, minHeight: 48, paddingHorizontal: 16, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 12, ...softCard() },
     search: { marginHorizontal: 16, height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, ...softCard() },
     searchIcon: { fontSize: 15, lineHeight: 22 },
     searchInput: { flex: 1, fontSize: 15, fontFamily: FONTS.bodyRegular, color: Colors.textMain, padding: 0 },
