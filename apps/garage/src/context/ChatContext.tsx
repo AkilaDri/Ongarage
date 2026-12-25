@@ -56,7 +56,7 @@ const ChatContext = createContext<ChatApi | null>(null);
  * the owner of an SOS it accepted. The customer's replies are simulated until there is a backend.
  */
 export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { notify, bookings, directs, activeJobs, inquiries } = useGarage();
+  const { notify, bookings, directs, activeJobs, inquiries, dispatch } = useGarage();
   // OnMart's shop conversations belong in the same list.
   const { offers, threads: martThreads } = useMart();
   const { requests, orders } = useParts();
@@ -94,7 +94,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   jobChats.current = bookings.map((x) => chatKey(x.id));
   const sosChats = useRef<string[]>([]);
   sosChats.current = activeJobs.map((x) => chatKey(x.id));
-  const store = useChatStore('garage', initial, (id, m) => notify({ duringSos: sosChats.current.includes(id), icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary', target: jobChats.current.includes(id) ? `chat:${id}` : undefined }));
+  // No pop-up for a conversation already on screen: the open chat, or the SOS job whose OnChat badge is in view.
+  const openRef = useRef<string | null>(null);
+  openRef.current = target?.id ?? null;
+  const jobOnScreen = useRef<string | null>(null);
+  jobOnScreen.current = dispatch ? chatKey(dispatch.id) : null;
+  const onScreen = (id: string) => id === openRef.current || id === jobOnScreen.current;
+  const store = useChatStore('garage', initial, (id, m) => !onScreen(id) && notify({ duringSos: sosChats.current.includes(id), icon: '💬', title: names.current[id] ?? 'පාරිභෝගිකයා', body: m.text ?? '📷', tone: 'primary', target: jobChats.current.includes(id) ? `chat:${id}` : undefined }));
 
   // Every conversation the garage can have: an accepted SOS, a booked job (bid or direct), a direct request still waiting.
   const threads = useMemo<ChatThreadInfo[]>(() => {
@@ -173,7 +179,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (q) later.current.push(setTimeout(() => store.receive(t.id, inquiryText({ category: categoryInfo(q.categoryId).name, service: q.service, vehicle: `${q.vehicle.name} ${q.vehicle.plate}`, text: q.text })), 800));
         continue;
       }
-      notify({ duringSos: t.kind === 'sos', icon: '💬', title: 'OnChat', body: `${t.title} සමඟ චැට් එකක් විවෘත විය`, tone: 'primary' });
+      if (!onScreen(t.id)) notify({ duringSos: t.kind === 'sos', icon: '💬', title: 'OnChat', body: `${t.title} සමඟ චැට් එකක් විවෘත විය`, tone: 'primary' });
       const first = t.kind === 'sos' ? 'මම ඉන්නේ ස්ථානයේ — ඉක්මනින් එන්න පුළුවන්ද?' : 'මෙම රැකියාව භාර ගත්තාට ස්තූතියි. වාහනය ගෙනෙන්න ඕන වෙලාව කියන්න.';
       later.current.push(setTimeout(() => store.receive(t.id, first), 4000));
     }

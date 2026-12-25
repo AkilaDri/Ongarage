@@ -1,5 +1,5 @@
 import { ConfirmSheet } from '../components/ConfirmSheet';
-import { VehicleLine, MoneyText, SwipeDownView } from '@ongarage/shared';
+import { VehicleLine, MoneyText, SwipeDownView, SOS_STEP_NAMES } from '@ongarage/shared';
 import { useProfile } from '../context/ProfileContext';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -93,10 +93,10 @@ const STEPS: { key: Step; label: string }[] = [
   // Choosing from the nearby list (when nobody answered) and being connected are the same segment of the stepper.
   // Being connected (and picking from the nearby list) and watching them come are one window: the map, their profile and the ETA.
   // Arrival is a moment inside the same window (the card changes), not a step of its own.
-  { key: 'tracking', label: 'කාර්මිකයා පැමිණිමින්' },
-  { key: 'repairing', label: 'අලුත්වැඩියාව' },
-  { key: 'qrScan', label: 'QR ස්කෑන්' },
-  { key: 'rating', label: 'ශ්‍රේණිගත කිරීම' },
+  { key: 'tracking', label: SOS_STEP_NAMES.enroute },
+  { key: 'repairing', label: SOS_STEP_NAMES.repair },
+  { key: 'qrScan', label: SOS_STEP_NAMES.code },
+  { key: 'rating', label: SOS_STEP_NAMES.rating },
 ];
 
 type WorkshopSeed = {
@@ -825,7 +825,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? 'මිල අනුමැතිය' : step === 'arrived' ? (techConfirmed ? 'පරීක්ෂාව' : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const stepLabel = step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
 
   // ---------- Shared map overlays ----------
 

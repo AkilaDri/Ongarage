@@ -149,7 +149,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode; /** The Home ta
   const garageNames = useRef<Record<string, string>>({});
   for (const w of Object.values(workshops)) garageNames.current[w.id] = w.garageName;
   const initial = useMemo(seed, []);
-  const store = useChatStore('owner', initial, (id, m) => notify({ icon: '💬', title: names.current[id] ?? garageNames.current[id] ?? 'ගරාජය', body: m.text ?? '📷', tone: 'primary' }));
+  // No pop-up for the chat that is already open.
+  const openRef = useRef<string | null>(null);
+  openRef.current = target?.id ?? null;
+  const store = useChatStore('owner', initial, (id, m) => id !== openRef.current && notify({ icon: '💬', title: names.current[id] ?? garageNames.current[id] ?? 'ගරාජය', body: m.text ?? '📷', tone: 'primary' }));
 
   // Every conversation the owner can have: a confirmed direct booking, a won bid, a finished SOS, and the OnMart shops.
   const threads = useMemo<ChatThreadInfo[]>(() => {

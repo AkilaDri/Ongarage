@@ -31,6 +31,7 @@ import {
   checkCloseCode,
   getThemeMode,
   sosPriceTotal,
+  SOS_STEP_NAMES,
   VoiceNotePlayer,
   PhotoStrip,
   type SosPrice,
@@ -64,15 +65,16 @@ export const STAGE_LABEL: Record<DispatchStage, string> = {
 // The SOS path: accept -> assign (a short crew pick) -> enroute -> arrived -> repairing -> qr -> done.
 // The price (form, then awaitingCustomer) is part of the arrived step; it is not a numbered step.
 export const SOS_STAGES: DispatchStage[] = ['assign', 'enroute', 'arrived', 'repairing', 'qr', 'done'];
+// The moments the owner also sees take their names from the shared list.
 const SOS_STAGE_LABEL: Partial<Record<DispatchStage, string>> = {
   assign: 'කණ්ඩායම පැවරීම',
-  enroute: 'ගමනේ',
-  arrived: 'පරීක්ෂාව',
-  quote: 'පරීක්ෂාව',
-  awaitingCustomer: 'පරීක්ෂාව',
-  repairing: 'අලුත්වැඩියාව',
-  qr: 'කේතය',
-  done: 'ශ්‍රේණිගත කිරීම',
+  enroute: SOS_STEP_NAMES.enroute,
+  arrived: SOS_STEP_NAMES.inspect,
+  quote: SOS_STEP_NAMES.inspect,
+  awaitingCustomer: SOS_STEP_NAMES.price,
+  repairing: SOS_STEP_NAMES.repair,
+  qr: SOS_STEP_NAMES.code,
+  done: SOS_STEP_NAMES.rating,
 };
 /** A one-person garage has nobody to assign, so its path starts on the way. */
 export const sosSteps = (solo: boolean): DispatchStage[] => (solo ? SOS_STAGES.filter((s) => s !== 'assign') : SOS_STAGES);
