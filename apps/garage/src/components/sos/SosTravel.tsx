@@ -61,12 +61,14 @@ export const SosJobSummary: React.FC<{ request: SOSRequest; min: number }> = ({ 
 );
 
 /** A button with a line icon; `tall` is for a phone held while travelling. */
-export const SosButton: React.FC<{ label: string; a11y: string; icon?: IconName; kind?: 'blue' | 'green' | 'soft' | 'dark'; tall?: boolean; grow?: boolean; count?: number; onPress: () => void }> = ({ label, a11y, icon, kind = 'soft', tall, grow, count = 0, onPress }) => {
-  const ink = kind === 'soft' ? softInk() : '#ffffff';
+export const SosButton: React.FC<{ label: string; a11y: string; icon?: IconName; kind?: 'blue' | 'green' | 'soft' | 'dark'; tall?: boolean; grow?: boolean; count?: number; disabled?: boolean; onPress: () => void }> = ({ label, a11y, icon, kind = 'soft', tall, grow, count = 0, disabled, onPress }) => {
+  const ink = disabled ? Colors.textMuted : kind === 'soft' ? softInk() : '#ffffff';
   return (
     <Pressable
-      style={({ pressed }) => [styles.btn, tall && styles.btnTall, grow && styles.flex1, { backgroundColor: { blue: '#1c69d4', green: '#15803d', dark: navy(), soft: softBlue() }[kind] }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.btn, tall && styles.btnTall, grow && styles.flex1, { backgroundColor: { blue: '#1c69d4', green: '#15803d', dark: navy(), soft: softBlue() }[kind] }, disabled && styles.btnOff, pressed && styles.pressed]}
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled: !!disabled }}
       accessibilityRole="button"
       accessibilityLabel={a11y}
     >
@@ -222,6 +224,7 @@ const styles = themedStyles(
       buttons: { flexDirection: 'row', gap: 8 },
       btn: { minHeight: 52, borderRadius: 26, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
       btnTall: { minHeight: 64 },
+      btnOff: { backgroundColor: dark() ? '#374151' : '#e5e7eb' },
       btnText: { flexShrink: 1, fontSize: 15, lineHeight: 24, fontFamily: FONTS.bodyBold },
       btnTextTall: { fontSize: 17, lineHeight: 28 },
       badge: { position: 'absolute', top: -4, right: 8, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fcd535' },

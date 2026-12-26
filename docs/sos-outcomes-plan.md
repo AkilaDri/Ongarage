@@ -16,8 +16,8 @@ Each step ends with typecheck and unit tests, then the owner checks it on the ph
   - [x] **5B. Accept and choose who goes** (1.1 to 1.4): one tap sends a person with a free vehicle already chosen; another vehicle is behind a link. The accept sheet (1.1, 1.2) was already built.
   - [x] **5C. I am going** (2.1 to 2.4): big minutes, call / message / route in one row, and the "almost there" screen from 200 m. The map draws the real road; only the approximate spot goes to the route service.
   - [x] **5D. Someone else is going** (3.1, 3.2): time, step list, call either side, map on request.
-  - [ ] **5E. Finish, payment and cancel** (7.2 to 9.2).
-  - 5A to 5D are typechecked, unit-tested and compared with the mock-up in the browser; **not seen on a phone yet**.
+  - [x] **5E. Finish, payment and cancel** (7.2 to 9.2): one big amount, the bill card (a part from the garage or OnMart on its own line, same total), one main button with a link under it, payment and rating cards, and a call button when the customer disagrees. The one money question approved later stays in place of 8.1 and 8.3; the payment sheet itself (8.2) is shared with ordinary bookings and is unchanged.
+  - 5A to 5E are typechecked, unit-tested and compared with the mock-up in the browser; **not seen on a phone yet**.
   - Left out: 7.1 (the owner-check wait was removed earlier); groups 4 to 6 were replaced by steps 1 to 3 and only get the header.
 
 ## Scope

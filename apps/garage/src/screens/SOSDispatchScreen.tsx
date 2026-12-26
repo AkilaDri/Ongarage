@@ -32,6 +32,7 @@ import {
   softFill,
   checkCloseCode,
   getThemeMode,
+  sosPartInPrice,
   sosPriceTotal,
   SOS_STEP_NAMES,
   VoiceNotePlayer,
@@ -46,6 +47,7 @@ import { isCommitted, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
 import { OwnerSaid } from '../components/sos/OwnerSaid';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
+import { SosAmount, SosBillCard, SosRating, SosRatingWait } from '../components/sos/SosFinish';
 import { SosBand, SosButton, SosDrive, SosJobSummary, SosLink, SosMapBar, SosNear, SosWatch, WATCH_MAP_H } from '../components/sos/SosTravel';
 import { approxLocation } from '../components/sos/sosSpot';
 import { timeOf } from '../utils/homeWhen';
@@ -220,6 +222,11 @@ export const SOSDispatchScreen: React.FC = () => {
   const part = dispatch.price?.part;
   const partState = part?.source === 'mart' ? dispatch.partState : undefined;
   const canComplete = !changing && partState !== 'coming' && partState !== 'unavailable';
+  // What of the approved price is a part the garage sells: its own line on the bill, inside the same total.
+  const partPaid = repair.needed && repair.amount === sosPriceTotal(dispatch.price) ? sosPartInPrice(dispatch.price!) : 0;
+  const firstName = request.customer.name.split(' ')[0];
+  const towFee = dispatch.move ? sosTowOnBill(dispatch.move.tow) : 0;
+  const moveLines = [{ label: 'පැමිණීමේ ගාස්තුව', value: request.calloutFee }, ...(towFee ? [{ label: 'අපේ ටෝ ගාස්තුව', value: towFee }] : [])];
   const remainingKm = request.distanceKm * (1 - trip);
   const tripMin = dispatch.quote?.etaMin ?? route.min;
   const minLeft = Math.max(1, Math.round(tripMin * (1 - trip)));
@@ -372,27 +379,15 @@ export const SOSDispatchScreen: React.FC = () => {
 
   const body = () => dispatch.ownerCancelled ? (
     <>
-      <View style={[styles.card, styles.hero]}>
-        <Text style={styles.heroTitle}>පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා</Text>
-        {feeDue ? (
-          <>
-            <Text style={styles.sub}>පැමිණීමේ ගාස්තුව</Text>
-            <Text style={styles.feeBig}>{money(feeDue)}</Text>
-            <Text style={styles.heroText}>{`${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.`}</Text>
-          </>
-        ) : (
-          <Text style={styles.heroText}>කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.</Text>
-        )}
-      </View>
+      <JobHero tone="bad" icon="✕" title="පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා" text={feeDue ? `${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.` : 'කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.'} />
+      {!!feeDue && <SosAmount label="පැමිණීමේ ගාස්තුව" amount={feeDue} />}
       {!following && !!feeDue && (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>ලැබුණු මුදල</Text>
-          <TextInput style={styles.gotInput} value={got ?? String(request.calloutFee)} onChangeText={(v) => setGot(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={6} accessibilityLabel="Amount received" />
+          <TextInput style={[styles.gotInput, { borderRadius: 16 }]} value={got ?? String(request.calloutFee)} onChangeText={(v) => setGot(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={6} accessibilityLabel="Amount received" />
           <Text style={styles.sub}>ලැබුණු ගණන වෙනස් නම් මෙහි ලියන්න. ලැබුණු මුදල පමණක් ආදායමට එකතු වේ.</Text>
         </View>
       )}
-      {/* The request card promises the call-out fee, so it is left out when none is due. */}
-      {!!feeDue && requestCard}
     </>
   ) : (
     <>
@@ -562,26 +557,18 @@ export const SOSDispatchScreen: React.FC = () => {
         if (dispatch.move && code === null)
           return (
             <>
-              <View style={styles.hero}>
-                <Text style={styles.heroText}>දැන් ගෙවන මුදල</Text>
-                <Text style={styles.codeTotal}>{money(0)}</Text>
-                <Text style={styles.heroText}>{`${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
-              </View>
-              <View style={styles.card}>
-                <Text style={styles.label}>අවසන් බිලට එකතු වේ</Text>
-                <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
-                {!!sosTowOnBill(dispatch.move.tow) && <BillRow label="අපේ ටෝ ගාස්තුව" value={money(sosTowOnBill(dispatch.move.tow))} />}
-              </View>
+              <SosAmount label="දැන් ගෙවන මුදල" amount={0} text={`${firstName}ගේ QR කේතය ස්කෑන් කරන්න.`} />
+              <SosBillCard title="අවසන් බිලට එකතු වේ" lines={moveLines} />
             </>
           );
         if (code !== null && !following)
           return (
             <>
-              <Text style={styles.heroTitle}>හිමිකරුගේ කේතය</Text>
-              <Text style={styles.heroText}>ඔවුන්ගේ තිරයේ ඇති ඉලක්කම් 6 අසන්න.</Text>
+              <Text style={styles.codeTitle}>හිමිකරුගේ කේතය</Text>
+              <Text style={styles.hint}>ඔවුන්ගේ තිරයේ ඇති ඉලක්කම් 6 අසන්න.</Text>
               <View style={styles.codeRow}>
                 {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <View key={i} style={styles.codeBox}>
+                  <View key={i} style={[styles.codeBox, { borderRadius: 12 }]}>
                     <Text style={styles.codeDigit}>{code[i] ?? ''}</Text>
                   </View>
                 ))}
@@ -610,22 +597,19 @@ export const SOSDispatchScreen: React.FC = () => {
           );
         return (
           <>
-            <View style={styles.hero}>
-              <Text style={styles.codeTotal}>{money(total)}</Text>
-              <Text style={styles.heroText}>{following ? 'තාක්ෂණිකයා හිමිකරුගේ කේතය ස්කෑන් කරයි.' : `${dispatch.cannotDo ? '' : 'වාහනය පෙන්වා, '}${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.label}>බිල්පත</Text>
-              <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
-              <BillRow label="අලුත්වැඩියා ගාස්තුව" value={repair.needed ? money(repair.amount) : dispatch.cannotDo ? 'කළ නොහැකි විය' : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය'} />
-              <View style={styles.divider} />
-              <BillRow label="මුළු මුදල" value={money(total)} strong />
-              <Text style={styles.feeNote}>මෙම සම්පූර්ණ මුදලම ඔබට (තාක්ෂණ ශිල්පියාට) ලැබේ.</Text>
-            </View>
+            <SosAmount amount={total} text={following ? 'තාක්ෂණිකයා හිමිකරුගේ කේතය ස්කෑන් කරයි.' : `${dispatch.cannotDo ? '' : 'වාහනය පෙන්වා, '}${firstName}ගේ QR කේතය ස්කෑන් කරන්න.`} />
+            <SosBillCard
+              title="බිල්පත"
+              lines={[
+                { label: 'පැමිණීමේ ගාස්තුව (OnGarage අනුමත)', value: request.calloutFee },
+                { label: 'අලුත්වැඩියා ගාස්තුව', value: repair.needed ? repair.amount - partPaid : dispatch.cannotDo ? 'කළ නොහැකි විය' : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය' },
+                ...(partPaid ? [{ label: [part!.name, part!.shopName].filter(Boolean).join(' · '), value: partPaid }] : []),
+              ]}
+              total={total}
+              note="මෙම සම්පූර්ණ මුදලම ඔබට (තාක්ෂණ ශිල්පියාට) ලැබේ."
+            />
             {!following && repair.needed && (
-              <Pressable style={styles.backLink} onPress={backToRepair} accessibilityRole="button" accessibilityLabel="Back to repair">
-                <Text style={styles.takeOver}>‹ අලුත්වැඩියාවට ආපසු</Text>
-              </Pressable>
+              <SosLink label="‹ අලුත්වැඩියාවට ආපසු" a11y="Back to repair" onPress={backToRepair} />
             )}
           </>
         );
@@ -633,43 +617,19 @@ export const SOSDispatchScreen: React.FC = () => {
         if (dispatch.move)
           return (
             <>
-              <Hero anim={popAnim} icon="✓" success title="වාහනය භාර ගත්තා" text="ගරාජ රැකියාවක් සූදානම්. වාහනය ගරාජයට ආ විට එහි සටහන් කරන්න. නැවත ඡායාරූප හෝ කේතයක් අවශ්‍ය නැත." />
-              <View style={styles.card}>
-                <Text style={styles.label}>SOS එකෙන් බිලට</Text>
-                <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
-                {!!sosTowOnBill(dispatch.move.tow) && <BillRow label="අපේ ටෝ ගාස්තුව" value={money(sosTowOnBill(dispatch.move.tow))} />}
-              </View>
+              <JobHero icon="✓" title="වාහනය භාර ගත්තා" text="ගරාජ රැකියාවක් සූදානම්. වාහනය ගරාජයට ආ විට එහි සටහන් කරන්න. නැවත ඡායාරූප හෝ කේතයක් අවශ්‍ය නැත." />
+              <SosBillCard title="SOS එකෙන් බිලට" lines={moveLines} />
             </>
           );
         // The payment record, or the question again if its sheet was closed.
         const done = bookings.find((b) => b.id === `b-${request.id}`);
-        const payment = done && <PaymentNote booking={done} />;
-        // The owner rates after the QR scan; the stars and tags show once they arrive.
-        if (!doneReview)
-          return (
-            <>
-              {payment}
-              <Waiting icon="⭐" title="පාරිභෝගිකයා ශ්‍රේණිගත කරමින්" text="පාරිභෝගිකයා ශ්‍රේණිගත කළ පසු ඔබගේ ශ්‍රේණිගත කිරීම මෙහි පෙන්වේ." />
-            </>
-          );
+        const sum = [`පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}`, repair.needed && repair.amount > partPaid ? `අලුත්වැඩියාව ${money(repair.amount - partPaid)}` : '', partPaid ? `කොටස ${money(partPaid)}` : ''].filter(Boolean).join(' + ');
         return (
           <>
-            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
-            {payment}
-            <View style={[styles.card, styles.centerCard]}>
-              <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>
-              <Text style={styles.stars}>{'★'.repeat(doneReview.rating)}{'☆'.repeat(5 - doneReview.rating)}</Text>
-              {!!doneReview.tags?.length && (
-                <View style={styles.chips}>
-                  {doneReview.tags.map((t) => (
-                    <View key={t} style={[styles.choice, styles.choiceActive]}>
-                      <Text style={[styles.choiceText, styles.choiceTextActive]}>{t}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-              <Text style={styles.note}>“{doneReview.text}”</Text>
-            </View>
+            <JobHero icon="✓" title="ස්තූතියි!" text={`SOS බිල ${money(total)} (${sum}).`} />
+            {done && <PaymentNote booking={done} card />}
+            {/* The owner rates after the code; the stars and tags show once they arrive. */}
+            {doneReview ? <SosRating review={doneReview} /> : <SosRatingWait />}
           </>
         );
       }
@@ -771,11 +731,11 @@ export const SOSDispatchScreen: React.FC = () => {
   const bottom = () => {
     if (dispatch.ownerCancelled)
       return following || !feeDue ? (
-        <ActionButton label="ඉන්බොක්ස් වෙත" variant="primary" onPress={() => acknowledgeOwnerCancel()} />
+        <SosButton kind="blue" label="ඉන්බොක්ස් වෙත" a11y="Back to the inbox" onPress={() => acknowledgeOwnerCancel()} />
       ) : (
-        <View style={styles.actions}>
-          <ActionButton label="තවම නැහැ" variant="ghost" compact onPress={() => acknowledgeOwnerCancel(0)} />
-          <ActionButton label="ලැබුණා" icon="✓" variant="success" compact onPress={() => acknowledgeOwnerCancel(Number(got ?? request.calloutFee))} />
+        <View>
+          <SosButton tall kind="green" label="✓  ලැබුණා" a11y="Fee received" onPress={() => acknowledgeOwnerCancel(Number(got ?? request.calloutFee))} />
+          <SosLink label="තවම නැහැ" a11y="Fee not received yet" onPress={() => acknowledgeOwnerCancel(0)} />
         </View>
       );
     if (approval?.status === 'pending') {
@@ -854,56 +814,49 @@ export const SOSDispatchScreen: React.FC = () => {
       case 'qr':
         if (code !== null)
           return (
-            <View style={styles.actions}>
-              <ActionButton label="‹ ආපසු" variant="ghost" compact onPress={() => setCode(null)} />
-              <ActionButton
+            <View>
+              <SosButton
+                tall
+                kind="blue"
                 label={dispatch.move ? 'වාහනය භාර ගන්න' : 'රැකියාව අවසන් කරන්න'}
-                variant="primary"
-                compact
+                a11y="Finish with the code"
                 disabled={code.length !== 6}
                 onPress={() => (checkCloseCode(dispatch.closeCode ?? '', code) ? confirmQrScan() : setWrongCode(true))}
               />
+              <SosLink label="‹ ආපසු" a11y="Back to the bill" onPress={() => setCode(null)} />
             </View>
           );
         return (
-          <View style={styles.actions}>
-            <ActionButton
+          <View>
+            <SosButton tall kind="blue" icon="camera" label="QR ස්කෑන්" a11y="Scan the QR code" onPress={confirmQrScan} />
+            <SosLink
               label="කේතය ටයිප් කරන්න"
-              variant="ghost"
-              compact
+              a11y="Type the code"
               onPress={() => {
                 setCode('');
                 setWrongCode(false);
               }}
             />
-            <ActionButton label="QR ස්කෑන්" icon="📷" variant="primary" compact onPress={confirmQrScan} />
           </View>
         );
       case 'done':
         if (dispatch.move)
           return (
-            <View style={styles.actions}>
-              <ActionButton label="පසුව" variant="ghost" compact onPress={closeDispatch} />
-              <ActionButton
+            <View>
+              <SosButton
+                tall
+                kind="blue"
                 label="රැකියාව බලන්න"
-                variant="primary"
-                compact
+                a11y="See the garage job"
                 onPress={() => {
                   setSosJobId(`b-${request.id}`);
                   closeDispatch();
                 }}
               />
+              <SosLink label="පසුව" a11y="Later" onPress={closeDispatch} />
             </View>
           );
-        return (
-          <ActionButton
-            label="ඉන්බොක්ස් වෙත"
-            variant="primary"
-            onPress={() => {
-              closeDispatch();
-            }}
-          />
-        );
+        return <SosButton kind="blue" label="ඉන්බොක්ස් වෙත" a11y="Back to the inbox" onPress={closeDispatch} />;
       default:
         return null;
     }
@@ -914,7 +867,7 @@ export const SOSDispatchScreen: React.FC = () => {
   const who = `SOS · ${request.customer.name.split(' ')[0]}`;
   const at = `${stageIndex + 1}/${steps.length}`;
   const metres = Math.round((remainingKm * 1000) / 10) * 10;
-  const stepName = dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : dispatch.move && stage === 'arrived' ? (dispatch.move.state === 'photos' ? 'ගෙන යාමට පෙර' : 'ගරාජයට') : dispatch.move && stage === 'done' ? 'භාර ගැනීම' : moving ? 'ගරාජයට' : sosStepLabel(stage);
+  const stepName = dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : dispatch.move && stage === 'arrived' ? (dispatch.move.state === 'photos' ? 'ගෙන යාමට පෙර' : 'ගරාජයට') : dispatch.move && stage === 'done' ? 'භාර ගැනීම' : stage === 'done' ? 'ගෙවීම සහ ශ්‍රේණිගත කිරීම' : moving ? 'ගරාජයට' : sosStepLabel(stage);
   const assigning = stage === 'assign' && !dispatch.ownerCancelled;
 
   return (
@@ -942,7 +895,7 @@ export const SOSDispatchScreen: React.FC = () => {
               : `පියවර ${at} · ${stage === 'techAccept' ? 'පිළිගැනීම බලා' : stage === 'enroute' && mechanic ? `${mechanic.name.split(' ')[0]} ගමනේ` : stepName}`
           }
           onBack={leave}
-          right={activeJobs.some((j) => j.id === dispatch.id) && <ChatIconButton onNavy onPress={chat} unread={unreadHere} calls={unreadCalls(dispatch.id)} label={`Chat with ${request.customer.name}`} />}
+          right={(activeJobs.some((j) => j.id === dispatch.id) || stage === 'done' || !!dispatch.ownerCancelled) && <ChatIconButton onNavy onPress={chat} unread={unreadHere} calls={unreadCalls(dispatch.id)} label={`Chat with ${request.customer.name}`} />}
         />
       )}
 
@@ -1158,7 +1111,6 @@ const styles = themedStyles(() =>
     vanPin: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.primary, borderWidth: 3, borderColor: '#fff', justifyContent: 'center', alignItems: 'center', shadowColor: '#0284c7', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10, elevation: 5 },
     pinEmoji: { fontSize: 15 },
     card: { backgroundColor: Colors.bgCard, borderRadius: 12, borderWidth: 1, borderColor: outline(), ...elevation1(), padding: 16, gap: 12 },
-    centerCard: { alignItems: 'center' },
     selected: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     disabledCard: { opacity: 0.5 },
     cardTitle: { fontSize: 15, fontFamily: FONTS.titleBold, color: Colors.textMain },
@@ -1180,10 +1132,6 @@ const styles = themedStyles(() =>
     currency: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMuted },
     priceInput: { flex: 1, fontSize: 28, fontWeight: '800', color: Colors.textMain, paddingVertical: 2 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    choice: { paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: outline(), backgroundColor: Colors.bgCard },
-    choiceActive: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
-    choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
-    choiceTextActive: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4', fontFamily: FONTS.bodyBold },
     actions: { flexDirection: 'row', gap: 10 },
     withdraw: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 26, borderWidth: 1, borderColor: Colors.primary, backgroundColor: softFill(), justifyContent: 'center', alignItems: 'center' },
     withdrawText: { fontSize: 13, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.primary },
@@ -1199,13 +1147,13 @@ const styles = themedStyles(() =>
     taskSkipped: { opacity: 0.6 },
     skipTag: { fontSize: 11, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.subtleFill },
     feeNote: { fontSize: 12.5, fontFamily: FONTS.bodyRegular, color: Colors.successText, lineHeight: 19 },
+    codeTitle: { fontSize: 15, lineHeight: 24, fontFamily: FONTS.bodyBold, color: Colors.textMain, textAlign: 'center' },
     codeRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 12 },
-    codeBox: { width: 44, height: 52, borderRadius: 12, backgroundColor: softFill(), justifyContent: 'center', alignItems: 'center' },
-    codeDigit: { fontSize: 20, lineHeight: 28, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+    // Centred by the text, corners set where it is used: themedStyles turns a centred box of this size into a pill.
+    codeBox: { width: 48, height: 56, borderRadius: 12, backgroundColor: Colors.bgCard, justifyContent: 'center' },
+    codeDigit: { textAlign: 'center', fontSize: 20, lineHeight: 32, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     codeInput: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0 },
     codeError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.error, textAlign: 'center' },
-    codeTotal: { fontSize: 32, lineHeight: 40, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    backLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
     partWarn: { borderColor: Colors.warning },
     way: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 80, borderRadius: 22, backgroundColor: Colors.bgCard, ...elevation1() },
     wayOff: { opacity: 0.5, elevation: 0, shadowOpacity: 0 },
@@ -1213,7 +1161,7 @@ const styles = themedStyles(() =>
     wayEmoji: { fontSize: 24, lineHeight: 32 },
     cannot: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     cannotText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
-    gotInput: { minHeight: 48, borderRadius: 12, paddingHorizontal: 12, backgroundColor: softFill(), fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
+    gotInput: { minHeight: 48, borderRadius: 12, paddingLeft: 16, paddingRight: 16, backgroundColor: softFill(), fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },
     reason: { minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingHorizontal: 16, backgroundColor: softFill() },
     reasonOn: { backgroundColor: Colors.primary },
     reasonText: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMain },
@@ -1222,7 +1170,6 @@ const styles = themedStyles(() =>
     scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: Colors.overlay },
     askSheet: { padding: 16, paddingTop: 20, gap: 12, backgroundColor: Colors.bgCard, borderTopLeftRadius: 26, borderTopRightRadius: 26 },
     hero: { alignItems: 'center', gap: 6, paddingVertical: 16 },
-    feeBig: { fontSize: 32, lineHeight: 45, fontFamily: FONTS.titleBold, color: Colors.textMain },
     priceHero: { alignItems: 'center', paddingVertical: 16 },
     priceBig: { fontSize: 32, lineHeight: 44, fontFamily: FONTS.titleBold, color: Colors.textMain },
     approved: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.successText },
@@ -1237,7 +1184,6 @@ const styles = themedStyles(() =>
     radarRing: { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: 'rgba(239, 68, 68, 0.6)' },
     radarCore: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#ef4444', justifyContent: 'center', alignItems: 'center' },
     radarEmoji: { fontSize: 28 },
-    stars: { fontSize: 30, color: Colors.warning, letterSpacing: 4 },
     bottomBar: { padding: 16, paddingTop: 12, gap: 8, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: outline() },
   })
 );
