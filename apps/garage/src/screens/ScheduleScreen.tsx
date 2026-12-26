@@ -96,7 +96,7 @@ export const ScheduleScreen: React.FC<{ onOpenParts: (requestId: string) => void
     <View style={[styles.row, styles.oneLine]}>
       <View style={[styles.source, b.source === 'sos' ? styles.sourceSos : b.source === 'direct' ? styles.sourceDirect : styles.sourceBid]}>
         <Text style={[styles.sourceText, { color: b.source === 'sos' ? Colors.errorText : b.source === 'direct' ? Colors.success : Colors.primary }]}>
-          {b.source === 'sos' ? 'SOS' : b.source === 'direct' ? 'Booked' : 'ලංසු'}
+          {b.source === 'sos' || b.fromSos ? 'SOS' : b.source === 'direct' ? 'Booked' : 'ලංසු'}
         </Text>
       </View>
     </View>

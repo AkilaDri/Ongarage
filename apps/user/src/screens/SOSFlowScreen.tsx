@@ -41,6 +41,9 @@ import { ModalCard } from '@ongarage/shared';
 import { etaMinutes, kmToMapPixels, offsetCoordinate, zoomToFit } from '@ongarage/shared';
 import type { LatLng, PickedLocation } from '@ongarage/shared';
 import { AppMap } from '../components/map/AppMap';
+import { MoveApproval, MoveDone, MoveHandover, MovePaying, MovePhotos } from '../components/SosMove';
+import { useBookings } from '../context/BookingsContext';
+import { sosJobCategory, sosTowOnBill, type SosMove, type SosTow } from '@ongarage/shared';
 
 // An icon on a soft disc (no outline), in place of the shared bordered glass square.
 const GlassIcon: React.FC<{ emoji: string; small?: boolean }> = ({ emoji, small }) => (
@@ -301,6 +304,17 @@ const ratingLabel = (r: number) =>
 
 const money = (n: number) => `රු. ${n.toLocaleString()}`;
 
+/** SIMULATED: what the technician asks for, by a word typed in the description (dev builds only). */
+const DEMO_MOVES: [string, SosMove][] = [['take drive', 'drive'], ['take tow', 'ownTow'], ['take contact', 'contactTow'], ['take ongarage', 'onGarage']];
+const demoTow = (move: SosMove): SosTow => ({
+  id: `tow-${Date.now()}`,
+  move,
+  fee: move === 'ownTow' ? 3500 : move === 'contactTow' ? 4000 : move === 'onGarage' ? 4500 : 0,
+  ...(move === 'contactTow' ? { contactName: 'Nimal Towing', contactPhone: '077 123 4567' } : {}),
+});
+/** How long the simulated technician takes over the four photos. */
+const MOVE_PHOTOS_MS = 5000;
+
 interface SOSFlowScreenProps {
   location: PickedLocation;
   vehicleId: string;
@@ -313,6 +327,8 @@ interface SOSFlowScreenProps {
   onOpenShop?: (shopId: string) => void;
   /** Leaves this SOS (already recorded) for the towing screens, when the garage could not do the job. */
   onOpenTow?: () => void;
+  /** Leaves this SOS for Activity, where the garage job it became is listed. */
+  onOpenActivity?: () => void;
   /** Puts the SOS job away while it runs on in the background (the owner can go back from the status line). */
   onMinimize?: () => void;
   /** What the job is doing now, for the status line outside the flow; needsAction brings the owner back to it. */
@@ -328,6 +344,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   onOpenMart,
   onOpenShop,
   onOpenTow,
+  onOpenActivity,
   onMinimize,
   onStatus,
 }) => {
@@ -372,7 +389,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // The technician confirms arrival in their own app; the owner only sees that it happened (no button here).
   const [techConfirmed, setTechConfirmed] = useState(false);
   // The repair estimate shown on arrival: the owner approves it before any work starts, or stops there and pays only the call-out fee.
-  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined' | 'notNeeded' | 'cannotDo'>('pending');
+  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined' | 'notNeeded' | 'cannotDo' | 'moved'>('pending');
+  /** The technician wants to take the vehicle to the garage: what was asked and where that stands. */
+  const [move, setMove] = useState<{ tow: SosTow; state: 'asked' | 'paying' | 'photos' | 'refused' } | null>(null);
+  const jobMade = useRef(false);
+  const { addFromSos } = useBookings();
   // Why the garage cannot do the job, said after it checked the vehicle ('' until then).
   const [cannotReason, setCannotReason] = useState('');
   const cannotDone = useRef(false);
@@ -599,6 +620,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     setEstimate('pending');
     setPrice(null);
     setChange(null);
+    setMove(null);
+    jobMade.current = false;
     // Simulated: the technician taps "arrived" in their app, the job is attached to them, the owner is told.
     const confirm = setTimeout(() => {
       setTechConfirmed(true);
@@ -620,6 +643,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         notify({ icon: '✓', title: 'අලුත්වැඩියාවක් අවශ්‍ය නැත', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
         return;
       }
+      const wanted = __DEV__ ? DEMO_MOVES.find(([word]) => told.note.toLowerCase().includes(word)) : undefined;
+      if (wanted) {
+        setMove({ tow: demoTow(wanted[1]), state: 'asked' });
+        notify({ icon: '🔧', title: 'වාහනය ගරාජයට ගෙන යා යුතුයි', body: 'බලා එකඟ වන්න.', tone: 'primary' });
+        return;
+      }
       setPrice(inspectedPrice(breakdown, location.coords, told.note));
       notify({ icon: '💬', title: 'අලුත්වැඩියා මිල ලැබුණා', body: 'බලා අනුමත කරන්න.', tone: 'primary' });
     }, 3500 + INSPECT_MS);
@@ -629,6 +658,16 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
+
+  // SIMULATED: the technician photographs the vehicle, then asks for the code.
+  useEffect(() => {
+    if (step !== 'arrived' || move?.state !== 'photos') return;
+    const t = setTimeout(() => {
+      setEstimate('moved');
+      setStep('qrScan');
+    }, MOVE_PHOTOS_MS);
+    return () => clearTimeout(t);
+  }, [step, move?.state]);
 
   // The part in the approved price: ordered at approval, and the work waits for it.
   const comingPart = price?.part?.source === 'mart' ? price.part : undefined;
@@ -720,7 +759,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   // SIMULATED: the garage records the money a little after the code (about one in four records a part payment).
   useEffect(() => {
-    if (step !== 'rating' || payment || recordId.current) return;
+    if (step !== 'rating' || estimate === 'moved' || payment || recordId.current) return;
     const t = setTimeout(() => {
       setPayment(simulatedRecord(repairCharge + surcharge));
     }, 2500);
@@ -886,13 +925,15 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     );
 
   const requestClose = () => {
-    if (step === 'confirm' || step === 'cancelled' || submitted) onClose();
+    if (step === 'confirm' || step === 'cancelled' || submitted || handedOver) onClose();
     else setShowCancel(true);
   };
 
   const job = selected ?? workshops[0];
   // Ended without a repair: the price was not approved, or the technician found none was needed.
-  const noRepair = estimate === 'declined' || estimate === 'notNeeded' || estimate === 'cannotDo';
+  const noRepair = estimate === 'declined' || estimate === 'notNeeded' || estimate === 'cannotDo' || estimate === 'moved';
+  // The vehicle is with the garage: nothing to rate or pay yet, the garage job carries on.
+  const handedOver = step === 'rating' && estimate === 'moved';
   // What the repair costs the owner: nothing without a repair (the call-out fee is still paid).
   const repairCharge = noRepair ? 0 : sosPriceTotal(price);
   // The part inside the price (nothing without a repair, or when the customer buys it).
@@ -917,7 +958,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const waitingToSetOff = baseStep === 'tracking' && !setOff;
   const cancelStage: SosStage | null = waitingToSetOff ? 'searching' :
     baseStep === 'confirm' || baseStep === 'cancelled' ? null : baseStep === 'searching' || baseStep === 'nearby' ? 'searching' : baseStep === 'tracking' ? 'enRoute' : baseStep === 'arrived' ? 'arrived' : baseStep === 'repairing' ? 'repairing' : 'completed';
-  const canClose = submitted || cancelStage === null || canCancelSos(cancelStage);
+  const canClose = submitted || handedOver || cancelStage === null || canCancelSos(cancelStage);
   const cancelFee = cancelStage ? cancelFeeFor(cancelStage, surcharge) : 0;
   // The status line outside the flow: a decision (part, price, QR) brings the owner back to the job on its own.
   const sosStatusLabel =
@@ -929,7 +970,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       ? 'ළඟම ගරාජ සොයමින්...'
       : baseStep === 'tracking'
         ? setOff ? 'කාර්මිකයා පැමිණෙමින් සිටී' : 'කණ්ඩායම පවරමින්'
-        : deciding || changing
+        : move?.state === 'asked' && baseStep === 'arrived'
+          ? 'ගෙන යාමට එකඟ වන්න'
+          : move?.state === 'paying' && baseStep === 'arrived'
+          ? 'ටෝ ගාස්තුව ගෙවන්න'
+          : estimate === 'moved' && baseStep === 'rating'
+          ? 'වාහනය භාර දුන්නා'
+          : deciding || changing
           ? 'මිල අනුමත කරන්න'
           : baseStep === 'arrived'
           ? 'වාහනය පරීක්ෂා කරමින්'
@@ -940,16 +987,31 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               : baseStep === 'rating'
                 ? 'ශ්‍රේණිගත කිරීම'
                 : 'SOS ඉල්ලීම';
-  const sosNeedsAction = deciding || changing || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
+  const moveAsks = baseStep === 'arrived' && (move?.state === 'asked' || move?.state === 'paying');
+  const sosNeedsAction = moveAsks || deciding || changing || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
   useEffect(() => {
     onStatus?.({ label: sosStatusLabel, needsAction: sosNeedsAction });
   }, [sosStatusLabel, sosNeedsAction]);
+  // The vehicle was handed over: the repair carries on as an ordinary garage job in Activity.
+  useEffect(() => {
+    if (!handedOver || !move || jobMade.current) return;
+    jobMade.current = true;
+    addFromSos({
+      garage: { id: `sos-${job.id}`, name: job.name, specialization: 'SOS', rating: job.rating, reviews: profileOf(job).reviews, distance: job.distanceKm, status: 'open', phone: job.phone, address: '', coords: job.coords },
+      categoryId: sosJobCategory(breakdown),
+      vehicleId,
+      description: told.note || breakdownInfo(breakdown ?? '').label,
+      estimate: surcharge + sosTowOnBill(move.tow),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handedOver]);
+
   const cancelBody =
     cancelFee > 0
       ? `ඔබගේ ඉල්ලීම ඉවත් කෙරේ. කාර්මිකයා දැනටමත් ගමනාරම්භ කර ඇති නිසා පැමිණීමේ ගාස්තුව ${money(cancelFee)} ගෙවිය යුතුයි.`
       : 'ඔබගේ ඉල්ලීම ඉවත් කෙරේ සහ සම්බන්ධ කරගත් ගරාජයට දැනුම් දෙනු ලැබේ.';
   const stepIndex = STEPS.findIndex((x) => x.key === (step === 'consent' ? 'confirm' : step === 'nearby' || step === 'arrived' ? 'tracking' : step));
-  const stepLabel = step === 'cancelled' ? 'අවලංගු කළා' : waitingToSetOff ? 'කණ්ඩායම පවරමින්' : step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
+  const stepLabel = step === 'cancelled' ? 'අවලංගු කළා' : handedOver ? 'භාර ගැනීම' : step === 'arrived' && move ? 'ගරාජයට' : waitingToSetOff ? 'කණ්ඩායම පවරමින්' : step === 'nearby' ? 'කාර්මිකයෙක් තෝරන්න' : deciding || changing ? SOS_STEP_NAMES.price : step === 'arrived' ? (techConfirmed ? SOS_STEP_NAMES.inspect : 'කාර්මිකයා පැමිණියා') : STEPS[stepIndex].label;
   const ended = step === 'cancelled';
 
   // ---------- Shared map overlays ----------
@@ -1397,6 +1459,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const renderTracking = () => {
     const arrived = baseStep === 'arrived';
     if (arrived && price) return renderApproval(price);
+    if (arrived && move)
+      return (
+        <>
+          {move.state === 'paying' ? <MovePaying tow={move.tow} /> : move.state === 'photos' ? <MovePhotos mechanic={job.mechanic} /> : <MoveApproval tow={move.tow} callout={surcharge} garage={job.name} />}
+          {techRow()}
+        </>
+      );
     if (arrived)
       return (
         <>
@@ -1551,14 +1620,14 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     );
   };
 
-  const renderQrScan = () => (
+  const renderQrScan = () => (estimate === 'moved' && move ? <MoveHandover tow={move.tow} callout={surcharge} code={closeCode} /> : (
     <>
       <View style={styles.hero}>
         <View style={[styles.heroCircle, styles.heroCircleSuccess]}>
           <Text style={styles.heroCircleIcon}>✓</Text>
         </View>
-        <Text style={styles.heroTitle}>{estimate === 'cannotDo' ? 'ගරාජයට මෙය කළ නොහැක' : estimate === 'declined' ? 'වැඩ නතර කළා' : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
-        <Text style={styles.arrivedLine}>{estimate === 'cannotDo' ? `හේතුව: ${cannotReason}. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න. කේතය දුන් පසු වෙනත් කාර්මිකයෙක් හෝ Towing තෝරාගත හැක.` : estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
+        <Text style={styles.heroTitle}>{estimate === 'cannotDo' ? 'ගරාජයට මෙය කළ නොහැක' : estimate === 'declined' ? (move?.state === 'refused' ? 'ගෙන යාම එපා කළා' : 'වැඩ නතර කළා') : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
+        <Text style={styles.arrivedLine}>{estimate === 'cannotDo' ? `හේතුව: ${cannotReason}. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න. කේතය දුන් පසු වෙනත් කාර්මිකයෙක් හෝ Towing තෝරාගත හැක.` : estimate === 'declined' ? (move?.state === 'refused' ? 'වාහනය ගෙන යාමට ඔබ එකඟ නොවීය. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.') : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
       {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
       <View style={[styles.card, styles.changeCard]}>
@@ -1588,11 +1657,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </View>
       </View>
     </>
-  );
+  ));
 
   const paymentCard = () => shownPayment && <SosPaymentCard payment={shownPayment} answer={shownAnswer} onAnswer={answer} />;
 
-  const renderRating = () => (
+  const renderRating = () => (estimate === 'moved' && move ? <MoveDone tow={move.tow} callout={surcharge} garage={job.name} /> : (
     <>
       {paymentCard()}
       <View style={[styles.card, styles.centerCard, styles.rateCard]}>
@@ -1655,7 +1724,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </Animated.View>
       )}
     </>
-  );
+  ));
 
   const renderBottomBar = () => {
     if (step === 'consent')
@@ -1717,7 +1786,61 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       case 'searching':
       case 'nearby':
         return <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => setShowCancel(true)} />;
+      case 'arrived':
+        if (move?.state === 'asked')
+          return (
+            <View style={styles.estimateBar}>
+              <View style={styles.flex1}>
+                <ActionButton
+                  label="එපා"
+                  variant="ghost"
+                  onPress={() => {
+                    setMove({ ...move, state: 'refused' });
+                    setEstimate('declined');
+                    setStep('qrScan');
+                  }}
+                />
+              </View>
+              <View style={styles.flex2}>
+                <ActionButton label="ගෙන යාමට එකඟයි" variant="primary" onPress={() => setMove({ ...move, state: move.tow.move === 'contactTow' ? 'paying' : 'photos' })} />
+              </View>
+            </View>
+          );
+        if (move?.state === 'paying')
+          return (
+            <View style={styles.estimateBar}>
+              <View style={styles.flex1}>
+                <ActionButton label="ගැටලුවක්" variant="ghost" onPress={() => notify({ icon: '📞', title: 'ගෙවීමට පෙර කතා කරන්න', body: 'කාර්මිකයා හෝ ටෝ සේවාව අමතන්න.', tone: 'primary' })} />
+              </View>
+              <View style={styles.flex2}>
+                <ActionButton label="මම ගෙව්වා" variant="primary" onPress={() => setMove({ ...move, state: 'photos' })} />
+              </View>
+            </View>
+          );
+        return null;
       case 'rating':
+        if (estimate === 'moved')
+          return (
+            <View style={styles.moveActions}>
+              {move?.tow.move === 'onGarage' && (
+                <ActionButton
+                  label="OnGarage ටෝ රථයක් ගන්න"
+                  variant="primary"
+                  onPress={() => {
+                    onOpenTow?.();
+                  }}
+                />
+              )}
+              <ActionButton
+                label="රැකියාව බලන්න"
+                variant={move?.tow.move === 'onGarage' ? 'ghost' : 'primary'}
+                onPress={() => {
+                  onClose();
+                  onOpenActivity?.();
+                }}
+              />
+            </View>
+          );
         return submitted ? null : (
           <ActionButton label={rating === 0 ? 'ශ්‍රේණිගත නොකර අවසන් කරන්න' : 'ශ්‍රේණිගත කිරීම යවන්න'} icon="✓" variant="primary" onPress={submitRating} />
         );
@@ -2280,6 +2403,7 @@ const styles = themedStyles(() => StyleSheet.create({
   acceptedText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   mutedTag: { alignSelf: 'center', opacity: 0.6 },
   estimateBar: { flexDirection: 'row', gap: 8 },
+  moveActions: { gap: 8 },
   estimateValue: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.textMain, marginTop: 2 },
   partOption_primary: { backgroundColor: '#0e2a5c', borderWidth: 2, borderColor: '#fcd535' },
   partOption_secondary: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(255, 255, 255, 0.06)' : '#e8edf8', borderWidth: 1.5, borderColor: '#fcd535' },

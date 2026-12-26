@@ -3,12 +3,16 @@ import { VehicleIcon3D } from '@ongarage/shared';
 import { VehicleLine } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Line } from 'react-native-svg';
 import {
   ActionButton,
+  pickPhotos,
+  SOS_CONDITION_SIDES,
+  sosTowBlock,
+  sosTowOnBill,
   breakdownInfo,
   Colors,
   directionsUrl,
@@ -45,6 +49,7 @@ import { SosAssignStep } from '../components/sos/SosAssignStep';
 import { PaymentNote } from '../components/PaymentNote';
 import { emptyPrice, priceBlock, SosPriceForm, type PartRetry } from '../components/sos/SosPriceForm';
 import { money } from '../utils/format';
+import { ConditionPhotos, emptyMove, SosMoveForm, TowCosts, towOf, type MoveDraft } from '../components/sos/SosMove';
 import type { DispatchStage } from '../types';
 
 export const STAGE_LABEL: Record<DispatchStage, string> = {
@@ -97,7 +102,7 @@ const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි ව
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -117,6 +122,8 @@ export const SOSDispatchScreen: React.FC = () => {
   // The price form, open over the arrived or repair step; null when closed.
   const [draft, setDraft] = useState<SosPrice | null>(null);
   const [retry, setRetry] = useState<PartRetry>();
+  // "Take it to my garage": the way being chosen, before the owner is asked.
+  const [moving, setMoving] = useState<MoveDraft | null>(null);
   const [trip, setTrip] = useState(0);
   // "I have arrived" pressed while the pin is still far: asked once.
   const [askFar, setAskFar] = useState(false);
@@ -137,7 +144,7 @@ export const SOSDispatchScreen: React.FC = () => {
   const sheetScroll = useRef<ScrollView>(null);
   useEffect(() => {
     sheetScroll.current?.scrollTo({ y: 0, animated: false });
-  }, [stage, !!draft]);
+  }, [stage, !!draft, moving?.open, !moving, dispatch?.move?.state]);
   // Choosing another shop opens at the shop list, at the foot of the price form.
   useEffect(() => {
     if (!retry || !draft) return;
@@ -147,6 +154,7 @@ export const SOSDispatchScreen: React.FC = () => {
   // A draft belongs to one step of one job.
   useEffect(() => {
     setDraft(null);
+    setMoving(null);
     setAskFar(false);
     setCannot(null);
     setCode(null);
@@ -443,6 +451,8 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'arrived':
+        if (dispatch.move) return moveStatus(dispatch.move);
+        if (moving) return <SosMoveForm draft={moving} callout={request.calloutFee} garage={profile.name} km={request.distanceKm} onChange={setMoving} onBack={() => setMoving(null)} />;
         if (draft) return <SosPriceForm draft={draft} breakdownId={request.breakdownId} coords={request.location.coords} retry={retry} onChange={setDraft} onBack={() => setDraft(null)} />;
         return (
           <>
@@ -461,7 +471,7 @@ export const SOSDispatchScreen: React.FC = () => {
               <>
                 <Text style={styles.cardTitle}>ඔබට කළ හැක්කේ කුමක්ද?</Text>
                 <Choice icon="🔧" title="මෙතැනම හදන්න" sub="මිලක් යවන්න" label="Fix it here" onPress={() => setDraft(emptyPrice())} />
-                <Choice icon="🏭" title="ගරාජයට ගෙන යන්න" sub="ඉක්මනින්" label="Take it to my garage" />
+                <Choice icon="🏭" title="ගරාජයට ගෙන යන්න" sub="ධාවනය හෝ ටෝ කර" label="Take it to my garage" onPress={() => setMoving(emptyMove())} />
                 <Choice icon="✋" title="මට මෙය කළ නොහැක" sub="පැමිණීමේ ගාස්තුව පමණි" label="I cannot do this" onPress={() => setCannot('')} />
               </>
             )}
@@ -535,6 +545,21 @@ export const SOSDispatchScreen: React.FC = () => {
       case 'awaitingConfirm':
         return <Waiting icon="🔍" title="පාරිභෝගිකයා වාහනය පරීක්ෂා කරමින්" text="අලුත්වැඩියාව අවසන් බව පාරිභෝගිකයා තහවුරු කළ පසු QR ස්කෑන් කිරීම ආරම්භ වේ." />;
       case 'qr':
+        if (dispatch.move && code === null)
+          return (
+            <>
+              <View style={styles.hero}>
+                <Text style={styles.heroText}>දැන් ගෙවන මුදල</Text>
+                <Text style={styles.codeTotal}>{money(0)}</Text>
+                <Text style={styles.heroText}>{`${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
+              </View>
+              <View style={styles.card}>
+                <Text style={styles.label}>අවසන් බිලට එකතු වේ</Text>
+                <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
+                {!!sosTowOnBill(dispatch.move.tow) && <BillRow label="අපේ ටෝ ගාස්තුව" value={money(sosTowOnBill(dispatch.move.tow))} />}
+              </View>
+            </>
+          );
         if (code !== null && !following)
           return (
             <>
@@ -565,7 +590,7 @@ export const SOSDispatchScreen: React.FC = () => {
                 />
               </View>
               {wrongCode && <Text style={styles.codeError}>කේතය නොගැළපේ. හිමිකරුගේ තිරයේ ඇති ඉලක්කම් නැවත අසන්න.</Text>}
-              <Text style={styles.hint}>{money(total)}</Text>
+              <Text style={styles.hint}>{money(dispatch.move ? 0 : total)}</Text>
               <Text style={styles.hint}>(අනුකරණය: නිවැරදි කේතය {dispatch.closeCode})</Text>
             </>
           );
@@ -591,6 +616,17 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'done': {
+        if (dispatch.move)
+          return (
+            <>
+              <Hero anim={popAnim} icon="✓" success title="වාහනය භාර ගත්තා" text="Schedule හි රැකියාවක් සූදානම්. වාහනය ගරාජයට ආ විට එහි “ලැබුණා” සටහන් කරන්න." />
+              <View style={styles.card}>
+                <Text style={styles.label}>SOS එකෙන් බිලට</Text>
+                <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
+                {!!sosTowOnBill(dispatch.move.tow) && <BillRow label="අපේ ටෝ ගාස්තුව" value={money(sosTowOnBill(dispatch.move.tow))} />}
+              </View>
+            </>
+          );
         // The payment record, or the question again if its sheet was closed.
         const done = bookings.find((b) => b.id === `b-${request.id}`);
         const payment = done && <PaymentNote booking={done} />;
@@ -641,6 +677,75 @@ export const SOSDispatchScreen: React.FC = () => {
           onPress={() => {
             sendSosEstimate(toSend);
             setDraft(null);
+          }}
+        />
+      </View>
+    );
+  };
+
+  /** Where the move stands after the owner was asked. */
+  const moveStatus = (move: NonNullable<typeof dispatch.move>) => {
+    const first = request.customer.name.split(' ')[0];
+    const calls = (
+      <View style={styles.actions}>
+        {!!move.tow.contactPhone && <ActionButton label={`${move.tow.contactName} අමතන්න`} icon="📞" variant="ghost" compact onPress={() => Linking.openURL(`tel:${move.tow.contactPhone!.replace(/\s/g, '')}`)} />}
+        <ActionButton label={`${first} අමතන්න`} icon="📞" variant="ghost" compact onPress={() => Linking.openURL(`tel:${request.customer.phone}`)} />
+      </View>
+    );
+    if (move.state === 'photos')
+      return (
+        <ConditionPhotos
+          photos={move.photos}
+          onAdd={(side) => void pickPhotos(1).then((p) => p[0] && setMovePhoto(side, p[0]))}
+          renderPhoto={(uri) => <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+        />
+      );
+    const [icon, title, text] =
+      move.state === 'asked'
+        ? ['⏳', `${first}ගේ අනුමැතිය බලාපොරොත්තුවෙන්`, 'ඔවුන් එකඟ වන තුරු වාහනය නොගෙන යන්න.']
+        : move.state === 'paying'
+          ? ['💰', `${first} ${move.tow.contactName} වෙත ගෙවමින්`, 'ගෙවූ බව දැන්වූ පසු ඡායාරූප ගන්න.']
+          : move.tow.move === 'contactTow'
+            ? ['✓', `${first} ගෙවූ බව දන්වා ඇත`, `${move.tow.contactName} · ${money(move.tow.fee)}`]
+            : ['🚚', 'OnGarage ටෝ රථයක් බලාපොරොත්තුවෙන්', `${first} තමන්ගේ App එකෙන් ටෝ රථයක් ගනී.`];
+    return (
+      <>
+        <Waiting icon={icon} title={title} text={text} />
+        <TowCosts tow={move.tow} callout={request.calloutFee} />
+        {calls}
+      </>
+    );
+  };
+
+  const moveBar = () => {
+    const move = dispatch.move;
+    if (move) {
+      if (move.state === 'asked')
+        return (
+          <Pressable style={({ pressed }) => [styles.withdraw, pressed && { opacity: 0.7 }]} onPress={withdrawSosMove} accessibilityRole="button" accessibilityLabel="Withdraw the request">
+            <Text style={styles.withdrawText}>ඉල්ලීම ආපසු ගන්න</Text>
+          </Pressable>
+        );
+      if (move.state === 'waiting') return <ActionButton label="ඡායාරූප ගන්න" icon="📷" variant="primary" onPress={startMovePhotos} />;
+      if (move.state !== 'photos') return null;
+      const left = SOS_CONDITION_SIDES.filter((_, i) => !move.photos[i]).length;
+      return <ActionButton label={left ? `ඡායාරූප ${left}ක් ඉතිරියි` : 'ඡායාරූප යවන්න'} variant="primary" disabled={!!left} onPress={sendMovePhotos} />;
+    }
+    const m = moving!;
+    if (!m.open) return <ActionButton label="ඊළඟ" variant="primary" disabled={!m.move} onPress={() => setMoving({ ...m, open: true })} />;
+    const tow = towOf(m);
+    const block = sosTowBlock(tow);
+    const first = request.customer.name.split(' ')[0];
+    return (
+      <View style={styles.stack}>
+        {!!block && <Text style={styles.reasonLine}>{block}</Text>}
+        <ActionButton
+          label={m.move === 'drive' ? `${first}ගෙන් අසන්න` : m.move === 'onGarage' ? `${first}ට දන්වන්න` : `${first}ට යවන්න`}
+          variant="primary"
+          disabled={!!block}
+          onPress={() => {
+            sendSosMove(tow);
+            setMoving(null);
           }}
         />
       </View>
@@ -703,6 +808,7 @@ export const SOSDispatchScreen: React.FC = () => {
           </View>
         );
       case 'arrived':
+        if (dispatch.move || moving) return moveBar();
         if (draft) return sendBar(draft);
         // The three choices are in the sheet; this is the rarer case where nothing is wrong.
         return (
@@ -805,7 +911,7 @@ export const SOSDispatchScreen: React.FC = () => {
                     <Text style={styles.stepChipText}>{stageIndex + 1}/{steps.length}</Text>
                   </View>
                 )}
-                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.ownerCancelled ? 'අවලංගු කළා' : dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : sosStepLabel(stage)}</Text>
+                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.ownerCancelled ? 'අවලංගු කළා' : dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : dispatch.move && stage === 'arrived' ? (dispatch.move.state === 'photos' ? 'ගෙන යාමට පෙර' : 'ගරාජයට') : dispatch.move && stage === 'done' ? 'භාර ගැනීම' : moving ? 'ගරාජයට' : sosStepLabel(stage)}</Text>
               </View>
             </View>
           </View>

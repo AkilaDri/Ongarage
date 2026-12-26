@@ -36,6 +36,8 @@ type BookingsState = {
   acceptProposal: (id: string) => void;
   declineProposal: (id: string) => void;
   cancelBooking: (id: string) => void;
+  /** An SOS that ends with the vehicle at the garage becomes a confirmed job, starting now. */
+  addFromSos: (job: Pick<DirectBooking, 'garage' | 'categoryId' | 'vehicleId' | 'description'> & { estimate: number }) => void;
 };
 
 const BookingsContext = createContext<BookingsState | null>(null);
@@ -138,6 +140,17 @@ export const BookingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const declineProposal = useCallback((id: string) => patch(id, { status: 'declined', declineReason: 'ඔබ යෝජිත වේලාව ප්‍රතික්ෂේප කළා' }), [patch]);
   const cancelBooking = useCallback((id: string) => patch(id, { status: 'cancelled' }), [patch]);
 
+  const addFromSos = useCallback<BookingsState['addFromSos']>(
+    (job) => {
+      const now = Date.now();
+      const id = `db-sos-${now}`;
+      setBookings((prev) => [{ ...job, id, preferredAt: now, doorstep: false, photos: [], voiceNotes: [], requestedAt: now, respondBy: now, status: 'confirmed', scheduledAt: now }, ...prev]);
+      setShowAllVehicles(true);
+      startWorkshop({ id, garageId: job.garage.id, garageName: job.garage.name, categoryId: job.categoryId, agreedPrice: job.estimate, warrantyMonths: DEFAULT_WARRANTY_MONTHS, scheduledAt: now, doorstep: false, vehicleId: job.vehicleId });
+    },
+    [setShowAllVehicles, startWorkshop]
+  );
+
   // An unanswered request lapses, so the owner can go elsewhere.
   useEffect(() => {
     const t = setInterval(() => {
@@ -147,7 +160,7 @@ export const BookingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => clearInterval(t);
   }, []);
 
-  return <BookingsContext.Provider value={{ bookings, requestBooking, acceptProposal, declineProposal, cancelBooking }}>{children}</BookingsContext.Provider>;
+  return <BookingsContext.Provider value={{ bookings, requestBooking, acceptProposal, declineProposal, cancelBooking, addFromSos }}>{children}</BookingsContext.Provider>;
 };
 
 export const useBookings = () => {

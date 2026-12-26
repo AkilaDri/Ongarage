@@ -1,4 +1,4 @@
-import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice } from '@ongarage/shared';
+import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice, SosTow } from '@ongarage/shared';
 
 // Garage-side views of the records the owner app creates. When a backend exists
 // these are what the garage receives for each owner action.
@@ -86,6 +86,11 @@ export type Dispatch = {
   techMode?: 'app' | 'manual';
   /** A final repair charge above the quote waits for the manager. */
   priceApproval?: { amount: number; status: 'pending' | 'approved' | 'rejected'; /** When the technician asked (for how long the customer has waited). */ askedAt?: number };
+  /**
+   * Taking the vehicle to the garage: the plan and where it stands. asked (the owner has not answered), paying (a tow
+   * contact is being paid), waiting (a tow truck is coming), photos (the condition before it moves), ready (to the code).
+   */
+  move?: { tow: SosTow; state: 'asked' | 'paying' | 'waiting' | 'photos' | 'ready'; photos: string[] };
   /** Where the OnMart part in the approved price stands. */
   partState?: 'coming' | 'arrived' | 'unavailable';
 };
@@ -176,6 +181,8 @@ export type JobUpdate = { id: string; at: number; text: string; photos?: string[
 export type Booking = {
   id: string;
   source: 'bid' | 'sos' | 'direct';
+  /** A garage job that came from an SOS (the vehicle was brought in): it does not count against the day's work limit. */
+  fromSos?: boolean;
   title: string;
   icon: string;
   customer: Customer;

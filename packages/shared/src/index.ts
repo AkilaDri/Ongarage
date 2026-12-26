@@ -125,6 +125,7 @@ export * from './marketplace/callout';
 export * from './marketplace/sosCancel';
 export * from './marketplace/sosParts';
 export * from './marketplace/sosSteps';
+export * from './marketplace/sosMove';
 export * from './marketplace/sosClaim';
 export * from './marketplace/loyalty';
 export * from './marketplace/towCancel';

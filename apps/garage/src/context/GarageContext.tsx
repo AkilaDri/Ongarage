@@ -7,6 +7,10 @@ import {
   breakdownInfo,
   sosPriceTotal,
   makeCloseCode,
+  SOS_CONDITION_SIDES,
+  sosJobCategory,
+  sosTowOnBill,
+  type SosTow,
   type SosPrice,
   computeIntake,
   dayStart,
@@ -376,6 +380,14 @@ type GarageState = {
   /** After arriving and checking: the garage cannot do this job. The owner pays the call-out fee only and is told why. */
   cannotDoJob: (reason: string) => void;
   backToRepair: () => void;
+  /** After arriving: ask the owner to let the vehicle come to the garage, by this means. */
+  sendSosMove: (tow: SosTow) => void;
+  withdrawSosMove: () => void;
+  /** The tow truck is here (or the technician is about to drive): take the condition photos. */
+  startMovePhotos: () => void;
+  setMovePhoto: (side: number, uri: string) => void;
+  /** All sides photographed: the owner gives the code, and the vehicle is handed over. */
+  sendMovePhotos: () => void;
   confirmQrScan: () => void;
   /** Drop the open job entirely (declined at review, or finished). */
   closeDispatch: () => void;
@@ -1102,6 +1114,63 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [patch, notify]
   );
 
+  /** SIMULATED owner answer to the move (about one in four say no) and payment of a tow contact. Replace with the backend's events. */
+  const answerSosMove = (id: string, towId: string) => {
+    const d = findDispatch(id);
+    const move = d?.move;
+    if (!d || !move || move.tow.id !== towId || move.state !== 'asked') return;
+    if (Math.random() < 0.25) {
+      patch(id, { move: undefined });
+      notify({ icon: '🙅', duringSos: true, title: 'ගෙන යාමට එකඟ වූයේ නැහැ', body: 'වෙනත් ක්‍රමයක් තෝරන්න.', tone: 'primary' });
+      return;
+    }
+    const state = move.tow.move === 'contactTow' ? 'paying' : move.tow.move === 'onGarage' ? 'waiting' : 'photos';
+    patch(id, { move: { ...move, state } });
+    notify({ icon: '🤝', duringSos: true, title: 'ගෙන යාමට එකඟ වුණා', body: d.request.customer.name, tone: 'success' });
+    if (state === 'paying')
+      later(() => {
+        const cur = findDispatch(id);
+        if (cur?.move?.tow.id !== towId || cur.move.state !== 'paying') return;
+        patch(id, { move: { ...cur.move, state: 'waiting' } });
+        notify({ icon: '💰', duringSos: true, title: `${cur.move.tow.contactName} වෙත ගෙවූ බව දැන්වුවා`, body: cur.request.customer.name, tone: 'success' });
+      }, CUSTOMER_REPLY_MS);
+  };
+
+  const sendSosMove = useCallback((tow: SosTow) => {
+    const d = findDispatch(live.current.openId);
+    if (!d || d.stage !== 'arrived' || d.move) return;
+    patch(d.id, { move: { tow, state: 'asked', photos: [] } });
+    later(() => answerSosMove(d.id, tow.id), CUSTOMER_REPLY_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const withdrawSosMove = useCallback(() => {
+    const d = findDispatch(live.current.openId);
+    if (d?.move?.state === 'asked') patch(d.id, { move: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const startMovePhotos = useCallback(() => {
+    const d = findDispatch(live.current.openId);
+    if (d?.move?.state === 'waiting') patch(d.id, { move: { ...d.move, state: 'photos' } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setMovePhoto = useCallback((side: number, uri: string) => {
+    const d = findDispatch(live.current.openId);
+    if (d?.move?.state !== 'photos') return;
+    const photos = SOS_CONDITION_SIDES.map((_, i) => (i === side ? uri : (d.move!.photos[i] ?? '')));
+    patch(d.id, { move: { ...d.move, photos } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const sendMovePhotos = useCallback(() => {
+    const d = findDispatch(live.current.openId);
+    if (d?.move?.state !== 'photos' || SOS_CONDITION_SIDES.some((_, i) => !d.move!.photos[i])) return;
+    patch(d.id, { move: { ...d.move, state: 'ready' }, repair: { amount: 0, needed: false }, stage: 'qr', closeCode: d.closeCode ?? makeCloseCode() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** "I still have work to do": from the code step back to the repair. */
   const backToRepair = useCallback(() => {
     const id = live.current.openId;
@@ -1117,6 +1186,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const closeWithQr = (id: string) => {
     const d = findDispatch(id);
     if (!d) return; // SOS jobs have no quote stage, so QR close must not depend on one
+    // The vehicle goes to the garage: nothing is paid now, and the job carries on as a garage job.
+    if (d.move) {
+      bringIn(d, d.move);
+      patch(d.id, { stage: 'done' });
+      return;
+    }
     // The technician earns the call-out fee plus whatever repair was actually done.
     const repairCharge = d.repair?.needed ? d.repair.amount : 0;
     const total = d.request.calloutFee + repairCharge;
@@ -1150,6 +1225,47 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // 'done' is not committed, so the mechanic is free again. The done step waits for the owner's rating.
     patch(d.id, { stage: 'done' });
     simulateOwnerRating(d.request);
+  };
+
+  /** The garage job an SOS turns into: the call-out fee and the garage's own tow are already on its bill. */
+  const bringIn = (d: Dispatch, move: NonNullable<Dispatch['move']>) => {
+    const info = breakdownInfo(d.request.breakdownId);
+    const towFee = sosTowOnBill(move.tow);
+    const { request } = d;
+    setBookings((prev) => [
+      {
+        id: `b-${request.id}`,
+        source: 'direct',
+        fromSos: true,
+        title: info.label,
+        icon: info.icon,
+        customer: request.customer,
+        vehicle: request.vehicle,
+        address: request.location.address,
+        coords: request.location.coords,
+        doorstep: false,
+        scheduledAt: Date.now(),
+        price: request.calloutFee + towFee,
+        status: 'scheduled',
+        progress: newWorkshopProgress(),
+        warrantyMonths: DEFAULT_WARRANTY_MONTHS,
+        job: {
+          id: request.id,
+          categoryId: sosJobCategory(request.breakdownId),
+          description: request.note ?? '',
+          customer: request.customer,
+          vehicle: request.vehicle,
+          sparePart: 'GarageChoice',
+          doorstep: false,
+          location: request.location,
+          distanceKm: request.distanceKm,
+          photos: [...(request.photos ?? []), ...move.photos],
+          voiceNotes: request.voice ? [request.voice] : [],
+        },
+        note: `SOS එකෙන්: පැමිණීමේ ගාස්තුව රු. ${request.calloutFee.toLocaleString('en-US')}${towFee ? ` · ටෝ ගාස්තුව රු. ${towFee.toLocaleString('en-US')}` : ''}`,
+      },
+      ...prev,
+    ]);
   };
 
   /**
@@ -2000,7 +2116,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         // Capacity: today's register; later days assume the whole team.
         mechanicsPresent: dayStart(day) === dayStart(Date.now()) && crew.confirmed ? crew.presentIds.length : team.length,
         // New work on that day (SOS is never limited: it's an emergency).
-        todaysJobValues: bookings.filter((b) => b.source !== 'sos' && b.status !== 'cancelled' && dayStart(b.scheduledAt) === dayStart(day)).map((b) => b.price),
+        todaysJobValues: bookings.filter((b) => b.source !== 'sos' && !b.fromSos && b.status !== 'cancelled' && dayStart(b.scheduledAt) === dayStart(day)).map((b) => b.price),
         planMultiplier: subscription?.plan.intakeMultiplier,
       }),
     [limitFrom, crew, team, bookings, subscription]
@@ -2020,7 +2136,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [notify]);
   const monthWon = useMemo(() => {
     const m = new Date();
-    return FAIRNESS_SEED.monthWonBefore + bookings.filter((b) => b.source !== 'sos' && b.status !== 'cancelled' && new Date(b.scheduledAt).getMonth() === m.getMonth()).reduce((s, b) => s + b.price, 0);
+    return FAIRNESS_SEED.monthWonBefore + bookings.filter((b) => b.source !== 'sos' && !b.fromSos && b.status !== 'cancelled' && new Date(b.scheduledAt).getMonth() === m.getMonth()).reduce((s, b) => s + b.price, 0);
   }, [bookings]);
   const valueCheck = subscription ? valueGuarantee(subscription.plan.fee, monthWon) : null;
   const rising = isRisingGarage({ monthsOnApp: TRUST_HISTORY.monthsOnApp, score: trust.score, closedJobs: levelStats.closedJobs });
@@ -2099,6 +2215,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setRepair,
     completeRepair,
     cannotDoJob,
+    sendSosMove,
+    withdrawSosMove,
+    startMovePhotos,
+    setMovePhoto,
+    sendMovePhotos,
     backToRepair,
     confirmQrScan,
     closeDispatch,

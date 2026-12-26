@@ -9,7 +9,7 @@ Each step ends with typecheck and unit tests, then the owner checks it on the ph
 - [x] **0. Prepare:** commit the mock-ups, claim the files, write the backlog notes.
 - [ ] **1. Three choices** (mock-up groups 1 and 4): Fix it here / Take it to my garage / I can't do this. The reason sheet for "can't do"; the customer's "garage can't do this" screen with another technician or towing (offered after the closing code, so the fee is recorded first). Built 2026-12-26; waiting for the owner's phone check.
 - [ ] **2. Fix it here** (group 2): part from own stock, OnMart shop or bought by the customer, inside one total price; customer approves once, and again if the shop cannot supply; no repair tick boxes; one money question. Replaces the separate part request. Built 2026-12-26; waiting for the owner's phone check.
-- [ ] **3. Take it to the garage** (group 3): four ways to move, condition photos, customer code, a garage job created.
+- [ ] **3. Take it to the garage** (group 3): four ways to move, condition photos, customer code, a garage job created. Built 2026-12-26; waiting for the owner's phone check.
 
 ## Scope
 
@@ -33,6 +33,8 @@ Each step ends with typecheck and unit tests, then the owner checks it on the ph
 
 - [ ] **Putting a part off** is gone with the separate request: the customer approves or refuses the whole price, so SOS no longer adds to the vehicle's "parts still needed" list (`PendingRepairsContext`). Decide whether a refused part should be recorded there.
 - [ ] **OnGarage towing from SOS** is not designed. For now the customer's button opens the towing screens as they are, and the garage only shows that it is waiting. Later: pickup and destination filled in, the garage sees the truck's progress.
+- [ ] **Condition photos** stay on the garage's phone: the customer's handover screen shows the four sides ticked, not the pictures. Sending them needs the backend.
+- [ ] **After handover** the two apps each make their own job from the SOS. The garage records the receipt in Schedule; the customer app simulates the garage as for any booking.
 - [ ] **Saved tow contacts** in the garage profile. For now the technician types the name, phone and price.
 - [ ] **Partner tow payment** is only the customer saying they paid. The partner does not confirm.
 - [ ] **Garage job after handover** uses the normal job screens as they are; the call-out fee and own tow fee are carried into its bill. The job flow is to be optimised for the garage app, like SOS; the final-bill screen (mock-up 3.11) belongs to that work.

@@ -708,6 +708,7 @@ function AppShell() {
               closeSOS();
               setSelectedService(categoryInfo('12'));
             }}
+            onOpenActivity={() => setActiveTab('activity')}
             onOpenShop={(shopId) => {
               setMartShopReq({ id: shopId, at: Date.now() });
               setMartSegment('shops');
