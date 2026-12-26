@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const load = require('./load.cjs');
-const { sosTowOnBill, sosTowNow, sosTowBlock } = load('marketplace/sosMove');
+const { canTakeVehicleIn, sosTowOnBill, sosTowNow, sosTowBlock } = load('marketplace/sosMove');
 
 const tow = (move, fee = 3500, extra = {}) => ({ id: 't', move, fee, ...extra });
 
@@ -17,4 +17,9 @@ test('a tow plan needs its price, and a contact also a name and phone', () => {
   assert.ok(sosTowBlock(tow('contactTow', 3500)));
   assert.ok(sosTowBlock(tow('contactTow', 3500, { contactName: 'Sunil' })));
   assert.strictEqual(sosTowBlock(tow('contactTow', 3500, { contactName: 'Sunil', contactPhone: '077 345 6789' })), null);
+});
+
+test('only a garage can take the vehicle in, not a mobile technician', () => {
+  assert.strictEqual(canTakeVehicleIn('garage'), true);
+  assert.strictEqual(canTakeVehicleIn('technician'), false);
 });

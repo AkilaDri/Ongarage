@@ -5,6 +5,9 @@
 /** The technician drives it, the garage's own tow truck, a tow service the garage knows, or an OnGarage tow. */
 export type SosMove = 'drive' | 'ownTow' | 'contactTow' | 'onGarage';
 
+/** Only a garage can take the vehicle in: a mobile technician without one answers "cannot do" instead, and the customer picks another technician or towing. */
+export const canTakeVehicleIn = (responder: 'garage' | 'technician'): boolean => responder === 'garage';
+
 export type SosTow = { id: string; move: SosMove; fee: number; contactName?: string; contactPhone?: string };
 
 /** What the move adds to the garage's repair bill (on top of the call-out fee). */

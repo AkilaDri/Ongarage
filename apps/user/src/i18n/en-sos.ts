@@ -5,6 +5,8 @@ export const EN_SOS: Record<string, string> = {
   'කොටස සූදානම්': 'The part is ready',
   'පළමු කොටස ලබාගත නොහැක.': 'The first part cannot be supplied.',
   'ගරාජයට මෙය කළ නොහැක': 'The garage cannot do this',
+  'කාර්මිකයාට මෙය කළ නොහැක': 'The technician cannot do this',
+  'ගරාජයකට ගෙන යා යුතුයි': 'It has to go to a garage',
   'කළ නොහැකි විය · රු. 0': 'Could not be done · Rs. 0',
   'ඊළඟට ඔබට': 'What you can do next',
   'වෙනත් කාර්මිකයෙක් සොයන්න': 'Find another technician',

@@ -43,7 +43,7 @@ import type { LatLng, PickedLocation } from '@ongarage/shared';
 import { AppMap } from '../components/map/AppMap';
 import { MoveApproval, MoveDone, MoveHandover, MovePaying, MovePhotos } from '../components/SosMove';
 import { useBookings } from '../context/BookingsContext';
-import { sosJobCategory, sosTowOnBill, type SosMove, type SosTow } from '@ongarage/shared';
+import { canTakeVehicleIn, sosJobCategory, sosTowOnBill, type SosMove, type SosTow } from '@ongarage/shared';
 
 // An icon on a soft disc (no outline), in place of the shared bordered glass square.
 const GlassIcon: React.FC<{ emoji: string; small?: boolean }> = ({ emoji, small }) => (
@@ -627,13 +627,18 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       setTechConfirmed(true);
     }, 3500);
     const sent = setTimeout(() => {
+      const wanted = __DEV__ ? DEMO_MOVES.find(([word]) => told.note.toLowerCase().includes(word)) : undefined;
+      const responder = selected ? profileOf(selected).kind : 'garage';
+      // The vehicle has to go to a garage, but a mobile technician has none: they close the job as "cannot do".
+      const needsGarage = !!wanted && !canTakeVehicleIn(responder);
       // Simulated: the garage cannot do it. Dev builds only, by typing "cannot do" in the description (once per SOS).
-      if (__DEV__ && !cannotDone.current && told.note.toLowerCase().includes('cannot do')) {
-        cannotDone.current = true;
-        setCannotReason('මෙවලම් නැත');
+      const cannot = __DEV__ && !cannotDone.current && told.note.toLowerCase().includes('cannot do');
+      if (cannot || needsGarage) {
+        if (cannot) cannotDone.current = true;
+        setCannotReason(needsGarage ? 'ගරාජයකට ගෙන යා යුතුයි' : 'මෙවලම් නැත');
         setEstimate('cannotDo');
         setStep('qrScan');
-        notify({ icon: '✋', title: 'ගරාජයට මෙය කළ නොහැක', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
+        notify({ icon: '✋', title: responder === 'garage' ? 'ගරාජයට මෙය කළ නොහැක' : 'කාර්මිකයාට මෙය කළ නොහැක', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
         return;
       }
       // Simulated: the technician finds nothing to repair. Only dev builds can ask for it, by typing "no repair" in the description.
@@ -643,7 +648,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         notify({ icon: '✓', title: 'අලුත්වැඩියාවක් අවශ්‍ය නැත', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
         return;
       }
-      const wanted = __DEV__ ? DEMO_MOVES.find(([word]) => told.note.toLowerCase().includes(word)) : undefined;
       if (wanted) {
         setMove({ tow: demoTow(wanted[1]), state: 'asked' });
         notify({ icon: '🔧', title: 'වාහනය ගරාජයට ගෙන යා යුතුයි', body: 'බලා එකඟ වන්න.', tone: 'primary' });
@@ -1627,7 +1631,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <View style={[styles.heroCircle, styles.heroCircleSuccess]}>
           <Text style={styles.heroCircleIcon}>✓</Text>
         </View>
-        <Text style={styles.heroTitle}>{estimate === 'cannotDo' ? 'ගරාජයට මෙය කළ නොහැක' : estimate === 'declined' ? (move?.state === 'refused' ? 'ගෙන යාම එපා කළා' : 'වැඩ නතර කළා') : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
+        <Text style={styles.heroTitle}>{estimate === 'cannotDo' ? (profileOf(job).kind === 'garage' ? 'ගරාජයට මෙය කළ නොහැක' : 'කාර්මිකයාට මෙය කළ නොහැක') : estimate === 'declined' ? (move?.state === 'refused' ? 'ගෙන යාම එපා කළා' : 'වැඩ නතර කළා') : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
         <Text style={styles.arrivedLine}>{estimate === 'cannotDo' ? `හේතුව: ${cannotReason}. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න. කේතය දුන් පසු වෙනත් කාර්මිකයෙක් හෝ Towing තෝරාගත හැක.` : estimate === 'declined' ? (move?.state === 'refused' ? 'වාහනය ගෙන යාමට ඔබ එකඟ නොවීය. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.') : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
       {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
