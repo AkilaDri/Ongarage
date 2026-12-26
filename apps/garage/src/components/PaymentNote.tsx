@@ -40,7 +40,11 @@ export const PaymentNote: React.FC<{ booking: Booking; /** The larger card of th
   // A disputed record is put right here and sent back to the customer.
   const fixRecord = pay?.confirm === 'disputed' && (
     <>
-      <Btn label={card ? 'නිවැරදි කරන්න' : 'මුදල නිවැරදි කර යවන්න'} icon="✎" variant="primary" compact onPress={() => setFix(true)} />
+      {card ? (
+        <SosButton kind="blue" label="නිවැරදි කරන්න" a11y="Correct the amount" onPress={() => setFix(true)} />
+      ) : (
+        <Btn label="මුදල නිවැරදි කර යවන්න" icon="✎" variant="primary" compact onPress={() => setFix(true)} />
+      )}
       <PaymentReceivedSheet visible={fix} onClose={() => setFix(false)} overlay={<Toast topOffset={40} />} subject={subject} total={pay.total} onSubmit={(r) => correctPayment(b.id, r)} />
     </>
   );

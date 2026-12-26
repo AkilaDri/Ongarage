@@ -379,7 +379,7 @@ export const SOSDispatchScreen: React.FC = () => {
 
   const body = () => dispatch.ownerCancelled ? (
     <>
-      <JobHero tone="bad" icon="✕" title="පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා" text={feeDue ? `${request.customer.name} ගෙවිය යුතුයි. කාර්මිකයා නැවත නිදහස්.` : 'කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.'} />
+      <JobHero tone="bad" icon="✕" title="පාරිභෝගිකයා ඉල්ලීම අවලංගු කළා" text={feeDue ? `${request.customer.name} ගෙවිය යුතුයි. ${mechanic ? 'කාර්මිකයා' : 'ඔබ'} නැවත නිදහස්.` : 'කිසිවෙක් පිටත් වී නොමැති නිසා ගාස්තුවක් නැත.'} />
       {!!feeDue && <SosAmount label="පැමිණීමේ ගාස්තුව" amount={feeDue} />}
       {!following && !!feeDue && (
         <View style={styles.card}>
