@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { Colors, FONTS, softCard, softFill, ThemeToggle, themedStyles, useTheme } from '@ongarage/shared';
 import { useHomeNav } from '../components/HomeHeaderButtons';
 import { PageBand } from '../components/PageBand';
+import { HOME_PRESETS } from '../constants/homeLayout';
 import { useHomeLayout } from '../context/HomeLayoutContext';
 import { useGarage } from '../context/GarageContext';
 import { useNotice } from '../context/NoticeContext';
@@ -22,7 +23,7 @@ export const SettingsScreen: React.FC = () => {
   const { profile } = useGarage();
   const { isDark, toggle } = useTheme();
   const { goHome, goTo } = useHomeNav();
-  const { setEditing } = useHomeLayout();
+  const { setEditing, askKind, delegates, setKind } = useHomeLayout();
   const { notify } = useNotice();
   // NOT SAVED YET: the notification switches live only in this screen's state; no backend or storage persists them.
   const [notifs, setNotifs] = useState<Record<NotifKey, boolean>>({ sos: true, booking: true, payment: true });
@@ -76,6 +77,21 @@ export const SettingsScreen: React.FC = () => {
             <Text style={styles.check}>›</Text>
           </Pressable>
         </View>
+
+        {/* The question asked once on Home; here it can be answered again, for example when the first mechanic joins. */}
+        <Text style={styles.section}>කාර්මිකයන්ට මුළු රැකියා පවරනවද?</Text>
+        <View style={styles.card} accessibilityRole="radiogroup">
+          {(['team', 'solo'] as const).map((p, i) => {
+            const on = !askKind && delegates === (p === 'team');
+            return (
+              <Pressable key={p} style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && styles.pressed]} onPress={() => !on && setKind(p === 'team')} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`Garage kind: ${p}`}>
+                <Text style={styles.label}>{HOME_PRESETS[p].ask}</Text>
+                {on && <Text style={styles.check}>✓</Text>}
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={styles.note}>“ඔව්” නම්, SOS එකකට යන්නේ කවුදැයි ඔබෙන් අසයි. මුල් පිටුවත් ඒ අනුව සැකසේ.</Text>
 
         <Text style={styles.section}>පෙනුම</Text>
         <View style={styles.card}>
@@ -135,6 +151,7 @@ const styles = themedStyles(() =>
     flex1: { flex: 1, backgroundColor: Colors.bgBody },
     body: { padding: 16, paddingBottom: 32, gap: 8 },
     section: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.textMuted, marginTop: 16, marginLeft: 4 },
+    note: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted, marginHorizontal: 4 },
     card: { ...softCard(), borderRadius: 16, overflow: 'hidden' },
     row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     divider: { borderTopWidth: 1, borderTopColor: Colors.borderColor },

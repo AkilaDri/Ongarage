@@ -226,3 +226,4 @@ New shared garage header `apps/garage/src/components/PageBand.tsx` (navy compact
 - 2026-12-26: the garage job after an SOS with one final bill, and the faults found on the phone: done, checked on the phone and pushed. Files no longer claimed. What was not tried is in `docs/sos-outcomes-plan.md`, step 4.
 - 2026-12-26: SOS mock-up steps 5A to 5D done and pushed; not seen on a phone yet.
 - 2026-12-26: SOS mock-up step 5E done and pushed; phone check of step 5 finished, three cut-off texts fixed after it. Files no longer claimed.
+- 2026-12-26: garage app: the "gives jobs to mechanics" answer can be changed in Settings; a refused SOS price with an app mechanic now closes by itself. Done and pushed; phone check running.

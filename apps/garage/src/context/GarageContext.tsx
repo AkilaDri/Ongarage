@@ -1042,7 +1042,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!yes) {
       patch(id, { estimateDeclined: true, repair: { amount: 0, needed: false } });
       notify({ icon: '🙅', duringSos: true, title: 'පාරිභෝගිකයා මිල අනුමත කළේ නැහැ', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවේ.', tone: 'primary' });
-      if (isApp(id)) later(() => finishRepair(id), TECH_STEP_MS);
+      if (isApp(id)) techEndsRefused(id);
       return;
     }
     patch(id, { stage: 'repairing', priceApproved: true, repair: { amount: total, needed: true } });
@@ -1366,6 +1366,15 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }, TECH_STEP_MS);
     }, TECH_STEP_MS);
   };
+  /** The price was refused: no repair, only the call-out fee, closed with the owner's QR like any other job. */
+  const techEndsRefused = (id: string) => {
+    later(() => {
+      const d = findDispatch(id);
+      if (!isApp(id) || d?.stage !== 'awaitingCustomer' || !d.estimateDeclined) return;
+      finishRepair(id);
+      techScans(id);
+    }, TECH_STEP_MS);
+  };
   /** The technician scans the owner's QR once it is shown. */
   const techScans = (id: string) => {
     later(() => {
@@ -1442,7 +1451,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (d.stage === 'techAccept') runTechSim(id);
     else if (d.stage === 'enroute') techDrives(id, Math.max(TECH_STEP_MS, (d.enrouteAt ?? 0) + DRIVE_MS - Date.now()));
     else if (d.stage === 'arrived') techInspects(id);
-    else if (d.stage === 'awaitingCustomer' && d.estimateDeclined) later(() => finishRepair(id), TECH_STEP_MS);
+    else if (d.stage === 'awaitingCustomer' && d.estimateDeclined) techEndsRefused(id);
     else if (d.stage === 'repairing' && !d.priceApproval) askManagerForMore(id);
     // Waiting for the manager or for the owner's answer to a new price: that answer carries the job on.
     else if (d.stage === 'repairing' && d.priceApproval?.status !== 'pending' && priceChange?.status !== 'pending') continueRepair(id);
