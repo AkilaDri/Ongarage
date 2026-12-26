@@ -116,6 +116,8 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
     notify({ icon: '📄', title: `බිල ${first}ට යැව්වා`, body: 'ඔවුන්ගේ OnGarage app එකේ පෙනේ.', tone: 'success' });
   };
 
+  // The job's photos hold both the owner's and the condition photos; the condition photos have their own row.
+  const ownerPhotos = (b.job?.photos ?? []).filter((x) => !p.checkInPhotos?.includes(x));
   /** What the owner said and showed on the SOS, and the photos taken before the vehicle was moved. */
   const fromSos = (
     <JobCardBox title="SOS එකෙන් ආ විස්තර">
@@ -123,7 +125,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
       {(b.job?.voiceNotes ?? []).map((n, i) => (
         <VoiceNotePlayer key={n.id} note={n} index={i} />
       ))}
-      {!!b.job?.photos?.length && <PhotoStrip photos={b.job.photos} height={64} />}
+      {ownerPhotos.length > 0 && <PhotoStrip photos={ownerPhotos} height={64} />}
       {!!p.checkInPhotos?.length && <PhotoStrip photos={p.checkInPhotos} height={64} />}
       <JobText>
         {[p.checkInPhotos?.length ? `භාරගත් විට ගත් තත්ත්ව ඡායාරූප ${p.checkInPhotos.length}` : '', p.sosFees.technician ? `කාර්මිකයා: ${p.sosFees.technician}` : ''].filter(Boolean).join(' · ')}

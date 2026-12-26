@@ -83,7 +83,7 @@ Design ✅ is not claimed anywhere here: the screens are built and typecheck cle
 |---|---|---|---|
 | Home (Bento grid, edit mode, presets, drawer) | 🟡 | 🟢 | Tiles open Money, Jobs, Schedule, SOS, Team, Customers, Reviews and level, OnMart, chat. |
 | Jobs tab (job feed, bidding, bid sheet) | ⬜ | 🟠 | Red banner for an open warranty claim. Bid sheet offer line waits for the owner side to apply an accepted offer. |
-| SOS inbox and 10-step dispatch | ⬜ | 🟠 | Vehicle types served can be chosen (session only; the owner app does not read it). The call-out fee stays platform-set. 2026-12-26: the garage job after an SOS has its own page and one final bill (seen on a phone; the fixes after that check are not). |
+| SOS inbox and 10-step dispatch | ⬜ | 🟠 | Vehicle types served can be chosen (session only; the owner app does not read it). The call-out fee stays platform-set. 2026-12-26: the garage job after an SOS has its own page and one final bill (checked on a phone in both apps, with the fixes that followed). |
 | Schedule (day strip, day and week, hourly plan, list) | 🟡 | 🟠 | New 2026-12-20. Free hour opens a walk-in booking sheet; each job card has an assign-a-mechanic chip. A job sits in its start hour only. |
 | Money (income, receivables, transactions) | 🟡 | 🟠 | New 2026-12-20. Chart by week or month; commission shown as a placeholder 5% tagged "not final"; remind button only shows a toast. |
 | Warranty claim reply (accept, refuse, pass to OnGarage) | 🟡 | 🟠 | New 2026-12-20. 24 h note shown. Guarantee deductible not shown (set aside by the owner). |

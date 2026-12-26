@@ -557,6 +557,7 @@ function AppShell() {
         >
           {activeTab === 'home' ? (
             <HomeScreen
+              sosOpen={sosStage !== 'closed'}
               onSOSPress={() => (sosStage === 'flow' ? setSosHidden(false) : setSOSStage('map'))}
               sosJob={sosStage === 'flow' ? sosStatus : undefined}
               onPostJob={() => openPost(null)}

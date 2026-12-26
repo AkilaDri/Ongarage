@@ -52,10 +52,12 @@ interface HomeScreenProps {
   sosReturn?: React.ReactNode;
   /** A running (minimised) SOS job: the pinned SOS button then shows its state and goes back to it. */
   sosJob?: { label: string; needsAction: boolean };
+  /** The SOS is open, from picking the place on. */
+  sosOpen?: boolean;
   towReturn?: React.ReactNode;
 }
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, onServicePress, onBookGarage, onScrollChange, collapsePx = 0, top, sosReturn, towReturn, sosJob, stickyFrom = 300 }) => {
+export const HomeScreen: React.FC<HomeScreenProps> = ({ sosOpen, onSOSPress, onPostJob, onServicePress, onBookGarage, onScrollChange, collapsePx = 0, top, sosReturn, towReturn, sosJob, stickyFrom = 300 }) => {
   const user = useUserLocation();
   const { activeVehicle } = useVehicles();
   const insets = useSafeAreaInsets();
@@ -179,7 +181,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onSOSPress, onPostJob, o
         {towReturn}
         <Animated.View style={[styles.contentInner, collapsePx > 0 && { transform: [{ translateY: scrollAnim.interpolate({ inputRange: [0, collapsePx], outputRange: [0, collapsePx], extrapolate: 'clamp' }) }] }]}>
         {/* When the vehicle is switched, a due service shows as a pop-up (book it, or be reminded later). */}
-        <NextServicePrompt onBook={() => { const c = SERVICE_CATEGORIES.find((k) => k.id === '14'); if (c) onServicePress(c); }} />
+        <NextServicePrompt hold={sosOpen} onBook={() => { const c = SERVICE_CATEGORIES.find((k) => k.id === '14'); if (c) onServicePress(c); }} />
         {/* The service grid (4 x 2) and the offer banner, as in the design. */}
         <HomeServices onSelect={onServicePress} onSeeAll={() => setAllServices(true)} />
         <HomePromo

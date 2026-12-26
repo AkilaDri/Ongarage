@@ -15,7 +15,7 @@ const SNOOZE_MS = 24 * 60 * 60 * 1000;
  * When the owner switches vehicle on Home, a vehicle whose service is overdue, due or close gets one pop-up over the page: what is due, and two ways out, book it or
  * be reminded later. A vehicle with nothing to say stays silent (an alert for every switch would be ignored). Replaces the card that sat under the vehicle.
  */
-export const NextServicePrompt: React.FC<{ onBook: () => void }> = ({ onBook }) => {
+export const NextServicePrompt: React.FC<{ onBook: () => void; /** An SOS is open: a vehicle chosen there never brings this up, and nothing covers it. */ hold?: boolean }> = ({ onBook, hold }) => {
   const { activeVehicle } = useVehicles();
   const records = useServiceRecords(activeVehicle);
   const next = nextServiceOf(records);
@@ -34,7 +34,7 @@ export const NextServicePrompt: React.FC<{ onBook: () => void }> = ({ onBook }) 
     lastId.current = activeVehicle.id;
     const st = next?.reminder.state;
     const quiet = (snoozed.current[activeVehicle.id] ?? 0) > Date.now();
-    setOpen(!!st && st !== 'ok' && !quiet);
+    setOpen(!hold && !!st && st !== 'ok' && !quiet);
   }, [activeVehicle.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const state = next?.reminder.state;
@@ -46,7 +46,7 @@ export const NextServicePrompt: React.FC<{ onBook: () => void }> = ({ onBook }) 
   const last = records[0];
   const close = () => setOpen(false);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+    <Modal visible={open && !hold} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityLabel="Next service reminder">
           <View style={styles.who}>
