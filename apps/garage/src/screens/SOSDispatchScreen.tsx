@@ -892,7 +892,8 @@ export const SOSDispatchScreen: React.FC = () => {
           sub={
             dispatch.ownerCancelled
               ? 'අවලංගු කළා'
-              : `පියවර ${at} · ${stage === 'techAccept' ? 'පිළිගැනීම බලා' : stage === 'enroute' && mechanic ? `${mechanic.name.split(' ')[0]} ගමනේ` : stepName}`
+              : // The last step's name is long: without the word it fits a small phone.
+                `${stage === 'done' && !dispatch.move ? '' : 'පියවර '}${at} · ${stage === 'techAccept' ? 'පිළිගැනීම බලා' : stage === 'enroute' && mechanic ? `${mechanic.name.split(' ')[0]} ගමනේ` : stepName}`
           }
           onBack={leave}
           right={(activeJobs.some((j) => j.id === dispatch.id) || stage === 'done' || !!dispatch.ownerCancelled) && <ChatIconButton onNavy onPress={chat} unread={unreadHere} calls={unreadCalls(dispatch.id)} label={`Chat with ${request.customer.name}`} />}

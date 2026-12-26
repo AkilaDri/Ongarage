@@ -225,4 +225,4 @@ New shared garage header `apps/garage/src/components/PageBand.tsx` (navy compact
 - 2026-12-26: built the SOS price path (claimed: apps/user `SOSFlowScreen.tsx`, `components/map/AppMap.tsx`; apps/garage `SOSDispatchScreen.tsx`, `components/sos/SosPriceForm.tsx`, `GarageContext.tsx`; shared `types.ts`). Also fixed an owner-app type error from the earlier map change. Typecheck (four apps), 277 unit tests and browser walks pass. Not seen on a phone. Not committed. `apps/tech` unchanged.
 - 2026-12-26: the garage job after an SOS with one final bill, and the faults found on the phone: done, checked on the phone and pushed. Files no longer claimed. What was not tried is in `docs/sos-outcomes-plan.md`, step 4.
 - 2026-12-26: SOS mock-up steps 5A to 5D done and pushed; not seen on a phone yet.
-- 2026-12-26: SOS mock-up step 5E done and pushed; phone check of step 5 running. Files no longer claimed.
+- 2026-12-26: SOS mock-up step 5E done and pushed; phone check of step 5 finished, three cut-off texts fixed after it. Files no longer claimed.
