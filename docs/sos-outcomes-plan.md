@@ -11,10 +11,18 @@ Each step ends with typecheck and unit tests, then the owner checks it on the ph
 - [x] **2. Fix it here** (group 2): part from own stock, OnMart shop or bought by the customer, inside one total price; customer approves once, and again if the shop cannot supply; no repair tick boxes; one money question. Replaces the separate part request. Done 2026-12-26; checked on the phone, except the shop running out of the part (no shop near the test phone).
 - [x] **3. Take it to the garage** (group 3): four ways to move, condition photos, customer code, a garage job created. Done 2026-12-26; checked on the phone, except in the garage app: its own tow, the OnGarage tow and the "reported as paid" line. Only a garage can take the vehicle in, not a mobile technician.
 - [x] **4. The garage job and one final bill** ([mock-up](garage-home-variations/sos-garage-job/index.html), approved 2026-12-26): one page in each app, from "on the way" to paid. Built 2026-12-26; typecheck and unit tests pass. Checked on the phone from start to finish in both apps the same day (own tow); the faults found were then fixed, and the fixes were checked on the phone in both apps the same day (own tow in the customer app, a tow contact in the garage app). One later fix is not seen on a phone: the four condition photos no longer show twice on the garage's job page. Not tried: refusing in the garage app and collecting after it, reporting a problem, OnGarage towing, English, a restart during the garage job. Open for the owner: the garage's price message in the chat gives the repair price without the SOS fees, while the price page gives the full total.
+- [ ] **5. Match the rest of the full SOS mock-up** ([sos-full](garage-home-variations/sos-full/index.html); approved 2026-12-26; garage app only, looks and taps, no price, fee or payment rule changes):
+  - [x] **5A. Page frame:** navy header with back arrow, name, step and chat on every step without a map. The floating OnChat is gone from the SOS screen.
+  - [x] **5B. Accept and choose who goes** (1.1 to 1.4): one tap sends a person with a free vehicle already chosen; another vehicle is behind a link. The accept sheet (1.1, 1.2) was already built.
+  - [x] **5C. I am going** (2.1 to 2.4): big minutes, call / message / route in one row, and the "almost there" screen from 200 m. The map draws the real road; only the approximate spot goes to the route service.
+  - [x] **5D. Someone else is going** (3.1, 3.2): time, step list, call either side, map on request.
+  - [ ] **5E. Finish, payment and cancel** (7.2 to 9.2).
+  - 5A to 5D are typechecked, unit-tested and compared with the mock-up in the browser; **not seen on a phone yet**.
+  - Left out: 7.1 (the owner-check wait was removed earlier); groups 4 to 6 were replaced by steps 1 to 3 and only get the header.
 
 ## Scope
 
-- Only the steps from arrival onwards. The redesign of accept, assign and travel ([garage-home-variations/sos-full/](garage-home-variations/sos-full/index.html)) is for later.
+- Steps 0 to 4 cover arrival onwards; accept, assign, travel and the finish look are step 5.
 - Jobs run by a mechanic with the technician app keep today's flow. The three choices show only when the garage records the steps.
 
 ## Payment rules when the vehicle moves

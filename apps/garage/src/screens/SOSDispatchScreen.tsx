@@ -3,10 +3,10 @@ import { VehicleIcon3D } from '@ongarage/shared';
 import { VehicleLine } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Keyboard, Platform, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Keyboard, Platform, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Line } from 'react-native-svg';
+import Svg, { Polyline } from 'react-native-svg';
 import {
   ActionButton,
   pickPhotos,
@@ -16,12 +16,10 @@ import {
   breakdownInfo,
   Colors,
   directionsUrl,
-  etaMinutes,
   FONTS,
   GlassIcon,
   glassStyle,
   GoogleMap,
-  Icon,
   navy,
   Pulse,
   themedStyles,
@@ -38,14 +36,20 @@ import {
   SOS_STEP_NAMES,
   VoiceNotePlayer,
   PhotoStrip,
+  ChatIconButton,
+  JobHero,
+  projectToMap,
   type SosPrice,
 } from '@ongarage/shared';
 import { useChat } from '../context/ChatContext';
 import { isCommitted, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
-import { SosFloatingChat } from '../components/sos/SosFloatingChat';
 import { OwnerSaid } from '../components/sos/OwnerSaid';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
+import { SosBand, SosButton, SosDrive, SosJobSummary, SosLink, SosMapBar, SosNear, SosWatch, WATCH_MAP_H } from '../components/sos/SosTravel';
+import { approxLocation } from '../components/sos/sosSpot';
+import { timeOf } from '../utils/homeWhen';
+import { pointAlong, useRoute } from '../utils/roadRoute';
 import { PaymentNote } from '../components/PaymentNote';
 import { emptyPrice, priceBlock, SosPriceForm, type PartRetry } from '../components/sos/SosPriceForm';
 import { money } from '../utils/format';
@@ -99,27 +103,23 @@ const DRIVE_MS = 18000;
 // Why the job cannot be done, once the vehicle has been checked.
 const CANNOT_REASONS = ['මෙවලම් නැත', 'මේ වර්ගයේ වාහන නොකරමි', 'විශේෂඥයෙක් අවශ්‍යයි', 'වෙනත්'];
 const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි වැඩක්', 'පාර වසා ඇත', 'වෙනත්'];
-// Further than this from the pin, "I have arrived" is checked once.
+// Further than this from the pin, "I have arrived" is checked once; nearer, the screen turns to finding the customer.
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
   const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, setSosJobId, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, sosDraft, keepSosDraft } = useGarage();
-  const { open: openChat, unread } = useChat();
-  // The floating chat stays half off the edge while there is more of the step below it, as on Home.
-  const [chatTucked, setChatTucked] = useState(false);
-  const scrollAt = useRef({ y: 0, view: 0, content: 0 });
-  const checkTuck = () => {
-    const { y, view, content } = scrollAt.current;
-    setChatTucked(view > 0 && content - view - y > 24);
-  };
+  const { open: openChat, unread, unreadCalls } = useChat();
   // The navy band runs up behind the status bar; its content sits below the top inset.
   const insets = useSafeAreaInsets();
   const request = dispatch?.request;
   const info = breakdownInfo(request?.breakdownId ?? 'mechanical');
-  const baseEta = etaMinutes(request?.distanceKm ?? 1);
 
-  const [mechanicId, setMechanicId] = useState<string | null>(null);
-  const [vanId, setVanId] = useState<string | null>(null);
+  const { width: screenW } = useWindowDimensions();
+  // The road and driving time to the customer, the same as on the request sheet.
+  // The route service is only ever given the approximate spot; the last stretch to the vehicle is drawn here.
+  const route = useRoute(profile.coords, request ? approxLocation(request) : null, request?.distanceKm ?? 1);
+  // Someone else is going: the map stays closed until it is asked for.
+  const [watchMap, setWatchMap] = useState(false);
   // The price form, open over the arrived or repair step; null when closed.
   // What was typed on this step comes back after the screen, or the app, was closed.
   const [kept] = useState(() => {
@@ -169,6 +169,7 @@ export const SOSDispatchScreen: React.FC = () => {
     setMoving(null);
     setShooting(null);
     setAskFar(false);
+    setWatchMap(false);
     setCannot(null);
     setCode(null);
     setWrongCode(false);
@@ -201,17 +202,13 @@ export const SOSDispatchScreen: React.FC = () => {
     Animated.spring(popAnim, { toValue: 1, friction: 5, tension: 50, useNativeDriver: true }).start();
   }, [stage, popAnim]);
 
-  const vanCoords: LatLng | null = useMemo(() => {
-    if (!request) return null;
-    const a = profile.coords;
-    const b = request.location.coords;
-    return { latitude: a.latitude + (b.latitude - a.latitude) * trip, longitude: a.longitude + (b.longitude - a.longitude) * trip };
-  }, [request, profile.coords, trip]);
+  const line = useMemo<LatLng[]>(() => (request ? [...(route.points ?? [profile.coords]), request.location.coords] : []), [request, route.points, profile.coords]);
+  const vanCoords: LatLng | null = useMemo(() => (line.length ? pointAlong(line, trip) : null), [line, trip]);
 
   if (!dispatch || !request) return null;
 
-  const mechanic = team.find((m) => m.id === (dispatch.mechanicId ?? mechanicId));
-  const van = VANS_LOOKUP(dispatch.vanId ?? vanId);
+  const mechanic = team.find((m) => m.id === dispatch.mechanicId);
+  const van = VANS_LOOKUP(dispatch.vanId);
   // The repair estimate sent to the customer (0 until the estimate is sent).
   const quotePrice = dispatch.quote?.price ?? 0;
   // The call-out fee is the technician's travel compensation (OnGarage approved),
@@ -224,6 +221,8 @@ export const SOSDispatchScreen: React.FC = () => {
   const partState = part?.source === 'mart' ? dispatch.partState : undefined;
   const canComplete = !changing && partState !== 'coming' && partState !== 'unavailable';
   const remainingKm = request.distanceKm * (1 - trip);
+  const tripMin = dispatch.quote?.etaMin ?? route.min;
+  const minLeft = Math.max(1, Math.round(tripMin * (1 - trip)));
   const doneReview = reviews.find((r) => r.id === `r-${request.id}`);
   // Done: close for good. Committed: minimise, the job stays active. Otherwise
   // (review/quote) the request goes back to the inbox untouched.
@@ -238,7 +237,7 @@ export const SOSDispatchScreen: React.FC = () => {
   const freeMechanics = team.filter((m) => memberStatus(m.id) === 'free');
   const freeVans = [...VANS, OWN_VEHICLE].filter((v) => v.id === OWN_VEHICLE.id || !vanBusy(v.id));
 
-  const renderMap = (height: number) => {
+  const renderMap = (height: number, width = screenW) => {
     const mid = {
       latitude: (profile.coords.latitude + request.location.coords.latitude) / 2,
       longitude: (profile.coords.longitude + request.location.coords.longitude) / 2,
@@ -249,15 +248,18 @@ export const SOSDispatchScreen: React.FC = () => {
         center={mid}
         zoom={zoomToFit(request.distanceKm, mid.latitude, height)}
         fallbackColor="#ef4444"
-        renderOverlay={(project) => {
+        renderOverlay={(project, shown) => {
           const g = project(profile.coords);
           const c = project(request.location.coords);
           const vp = stage === 'enroute' && vanCoords ? project(vanCoords) : null;
+          // Drawn by hand, not with project(): a part of the road off the picture must not break the line.
+          const at = (p: LatLng) => projectToMap(p, shown.center, shown.zoom, width, height);
+          const road = line.map(at).map((p) => `${p.x},${p.y}`).join(' ');
           return (
             <>
-              {g && c && (
+              {(
                 <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-                  <Line x1={(vp ?? g).x} y1={(vp ?? g).y} x2={c.x} y2={c.y} stroke={Colors.success} strokeWidth={3} strokeDasharray="8 6" />
+                  <Polyline points={road} fill="none" stroke="#1c69d4" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={route.points ? undefined : '8 10'} />
                 </Svg>
               )}
               {g && (
@@ -288,6 +290,9 @@ export const SOSDispatchScreen: React.FC = () => {
     );
   };
 
+  // What a link opens at the foot of the page is brought into view.
+  const showEnd = () => setTimeout(() => sheetScroll.current?.scrollToEnd({ animated: true }), 200);
+
   const requestCard = (
     <View style={styles.card}>
       <View style={styles.row}>
@@ -311,15 +316,21 @@ export const SOSDispatchScreen: React.FC = () => {
 
   // The owner goes himself (solo garage, or his own row in the assign step): the card shows the garage name.
   const ownerJob = dispatch.mechanicId === OWNER_ID;
-  const crewCard = (mechanic || ownerJob) && (
+  // On the way: the owner drives with the map; anyone else is watched from a page.
+  const driving = stage === 'enroute' && ownerJob && !dispatch.ownerCancelled;
+  const near = driving && remainingKm <= FAR_KM;
+  const unreadHere = unread(dispatch.id);
+  const chat = () =>
+    openChat({ id: dispatch.id, title: request.customer.name, subtitle: `SOS · ${breakdownInfo(request.breakdownId).label} · ${request.vehicle.plate}`, phone: request.customer.phone, vehicle: request.vehicle });
+  const crewCard = mechanic && (
     <View style={styles.card}>
       <View style={styles.row}>
         <View style={styles.avatar}>
           <Text style={styles.avatarEmoji}>👨‍🔧</Text>
         </View>
         <View style={styles.flex1}>
-          <Text style={styles.cardTitle}>{ownerJob ? profile.name : mechanic!.name}</Text>
-          <Text style={styles.sub}>{ownerJob ? 'ඔබ විසින්ම යයි' : van ? `${van.name} · ${van.plate}` : mechanic!.role}</Text>
+          <Text style={styles.cardTitle}>{mechanic.name}</Text>
+          <Text style={styles.sub}>{van ? `${van.name} · ${van.plate}` : mechanic.role}</Text>
         </View>
       </View>
     </View>
@@ -385,7 +396,8 @@ export const SOSDispatchScreen: React.FC = () => {
     </>
   ) : (
     <>
-      {liveBanner}
+      {/* While he accepts and travels the step's own screen says it. */}
+      {stage !== 'techAccept' && stage !== 'enroute' && liveBanner}
       {approvalCard}
       {stageBody()}
     </>
@@ -397,7 +409,7 @@ export const SOSDispatchScreen: React.FC = () => {
         return (
           <>
             {requestCard}
-            <Text style={styles.hint}>ආසන්න ගමන් කාලය: මිනි. ~{baseEta}</Text>
+            <Text style={styles.hint}>ආසන්න ගමන් කාලය: මිනි. ~{route.min}</Text>
           </>
         );
       case 'awaitingCustomer':
@@ -421,51 +433,36 @@ export const SOSDispatchScreen: React.FC = () => {
         );
       case 'assign':
         return (
-          <SosAssignStep
-            mechanics={[OWNER_ROW, ...freeMechanics]}
-            vans={freeVans}
-            mechanicId={mechanicId}
-            vanId={vanId}
-            onMechanic={setMechanicId}
-            onVan={setVanId}
-          />
+          <SosAssignStep request={request} min={route.min} mechanics={freeMechanics} vans={freeVans} onSend={assignCrew} onOpenVans={showEnd} />
         );
       case 'techAccept':
         return (
           <>
-            <Waiting icon="📱" title={`${mechanic?.name ?? 'තාක්ෂණිකයා'} වෙත යැව්වා`} text="තාක්ෂණික යෙදුමෙන් රැකියාව පිළිගත් විගස ගමන ආරම්භ වේ." />
-            {requestCard}
+            <JobHero tone="wait" icon="📱" title={`${mechanic?.name ?? 'තාක්ෂණිකයා'} වෙත යැව්වා`} text="තාක්ෂණික යෙදුමෙන් රැකියාව පිළිගත් විගස ගමන ආරම්භ වේ." />
+            <SosJobSummary request={request} min={route.min} />
+            {!!mechanic && <SosButton icon="phone" label={`${mechanic.name.split(' ')[0]} අමතන්න`} a11y="Call technician" onPress={() => Linking.openURL(`tel:${mechanic.phone}`)} />}
           </>
         );
       case 'enroute':
+        if (!ownerJob && mechanic)
+          return (
+            <SosWatch
+              request={request}
+              min={minLeft}
+              km={remainingKm}
+              acceptedAt={timeOf(dispatch.startedAt)}
+              mechanic={mechanic}
+              van={van && [van.name, van.id === OWN_VEHICLE.id ? '' : van.plate].filter(Boolean).join(' · ')}
+              map={watchMap ? renderMap(WATCH_MAP_H, screenW - 32) : undefined}
+              onMap={() => {
+                if (!watchMap) showEnd();
+                setWatchMap(!watchMap);
+              }}
+            />
+          );
+        if (near) return <SosNear request={request} unread={unreadHere} onChat={chat} />;
         return (
-          <>
-            <View style={styles.card}>
-              <View style={styles.etaRow}>
-                <View style={styles.etaItem}>
-                  <Text style={styles.etaValue}>{remainingKm.toFixed(2)} km</Text>
-                  <Text style={styles.sub}>ඉතිරි දුර</Text>
-                </View>
-                <View style={styles.etaDivider} />
-                <View style={styles.etaItem}>
-                  <Text style={styles.etaValue}>මිනි. {Math.max(1, Math.round((dispatch.quote?.etaMin ?? baseEta) * (1 - trip)))}</Text>
-                  <Text style={styles.sub}>පැමිණීමට</Text>
-                </View>
-              </View>
-              <View style={styles.actions}>
-                <ActionButton label="අමතන්න" icon="📞" variant="ghost" compact onPress={() => Linking.openURL(`tel:${request.customer.phone}`)} />
-                <ActionButton
-                  label="Google Maps"
-                  icon="🗺️"
-                  variant="primary"
-                  compact
-                  onPress={() => Linking.openURL(directionsUrl(request.location.coords, profile.coords))}
-                />
-              </View>
-              <Text style={styles.hint}>ඔබගේ සජීවී ස්ථානය පාරිභෝගිකයා සමඟ බෙදා ගැනේ.</Text>
-            </View>
-            {crewCard}
-          </>
+          <SosDrive request={request} min={minLeft} km={remainingKm} unread={unreadHere} onChat={chat} onRoute={() => Linking.openURL(directionsUrl(request.location.coords, profile.coords))} />
         );
       case 'arrived':
         if (dispatch.move) return moveStatus(dispatch.move);
@@ -770,11 +767,7 @@ export const SOSDispatchScreen: React.FC = () => {
     );
   };
 
-  const cannotCome = (
-    <Pressable style={styles.cannot} onPress={() => setDropping('')} accessibilityRole="button" accessibilityLabel="I cannot come">
-      <Text style={styles.cannotText}>මට එන්න බැහැ</Text>
-    </Pressable>
-  );
+  const cannotCome = <SosLink quiet label="මට එන්න බැහැ" a11y="I cannot come" onPress={() => setDropping('')} />;
   const bottom = () => {
     if (dispatch.ownerCancelled)
       return following || !feeDue ? (
@@ -793,7 +786,7 @@ export const SOSDispatchScreen: React.FC = () => {
         </View>
       );
     }
-    if (following) return null;
+    if (following) return stage === 'techAccept' || stage === 'enroute' ? <SosLink label="යෙදුම භාවිතා කළ නොහැකිද? අතින් පාලනය කරන්න ›" a11y="Record the steps by hand" onPress={takeOverDispatch} /> : null;
     switch (stage) {
       case 'review':
         return (
@@ -819,12 +812,7 @@ export const SOSDispatchScreen: React.FC = () => {
           </Pressable>
         );
       case 'assign':
-        return (
-          <View style={styles.stack}>
-            <ActionButton label="පවරන්න" icon="🚐" variant="success" disabled={!mechanicId || !vanId} onPress={() => assignCrew(mechanicId!, vanId!)} />
-            {cannotCome}
-          </View>
-        );
+        return cannotCome;
       case 'arrived':
         if (dispatch.move || moving) return moveBar();
         if (draft) return sendBar(draft);
@@ -852,9 +840,15 @@ export const SOSDispatchScreen: React.FC = () => {
         );
       case 'enroute':
         return (
-          <View style={styles.stack}>
-            <ActionButton label="මම පැමිණියා" icon="📍" variant="primary" onPress={() => (remainingKm > FAR_KM ? setAskFar(true) : setStage('arrived'))} />
-            {!following && cannotCome}
+          <View>
+            <SosButton
+              tall={ownerJob}
+              kind={near ? 'green' : 'blue'}
+              label={`✓  ${ownerJob || !mechanic ? 'මම' : mechanic.name.split(' ')[0]} පැමිණියා`}
+              a11y="Arrived"
+              onPress={() => (remainingKm > FAR_KM ? setAskFar(true) : setStage('arrived'))}
+            />
+            {cannotCome}
           </View>
         );
       case 'qr':
@@ -916,48 +910,51 @@ export const SOSDispatchScreen: React.FC = () => {
   };
 
   const bottomBar = bottom();
-  const showMap = stage === 'review' || stage === 'enroute';
+  const showMap = !dispatch.ownerCancelled && (stage === 'review' || driving);
+  const who = `SOS · ${request.customer.name.split(' ')[0]}`;
+  const at = `${stageIndex + 1}/${steps.length}`;
+  const metres = Math.round((remainingKm * 1000) / 10) * 10;
+  const stepName = dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : dispatch.move && stage === 'arrived' ? (dispatch.move.state === 'photos' ? 'ගෙන යාමට පෙර' : 'ගරාජයට') : dispatch.move && stage === 'done' ? 'භාර ගැනීම' : moving ? 'ගරාජයට' : sosStepLabel(stage);
+  const assigning = stage === 'assign' && !dispatch.ownerCancelled;
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <StatusBar style="light" />
-      {/* Like the owner SOS flow: the map (or, on steps without one, a navy band) fills the top, behind the status bar; the controls float over it. */}
-      <View style={[styles.topArea, showMap ? styles.topAreaMap : [styles.topAreaBand, { height: 130 + insets.top, backgroundColor: navy() }]]} onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}>
-        {showMap && renderMap(topH)}
-        {/* The phone's clock and battery are white: a navy strip keeps them readable over the light map. */}
-        {showMap && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: navy() }} />}
-        <View style={[styles.topBar, { top: 12 + insets.top }]}>
-          <Pressable style={styles.roundBtn} onPress={leave} accessibilityLabel="Minimize">
-            <Icon name="chevron-down" size={18} strokeWidth={2.5} color={Colors.textMain} />
-          </Pressable>
-          <View style={styles.stepPill}>
-            <View style={styles.stepPillIcon}>
-              <Text style={styles.headerIconText}>🚨</Text>
-            </View>
-            <View style={styles.flex1}>
-              <Text style={styles.stepPillTitle} numberOfLines={1}>
-                SOS · {request.customer.name.split(' ')[0]}
-              </Text>
-              <View style={styles.stepSubRow}>
-                {!dispatch.ownerCancelled && (
-                  <View style={styles.stepChip}>
-                    <Text style={styles.stepChipText}>{stageIndex + 1}/{steps.length}</Text>
-                  </View>
-                )}
-                <Text style={styles.stepPillSub} numberOfLines={1}>{dispatch.ownerCancelled ? 'අවලංගු කළා' : dispatch.priceChange?.status === 'pending' ? SOS_STEP_NAMES.price : dispatch.move && stage === 'arrived' ? (dispatch.move.state === 'photos' ? 'ගෙන යාමට පෙර' : 'ගරාජයට') : dispatch.move && stage === 'done' ? 'භාර ගැනීම' : moving ? 'ගරාජයට' : sosStepLabel(stage)}</Text>
-              </View>
-            </View>
+      {/* Driving: the map fills the top, behind the status bar, with the controls floating over it. Every other step has the navy band. */}
+      {showMap ? (
+        <View style={[styles.topArea, near ? styles.topAreaNear : styles.topAreaMap]} onLayout={(e) => setTopH(Math.round(e.nativeEvent.layout.height))}>
+          {renderMap(topH)}
+          {/* The phone's clock and battery are white: a navy strip keeps them readable over the light map. */}
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: navy() }} />
+          <View style={[styles.topBar, { top: 12 + insets.top }]}>
+            <SosMapBar title={who} sub={near ? [at, 'ළඟයි', metres ? `මීටර් ${metres}` : ''].filter(Boolean).join(' · ') : `${at} · ${stepName}`} onBack={leave} />
           </View>
         </View>
-      </View>
+      ) : assigning ? (
+        <SosBand top={insets.top} title="කවුද යන්නේ?" sub={`${who} · පියවර ${at}`} onBack={leave} />
+      ) : (
+        <SosBand
+          top={insets.top}
+          title={who}
+          sub={
+            dispatch.ownerCancelled
+              ? 'අවලංගු කළා'
+              : `පියවර ${at} · ${stage === 'techAccept' ? 'පිළිගැනීම බලා' : stage === 'enroute' && mechanic ? `${mechanic.name.split(' ')[0]} ගමනේ` : stepName}`
+          }
+          onBack={leave}
+          right={activeJobs.some((j) => j.id === dispatch.id) && <ChatIconButton onNavy onPress={chat} unread={unreadHere} calls={unreadCalls(dispatch.id)} label={`Chat with ${request.customer.name}`} />}
+        />
+      )}
 
       <View style={styles.sheet}>
-        <View style={styles.handle} />
-        <View style={styles.stepper}>
-          {!dispatch.ownerCancelled && steps.map((s, i) => (
-            <View key={s} style={[styles.stepSeg, i < stageIndex && styles.stepSegDone, i === stageIndex && styles.stepSegActive]} />
-          ))}
-        </View>
+        {showMap && <View style={styles.handle} />}
+        {!showMap && !assigning && !dispatch.ownerCancelled && (
+          <View style={styles.stepper}>
+            {steps.map((s, i) => (
+              <View key={s} style={[styles.stepSeg, i < stageIndex && styles.stepSegDone, i === stageIndex && styles.stepSegActive]} />
+            ))}
+          </View>
+        )}
         <View style={styles.flex1}>
           <ScrollView
             ref={sheetScroll}
@@ -965,31 +962,9 @@ export const SOSDispatchScreen: React.FC = () => {
             contentContainerStyle={styles.body}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            scrollEventThrottle={16}
-            onScroll={(e) => {
-              scrollAt.current.y = e.nativeEvent.contentOffset.y;
-              checkTuck();
-            }}
-            onLayout={(e) => {
-              scrollAt.current.view = e.nativeEvent.layout.height;
-              checkTuck();
-            }}
-            onContentSizeChange={(_, h) => {
-              scrollAt.current.content = h;
-              checkTuck();
-            }}
           >
             {body()}
           </ScrollView>
-          {/* Once the job is accepted the owner can be answered in writing: OnChat, where Home has it. */}
-          {activeJobs.some((j) => j.id === dispatch.id) && (
-            <SosFloatingChat
-              tucked={chatTucked}
-              unread={unread(dispatch.id)}
-              label={`Chat with ${request.customer.name}`}
-              onPress={() => openChat({ id: dispatch.id, title: request.customer.name, subtitle: `SOS · ${breakdownInfo(request.breakdownId).label} · ${request.vehicle.plate}`, phone: request.customer.phone, vehicle: request.vehicle })}
-            />
-          )}
         </View>
         {bottomBar && <View style={styles.bottomBar}>{bottomBar}</View>}
       </View>
@@ -1142,29 +1117,12 @@ const Hero: React.FC<{ anim: Animated.Value; icon: string; title: string; text: 
   </View>
 );
 
-// A stronger shadow for controls floating over the map.
-const FLOAT_SHADOW = { shadowColor: '#0f172a', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.16, shadowRadius: 14, elevation: 5 } as const;
-
 const styles = themedStyles(() =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: pageBg() },
     flex1: { flex: 1 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      overflow: 'hidden',
-      borderBottomWidth: 1,
-      borderBottomColor: 'rgba(239, 68, 68, 0.3)',
-    },
-    headerIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255, 255, 255, 0.15)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.3)', justifyContent: 'center', alignItems: 'center' },
-    headerIconText: { fontSize: 18 },
-    headerTitle: { fontSize: 15, fontFamily: FONTS.titleBold, color: '#fff' },
-    headerSubtitle: { fontSize: 10.5, fontFamily: FONTS.bodyMedium, color: '#fca5a5' },
     closeBtn: {
       width: 32,
       height: 32,
@@ -1175,11 +1133,11 @@ const styles = themedStyles(() =>
       justifyContent: 'center',
       alignItems: 'center',
     },
-    stepper: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 },
+    stepper: { flexDirection: 'row', gap: 4, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
     stepSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder },
     stepSegDone: { backgroundColor: 'rgba(239, 68, 68, 0.6)' },
     stepSegActive: { backgroundColor: '#ef4444' },
-    body: { paddingHorizontal: 6, paddingTop: 6, gap: 12, paddingBottom: 48 },
+    body: { paddingHorizontal: 16, paddingTop: 12, gap: 12, paddingBottom: 24 },
     stack: { gap: 12 },
     liveCard: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     liveCall: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(16, 185, 129, 0.14)', justifyContent: 'center', alignItems: 'center' },
@@ -1188,19 +1146,11 @@ const styles = themedStyles(() =>
     approvalCard: { borderColor: 'rgba(245, 158, 11, 0.55)', backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.08)' : '#fef7e0' },
     mapFull: { ...StyleSheet.absoluteFill },
     topArea: { overflow: 'hidden', backgroundColor: Colors.mapBg },
-    topAreaMap: { height: '42%' },
-    topAreaBand: { height: 130 },
-    topBar: { position: 'absolute', top: 12, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
-    roundBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.bgCard, justifyContent: 'center', alignItems: 'center', ...FLOAT_SHADOW },
-    stepPill: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 6, paddingRight: 16, borderRadius: 26, backgroundColor: Colors.bgCard, ...FLOAT_SHADOW },
-    stepPillIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.18)' : '#fee2e2', justifyContent: 'center', alignItems: 'center' },
-    stepPillTitle: { fontSize: 14, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    stepPillSub: { flexShrink: 1, fontSize: 11.5, fontFamily: FONTS.bodySemiBold, color: '#dc2626' },
-    stepSubRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    stepChip: { paddingHorizontal: 6, height: 18, borderRadius: 9, justifyContent: 'center', backgroundColor: '#fee2e2' },
-    stepChipText: { fontSize: 11, lineHeight: 16, fontFamily: FONTS.bodyBold, color: '#dc2626' },
+    topAreaMap: { height: '50%' },
+    topAreaNear: { height: '30%' },
+    topBar: { position: 'absolute', top: 12, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 8 },
     // The step lives in a rounded sheet that overlaps the map.
-    sheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
+    sheet: { flex: 1, marginTop: -24, backgroundColor: pageBg(), borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', shadowColor: '#3c4043', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 8 },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.subtleBorder, marginTop: 10 },
     pinAnchor: { position: 'absolute', transform: [{ translateX: '-50%' }, { translateY: '-50%' }] },
     garagePin: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.success, borderWidth: 3, borderColor: '#fff', justifyContent: 'center', alignItems: 'center', shadowColor: '#059669', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10, elevation: 5 },
@@ -1234,10 +1184,6 @@ const styles = themedStyles(() =>
     choiceActive: { borderColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.3)' : '#d2e3fc', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     choiceText: { fontSize: 13, fontFamily: FONTS.bodySemiBold, color: Colors.textSoft },
     choiceTextActive: { color: getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4', fontFamily: FONTS.bodyBold },
-    etaRow: { flexDirection: 'row', alignItems: 'center' },
-    etaItem: { flex: 1, alignItems: 'center' },
-    etaValue: { fontSize: 18, fontFamily: FONTS.titleBold, color: Colors.textMain },
-    etaDivider: { width: 1, height: 34, backgroundColor: Colors.borderColor },
     actions: { flexDirection: 'row', gap: 10 },
     withdraw: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 26, borderWidth: 1, borderColor: Colors.primary, backgroundColor: softFill(), justifyContent: 'center', alignItems: 'center' },
     withdrawText: { fontSize: 13, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.primary },

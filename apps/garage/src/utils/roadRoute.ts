@@ -54,3 +54,17 @@ export const useRoute = (from: LatLng, to: LatLng | null, km: number): { points:
   const route = found?.key === key ? found.route : null;
   return { points: route?.points ?? null, min: route?.min ?? etaMinutes(km) };
 };
+
+/** The point a share (0 to 1) of the way along a line. */
+export const pointAlong = (line: LatLng[], share: number): LatLng => {
+  const legs = line.slice(1).map((p, i) => Math.hypot(p.latitude - line[i].latitude, p.longitude - line[i].longitude));
+  let left = Math.max(0, Math.min(1, share)) * legs.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < legs.length; i++) {
+    if (left <= legs[i] && legs[i] > 0) {
+      const k = left / legs[i];
+      return { latitude: line[i].latitude + (line[i + 1].latitude - line[i].latitude) * k, longitude: line[i].longitude + (line[i + 1].longitude - line[i].longitude) * k };
+    }
+    left -= legs[i];
+  }
+  return line[line.length - 1];
+};
