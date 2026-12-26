@@ -314,6 +314,8 @@ interface SOSFlowScreenProps {
   onOpenMart?: (part: string) => void;
   /** Opens one OnMart shop's page (the SOS job stays open behind it). */
   onOpenShop?: (shopId: string) => void;
+  /** Leaves this SOS (already recorded) for the towing screens, when the garage could not do the job. */
+  onOpenTow?: () => void;
   /** Puts the SOS job away while it runs on in the background (the owner can go back from the status line). */
   onMinimize?: () => void;
   /** What the job is doing now, for the status line outside the flow; needsAction brings the owner back to it. */
@@ -328,6 +330,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   onClose,
   onOpenMart,
   onOpenShop,
+  onOpenTow,
   onMinimize,
   onStatus,
 }) => {
@@ -339,7 +342,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     void Linking.openURL(`sms:${profile.emergencyPhone.replace(/[\s-]/g, '')}${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(body)}`);
   };
   // The owner's closing code: the technician scans the QR or types these six digits.
-  const [closeCode] = useState(makeCloseCode);
+  // A new one if the same SOS goes on to another technician after the first could not do the job.
+  const [closeCode, setCloseCode] = useState(makeCloseCode);
   const [breakdown, setBreakdown] = useState<string | null>(null);
   /** What the owner says about the breakdown (optional). */
   const [told, setTold] = useState<SosTold>(NOTHING_TOLD);
@@ -370,7 +374,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // The technician confirms arrival in their own app; the owner only sees that it happened (no button here).
   const [techConfirmed, setTechConfirmed] = useState(false);
   // The repair estimate shown on arrival: the owner approves it before any work starts, or stops there and pays only the call-out fee.
-  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined' | 'notNeeded'>('pending');
+  const [estimate, setEstimate] = useState<'pending' | 'approved' | 'declined' | 'notNeeded' | 'cannotDo'>('pending');
+  // Why the garage cannot do the job, said after it checked the vehicle ('' until then).
+  const [cannotReason, setCannotReason] = useState('');
+  const cannotDone = useRef(false);
   // The price the technician sent (none until the vehicle has been inspected) and, once approved, the agreed one.
   const [price, setPrice] = useState<SosPrice | null>(null);
   // A changed price found mid-repair; until it is approved the old one stands.
@@ -616,6 +623,15 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       setTechConfirmed(true);
     }, 3500);
     const sent = setTimeout(() => {
+      // Simulated: the garage cannot do it. Dev builds only, by typing "cannot do" in the description (once per SOS).
+      if (__DEV__ && !cannotDone.current && told.note.toLowerCase().includes('cannot do')) {
+        cannotDone.current = true;
+        setCannotReason('මෙවලම් නැත');
+        setEstimate('cannotDo');
+        setStep('qrScan');
+        notify({ icon: '✋', title: 'ගරාජයට මෙය කළ නොහැක', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
+        return;
+      }
       // Simulated: the technician finds nothing to repair. Only dev builds can ask for it, by typing "no repair" in the description.
       if (__DEV__ && told.note.toLowerCase().includes('no repair')) {
         setEstimate('notNeeded');
@@ -767,6 +783,25 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     if (star === 5) burstConfetti();
   };
 
+  /** After a job the garage could not do: the finished SOS is kept, then the same details go to someone else. */
+  const findAnotherAfterCannot = () => {
+    submitRating();
+    setSubmitted(false);
+    setRating(0);
+    setTags([]);
+    setPayment(null);
+    setPayAnswer(null);
+    setEstimate('pending');
+    setCannotReason('');
+    setCloseCode(makeCloseCode());
+    findAnother();
+  };
+
+  const towAfterCannot = () => {
+    submitRating();
+    onOpenTow?.();
+  };
+
   const submitRating = () => {
     // The finished SOS becomes its own record in Activity.
     const who = profileOf(job);
@@ -877,7 +912,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
 
   const job = selected ?? workshops[0];
   // Ended without a repair: the price was not approved, or the technician found none was needed.
-  const noRepair = estimate === 'declined' || estimate === 'notNeeded';
+  const noRepair = estimate === 'declined' || estimate === 'notNeeded' || estimate === 'cannotDo';
   // What the repair costs the owner: nothing without a repair (the call-out fee is still paid).
   const repairCharge = noRepair ? 0 : sosPriceTotal(price);
   const partName = sosPartFor(breakdown);
@@ -1709,8 +1744,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <View style={[styles.heroCircle, styles.heroCircleSuccess]}>
           <Text style={styles.heroCircleIcon}>✓</Text>
         </View>
-        <Text style={styles.heroTitle}>{estimate === 'declined' ? 'වැඩ නතර කළා' : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
-        <Text style={styles.arrivedLine}>{estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
+        <Text style={styles.heroTitle}>{estimate === 'cannotDo' ? 'ගරාජයට මෙය කළ නොහැක' : estimate === 'declined' ? 'වැඩ නතර කළා' : estimate === 'notNeeded' ? 'අලුත්වැඩියාවක් අවශ්‍ය නැත' : 'අලුත්වැඩියාව අවසන්'}</Text>
+        <Text style={styles.arrivedLine}>{estimate === 'cannotDo' ? `හේතුව: ${cannotReason}. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න. කේතය දුන් පසු වෙනත් කාර්මිකයෙක් හෝ Towing තෝරාගත හැක.` : estimate === 'declined' ? 'ඔබ මිල අනුමත නොකළ නිසා අලුත්වැඩියාවක් සිදු නොකළා. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.' : estimate === 'notNeeded' ? `${job.mechanic} වාහනය පරීක්ෂා කළා. අලුත්වැඩියා කිරීමට දෙයක් නැහැ. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.` : `${job.mechanic} අලුත්වැඩියාව අවසන් කළා. වාහනය පරීක්ෂා කරන්න.`}</Text>
       </View>
       {/* Giving the code is the owner's confirmation, so what that means is said before the code. */}
       <View style={[styles.card, styles.changeCard]}>
@@ -1730,7 +1765,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       <View style={styles.card}>
         <Text style={styles.label}>බිල්පත් සාරාංශය</Text>
         <TxnTag kind="SOS" source={`sos-${closeCode}`} />
-        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : estimate === 'notNeeded' ? 'අවශ්‍ය නොවීය · රු. 0' : money(repairCharge)} />
+        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'cannotDo' ? 'කළ නොහැකි විය · රු. 0' : estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : estimate === 'notNeeded' ? 'අවශ්‍ය නොවීය · රු. 0' : money(repairCharge)} />
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
         {partCharge > 0 && <FactValue label={`OnMart කොටස (${partName}) · ${partBill.shop}`} value={money(partCharge)} />}
         {shopPaid > 0 && <FactValue label={`වෙළඳසැලට වෙනම (${partName}) · ${partBill.shop}`} value={money(shopPaid)} />}
@@ -1784,6 +1819,14 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           </View>
         )}
       </View>
+
+      {estimate === 'cannotDo' && !submitted && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>ඊළඟට ඔබට</Text>
+          <ActionButton label="වෙනත් කාර්මිකයෙක් සොයන්න" variant="primary" onPress={findAnotherAfterCannot} />
+          <ActionButton label="Towing ගන්න" variant="ghost" onPress={towAfterCannot} />
+        </View>
+      )}
 
       {submitted && (
         <Animated.View style={[styles.rewardCard, { transform: [{ scale: rewardScale }] }]}>

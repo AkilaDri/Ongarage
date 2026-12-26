@@ -1,5 +1,10 @@
 /** English for the SOS flow (see en.ts for how the dictionary is used). */
 export const EN_SOS: Record<string, string> = {
+  'ගරාජයට මෙය කළ නොහැක': 'The garage cannot do this',
+  'කළ නොහැකි විය · රු. 0': 'Could not be done · Rs. 0',
+  'ඊළඟට ඔබට': 'What you can do next',
+  'වෙනත් කාර්මිකයෙක් සොයන්න': 'Find another technician',
+  'Towing ගන්න': 'Get towing',
   'අනවශ්‍යයි — පසුව මාරු කර ගන්නම්': 'Not now — put it aside',
   'පසුවට දමන්නම්': 'Not now',
   'පසුව මාරු කරගන්නම්': 'Not now',

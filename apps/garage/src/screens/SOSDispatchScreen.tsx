@@ -96,12 +96,14 @@ const REPAIR_TASKS = [
   { i: 2, text: 'වාහනය භාර දීමට සූදානම්' },
 ];
 const DRIVE_MS = 18000;
+// Why the job cannot be done, once the vehicle has been checked.
+const CANNOT_REASONS = ['මෙවලම් නැත', 'මේ වර්ගයේ වාහන නොකරමි', 'විශේෂඥයෙක් අවශ්‍යයි', 'වෙනත්'];
 const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි වැඩක්', 'පාර වසා ඇත', 'වෙනත්'];
 // Further than this from the pin, "I have arrived" is checked once.
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, cannotDoJob, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -125,6 +127,8 @@ export const SOSDispatchScreen: React.FC = () => {
   const [askFar, setAskFar] = useState(false);
   // "I cannot come": the reason sheet, and what was received when the owner cancelled on the way.
   const [dropping, setDropping] = useState<string | null>(null);
+  // "I cannot do this", after checking the vehicle: the chosen reason ('' = sheet open, none chosen).
+  const [cannot, setCannot] = useState<string | null>(null);
   const [got, setGot] = useState<string | null>(null);
   // The owner's code typed by hand (null while the scan screen shows).
   const [code, setCode] = useState<string | null>(null);
@@ -143,6 +147,7 @@ export const SOSDispatchScreen: React.FC = () => {
   useEffect(() => {
     setDraft(null);
     setAskFar(false);
+    setCannot(null);
     setCode(null);
     setWrongCode(false);
   }, [stage, dispatch?.id]);
@@ -451,11 +456,19 @@ export const SOSDispatchScreen: React.FC = () => {
                 </Pressable>
               </View>
             </View>
+            {!following && (
+              <>
+                <Text style={styles.cardTitle}>ඔබට කළ හැක්කේ කුමක්ද?</Text>
+                <Choice icon="🔧" title="මෙතැනම හදන්න" sub="මිලක් යවන්න" label="Fix it here" onPress={() => setDraft(emptyPrice())} />
+                <Choice icon="🏭" title="ගරාජයට ගෙන යන්න" sub="ඉක්මනින්" label="Take it to my garage" />
+                <Choice icon="✋" title="මට මෙය කළ නොහැක" sub="පැමිණීමේ ගාස්තුව පමණි" label="I cannot do this" onPress={() => setCannot('')} />
+              </>
+            )}
             <OwnerSaid request={request} title="පාරිභෝගිකයා කීවේ" />
             <View style={styles.card}>
               <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
             </View>
-            <Text style={styles.hint}>වාහනය පරීක්ෂා කර මිල යවන්න. හිමිකරු අනුමත කරන තුරු වැඩ ආරම්භ නොකරන්න.</Text>
+            <Text style={styles.hint}>හිමිකරු අනුමත කරන තුරු වැඩ ආරම්භ නොකරන්න.</Text>
           </>
         );
       case 'repairing': {
@@ -554,12 +567,12 @@ export const SOSDispatchScreen: React.FC = () => {
           <>
             <View style={styles.hero}>
               <Text style={styles.codeTotal}>{money(total)}</Text>
-              <Text style={styles.heroText}>{following ? 'තාක්ෂණිකයා හිමිකරුගේ කේතය ස්කෑන් කරයි.' : `වාහනය පෙන්වා, ${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
+              <Text style={styles.heroText}>{following ? 'තාක්ෂණිකයා හිමිකරුගේ කේතය ස්කෑන් කරයි.' : `${dispatch.cannotDo ? '' : 'වාහනය පෙන්වා, '}${request.customer.name.split(' ')[0]}ගේ QR කේතය ස්කෑන් කරන්න.`}</Text>
             </View>
             <View style={styles.card}>
               <Text style={styles.label}>බිල්පත</Text>
               <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
-              <BillRow label="අලුත්වැඩියා ගාස්තුව" value={repair.needed ? money(repair.amount) : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය'} />
+              <BillRow label="අලුත්වැඩියා ගාස්තුව" value={repair.needed ? money(repair.amount) : dispatch.cannotDo ? 'කළ නොහැකි විය' : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය'} />
               {partCharge > 0 && <BillRow label={partLabel} value={money(partCharge)} />}
               <View style={styles.divider} />
               <BillRow label="පාරිභෝගිකයා ගෙවන මුළු මුදල" value={money(total)} strong />
@@ -685,19 +698,19 @@ export const SOSDispatchScreen: React.FC = () => {
         );
       case 'arrived':
         if (draft) return sendBar(draft);
+        // The three choices are in the sheet; this is the rarer case where nothing is wrong.
         return (
-          <View style={styles.actions}>
-            <ActionButton
-              label="අලුත්වැඩියාවක් අවශ්‍ය නැත"
-              variant="ghost"
-              compact
-              onPress={() => {
-                setRepair(0, false);
-                completeRepair();
-              }}
-            />
-            <ActionButton label="මිල යවන්න ›" variant="primary" compact onPress={() => setDraft(emptyPrice())} />
-          </View>
+          <Pressable
+            style={styles.cannot}
+            onPress={() => {
+              setRepair(0, false);
+              completeRepair();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="No repair needed"
+          >
+            <Text style={styles.cannotText}>අලුත්වැඩියාවක් අවශ්‍ය නැත</Text>
+          </Pressable>
         );
       case 'repairing':
         if (draft) return sendBar(draft);
@@ -858,6 +871,27 @@ export const SOSDispatchScreen: React.FC = () => {
         </View>
       )}
 
+      {cannot !== null && stage === 'arrived' && (
+        <View style={styles.scrim}>
+          <Pressable style={styles.flex1} onPress={() => setCannot(null)} accessibilityLabel="Close" />
+          <View style={[styles.askSheet, { paddingBottom: 16 + insets.bottom }]}>
+            <Text style={styles.cardTitle}>ඇයි කළ නොහැක්කේ?</Text>
+            <View style={styles.chips}>
+              {CANNOT_REASONS.map((r) => (
+                <Pressable key={r} style={[styles.reason, cannot === r && styles.reasonOn]} onPress={() => setCannot(r)} accessibilityRole="button" accessibilityLabel={`Reason ${r}`} accessibilityState={{ selected: cannot === r }}>
+                  <Text style={[styles.reasonText, cannot === r && styles.reasonTextOn]}>{r}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.dropNote}>{request.customer.name} ගෙවන්නේ පැමිණීමේ ගාස්තුව {money(request.calloutFee)} පමණි. ඔවුන්ට වෙනත් ගරාජයක් තෝරාගත හැක.</Text>
+            <View style={styles.actions}>
+              <ActionButton label="ආපසු" variant="ghost" compact onPress={() => setCannot(null)} />
+              <ActionButton key={cannot ? 'on' : 'off'} label="යවන්න" variant="sos" compact disabled={!cannot} onPress={() => cannotDoJob(cannot)} />
+            </View>
+          </View>
+        </View>
+      )}
+
       {/* Gone at once if the owner cancels while the question is up. */}
       {askFar && stage === 'enroute' && !dispatch.ownerCancelled && (
         <View style={styles.scrim}>
@@ -896,6 +930,20 @@ const OWN_VEHICLE = { id: 'own', name: 'යතුරුපැදිය / පු�
 const OWNER_ID = 'owner';
 const OWNER_ROW = { id: OWNER_ID, name: 'ඔබ (ගරාජ හිමිකරු)', role: 'ගරාජ හිමිකරු', phone: '', hasApp: false };
 const VANS_LOOKUP = (id?: string | null) => [...VANS, OWN_VEHICLE].find((v) => v.id === id);
+
+/** One of the three ways forward after checking the vehicle; without `onPress` it is not available yet. */
+const Choice: React.FC<{ icon: string; title: string; sub: string; label: string; onPress?: () => void }> = ({ icon, title, sub, label, onPress }) => (
+  <Pressable style={({ pressed }) => [styles.way, !onPress && styles.wayOff, pressed && { opacity: 0.7 }]} onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !onPress }}>
+    <View style={styles.wayIcon}>
+      <Text style={styles.wayEmoji}>{icon}</Text>
+    </View>
+    <View style={styles.flex1}>
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.sub}>{sub}</Text>
+    </View>
+    {!!onPress && <Text style={styles.cardTitle}>›</Text>}
+  </Pressable>
+);
 
 const Detail: React.FC<{ icon: string; text: string }> = ({ icon, text }) => (
   <View style={styles.detailRow}>
@@ -1052,6 +1100,10 @@ const styles = themedStyles(() =>
     codeError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.error, textAlign: 'center' },
     codeTotal: { fontSize: 32, lineHeight: 40, fontFamily: FONTS.titleBold, color: Colors.textMain },
     backLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    way: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 80, borderRadius: 22, backgroundColor: Colors.bgCard, ...elevation1() },
+    wayOff: { opacity: 0.5, elevation: 0, shadowOpacity: 0 },
+    wayIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },
+    wayEmoji: { fontSize: 24, lineHeight: 32 },
     cannot: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
     cannotText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
     gotInput: { minHeight: 48, borderRadius: 12, paddingHorizontal: 12, backgroundColor: softFill(), fontSize: 20, fontFamily: FONTS.titleBold, color: Colors.textMain },

@@ -7,7 +7,7 @@ Approved by the owner 2026-12-26. Mock-ups: [garage-home-variations/sos-outcomes
 Each step ends with typecheck and unit tests, then the owner checks it on the phone, then commit.
 
 - [x] **0. Prepare:** commit the mock-ups, claim the files, write the backlog notes.
-- [ ] **1. Three choices** (mock-up groups 1 and 4): Fix it here / Take it to my garage / I can't do this. The reason sheet for "can't do"; the customer's "garage can't do this" screen with another technician or towing.
+- [ ] **1. Three choices** (mock-up groups 1 and 4): Fix it here / Take it to my garage / I can't do this. The reason sheet for "can't do"; the customer's "garage can't do this" screen with another technician or towing (offered after the closing code, so the fee is recorded first). Built 2026-12-26; waiting for the owner's phone check.
 - [ ] **2. Fix it here** (group 2): part from own stock, OnMart shop or bought by the customer, inside one total price; customer approves once, and again if the shop cannot supply; no repair tick boxes; one money question. Replaces the separate part request.
 - [ ] **3. Take it to the garage** (group 3): four ways to move, condition photos, customer code, a garage job created.
 

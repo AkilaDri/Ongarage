@@ -704,6 +704,10 @@ function AppShell() {
             onClose={closeSOS}
             onMinimize={() => setSosHidden(true)}
             onStatus={setSosStatus}
+            onOpenTow={() => {
+              closeSOS();
+              setSelectedService(categoryInfo('12'));
+            }}
             onOpenShop={(shopId) => {
               setMartShopReq({ id: shopId, at: Date.now() });
               setMartSegment('shops');

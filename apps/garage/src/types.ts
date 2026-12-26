@@ -69,6 +69,8 @@ export type Dispatch = {
   repair?: { amount: number; needed: boolean };
   /** The customer turned the repair estimate down: only the call-out fee is paid (platform rule). */
   estimateDeclined?: boolean;
+  /** After the inspection the garage said it cannot do this job (the reason): only the call-out fee is paid. */
+  cannotDo?: string;
   /** The owner cancelled while the technician was on the way: the call-out fee is still paid (owner cancel rule, sosCancel.ts). */
   ownerCancelled?: { fee: number; at: number };
   mechanicId?: string;

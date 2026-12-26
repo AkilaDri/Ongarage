@@ -376,6 +376,8 @@ type GarageState = {
   /** Set the final repair charge after inspection (needed=false: call-out fee only). */
   setRepair: (amount: number, needed: boolean) => void;
   completeRepair: () => void;
+  /** After arriving and checking: the garage cannot do this job. The owner pays the call-out fee only and is told why. */
+  cannotDoJob: (reason: string) => void;
   backToRepair: () => void;
   confirmQrScan: () => void;
   /** Drop the open job entirely (declined at review, or finished). */
@@ -1094,6 +1096,18 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const finishRepair = (id: string) => {
     patch(id, (d) => ({ stage: 'qr', closeCode: d.closeCode ?? makeCloseCode() }));
   };
+
+  const cannotDoJob = useCallback(
+    (reason: string) => {
+      const d = findDispatch(live.current.openId);
+      if (!d || d.stage !== 'arrived') return;
+      patch(d.id, { cannotDo: reason, repair: { amount: 0, needed: false } });
+      finishRepair(d.id);
+      notify({ icon: '✋', duringSos: true, title: 'කළ නොහැකි බව යැව්වා', body: `${d.request.customer.name}ට දැනුම් දුන්නා. පැමිණීමේ ගාස්තුව පමණක් අයකරගන්න.`, tone: 'primary' });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [patch, notify]
+  );
 
   /** "I still have work to do": from the code step back to the repair. */
   const backToRepair = useCallback(() => {
@@ -2116,6 +2130,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     toggleTask,
     setRepair,
     completeRepair,
+    cannotDoJob,
     backToRepair,
     confirmQrScan,
     closeDispatch,
