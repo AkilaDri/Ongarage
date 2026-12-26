@@ -158,6 +158,10 @@ The rule is that the two copies change together, and the owner's has changed a l
 - A running commission balance per garage, settled weekly, pausing new jobs past a limit.
 - Commission on labour only, with the breakdown shown (collected, our fee, you keep), lower for busy garages.
 
+## SOS after arrival (approved 2026-12-26)
+
+The build steps, payment rules and backlog are in [sos-outcomes-plan.md](sos-outcomes-plan.md). Next after it: optimise the garage job flow for this app, the same way as SOS.
+
 ## F. Suggested order
 
 1. Step 0 (design scale).

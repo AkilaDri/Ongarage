@@ -1,0 +1,38 @@
+# SOS: what happens after arrival (build plan)
+
+Approved by the owner 2026-12-26. Mock-ups: [garage-home-variations/sos-outcomes/index.html](garage-home-variations/sos-outcomes/index.html) (garage and customer side by side).
+
+## Steps
+
+Each step ends with typecheck and unit tests, then the owner checks it on the phone, then commit.
+
+- [x] **0. Prepare:** commit the mock-ups, claim the files, write the backlog notes.
+- [ ] **1. Three choices** (mock-up groups 1 and 4): Fix it here / Take it to my garage / I can't do this. The reason sheet for "can't do"; the customer's "garage can't do this" screen with another technician or towing.
+- [ ] **2. Fix it here** (group 2): part from own stock, OnMart shop or bought by the customer, inside one total price; customer approves once, and again if the shop cannot supply; no repair tick boxes; one money question. Replaces the separate part request.
+- [ ] **3. Take it to the garage** (group 3): four ways to move, condition photos, customer code, a garage job created.
+
+## Scope
+
+- Only the steps from arrival onwards. The redesign of accept, assign and travel ([garage-home-variations/sos-full/](garage-home-variations/sos-full/index.html)) is for later.
+- Jobs run by a mechanic with the technician app keep today's flow. The three choices show only when the garage records the steps.
+
+## Payment rules when the vehicle moves
+
+| How it moves | Customer pays for the move | When |
+|---|---|---|
+| Technician drives it | Nothing extra | Repair bill at the end |
+| Garage's own tow truck | The technician's quoted price | On the final bill |
+| Garage's tow contact (independent) | The partner's price | Immediately, to the partner |
+| None of these | OnGarage tow fee | To the tow operator, under towing rules |
+
+- The call-out fee goes on the final bill; nothing is paid to the garage on the road.
+- If the customer refuses the repair at the garage, the call-out fee and the garage's own tow fee are still payable. The approval screen says so.
+- A job brought in from SOS does not count against the daily work limit.
+
+## Backlog (placeholders in this build)
+
+- [ ] **OnGarage towing from SOS** is not designed. For now the customer's button opens the towing screens as they are, and the garage only shows that it is waiting. Later: pickup and destination filled in, the garage sees the truck's progress.
+- [ ] **Saved tow contacts** in the garage profile. For now the technician types the name, phone and price.
+- [ ] **Partner tow payment** is only the customer saying they paid. The partner does not confirm.
+- [ ] **Garage job after handover** uses the normal job screens as they are; the call-out fee and own tow fee are carried into its bill. The job flow is to be optimised for the garage app, like SOS; the final-bill screen (mock-up 3.11) belongs to that work.
+- [ ] **Technician app**: see [technician-app-backlog.md](technician-app-backlog.md).

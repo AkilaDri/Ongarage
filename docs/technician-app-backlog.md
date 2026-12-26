@@ -14,3 +14,4 @@ The SOS flow was brought into line between the owner and garage apps (see [sos-f
 - [ ] **What the owner told.** Show the owner's note, voice message and photos.
 - [ ] **No repair needed**, the closing code and the payment record (part payment allowed): check each against the garage app.
 - [ ] **Step names** from `SOS_STEP_NAMES` (`marketplace/sosSteps.ts`).
+- [ ] **After arrival, three choices** (fix here, take to the garage, cannot do it), the part inside the price, and the four ways to move the vehicle: see [sos-outcomes-plan.md](sos-outcomes-plan.md). Until then technician-app jobs keep today's flow.
