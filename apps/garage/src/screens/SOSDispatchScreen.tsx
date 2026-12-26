@@ -711,7 +711,7 @@ export const SOSDispatchScreen: React.FC = () => {
     return (
       <>
         <Waiting icon={icon} title={title} text={text} />
-        <TowCosts tow={move.tow} callout={request.calloutFee} />
+        <TowCosts tow={move.tow} callout={request.calloutFee} paid={move.tow.move === 'contactTow' && move.state === 'waiting'} />
         {calls}
       </>
     );

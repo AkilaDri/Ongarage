@@ -103,7 +103,7 @@ export const BookingJobCard: React.FC<{ booking: Booking }> = ({ booking: b }) =
         </VehicleLabel>
         <View style={styles.rule} />
         <Field label="සේවාව" value={b.icon + ' ' + b.title} />
-        <Field label="මූලාශ්‍රය" value={SOURCE[b.source]} />
+        <Field label="මූලාශ්‍රය" value={b.fromSos ? SOURCE.sos : SOURCE[b.source]} />
         <Field label="වෙන් කළ වේලාව" value={formatDate(b.scheduledAt) + ' · ' + formatTime(b.scheduledAt)} />
         <Field label="තත්ත්වය" value={stage} />
         <View style={styles.rule} />

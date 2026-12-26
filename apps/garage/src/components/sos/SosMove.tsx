@@ -30,7 +30,7 @@ const Row: React.FC<{ label: string; value: string; strong?: boolean }> = ({ lab
 );
 
 /** What moving it costs the owner: now, and on the bill at the end. */
-export const TowCosts: React.FC<{ tow: SosTow; callout: number }> = ({ tow, callout }) => (
+export const TowCosts: React.FC<{ tow: SosTow; callout: number; paid?: boolean }> = ({ tow, callout, paid }) => (
   <View style={styles.card}>
     {tow.move === 'drive' && <Row label="ගරාජයට ධාවනය" value="ගාස්තුවක් නැත" />}
     {tow.move === 'ownTow' && <Row label="ටෝ ගාස්තුව (පසුව)" value={money(sosTowOnBill(tow))} />}
@@ -38,7 +38,7 @@ export const TowCosts: React.FC<{ tow: SosTow; callout: number }> = ({ tow, call
     {tow.move === 'onGarage' && <Row label="ඇස්තමේන්තු ටෝ ගාස්තුව (ටෝ රථයට)" value={money(tow.fee)} />}
     <Row label="පැමිණීමේ ගාස්තුව (පසුව)" value={money(callout)} />
     <View style={styles.divider} />
-    <Row label="දැන් ගෙවන මුදල" value={money(sosTowNow(tow))} strong />
+    <Row label={paid ? 'ගෙවූ බව දන්වා ඇත' : 'දැන් ගෙවන මුදල'} value={money(sosTowNow(tow))} strong />
     <Text style={styles.text}>පැමිණීමේ ගාස්තුව අලුත්වැඩියාවෙන් පසු අවසන් බිල සමඟ ගෙවයි.</Text>
   </View>
 );
@@ -125,7 +125,7 @@ export const ConditionPhotos: React.FC<{ photos: string[]; onAdd: (side: number)
     <Text style={styles.text}>ගෙන යාමට පෙර පැති 4. දෙපාර්ශවයම ආරක්ෂා වේ.</Text>
     <View style={styles.grid}>
       {SOS_CONDITION_SIDES.map((side, i) => (
-        <Pressable key={side} style={[styles.tile, !photos[i] && styles.tileEmpty]} onPress={() => onAdd(i)} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1} of the vehicle`}>
+        <Pressable key={`${side}-${photos[i] ? 'full' : 'empty'}`} style={[styles.tile, !photos[i] && styles.tileEmpty]} onPress={() => onAdd(i)} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1} of the vehicle`}>
           {photos[i] ? renderPhoto(photos[i]) : null}
           <Text style={[styles.tileText, !!photos[i] && styles.tileTextOn]}>{photos[i] ? `${side} ✓` : `📷 ${side}`}</Text>
         </Pressable>
@@ -146,7 +146,7 @@ const styles = themedStyles(
       text: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodyRegular, color: Colors.textMuted },
       link: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
       linkText: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodySemiBold, color: Colors.primary },
-      way: { ...softCard(), flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: 'transparent' },
+      way: { ...softCard(), flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: 'transparent' },
       wayOn: { borderColor: Colors.primary },
       disc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: softFill() },
       discIcon: { fontSize: 17 },
