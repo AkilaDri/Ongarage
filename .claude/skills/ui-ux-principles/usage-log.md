@@ -775,3 +775,6 @@ Entry format:
 - 2026-12-11 · owner garage cards: open / closed on the photo · UPD 030, C2, C5
 - 2026-12-11 · owner garage profile header: fit and makes on one row · C2, UPD 152
 - 2026-12-11, garage profile header (phone): UX 11 / C2 removed the sentence that repeated the Garage · Parts tag; C2/C5 tag and OnMart link on one centred row, link label shortened to fit; 44px link target (C7).
+- 2026-12-26 · garage SOS assign and travel, review and 4 layout options (mock-up only) · C2, C5, C6, UX 89, UPD 035, UPD 069
+- 2026-12-26 · garage SOS, every screen from accept to rating, option C (mock-up only) · C2, C3, C4, C5, C6, C9, C10, C11, C12, C14
+- 2026-12-26 · SOS three outcomes, garage + customer paired mock-ups (17 moments) · C2, C3, C4, C9, C10, C14, UX 92 · gap: none
