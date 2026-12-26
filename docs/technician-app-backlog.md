@@ -10,7 +10,7 @@ The SOS flow was brought into line between the owner and garage apps (see [sos-f
 - [ ] **Owner cancels.** Show it to the technician: free before setting off; the call-out fee after. Decide who records the money received, the technician or the garage. Today the garage screen shows only an "inbox" button while it is following the technician app.
 - [ ] **"I cannot come".** Offer it until "arrived", with the same reasons as the garage app. The owner pays nothing and can search again.
 - [ ] **Price.** Inspect first, then send that exact price for the owner to approve; a changed price is approved again. There is no price step in the technician app.
-- [ ] **Parts.** Ask the owner to approve a part, who buys it, ordering and receiving it (`marketplace/sosParts.ts`). There is no part step in the technician app.
+- [ ] **Parts.** The part goes inside the price (`SosPrice.part`): own stock, OnMart shop (ordered on approval, `marketplace/sosParts.ts`) or bought by the customer. There is no part step in the technician app.
 - [ ] **What the owner told.** Show the owner's note, voice message and photos.
 - [ ] **No repair needed**, the closing code and the payment record (part payment allowed): check each against the garage app.
 - [ ] **Step names** from `SOS_STEP_NAMES` (`marketplace/sosSteps.ts`).

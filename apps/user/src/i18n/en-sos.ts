@@ -1,5 +1,9 @@
 /** English for the SOS flow (see en.ts for how the dictionary is used). */
 export const EN_SOS: Record<string, string> = {
+  '🛍️ මේ කොටස ඔබ ගත යුතුයි': '🛍️ You need to buy this part',
+  'මේ කොටස ඔබ ගත යුතුයි': 'You need to buy this part',
+  'කොටස සූදානම්': 'The part is ready',
+  'පළමු කොටස ලබාගත නොහැක.': 'The first part cannot be supplied.',
   'ගරාජයට මෙය කළ නොහැක': 'The garage cannot do this',
   'කළ නොහැකි විය · රු. 0': 'Could not be done · Rs. 0',
   'ඊළඟට ඔබට': 'What you can do next',

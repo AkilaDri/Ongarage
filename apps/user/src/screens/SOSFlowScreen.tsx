@@ -20,22 +20,18 @@ const BREAKDOWN_TINT: Record<string, string> = {
 };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, PartTypeChip, sosPartFor, sosPartPrice, sosPartShops, DEFAULT_SOS_PART, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, martShop, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
+import { sosPriceTotal, type SosPrice, VoiceNotePlayer, canCancelSos, CloseCode, cancelFeeFor, Colors, distanceKm, LEVELS, makeCloseCode, sosPartFor, sosPartPrice, sosPartShops, sosPartInPrice, type SosPricePart, calloutFeeFor, CALLOUT_BASE_FEE, CALLOUT_FEE_PER_KM, dayText, type JobPayment, pointsForJob, type SosStage, themedStyles } from '@ongarage/shared';
 import { MOCK_GARAGES } from '../constants/mockData';
 import { GARAGE_DIRECTORY } from '../constants/garageDirectory';
 import { FONTS } from '@ongarage/shared';
 import { useVehicles } from '../context/VehiclesContext';
 import { useNotice } from '../context/NoticeContext';
-import { MartIcon } from '../components/MartBagIcon';
 import { simulatedCorrection, simulatedRecord, useSOSRecords } from '../context/SOSRecordsContext';
 import { SosPaymentCard } from '../components/SosPaymentCard';
-import { usePendingRepairs } from '../context/PendingRepairsContext';
 import { useChat } from '../context/chatApi';
 import { jobRecordText } from '@ongarage/shared';
 import { TxnTag } from '../components/TxnTag';
-import { PartShopSheet, type PartOrder } from '../components/PartShopSheet';
 import { SosTellCard, NOTHING_TOLD, type SosTold } from '../components/SosTellCard';
-import { txnId } from '../utils/txn';
 import { BREAKDOWN_TYPES, breakdownInfo, getThemeMode } from '@ongarage/shared';
 import { VehiclePicker } from '../components/Header';
 import { type Project } from '@ongarage/shared';
@@ -73,14 +69,6 @@ type Step =
 const KITT_STEPS = 40;
 const KITT_T = Array.from({ length: KITT_STEPS + 1 }, (_, i) => i / KITT_STEPS);
 const KITT_LAGS = [0, 0.03, 0.06, 0.09, 0.12];
-
-/** One of the part decisions: a bold action with its result under it. Same size for all three; the recommended one is the filled blue. */
-const PartOption: React.FC<{ tone: 'primary' | 'secondary' | 'tertiary'; title: string; sub: string; onPress: () => void }> = ({ tone, title, sub, onPress }) => (
-  <Pressable style={[styles.partOption, styles[`partOption_${tone}`]]} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`}>
-    <Text style={[styles.partOptionTitle, styles[`partOptionTitle_${tone}`]]}>{title}</Text>
-    <Text style={[styles.partOptionSub, styles[`partOptionSub_${tone}`]]}>{sub}</Text>
-  </Pressable>
-);
 
 /** A label with its value set apart on the right: the label muted, the value in bold. */
 const FactValue: React.FC<{ label: string; value: string }> = ({ label, value }) => (
@@ -245,9 +233,7 @@ const SOS_TERM_GROUPS: { title: string; items: { key: string; text: string }[] }
 // The spare part a technician typically needs for each kind of breakdown (simulated request mid-repair).
 const PART_MINUTE_MS = 3000;
 // Parts that keep the car safe to drive: the owner is warned before they are put aside.
-const SAFETY_PARTS = new Set<string>([DEFAULT_SOS_PART, 'Tyre (tubeless)', 'Headlight']);
 
-type PartState = 'none' | 'requested' | 'ownerBuying' | 'techOrdering' | 'ordered' | 'got' | 'deferred';
 
 const INITIAL_RADIUS_KM = 1;
 const RADIUS_STEP_KM = 1;
@@ -259,16 +245,27 @@ const INSPECT_MS = 6000;
 const CHANGE_AT = 35;
 const CODE_SCAN_MS = 15000;
 const EXTRA_PRICE = 1200;
-/** Simulated: the price the technician sends after inspecting. */
-const inspectedPrice = (breakdown: string | null): SosPrice => ({
-  id: `sp-${Date.now()}`,
-  note: breakdown === 'battery' ? 'බැටරි ටර්මිනල් කැඩිලා.' : 'පරීක්ෂා කළා. කොටසක් හානි වෙලා.',
-  voice: { id: 'sp-voice', durationSec: 14 },
-  lines: [
-    { label: 'වැඩ කුලිය', price: 1500 },
-    { label: breakdown === 'battery' ? 'බැටරි ටර්මිනල්' : 'අමතර කොටස', price: 1500 },
-  ],
-});
+/**
+ * Simulated: the price the technician sends after inspecting, with the part inside it. In dev builds, "buy part" in the
+ * description makes the customer the one who buys it.
+ */
+const inspectedPrice = (breakdown: string | null, coords: LatLng, note: string): SosPrice => {
+  const name = sosPartFor(breakdown);
+  const offer = sosPartShops(coords, name)[0]?.order;
+  const part: SosPricePart =
+    __DEV__ && note.toLowerCase().includes('buy part')
+      ? { name, source: 'customer', price: sosPartPrice(name) }
+      : offer
+        ? { name, source: 'mart', price: offer.total, shopName: offer.shopName, partType: offer.partType, etaMin: offer.etaMin }
+        : { name, source: 'own', price: sosPartPrice(name) };
+  return {
+    id: `sp-${Date.now()}`,
+    note: breakdown === 'battery' ? 'බැටරිය නරක් වෙලා.' : 'පරීක්ෂා කළා. කොටසක් හානි වෙලා.',
+    voice: { id: 'sp-voice', durationSec: 14 },
+    lines: [{ label: 'වැඩ කුලිය', price: 1500 }],
+    part,
+  };
+};
 // How long the radar shows the nearest garage being reached before the owner is connected to it.
 const MATCH_MS = 3200;
 const MAX_CYCLES = 4;
@@ -369,6 +366,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // A garage with a team accepts first and sends someone after: until they set off, cancelling costs nothing. A technician who accepts is already on the way.
   const [setOff, setSetOff] = useState(false);
   const cantComeDone = useRef(false);
+  const noStockDone = useRef(false);
   const [showVehiclePicker, setShowVehiclePicker] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   // The technician confirms arrival in their own app; the owner only sees that it happened (no button here).
@@ -384,28 +382,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [change, setChange] = useState<{ price: SosPrice; status: 'pending' | 'approved' | 'declined' } | null>(null);
   const [showTerms, setShowTerms] = useState(false);
   const [showEmergency, setShowEmergency] = useState(false);
-  // A part the technician needs mid-repair: the owner buys it in OnMart, or the technician orders it there (bill comes to the owner).
-  const [partState, setPartState] = useState<PartState>('none');
-  // The technician's "I need a part" notice from their app, shown to the owner as a pop-up message.
-  const [partPopup, setPartPopup] = useState(false);
-  // "Not now" asks once more before the part is put aside (a warning for the safety parts).
-  const [deferAsk, setDeferAsk] = useState(false);
-  // A safety part can be put aside only after the mechanic says the car is safe without it.
-  const [techCheck, setTechCheck] = useState(false);
-  const { addRepair } = usePendingRepairs();
-  // When the technician's OnMart order went through (for the order record).
-  const [partOrderedAt, setPartOrderedAt] = useState(0);
-  // Buying the part without leaving the job: the shop sheet, and what was ordered from it.
-  const [shopSheet, setShopSheet] = useState(false);
-  const [partOrder, setPartOrder] = useState<PartOrder | null>(null);
-  /** Who ordered the part: an owner pays the shop, a technician's part goes into the SOS bill. */
-  const [partPayer, setPartPayer] = useState<'owner' | 'tech'>('owner');
-  // The owner asked shops (or the wall) for the part instead of ordering from one at once.
-  const [partAsked, setPartAsked] = useState(false);
-  // Minutes still to go for the ordered part. In this prototype one minute passes every PART_MINUTE_MS so the arrival can be watched.
+  // Minutes still to go for a part ordered from OnMart. In this prototype one minute passes every PART_MINUTE_MS so the arrival can be watched.
   const [partLeft, setPartLeft] = useState(0);
+  // The shop said it cannot supply the part (dev builds: "no stock" in the description).
+  const [noStock, setNoStock] = useState(false);
   const partBlocked = useRef(false);
-  partBlocked.current = partState === 'requested' || partState === 'ownerBuying' || partState === 'techOrdering' || change?.status === 'pending';
   const { notify } = useNotice();
   const { records, addRecord, answerPayment } = useSOSRecords();
   // Once the SOS is in Activity, its record holds the money and the answer, so both places show the same.
@@ -639,7 +620,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         notify({ icon: '✓', title: 'අලුත්වැඩියාවක් අවශ්‍ය නැත', body: 'පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.', tone: 'primary' });
         return;
       }
-      setPrice(inspectedPrice(breakdown));
+      setPrice(inspectedPrice(breakdown, location.coords, told.note));
       notify({ icon: '💬', title: 'අලුත්වැඩියා මිල ලැබුණා', body: 'බලා අනුමත කරන්න.', tone: 'primary' });
     }, 3500 + INSPECT_MS);
     return () => {
@@ -649,22 +630,40 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
+  // The part in the approved price: ordered at approval, and the work waits for it.
+  const comingPart = price?.part?.source === 'mart' ? price.part : undefined;
   useEffect(() => {
     if (step !== 'repairing') return;
     waitAnim.setValue(0);
-    setPartState('none');
-    setPartOrder(null);
-    setPartPayer('owner');
-    const partTimer = setTimeout(() => {
-      setPartState('requested');
-      setPartPopup(true);
-    }, 9000);
-    return () => clearTimeout(partTimer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setNoStock(false);
   }, [step, waitAnim]);
+  useEffect(() => {
+    if (step !== 'repairing' || !comingPart) return;
+    setNoStock(false);
+    const eta = comingPart.etaMin ?? 15;
+    if (__DEV__ && told.note.toLowerCase().includes('no stock') && !noStockDone.current) {
+      noStockDone.current = true;
+      const t = setTimeout(() => setNoStock(true), 5000);
+      return () => clearTimeout(t);
+    }
+    const since = Date.now();
+    const tick = () => {
+      const left = Math.max(0, eta - Math.floor((Date.now() - since) / PART_MINUTE_MS));
+      setPartLeft(left);
+      if (left === 0) {
+        clearInterval(id);
+        notify({ icon: '📦', title: 'කොටස ලැබුණා', body: `${comingPart.name} කාර්මිකයා වෙත ලැබුණා.`, tone: 'success' });
+      }
+    };
+    setPartLeft(eta);
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, comingPart?.shopName]);
+  partBlocked.current = change?.status === 'pending' || (!!comingPart && (partLeft > 0 || noStock));
 
   // The scanner runs while the job waits, and stops while the owner has a decision to make (UX 33: animation must not compete with a required choice).
-  const scannerPaused = step === 'repairing' && (partPopup || deferAsk);
+  const scannerPaused = step === 'repairing' && change?.status === 'pending';
   // JS-driven, not native: the scanner's parts are rebuilt when the part popup appears, and a native-driven loop stopped following them.
   useEffect(() => {
     if (step !== 'repairing' || scannerPaused) return;
@@ -672,35 +671,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     loop.start();
     return () => loop.stop();
   }, [step, scannerPaused, waitAnim]);
-
-  // The technician orders in OnMart: the bill is sent to the owner's app.
-  useEffect(() => {
-    if (partState !== 'techOrdering') return;
-    const t = setTimeout(() => {
-      setPartState('ordered');
-      setPartOrderedAt(Date.now());
-      notify({ icon: '🧾', title: 'OnMart බිල්පත ලැබුණා', body: 'කාර්මිකයා ඇණවුම් කළ කොටසේ බිල්පත ඔබගේ යෙදුමට එක් විය.', tone: 'success' });
-    }, 3500);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [partState]);
-
-  // The ordered part counts down to its arrival; when it is there the job card says so.
-  useEffect(() => {
-    if (partState !== 'ordered' || !partOrder) return;
-    const tick = () => {
-      const left = Math.max(0, partOrder.etaMin - Math.floor((Date.now() - partOrderedAt) / PART_MINUTE_MS));
-      setPartLeft(left);
-      if (left === 0) {
-        setPartState('got');
-        notify({ icon: '📦', title: 'කොටස ලැබුණා', body: `${partName} කාර්මිකයා වෙත ලැබුණා.`, tone: 'success' });
-      }
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [partState, partOrder, partOrderedAt]);
 
   useEffect(() => {
     if (step !== 'repairing') return;
@@ -713,9 +683,19 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   }, [step]);
 
   useEffect(() => {
-    if (step !== 'repairing' || change || !price || repairP < CHANGE_AT || partBlocked.current || deferAsk) return;
-    setChange({ status: 'pending', price: { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', voice: { id: 'sp-voice-2', durationSec: 9 }, lines: [...price.lines, { label: 'අමතර වැඩ', price: EXTRA_PRICE }] } });
-  }, [step, repairP, change, price, deferAsk]);
+    if (step !== 'repairing' || change || !price) return;
+    // The shop could not supply: another shop's part (or the technician's own) changes the price, so the customer is asked again.
+    if (noStock && price.part) {
+      const other = sosPartShops(location.coords, price.part.name).find((r) => r.order.shopName !== price.part?.shopName)?.order;
+      const part: SosPricePart = other
+        ? { name: price.part.name, source: 'mart', price: other.total, shopName: other.shopName, partType: other.partType, etaMin: other.etaMin }
+        : { name: price.part.name, source: 'own', price: price.part.price };
+      setChange({ status: 'pending', price: { ...price, id: `sp-${Date.now()}`, note: 'පළමු කොටස ලබාගත නොහැක.', part } });
+      return;
+    }
+    if (repairP < CHANGE_AT || partBlocked.current) return;
+    setChange({ status: 'pending', price: { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', voice: { id: 'sp-voice-2', durationSec: 9 }, part: price.part, lines: [...price.lines, { label: 'අමතර වැඩ', price: EXTRA_PRICE }] } });
+  }, [step, repairP, change, price, noStock]);
 
   // Each decision comes into view.
   useEffect(() => {
@@ -742,7 +722,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   useEffect(() => {
     if (step !== 'rating' || payment || recordId.current) return;
     const t = setTimeout(() => {
-      setPayment(simulatedRecord(repairCharge + surcharge + partCharge));
+      setPayment(simulatedRecord(repairCharge + surcharge));
     }, 2500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -823,12 +803,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       address: location.address,
       responder: { name: job.name, mechanic: job.mechanic, kind: who.kind, phone: job.phone, rating: job.rating },
       fees: {
-        repair: repairCharge,
+        repair: repairCharge - partIn,
         callout: surcharge,
-        part: partTotal > 0 ? { name: partName, shop: partBill.shop, amount: partTotal } : undefined,
+        part: partIn > 0 && price?.part ? { name: price.part.name, shop: price.part.shopName ?? job.name, amount: partIn } : undefined,
       },
-      total: repairCharge + surcharge + partTotal,
-      billed: repairCharge + surcharge + partCharge,
+      total: repairCharge + surcharge,
+      billed: repairCharge + surcharge,
       payment: payment ?? undefined,
       payAnswer: payAnswer ?? undefined,
       rating,
@@ -915,15 +895,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const noRepair = estimate === 'declined' || estimate === 'notNeeded' || estimate === 'cannotDo';
   // What the repair costs the owner: nothing without a repair (the call-out fee is still paid).
   const repairCharge = noRepair ? 0 : sosPriceTotal(price);
-  const partName = sosPartFor(breakdown);
-  const partPrice = sosPartPrice(partName);
-  const orderShop = martShop(partOrder?.shopId ?? 'ps1');
-  const partBill = { invoice: txnId('ORD', `part-${closeCode}`), shop: orderShop?.name ?? 'Galle Auto Parts', qty: 1, unit: partOrder ? partOrder.total : partPrice, total: partOrder ? partOrder.total : partPrice };
-  const partTotal = partState === 'ordered' || (partState === 'got' && !!partOrder) ? partBill.total : 0;
-  // What goes to the technician, and what the owner pays the shop directly.
-  const partCharge = partPayer === 'tech' ? partTotal : 0;
-  const shopPaid = partPayer === 'owner' ? partTotal : 0;
-
+  // The part inside the price (nothing without a repair, or when the customer buys it).
+  const partIn = noRepair ? 0 : sosPartInPrice(price);
   const spin = spinAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   // Once a garage or technician has taken the SOS, a chat with them is in OnChat (the same thread the finished record keeps).
   const takenBy = selected?.name;
@@ -948,8 +921,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const cancelFee = cancelStage ? cancelFeeFor(cancelStage, surcharge) : 0;
   // The status line outside the flow: a decision (part, price, QR) brings the owner back to the job on its own.
   const sosStatusLabel =
-    baseStep === 'repairing' && partState === 'ordered' && partOrder
-      ? `කොටස එමින් සිටී · මිනි. ${partLeft}`
+    baseStep === 'repairing' && !!comingPart && partLeft > 0
+      ? `කොටස එනවා · මිනි. ${partLeft}`
       : baseStep === 'nearby'
       ? 'ගරාජයක් තෝරන්න'
       : baseStep === 'searching'
@@ -967,7 +940,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               : baseStep === 'rating'
                 ? 'ශ්‍රේණිගත කිරීම'
                 : 'SOS ඉල්ලීම';
-  const sosNeedsAction = deciding || changing || partPopup || deferAsk || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
+  const sosNeedsAction = deciding || changing || expansionPrompt || baseStep === 'nearby' || baseStep === 'qrScan';
   useEffect(() => {
     onStatus?.({ label: sosStatusLabel, needsAction: sosNeedsAction });
   }, [sosStatusLabel, sosNeedsAction]);
@@ -1396,10 +1369,18 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <Text style={styles.priceBig}>{money(sosPriceTotal(p))}</Text>
       </View>
       {priceReason(p)}
+      {p.part?.source === 'customer' && (
+        <View style={[styles.card, styles.changeCard]} accessibilityLabel="Part to buy">
+          <Text style={styles.cardTitle}>🛍️ මේ කොටස ඔබ ගත යුතුයි</Text>
+          <Text style={styles.cardSub}>{`${p.part.name} · ${money(p.part.price)} පමණ. මෙම මුදල පහත එකතුවට ඇතුළත් නොවේ.`}</Text>
+          <ActionButton label="OnMart වෙත යන්න" variant="ghost" compact onPress={() => onOpenMart?.(p.part!.name)} />
+        </View>
+      )}
       <View style={styles.card}>
         {p.lines.map((l) => (
           <FactValue key={l.label} label={l.label} value={money(l.price)} />
         ))}
+        {!!p.part && p.part.source !== 'customer' && <FactValue label={`${p.part.name}${p.part.shopName ? ` · ${p.part.shopName}` : ''}`} value={money(p.part.price)} />}
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
         <View style={styles.divider} />
         <View style={styles.rowBetween}>
@@ -1455,191 +1436,23 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     );
   };
 
-  const chooseOwnerBuys = () => {
-    setPartPopup(false);
-    setPartState('ownerBuying');
-    setShopSheet(true);
-  };
-  const placePartOrder = (o: PartOrder) => {
-    setPartPayer('owner');
-    setPartOrder(o);
-    setShopSheet(false);
-    setPartState('ordered');
-    setPartOrderedAt(Date.now());
-    notify({ icon: '🛍️', title: 'කොටස ඇණවුම් කළා', body: `${o.shopName} · ආපසු මිනිත්තු ${o.etaMin} කින්`, tone: 'success' });
-  };
-  const chooseTechnicianOrders = () => {
-    setPartPopup(false);
-    setPartPayer('tech');
-    // The quickest shop that has it; none near, the technician brings their own at the reference price.
-    setPartOrder(sosPartShops(location.coords, partName)[0]?.order ?? { shopId: 'ps1', shopName: 'කාර්මිකයාගේ තොගය', mode: 'delivery', unit: partPrice, fee: 0, total: partPrice, etaMin: 15 });
-    setPartState('techOrdering');
-  };
-  /** Not now: the job goes on without the part, and the vehicle remembers it until it is fitted. */
-  const deferPart = () => {
-    setDeferAsk(false);
-    setTechCheck(false);
-    setPartPopup(false);
-    setPartState('deferred');
-    addRepair({
-      id: `pr-${closeCode}`,
-      vehicleId: vehicle.id,
-      vehiclePlate: vehicle.plate,
-      vehicleName: vehicle.name,
-      sosId: `sos-${closeCode}`,
-      part: partName,
-      price: partPrice,
-      safety: SAFETY_PARTS.has(partName),
-      reason: 'මුදල් දැනට නැහැ',
-      noticedAt: Date.now(),
-    });
-    notify({ icon: '🕓', title: 'කොටස වාහනයේ වාර්තාවට එකතු විය', body: `${partName} පසුවට දමා ඇත. වාහනයට එය අවශ්‍ය බව ඔබට මතක් කරන්නෙමු.`, tone: 'success' });
-  };
-
-  /** The spare-part function of the repair: what the technician needs, and the two ways to get it through OnMart. */
+  /** Where the part in the approved price stands; a part the customer buys carries the way into OnMart. */
   const renderPartCard = () => {
-    if (partState === 'none')
-      return (
-        <View style={[styles.card, styles.rowCenter]}>
-          <View style={styles.martIconWrap}>
-            <MartIcon active size={38} />
-          </View>
-          <View style={styles.flex1}>
-            <Text style={styles.cardTitle}>කොටසක් අවශ්‍යද?</Text>
-          </View>
-          <Pressable style={styles.martGo} onPress={() => onOpenMart?.('')} accessibilityLabel="Open OnMart">
-            <Text style={styles.martGoText}>OnMart ›</Text>
-          </Pressable>
-        </View>
-      );
-    if (partState === 'requested')
-      return (
-        <View style={[styles.card, styles.partCard]}>
-          <View style={styles.rowCenter}>
-            <GlassIcon emoji="🔩" />
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>කාර්මිකයාට කොටසක් අවශ්‍යයි</Text>
-              <Text style={styles.cardSub}>
-                {partName} × 1 · ~{money(partPrice)}
-              </Text>
-            </View>
-          </View>
-          <View style={{ gap: 2 }}>
-            <Text style={styles.cardSub}>කාර්මිකයා මෙම කොටස ලැබෙන තුරු රැඳී සිටී.</Text>
-            <Text style={styles.cardSub}>ඔබ මෙම කොටස කෙසේ ලබාගැනීමට කැමතිද?</Text>
-          </View>
-          <PartOption tone="primary" title="මම ගන්නම්" sub="වෙළඳසැලට ඔබම ගෙවන්න" onPress={chooseOwnerBuys} />
-          <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="SOS බිලට එකතු වේ" onPress={chooseTechnicianOrders} />
-          <PartOption tone="tertiary" title="පසුව ගන්නම්" sub="OnGarage සේවා වාර්තාවේ සටහන් වේ" onPress={() => setDeferAsk(true)} />
-        </View>
-      );
-    if (partState === 'deferred')
-      return (
-        <View style={[styles.card, styles.partCard]}>
-          <View style={styles.rowCenter}>
-            <GlassIcon emoji="🕓" />
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>කොටස පසුව මාරු කරගනී</Text>
-              <Text style={styles.cardSub}>
-                {partName} · ඇස්තමේන්තුව {money(partPrice)}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.attention}>
-            <Text style={styles.attentionText}>⚠️ මෙම කොටස තවමත් වාහනයට අවශ්‍යයි</Text>
-          </View>
-          <Text style={styles.cardSub}>මෙම කොටස බිල්පතට එකතු නොවේ.</Text>
-          <ActionButton label="OnMart වෙත යන්න" icon="🛍️" variant="primary" onPress={() => onOpenMart?.(partName)} />
-        </View>
-      );
-    if (partState === 'ownerBuying')
-      return (
-        <View style={[styles.card, styles.partCard]}>
-          <View style={styles.rowCenter}>
-            <GlassIcon emoji="🛍️" />
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>කොටස ඇණවුම් කරන්න</Text>
-              <Text style={styles.cardSub}>{partAsked ? `${partName} · ඉල්ලීම යැව්වා, පිළිතුරු බලාපොරොත්තුවෙන්` : `${partName} · තවම ඇණවුම් කර නැහැ.`}</Text>
-            </View>
-          </View>
-          <ActionButton label="වෙළඳසැල් බලන්න" icon="🛍️" variant="primary" onPress={() => setShopSheet(true)} />
-          <Pressable style={styles.otherWayRow} onPress={() => setPartState('requested')} accessibilityLabel="Choose another way">
-            <Text style={styles.linkText}>වෙනත් ක්‍රමයක්</Text>
-          </Pressable>
-        </View>
-      );
-    if (partState === 'techOrdering')
-      return (
-        <View style={[styles.card, styles.partCard]}>
-          <View style={styles.rowCenter}>
-            <GlassIcon emoji="⏳" />
-            <View style={styles.flex1}>
-              <Text style={styles.cardTitle}>කාර්මිකයා කොටස ඇණවුම් කරයි</Text>
-              <Text style={styles.cardSub}>{partName} · බිල්පත ඔබගේ යෙදුමට එවයි.</Text>
-            </View>
-          </View>
-        </View>
-      );
+    const part = price?.part;
+    if (!part) return null;
+    const buys = part.source === 'customer';
     return (
-      <View style={[styles.card, styles.partCard]}>
+      <View style={[styles.card, styles.partCard]} accessibilityLabel="Part">
         <View style={styles.rowCenter}>
-          <GlassIcon emoji="✅" />
+          <GlassIcon emoji={buys ? '🛍️' : part.source === 'mart' && partLeft > 0 ? '🛵' : '✅'} />
           <View style={styles.flex1}>
-            <Text style={styles.cardTitle}>{partState === 'ordered' ? (partOrder ? `කොටස එමින් සිටී · මිනි. ${partLeft}` : 'කොටස OnMart හරහා ඇණවුම් කළා') : 'කොටස ලැබුණා'}</Text>
-            <Text style={styles.cardSub}>{partState === 'ordered' ? (partOrder ? `${partOrder.mode === 'delivery' ? 'ගෙන එයි' : 'ඔබ ගෙන එන්න'} · මිනිත්තු ${partOrder.etaMin} ක් පමණ. ලැබුණු විට අලුත්වැඩියාව නැවත ආරම්භ වෙයි.` : 'කොටස ලැබුණු විට අලුත්වැඩියාව නැවත ආරම්භ වෙයි.') : 'අලුත්වැඩියාව නැවත ආරම්භ විය.'}</Text>
+            <Text style={styles.cardTitle}>
+              {buys ? 'මේ කොටස ඔබ ගත යුතුයි' : part.source === 'mart' && partLeft > 0 ? `කොටස එනවා · මිනි. ${partLeft}` : 'කොටස සූදානම්'}
+            </Text>
+            <Text style={styles.cardSub}>{part.name}{part.shopName ? ` · ${part.shopName}` : ''}{buys ? ` · ${money(part.price)} පමණ` : ''}</Text>
           </View>
         </View>
-        {partState === 'ordered' && !!partOrder && (
-          <View style={styles.partTrack} accessibilityLabel={`Part arriving in ${partLeft} minutes`}>
-            <View style={[styles.partTrackFill, { width: `${Math.round((1 - partLeft / Math.max(1, partOrder.etaMin)) * 100)}%` }]} />
-          </View>
-        )}
-        {(partState === 'ordered' || (partState === 'got' && !!partOrder)) && (
-          <>
-            <View style={styles.divider} />
-            <Text style={styles.label}>🧾 OnMart බිල්පත · {partBill.invoice}</Text>
-            <View style={styles.rowBetween}>
-              <Text style={styles.detailText}>
-                {partName} × {partBill.qty}
-              </Text>
-              <Text style={styles.detailText}>{money(partBill.total)}</Text>
-            </View>
-            <PartTypeChip type={partOrder?.partType} />
-            <Text style={styles.cardSub}>{partPayer === 'tech' ? 'මෙම මුදල ඔබගේ අවසාන බිල්පතට එකතු වේ.' : `මෙම මුදල ඔබ ${partBill.shop} වෙත ගෙවයි. කාර්මිකයාගේ බිලට එකතු නොවේ.`}</Text>
-
-            {/* The record of where it was ordered, and the way into that shop through the app */}
-            <View style={styles.divider} />
-            <Text style={styles.label}>🏪 ඇණවුම් කළ වෙළඳසැල</Text>
-            <View style={styles.rowCenter}>
-              <View style={styles.flex1}>
-                <Text style={styles.cardTitle}>{partBill.shop}</Text>
-                {!!orderShop && (
-                  <Text style={styles.cardSub}>
-                    ★ {orderShop.rating.toFixed(1)} ({orderShop.ratingCount}) · {orderShop.address}
-                  </Text>
-                )}
-              </View>
-              {!!orderShop && (
-                <Pressable style={[styles.callBtn, { marginLeft: 8 }]} onPress={() => Linking.openURL(`tel:${orderShop.phone.replace(/\s/g, '')}`)} accessibilityLabel="Call shop">
-                  <Text style={styles.callBtnText}>📞</Text>
-                </Pressable>
-              )}
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailIcon}>🕒</Text>
-              <View style={styles.flex1}>
-                <FactValue label="ඇණවුම් කළේ" value={`${new Date(partOrderedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · කාර්මිකයා විසින්`} />
-              </View>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailIcon}>📦</Text>
-              <View style={styles.flex1}>
-                <FactValue label="තත්වය" value="වෙළඳසැලෙන් කොටස සූදානම් වෙමින්" />
-              </View>
-            </View>
-            <ActionButton label="වෙළඳසැලට ඇතුළු වන්න" icon="🏪" variant="primary" onPress={() => onOpenShop?.('ps1')} />
-          </>
-        )}
+        {buys && <ActionButton label="OnMart වෙත යන්න" icon="🛍️" variant="primary" onPress={() => onOpenMart?.(part.name)} />}
       </View>
     );
   };
@@ -1665,7 +1478,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <FactValue label="අලුත් මිල" value={money(sosPriceTotal(change.price))} />
           </View>
           {priceReason(change.price)}
-          <Text style={styles.cardSub}>{`එපා කිවහොත් ${money(sosPriceTotal(price))} ට අනුමත වැඩ පමණක් කරයි.`}</Text>
+          <Text style={styles.cardSub}>{noStock ? `එපා කිවහොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ ${money(surcharge)} පමණි.` : `එපා කිවහොත් ${money(sosPriceTotal(price))} ට අනුමත වැඩ පමණක් කරයි.`}</Text>
           {techRow()}
         </>
       );
@@ -1754,9 +1567,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       </View>
       <View style={[styles.card, styles.centerCard]}>
         <Text style={styles.label}>කාර්මිකයාට ගෙවන්න</Text>
-        <Text style={styles.priceBig}>{money(repairCharge + surcharge + partCharge)}</Text>
+        <Text style={styles.priceBig}>{money(repairCharge + surcharge)}</Text>
         <Text style={styles.codeCaption}>මුදල් හෝ බැංකු මාරු · යෙදුම මුදල් ගන්නේ නැත</Text>
-        {shopPaid > 0 && <Text style={styles.codeCaption}>{`${partName} සඳහා ${money(shopPaid)} ${partBill.shop} වෙත වෙනම ගෙවන්න.`}</Text>}
+        {!noRepair && price?.part?.source === 'customer' && <Text style={styles.codeCaption}>{`${price.part.name} ඔබ වෙනම මිලදී ගන්නා කොටසකි.`}</Text>}
       </View>
       <View style={styles.codeBlock}>
         <CloseCode code={closeCode} size={190} />
@@ -1765,14 +1578,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       <View style={styles.card}>
         <Text style={styles.label}>බිල්පත් සාරාංශය</Text>
         <TxnTag kind="SOS" source={`sos-${closeCode}`} />
-        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'cannotDo' ? 'කළ නොහැකි විය · රු. 0' : estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : estimate === 'notNeeded' ? 'අවශ්‍ය නොවීය · රු. 0' : money(repairCharge)} />
+        <FactValue label="අලුත්වැඩියා ගාස්තුව" value={estimate === 'cannotDo' ? 'කළ නොහැකි විය · රු. 0' : estimate === 'declined' ? 'අනුමත නොකළා · රු. 0' : estimate === 'notNeeded' ? 'අවශ්‍ය නොවීය · රු. 0' : money(repairCharge - partIn)} />
+        {partIn > 0 && <FactValue label={price!.part!.name} value={money(partIn)} />}
         <FactValue label="පැමිණීමේ ගාස්තුව" value={money(surcharge)} />
-        {partCharge > 0 && <FactValue label={`OnMart කොටස (${partName}) · ${partBill.shop}`} value={money(partCharge)} />}
-        {shopPaid > 0 && <FactValue label={`වෙළඳසැලට වෙනම (${partName}) · ${partBill.shop}`} value={money(shopPaid)} />}
         <View style={styles.divider} />
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>කාර්මිකයාට මුළු එකතුව</Text>
-          <MoneyText icon style={styles.cardTitle}>{money(repairCharge + surcharge + partCharge)}</MoneyText>
+          <MoneyText icon style={styles.cardTitle}>{money(repairCharge + surcharge)}</MoneyText>
         </View>
       </View>
     </>
@@ -1864,7 +1676,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
               label="එපා"
               variant="ghost"
               onPress={() => {
-                if (changing) setChange({ ...change!, status: 'declined' });
+                if (changing && !noStock) setChange({ ...change!, status: 'declined' });
                 else {
                   setEstimate('declined');
                   setStep('qrScan');
@@ -2102,72 +1914,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         </Pressable>
       </Modal>
 
-      {step === 'repairing' && partState === 'requested' && partPopup && (
-        <ModalCard
-          icon="🔩"
-          tone="primary"
-          title="කාර්මිකයාට කොටසක් අවශ්‍යයි"
-          rows={[
-            { label: 'කොටස', value: `${partName} × 1` },
-            { label: 'මිල', value: `${money(partPrice)} ක් පමණ` },
-          ]}
-          body={`\nකාර්මිකයා මෙම කොටස ලැබෙන තුරු රැඳී සිටී.\nඔබ මෙම කොටස කෙසේ ලබාගැනීමට කැමතිද?`}
-        >
-          <View style={styles.partActions}>
-            <PartOption tone="primary" title="මම ගන්නම්" sub="වෙළඳසැලට ඔබම ගෙවන්න" onPress={chooseOwnerBuys} />
-            <PartOption tone="secondary" title="කාර්මිකයා ඇණවුම් කරයි" sub="SOS බිලට එකතු වේ" onPress={chooseTechnicianOrders} />
-            <PartOption tone="tertiary" title="පසුව ගන්නම්" sub="OnGarage සේවා වාර්තාවේ සටහන් වේ" onPress={() => { setPartPopup(false); setDeferAsk(true); }} />
-          </View>
-        </ModalCard>
-      )}
-
-      {step === 'repairing' && deferAsk && !techCheck && (
-        <ModalCard
-          icon={SAFETY_PARTS.has(partName) ? '⚠️' : '🕓'}
-          tone={SAFETY_PARTS.has(partName) ? 'danger' : 'primary'}
-          title="කොටස පසුව මාරු කරනව ද ?"
-          highlight={SAFETY_PARTS.has(partName) ? 'ආරක්ෂාවට අදාළ කොටසකි' : 'කාර්මිකයාගේ අනුමැතිය මත'}
-          body={
-            SAFETY_PARTS.has(partName)
-              ? `\n${partName} වාහනයේ ආරක්ෂාවට අදාළ කොටසකි. මෙය පසුවට දැමුවහොත් වාහනය ධාවනය කිරීමට පෙර කාර්මිකයා සමග නැවත පරීක්ෂා කරන්න. ගරාජය මෙම තීරණය වාර්තා කරගනී.`
-              : `\n${partName} දැනට ගැනීමට නොහැකි නම් පසුව මාරු කර ගන්න. කාර්මිකයාගේ අනුමැතිය මත වාහනය ආරක්ෂිතව ධාවනය කළ හැකි නම් පමණක් මෙය සිදු කරන්න.\nවාහනයට මෙම කොටස අවශ්‍ය බව Ongarage වාර්තාවේ සටහන් කර ගනී.`
-          }
-        >
-          <View style={styles.deferStack}>
-            <ActionButton label="ආපසු" variant="primary" compact onPress={() => setDeferAsk(false)} />
-            {SAFETY_PARTS.has(partName) ? (
-              <ActionButton label="මම දනිමි, පසුවට" variant="ghost" compact onPress={() => setTechCheck(true)} />
-            ) : (
-              <ActionButton label="ඔව්, පසුව මාරු කරන්නම්" variant="ghost" compact onPress={deferPart} />
-            )}
-          </View>
-        </ModalCard>
-      )}
-
-      {step === 'repairing' && deferAsk && techCheck && (
-        <ModalCard
-          icon="⚠️"
-          tone="danger"
-          title="කාර්මිකයා තහවුරු කරන්න"
-          highlight="ආරක්ෂිතව ධාවනය කළ හැකිද?"
-          body={`\n${partName} නොමැතිව වාහනය ආරක්ෂිතව ධාවනය කළ හැකිද? කාර්මිකයා සමග එකඟ වූ පසු පමණක් තහවුරු කරන්න.`}
-        >
-          <View style={styles.deferStack}>
-            <ActionButton label="ඔව්, ආරක්ෂිතයි" variant="primary" compact onPress={deferPart} />
-            <ActionButton
-              label="නැහැ, ආරක්ෂිත නොවේ"
-              variant="ghost"
-              compact
-              onPress={() => {
-                setTechCheck(false);
-                setDeferAsk(false);
-                setPartPopup(true);
-              }}
-            />
-          </View>
-        </ModalCard>
-      )}
-
       {step === 'searching' && expansionPrompt && (
         <ModalCard
           icon="📡"
@@ -2257,7 +2003,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         }}
       />
 
-      <PartShopSheet visible={shopSheet} partName={partName} coords={location.coords} vehicle={vehicle} onAsked={() => setPartAsked(true)} onClose={() => setShopSheet(false)} onOrder={placePartOrder} onAsk={() => { setShopSheet(false); onOpenMart?.(partName); }} />
       <VehiclePicker
         visible={showVehiclePicker}
         activeVehicle={vehicleId}

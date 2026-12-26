@@ -35,9 +35,6 @@ import {
   makePayment,
   calloutFeeFor,
   type JobPayment,
-  sosPartFor,
-  sosPartShops,
-  type SosPartOrder,
   collectPayment,
   canRateCustomer,
   settleCustomerRating,
@@ -104,10 +101,11 @@ const TECH_ACCEPT_MS = 3000;
 const DRIVE_MS = 18000;
 const TECH_STEP_MS = 2500;
 /** The part the garage brought: it is part of the SOS bill (one the owner buys is paid to the shop). */
-export const sosPartCharge = (d: Dispatch) => (d.partRequest?.status === 'ordered' ? (d.partRequest.order?.total ?? 0) : 0);
 
 // Simulated owner answer to a technician's part request (see simulatePartAnswer).
 const PART_ANSWER_MS = 6000;
+/** SIMULATED: how long an ordered part takes to reach the technician. */
+const PART_ARRIVE_MS = 12000;
 // Simulated owner rating after the technician's QR scan (see simulateOwnerRating).
 const OWNER_RATING_MS = 6000;
 // The owner app's one-tap reasons for 4-5 stars (SOSFlowScreen GOOD_TAGS).
@@ -372,7 +370,6 @@ type GarageState = {
   hasTeam: boolean;
   /** The garage said on Home that it is one person: SOS then never asks for a technician. */
   setOwnerOnly: (on: boolean) => void;
-  toggleTask: (index: number) => void;
   /** Set the final repair charge after inspection (needed=false: call-out fee only). */
   setRepair: (amount: number, needed: boolean) => void;
   completeRepair: () => void;
@@ -410,8 +407,6 @@ type GarageState = {
   /** The same for any SOS job, not only the open one: the urgent bar answers it from every screen. */
   approveRepairPriceFor: (id: string, approved: boolean) => void;
   /** The technician asks the owner to approve a part during an SOS repair (one request at a time per dispatch). */
-  requestPart: (dispatchId: string, part: { id: string; name: string; price: number }) => void;
-  orderPart: (dispatchId: string, order: SosPartOrder) => void;
   /** Stop following the technician app and record the steps here. */
   takeOverDispatch: () => void;
 
@@ -875,7 +870,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       logAnswer(request.requestedAt);
       setRequests((prev) => prev.filter((r) => r.id !== requestId));
       // Accept is asked once, on the request sheet: a team owner picks the technician next, a solo owner is on the way.
-      const taken: Dispatch = { id: request.id, request, stage: 'assign', startedAt: Date.now(), tasks: [false, false, false] };
+      const taken: Dispatch = { id: request.id, request, stage: 'assign', startedAt: Date.now() };
       setDispatches((list) => [
         ...list,
         !alone ? taken : { ...taken, stage: 'enroute', mechanicId: 'owner', vanId: 'own', enrouteAt: Date.now(), techMode: 'manual' },
@@ -1008,7 +1003,11 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const total = sosPriceTotal(sent);
     const yes = Math.random() >= 0.25;
     if (change) {
-      if (yes) patch(id, { price: sent, priceChange: undefined, quote: { price: total, etaMin: d.quote?.etaMin ?? 0 }, repair: { amount: total, needed: true } });
+      if (yes) {
+        patch(id, { price: sent, priceChange: undefined, quote: { price: total, etaMin: d.quote?.etaMin ?? 0 }, repair: { amount: total, needed: true } });
+        // A new part, or a new shop for one that could not be supplied, is ordered; the same one is already on its way.
+        if (d.partState === 'unavailable' || sent.part?.shopName !== d.price?.part?.shopName || sent.part?.source !== d.price?.part?.source) startPart(id, sent);
+      }
       else patch(id, { priceChange: { price: sent, status: 'rejected' } });
       notify(yes ? { icon: '🤝', duringSos: true, title: 'අලුත් මිල අනුමත කළා', body: `රු. ${total.toLocaleString()}`, tone: 'success' } : { icon: '🙅', duringSos: true, title: 'අලුත් මිල අනුමත කළේ නැහැ', body: 'පැරණි මිලට අනුමත වැඩ පමණක් කරන්න.', tone: 'primary' });
       if (isApp(id)) continueRepair(id);
@@ -1021,6 +1020,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
     patch(id, { stage: 'repairing', priceApproved: true, repair: { amount: total, needed: true } });
+    startPart(id, sent);
     notify({ icon: '🤝', duringSos: true, title: 'පාරිභෝගිකයා මිල අනුමත කළා!', body: `රු. ${total.toLocaleString()} · අලුත්වැඩියාව ආරම්භ කරන්න.`, tone: 'success' });
     if (isApp(id)) askManagerForMore(id);
   };
@@ -1078,14 +1078,6 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [patch]
   );
 
-  const toggleTask = useCallback(
-    (i: number) => {
-      const id = live.current.openId;
-      if (id) patch(id, (d) => ({ tasks: d.tasks.map((t, j) => (j === i ? !t : t)) }));
-    },
-    [patch]
-  );
-
   const completeRepair = useCallback(() => {
     const id = live.current.openId;
     if (id) finishRepair(id);
@@ -1100,8 +1092,9 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const cannotDoJob = useCallback(
     (reason: string) => {
       const d = findDispatch(live.current.openId);
-      if (!d || d.stage !== 'arrived') return;
-      patch(d.id, { cannotDo: reason, repair: { amount: 0, needed: false } });
+      // On arrival, or later when the shop cannot supply the part and there is no other way.
+      if (!d || !(d.stage === 'arrived' || (d.stage === 'repairing' && d.partState === 'unavailable'))) return;
+      patch(d.id, { priceChange: undefined, cannotDo: reason, repair: { amount: 0, needed: false } });
       finishRepair(d.id);
       notify({ icon: '✋', duringSos: true, title: 'කළ නොහැකි බව යැව්වා', body: `${d.request.customer.name}ට දැනුම් දුන්නා. පැමිණීමේ ගාස්තුව පමණක් අයකරගන්න.`, tone: 'primary' });
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1126,7 +1119,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!d) return; // SOS jobs have no quote stage, so QR close must not depend on one
     // The technician earns the call-out fee plus whatever repair was actually done.
     const repairCharge = d.repair?.needed ? d.repair.amount : 0;
-    const total = d.request.calloutFee + repairCharge + sosPartCharge(d);
+    const total = d.request.calloutFee + repairCharge;
     const info = breakdownInfo(d.request.breakdownId);
     setBookings((prev) => [
       {
@@ -1156,7 +1149,6 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ]);
     // 'done' is not committed, so the mechanic is free again. The done step waits for the owner's rating.
     patch(d.id, { stage: 'done' });
-    if (d.techMode !== 'app') setPayPromptId(`b-${d.request.id}`);
     simulateOwnerRating(d.request);
   };
 
@@ -1192,7 +1184,6 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         notify({ icon: '📍', duringSos: true, title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
         later(() => {
           if (!isApp(id) || findDispatch(id)?.stage !== 'arrived') return;
-          patch(id, (d) => ({ tasks: d.tasks.map((t, i) => (i === 0 ? true : t)) }));
           sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'පරීක්ෂා කළා. පහත වැඩ අවශ්‍යයි.', lines: [{ label: 'වැඩ කුලිය', price: 1500 }, { label: 'අමතර කොටස', price: 1500 }] });
         }, TECH_STEP_MS);
       }, DRIVE_MS);
@@ -1211,14 +1202,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }, TECH_STEP_MS);
   };
 
-  /** After the price is settled: the remaining checklist, then the owner's QR. */
+  /** After the price is settled: the work goes on, then the owner's QR. */
   const continueRepair = (id: string) => {
     later(() => {
       if (!isApp(id)) return;
-      patch(id, (d) => ({ tasks: d.tasks.map((t, i) => (i === 1 ? true : t)) }));
       later(() => {
         if (!isApp(id)) return;
-        patch(id, (d) => ({ tasks: d.tasks.map(() => true) }));
         later(() => {
           if (!isApp(id) || findDispatch(id)?.stage !== 'repairing') return;
           finishRepair(id);
@@ -1239,7 +1228,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     patch(id, { priceApproval: { ...d.priceApproval, status: approved ? 'approved' : 'rejected' } });
     // The manager's yes is not enough: a changed price still goes to the owner.
     const extra = d.priceApproval.amount - (d.quote?.price ?? 0);
-    if (approved && d.price && extra > 0) sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', lines: [...d.price.lines, { label: 'අමතර වැඩ', price: extra }] });
+    if (approved && d.price && extra > 0) sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'තවත් දෝෂයක් හමු විය.', part: d.price.part, lines: [...d.price.lines, { label: 'අමතර වැඩ', price: extra }] });
     else if (isApp(id)) continueRepair(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1252,49 +1241,29 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [approveRepairPriceFor]
   );
 
+  /** Parts ordered for SOS jobs that failed once, so the simulation does not fail the replacement too. */
+  const noStockDone = useRef(new Set<string>());
   /**
-   * SIMULATED owner answer to a part request, after a short delay: for the breakdown's own part the garage is asked to bring it,
-   * for another part the owner buys it themselves; a part whose name starts with 'defer' (test only) is put aside.
-   * Replace this with the backend's answer.
+   * The approved price has an OnMart part: it is ordered and on its way. SIMULATED: it arrives a little later; in dev builds,
+   * "no stock" in the fault note makes the shop say it cannot supply it (once).
    */
-  const simulatePartAnswer = (dispatchId: string, requestId: string, name: string) => {
+  const startPart = (id: string, price: SosPrice) => {
+    const part = price.part;
+    if (part?.source !== 'mart') return patch(id, { partState: undefined });
+    patch(id, { partState: 'coming' });
+    const fails = __DEV__ && price.note.toLowerCase().includes('no stock') && !noStockDone.current.has(id);
+    if (fails) noStockDone.current.add(id);
     later(() => {
-      const d = findDispatch(dispatchId);
-      if (!d?.partRequest || d.partRequest.id !== requestId || d.partRequest.status !== 'asked') return;
-      const status = name.trim().toLowerCase().startsWith('defer') ? 'deferred' : name === sosPartFor(d.request.breakdownId) ? 'bring' : 'owner';
-      // An owner who buys it orders from the quickest shop near the breakdown.
-      const order = status === 'owner' ? sosPartShops(d.request.location.coords, name)[0]?.order : undefined;
-      patch(dispatchId, (cur) => ({ partRequest: { ...(cur.partRequest as NonNullable<Dispatch['partRequest']>), status, order } }));
+      const d = findDispatch(id);
+      if (!d || d.partState !== 'coming' || d.price?.part?.shopName !== part.shopName) return;
+      patch(id, { partState: fails ? 'unavailable' : 'arrived' });
       notify(
-        status === 'deferred'
-          ? { icon: '⏸', duringSos: true, title: 'පාරිභෝගිකයා පසුව කරන්න කීවා', body: `${name} · අලුත්වැඩියාව දිගටම කරගෙන යන්න.`, tone: 'primary' }
-          : status === 'bring'
-            ? { icon: '🔩', duringSos: true, title: 'කොටස ඔබ ගේන්න', body: `${name} · මුදල SOS බිලට එකතු වේ.`, tone: 'success' }
-            : { icon: '🛍️', duringSos: true, title: 'පාරිභෝගිකයා කොටස ගනී', body: `${name} · වෙළඳසැලට පාරිභෝගිකයා ගෙවයි.`, tone: 'success' }
+        fails
+          ? { icon: '⚠️', duringSos: true, title: `${part.shopName} හට දිය නොහැක`, body: `${part.name} · වෙනත් වෙළඳසැලක් තෝරන්න.`, tone: 'danger' }
+          : { icon: '📦', duringSos: true, title: 'කොටස ලැබුණා', body: part.name, tone: 'success' }
       );
-    }, PART_ANSWER_MS);
+    }, fails ? PART_ANSWER_MS : PART_ARRIVE_MS);
   };
-
-  const orderPart = useCallback((dispatchId: string, order: SosPartOrder) => {
-    const d = findDispatch(dispatchId);
-    if (!d || d.stage !== 'repairing' || d.partRequest?.status !== 'bring') return;
-    patch(dispatchId, { partRequest: { ...d.partRequest, status: 'ordered', order } });
-    notify({ icon: '🧾', duringSos: true, title: 'කොටස ඇණවුම් කළා', body: `${order.shopName} · මිනිත්තු ${order.etaMin} ක් පමණ`, tone: 'success' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const requestPart = useCallback(
-    (dispatchId: string, part: { id: string; name: string; price: number }) => {
-      const d = findDispatch(dispatchId);
-      if (!d || d.stage !== 'repairing' || d.partRequest?.status === 'asked') return;
-      const at = Date.now();
-      patch(dispatchId, { partRequest: { id: part.id, name: part.name, price: part.price, status: 'asked', at } });
-      notify({ icon: '🔩', duringSos: true, title: 'කොටස සඳහා පාරිභෝගික අනුමැතිය ඉල්ලුවා', body: `${part.name} · රු. ${part.price.toLocaleString('en-US')}`, tone: 'primary' });
-      simulatePartAnswer(dispatchId, part.id, part.name);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [patch, notify]
-  );
 
   const takeOverDispatch = useCallback(() => {
     const id = live.current.openId;
@@ -2127,7 +2096,6 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     assignOwnSelf,
     hasTeam: !solo,
     setOwnerOnly,
-    toggleTask,
     setRepair,
     completeRepair,
     cannotDoJob,
@@ -2149,8 +2117,6 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     answerPaymentNewDate,
     approveRepairPrice,
     approveRepairPriceFor,
-    requestPart,
-    orderPart,
     takeOverDispatch,
     placeBid,
     withdrawBid,

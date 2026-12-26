@@ -1,4 +1,4 @@
-import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice, SosPartOrder } from '@ongarage/shared';
+import type { BreakdownId, LatLng, PartsFitting, PickedLocation, Vehicle, VoiceNote, WorkshopProgress, JobCancellation, GarageReview, SosPrice } from '@ongarage/shared';
 
 // Garage-side views of the records the owner app creates. When a backend exists
 // these are what the garage receives for each owner action.
@@ -79,8 +79,6 @@ export type Dispatch = {
   startedAt: number;
   /** When the van left the garage; drives the trip progress. */
   enrouteAt?: number;
-  /** Repair checklist, ticked by the mechanic. */
-  tasks: boolean[];
   /**
    * 'app': the technician runs the field steps from the technician app and this
    * screen is a live view; 'manual': the garage records them (no app, or taken over).
@@ -88,16 +86,8 @@ export type Dispatch = {
   techMode?: 'app' | 'manual';
   /** A final repair charge above the quote waits for the manager. */
   priceApproval?: { amount: number; status: 'pending' | 'approved' | 'rejected'; /** When the technician asked (for how long the customer has waited). */ askedAt?: number };
-  /** A part the technician asks the owner to approve during an SOS repair (the owner answers, as in the owner app's popup). */
-  partRequest?: {
-    id: string;
-    name: string;
-    price: number;
-    /** The owner's answer: they buy it themselves ('owner'), the garage brings it ('bring', then 'ordered'), or later. */
-    status: 'asked' | 'owner' | 'bring' | 'ordered' | 'deferred';
-    at: number;
-    order?: SosPartOrder;
-  };
+  /** Where the OnMart part in the approved price stands. */
+  partState?: 'coming' | 'arrived' | 'unavailable';
 };
 
 /** What an owner describes for a repair, however it reaches the garage. */

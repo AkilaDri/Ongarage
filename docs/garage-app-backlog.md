@@ -162,6 +162,10 @@ The rule is that the two copies change together, and the owner's has changed a l
 
 The build steps, payment rules and backlog are in [sos-outcomes-plan.md](sos-outcomes-plan.md). Next after it: optimise the garage job flow for this app, the same way as SOS.
 
+Found on the phone, 2026-12-26 (not fixed):
+- A half-typed SOS price is lost when the job screen is closed or minimised. Keep the draft with the job.
+- No shop near Galle stocks a tyre, fuel filter, radiator hose or fan belt in the demo data, so a tyre SOS cannot show the OnMart path.
+
 ## F. Suggested order
 
 1. Step 0 (design scale).

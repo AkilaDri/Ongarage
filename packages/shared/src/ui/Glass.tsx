@@ -138,7 +138,8 @@ export const ActionButton: React.FC<{
   );
   if (!nudging) {
     return (
-      <Pressable disabled={disabled} onPress={onPress} style={({ pressed }) => baseStyle(pressed)}>
+      // A new view when the button locks or unlocks: some Android phones leave it blank if it is only restyled.
+      <Pressable key={disabled ? 'locked' : 'open'} disabled={disabled} onPress={onPress} style={({ pressed }) => baseStyle(pressed)}>
         {inner}
       </Pressable>
     );

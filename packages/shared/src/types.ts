@@ -101,9 +101,19 @@ export type SosPrice = {
   note: string;
   voice?: VoiceNote;
   photos?: string[];
+  /** The part the repair needs, chosen before the price is sent. */
+  part?: SosPricePart;
 };
 
-export const sosPriceTotal = (p?: SosPrice | null) => (p ? p.lines.reduce((sum, l) => sum + l.price, 0) : 0);
+/**
+ * A part inside an SOS price: from the technician's own stock, ordered from an OnMart shop (both counted in the total), or
+ * bought by the customer (`price` is only a guide then, and is not part of the total).
+ */
+export type SosPricePart = { name: string; source: 'own' | 'mart' | 'customer'; price: number; shopName?: string; partType?: PartType; etaMin?: number };
+
+export const sosPartInPrice = (p?: SosPrice | null) => (p?.part && p.part.source !== 'customer' ? p.part.price : 0);
+
+export const sosPriceTotal = (p?: SosPrice | null) => (p ? p.lines.reduce((sum, l) => sum + l.price, 0) + sosPartInPrice(p) : 0);
 
 /** A parts-fitting job: the part to fit, and whether the owner brings it or the garage supplies it. */
 export type PartsFitting = { partName: string; supply: 'owner' | 'garage' };

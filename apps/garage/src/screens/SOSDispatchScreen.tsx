@@ -37,14 +37,13 @@ import {
   type SosPrice,
 } from '@ongarage/shared';
 import { useChat } from '../context/ChatContext';
-import { isCommitted, sosPartCharge, useGarage } from '../context/GarageContext';
+import { isCommitted, useGarage } from '../context/GarageContext';
 import { VANS } from '../constants/mockData';
-import { SosPartRequest } from '../components/sos/SosPartRequest';
 import { SosFloatingChat } from '../components/sos/SosFloatingChat';
 import { OwnerSaid } from '../components/sos/OwnerSaid';
 import { SosAssignStep } from '../components/sos/SosAssignStep';
 import { PaymentNote } from '../components/PaymentNote';
-import { emptyPrice, priceBlock, SosPriceForm } from '../components/sos/SosPriceForm';
+import { emptyPrice, priceBlock, SosPriceForm, type PartRetry } from '../components/sos/SosPriceForm';
 import { money } from '../utils/format';
 import type { DispatchStage } from '../types';
 
@@ -90,11 +89,6 @@ export const sosStepIndex = (stage: DispatchStage, solo = false): number => {
 export const sosStepLabel = (stage: DispatchStage) => SOS_STAGE_LABEL[stage] ?? STAGE_LABEL[stage];
 
 
-// The inspection is done before the price is sent, so only the last two steps are ticked by hand.
-const REPAIR_TASKS = [
-  { i: 1, text: 'අලුත්වැඩියාව කළා' },
-  { i: 2, text: 'වාහනය භාර දීමට සූදානම්' },
-];
 const DRIVE_MS = 18000;
 // Why the job cannot be done, once the vehicle has been checked.
 const CANNOT_REASONS = ['මෙවලම් නැත', 'මේ වර්ගයේ වාහන නොකරමි', 'විශේෂඥයෙක් අවශ්‍යයි', 'වෙනත්'];
@@ -103,7 +97,7 @@ const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි ව
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, toggleTask, orderPart, setRepair, completeRepair, cannotDoJob, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, requestPart } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -122,6 +116,7 @@ export const SOSDispatchScreen: React.FC = () => {
   const [vanId, setVanId] = useState<string | null>(null);
   // The price form, open over the arrived or repair step; null when closed.
   const [draft, setDraft] = useState<SosPrice | null>(null);
+  const [retry, setRetry] = useState<PartRetry>();
   const [trip, setTrip] = useState(0);
   // "I have arrived" pressed while the pin is still far: asked once.
   const [askFar, setAskFar] = useState(false);
@@ -143,6 +138,12 @@ export const SOSDispatchScreen: React.FC = () => {
   useEffect(() => {
     sheetScroll.current?.scrollTo({ y: 0, animated: false });
   }, [stage, !!draft]);
+  // Choosing another shop opens at the shop list, at the foot of the price form.
+  useEffect(() => {
+    if (!retry || !draft) return;
+    const t = setTimeout(() => sheetScroll.current?.scrollToEnd({ animated: true }), 250);
+    return () => clearTimeout(t);
+  }, [retry, !!draft]);
   // A draft belongs to one step of one job.
   useEffect(() => {
     setDraft(null);
@@ -191,12 +192,12 @@ export const SOSDispatchScreen: React.FC = () => {
   // The call-out fee is the technician's travel compensation (OnGarage approved),
   // paid even when the inspection finds no repair is needed.
   const repair = dispatch.repair ?? { amount: quotePrice, needed: quotePrice > 0 };
-  const partCharge = sosPartCharge(dispatch);
-  const partLabel = partCharge > 0 ? `${dispatch.partRequest?.name} · ${dispatch.partRequest?.order?.shopName}` : '';
-  const total = request.calloutFee + (repair.needed ? repair.amount : 0) + partCharge;
+  const total = request.calloutFee + (repair.needed ? repair.amount : 0);
   const changing = dispatch.priceChange?.status === 'pending';
-  const tasksDone = REPAIR_TASKS.every((t) => dispatch.tasks[t.i]);
-  const canComplete = tasksDone && !changing;
+  // The part the approved price counts on: the work cannot be finished while it is on the way or the shop has said no.
+  const part = dispatch.price?.part;
+  const partState = part?.source === 'mart' ? dispatch.partState : undefined;
+  const canComplete = !changing && partState !== 'coming' && partState !== 'unavailable';
   const remainingKm = request.distanceKm * (1 - trip);
   const doneReview = reviews.find((r) => r.id === `r-${request.id}`);
   // Done: close for good. Committed: minimise, the job stays active. Otherwise
@@ -442,7 +443,7 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'arrived':
-        if (draft) return <SosPriceForm draft={draft} onChange={setDraft} onBack={() => setDraft(null)} />;
+        if (draft) return <SosPriceForm draft={draft} breakdownId={request.breakdownId} coords={request.location.coords} retry={retry} onChange={setDraft} onBack={() => setDraft(null)} />;
         return (
           <>
             <View style={styles.card}>
@@ -472,7 +473,7 @@ export const SOSDispatchScreen: React.FC = () => {
           </>
         );
       case 'repairing': {
-        if (draft) return <SosPriceForm draft={draft} onChange={setDraft} onBack={() => setDraft(null)} />;
+        if (draft) return <SosPriceForm draft={draft} breakdownId={request.breakdownId} coords={request.location.coords} retry={retry} onChange={setDraft} onBack={() => setDraft(null)} />;
         const change = dispatch.priceChange;
         return (
           <View style={styles.stack}>
@@ -498,7 +499,7 @@ export const SOSDispatchScreen: React.FC = () => {
                     {!following && (
                       <Pressable
                         style={styles.linkRow}
-                        onPress={() => setDraft({ ...emptyPrice(), ...(dispatch.price ? { lines: dispatch.price.lines.map((l) => ({ ...l })) } : {}) })}
+                        onPress={() => { setRetry(undefined); setDraft({ ...emptyPrice(), ...(dispatch.price ? { lines: dispatch.price.lines.map((l) => ({ ...l })), part: dispatch.price.part } : {}) }); }}
                         accessibilityRole="button"
                         accessibilityLabel="Change the price"
                       >
@@ -508,21 +509,26 @@ export const SOSDispatchScreen: React.FC = () => {
                   </>
                 )}
               </View>
-              <View style={styles.card}>
-                {REPAIR_TASKS.map(({ i, text }) => {
-                  const ticked = dispatch.tasks[i];
-                  return (
-                    <Pressable key={i} style={styles.task} onPress={() => toggleTask(i)} accessibilityRole="checkbox" accessibilityLabel={`Task ${i}`} accessibilityState={{ checked: ticked }}>
-                      <View style={[styles.check, ticked && styles.checkOn]}>{ticked && <Text style={styles.checkMark}>✓</Text>}</View>
-                      <Text style={[styles.taskText, ticked && styles.taskDone]}>{text}</Text>
+              {!!part && (
+                <View style={[styles.card, partState === 'unavailable' && styles.partWarn]} accessibilityLabel="Part">
+                  <Text style={styles.cardTitle}>
+                    {part.source === 'customer' ? '🙋 පාරිභෝගිකයා කොටස ගනී' : partState === 'coming' ? `🛵 කොටස එනවා · මිනි. ${part.etaMin}` : partState === 'unavailable' ? `⚠️ ${part.shopName} හට දිය නොහැක` : '✓ කොටස සූදානම්'}
+                  </Text>
+                  <Text style={styles.sub}>{part.name}{part.shopName ? ` · ${part.shopName}` : ''}</Text>
+                  {partState === 'unavailable' && !changing && !following && (
+                    <Pressable style={styles.linkRow} onPress={() => { const failed = dispatch.price!.part; setRetry(failed && { name: failed.name, shop: failed.shopName }); setDraft({ ...dispatch.price!, id: `sp-${Date.now()}`, part: undefined }); }} accessibilityRole="button" accessibilityLabel="Choose another part">
+                      <Text style={styles.takeOver}>වෙනත් වෙළඳසැලක් තෝරන්න ›</Text>
                     </Pressable>
-                  );
-                })}
-              </View>
+                  )}
+                  {partState === 'unavailable' && !changing && !following && (
+                    <Pressable style={styles.linkRow} onPress={() => cannotDoJob('කොටස ලබාගත නොහැක')} accessibilityRole="button" accessibilityLabel="Stop, the part cannot be found">
+                      <Text style={styles.takeOver}>වැඩේ නතර කරන්න (පැමිණීමේ ගාස්තුව පමණි)</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
               {!ownerJob && crewCard}
             </View>
-            {/* Outside the pointer-locked block above: the part request stays usable while the live view follows the technician app. */}
-            <SosPartRequest dispatch={dispatch} onRequest={(part) => requestPart(dispatch.id, part)} onOrder={(order) => orderPart(dispatch.id, order)} />
           </View>
         );
       }
@@ -573,9 +579,8 @@ export const SOSDispatchScreen: React.FC = () => {
               <Text style={styles.label}>බිල්පත</Text>
               <BillRow label="පැමිණීමේ ගාස්තුව (OnGarage අනුමත)" value={money(request.calloutFee)} />
               <BillRow label="අලුත්වැඩියා ගාස්තුව" value={repair.needed ? money(repair.amount) : dispatch.cannotDo ? 'කළ නොහැකි විය' : dispatch.estimateDeclined ? 'අනුමත නොකළා' : 'අවශ්‍ය නොවීය'} />
-              {partCharge > 0 && <BillRow label={partLabel} value={money(partCharge)} />}
               <View style={styles.divider} />
-              <BillRow label="පාරිභෝගිකයා ගෙවන මුළු මුදල" value={money(total)} strong />
+              <BillRow label="මුළු මුදල" value={money(total)} strong />
               <Text style={styles.feeNote}>මෙම සම්පූර්ණ මුදලම ඔබට (තාක්ෂණ ශිල්පියාට) ලැබේ.</Text>
             </View>
             {!following && repair.needed && (
@@ -599,7 +604,7 @@ export const SOSDispatchScreen: React.FC = () => {
           );
         return (
           <>
-            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}${partCharge > 0 ? ` + කොටස ${money(partCharge)}` : ''}).`} />
+            <Hero anim={popAnim} icon="✓" success title="ස්තූතියි!" text={`SOS බිල ${money(total)} (පැමිණීමේ ගාස්තුව ${money(request.calloutFee)}${repair.needed ? ` + අලුත්වැඩියාව ${money(repair.amount)}` : ''}).`} />
             {payment}
             <View style={[styles.card, styles.centerCard]}>
               <Text style={styles.label}>{doneReview.customer} ගේ ශ්‍රේණිගත කිරීම</Text>
@@ -625,15 +630,16 @@ export const SOSDispatchScreen: React.FC = () => {
     // A change to the same amount would ask the owner to approve nothing new.
     const block = priceBlock(price, stage === 'repairing' ? sosPriceTotal(dispatch.price) : undefined);
     const lines = price.lines.filter((l) => l.price > 0).map((l) => ({ ...l, label: l.label.trim() || 'අමතර අයිතමය' }));
+    const toSend = { ...price, lines };
     return (
       <View style={styles.stack}>
         {!!block && <Text style={styles.reasonLine}>{block}</Text>}
         <ActionButton
-          label={`${money(lines.reduce((s, l) => s + l.price, 0))} යවන්න`}
+          label={`${money(sosPriceTotal(toSend))} යවන්න`}
           variant="primary"
           disabled={!!block}
           onPress={() => {
-            sendSosEstimate({ ...price, lines });
+            sendSosEstimate(toSend);
             setDraft(null);
           }}
         />
@@ -716,7 +722,7 @@ export const SOSDispatchScreen: React.FC = () => {
         if (draft) return sendBar(draft);
         return (
           <View style={styles.stack}>
-            {!canComplete && <Text style={styles.reasonLine}>{changing ? 'අලුත් මිලට පිළිතුරක් ලැබුණු පසු අවසන් කළ හැක.' : 'කොටු දෙකම සලකුණු කළ පසු අවසන් කළ හැක.'}</Text>}
+            {!canComplete && <Text style={styles.reasonLine}>{changing ? 'අලුත් මිලට පිළිතුරක් ලැබුණු පසු අවසන් කළ හැක.' : partState === 'coming' ? 'කොටස ලැබුණු පසු අවසන් කළ හැක.' : 'කොටස සඳහා වෙනත් ක්‍රමයක් තෝරන්න.'}</Text>}
             <ActionButton label="වැඩේ ඉවරයි" icon="✓" variant="success" disabled={!canComplete} onPress={completeRepair} />
           </View>
         );
@@ -921,6 +927,9 @@ const PriceLines: React.FC<{ price: SosPrice }> = ({ price }) => (
     {price.lines.map((l, i) => (
       <BillRow key={i} label={l.label} value={money(l.price)} />
     ))}
+    {!!price.part && (
+      <BillRow label={`${price.part.name}${price.part.shopName ? ` · ${price.part.shopName}` : ''}`} value={price.part.source === 'customer' ? 'පාරිභෝගිකයා ගනී' : money(price.part.price)} />
+    )}
   </View>
 );
 
@@ -954,7 +963,7 @@ const Detail: React.FC<{ icon: string; text: string }> = ({ icon, text }) => (
 
 const BillRow: React.FC<{ label: string; value: string; strong?: boolean }> = ({ label, value, strong }) => (
   <View style={styles.rowBetween}>
-    <Text style={strong ? styles.cardTitle : styles.detailText}>{label}</Text>
+    <Text style={[strong ? styles.cardTitle : styles.detailText, { flex: 1, marginRight: 8 }]}>{label}</Text>
     <Text style={strong ? [styles.cardTitle, { color: Colors.success }] : styles.detailText}>{value}</Text>
   </View>
 );
@@ -1100,6 +1109,7 @@ const styles = themedStyles(() =>
     codeError: { fontSize: 13, lineHeight: 20, fontFamily: FONTS.bodySemiBold, color: Colors.error, textAlign: 'center' },
     codeTotal: { fontSize: 32, lineHeight: 40, fontFamily: FONTS.titleBold, color: Colors.textMain },
     backLink: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    partWarn: { borderColor: Colors.warning },
     way: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, minHeight: 80, borderRadius: 22, backgroundColor: Colors.bgCard, ...elevation1() },
     wayOff: { opacity: 0.5, elevation: 0, shadowOpacity: 0 },
     wayIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.subtleFill },

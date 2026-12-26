@@ -34,6 +34,24 @@ export const PaymentNote: React.FC<{ booking: Booking }> = ({ booking: b }) => {
     </>
   );
 
+  if (!pay && b.source === 'sos') {
+    // One question after a roadside job; anything other than the full amount goes to the sheet.
+    return (
+      <View style={[styles.box, styles.warn]} accessibilityLabel="Payment not recorded">
+        <Text style={styles.ask}>{money(billOf(b))} ලැබුණාද?</Text>
+        <View style={styles.row}>
+          <View style={styles.flex1}>
+            <ActionButton label="ඔව්" icon="✓" variant="success" compact onPress={() => recordPayment(b.id, { received: billOf(b) })} />
+          </View>
+          <View style={styles.flex1}>
+            <ActionButton label="අඩුයි / නැහැ" variant="ghost" compact onPress={() => setOpen(true)} />
+          </View>
+        </View>
+        <PaymentReceivedSheet visible={open} onClose={() => setOpen(false)} overlay={<Toast topOffset={40} />} subject={subject} total={billOf(b)} onSubmit={(r) => recordPayment(b.id, r)} />
+      </View>
+    );
+  }
+
   if (!pay) {
     return (
       <View style={[styles.box, styles.warn]} accessibilityLabel="Payment not recorded">
@@ -127,6 +145,7 @@ const styles = themedStyles(() =>
     warn: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(245, 158, 11, 0.1)' : '#fef7e0', borderColor: 'rgba(245, 158, 11, 0.45)' },
     danger: { backgroundColor: getThemeMode() === 'dark' ? 'rgba(239, 68, 68, 0.1)' : '#fce8e6', borderColor: 'rgba(239, 68, 68, 0.45)' },
     claim: { gap: 6, padding: 10, borderRadius: 10, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.1)' : '#e6eefb' },
+    ask: { fontSize: 17, lineHeight: 24, fontFamily: FONTS.titleBold, color: Colors.textMain, textAlign: 'center' },
     title: { fontSize: 13, fontFamily: FONTS.bodyBold, color: Colors.textMain },
     text: { fontSize: 12, fontFamily: FONTS.bodyRegular, color: Colors.textMain, lineHeight: 18 },
   })
