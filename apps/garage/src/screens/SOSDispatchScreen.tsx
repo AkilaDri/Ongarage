@@ -103,7 +103,7 @@ const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි ව
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, sosDraft, keepSosDraft } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -121,10 +121,15 @@ export const SOSDispatchScreen: React.FC = () => {
   const [mechanicId, setMechanicId] = useState<string | null>(null);
   const [vanId, setVanId] = useState<string | null>(null);
   // The price form, open over the arrived or repair step; null when closed.
-  const [draft, setDraft] = useState<SosPrice | null>(null);
+  // What was typed on this step comes back after the screen, or the app, was closed.
+  const [kept] = useState(() => {
+    const d = dispatch && sosDraft(dispatch.id);
+    return d && d.stage === dispatch.stage ? d : undefined;
+  });
+  const [draft, setDraft] = useState<SosPrice | null>(kept?.price ?? null);
   const [retry, setRetry] = useState<PartRetry>();
   // "Take it to my garage": the way being chosen, before the owner is asked.
-  const [moving, setMoving] = useState<MoveDraft | null>(null);
+  const [moving, setMoving] = useState<MoveDraft | null>(kept?.moving ?? null);
   // The side the in-app camera is taking, while it is open.
   const [shooting, setShooting] = useState<number | null>(null);
   const [trip, setTrip] = useState(0);
@@ -154,8 +159,12 @@ export const SOSDispatchScreen: React.FC = () => {
     const t = setTimeout(() => sheetScroll.current?.scrollToEnd({ animated: true }), 250);
     return () => clearTimeout(t);
   }, [retry, !!draft]);
-  // A draft belongs to one step of one job.
+  // A draft belongs to one step of one job (the first run is the screen opening, which keeps it).
+  const draftStep = useRef(`${dispatch?.id}:${stage}`);
   useEffect(() => {
+    const step = `${dispatch?.id}:${stage}`;
+    if (draftStep.current === step) return;
+    draftStep.current = step;
     setDraft(null);
     setMoving(null);
     setShooting(null);
@@ -164,6 +173,10 @@ export const SOSDispatchScreen: React.FC = () => {
     setCode(null);
     setWrongCode(false);
   }, [stage, dispatch?.id]);
+
+  useEffect(() => {
+    if (dispatch?.id) keepSosDraft(dispatch.id, { stage, price: draft, moving });
+  }, [dispatch?.id, stage, draft, moving, keepSosDraft]);
 
   const steps = sosSteps(!hasTeam);
   const stageIndex = sosStepIndex(stage, !hasTeam);

@@ -4,6 +4,8 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
+2026-12-26 omarchy-main (the live SOS job is kept on the phone): `apps/garage/src/` new `utils/sosLive.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`; `docs/garage-app-backlog.md`. Restart checked on the phone (cancelled fee, half-typed price, waiting for an answer, payment question). Committed and pushed 2026-12-26.
+
 2026-12-26 omarchy-main (places that are not garages left out of the Sri Lanka list): `apps/user/scripts/build-garage-directory.cjs`, `apps/user/src/constants/garageDirectory.ts` (generated). Committed and pushed 2026-12-26.
 
 2026-12-26 omarchy-main (SOS after arrival, [plan](../sos-outcomes-plan.md), steps 1 to 3, done): `packages/shared/src/` `types.ts`, `index.ts`, `marketplace/sos*.ts`; `apps/garage/src/` `types.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`, `components/sos/`; `apps/user/src/` `App.tsx`, `screens/SOSFlowScreen.tsx`, `context/SOSRecordsContext.tsx`, `context/BookingsContext.tsx`, `components/`, `i18n/en-sos.ts`; `apps/garage/src/screens/ScheduleScreen.tsx`; `apps/garage/` `package.json`, `app.json`, `src/components/BookingJobCard.tsx`; `docs/marketplace.md`, `docs/photos.md`. `expo-camera` added: run `npm install` on the other machine. Committed and pushed 2026-12-26; files no longer claimed.

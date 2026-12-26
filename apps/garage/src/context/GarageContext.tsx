@@ -2,7 +2,9 @@ import { flyTo } from '../utils/fly';
 import { enqueueNotice, removeNotice } from '../utils/noticeQueue';
 import { setOwnBusiness } from '../utils/ownShop';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loadSosLive, saveSosLive, type SosDraft } from '../utils/sosLive';
 import {
   breakdownInfo,
   sosPriceTotal,
@@ -421,6 +423,9 @@ type GarageState = {
   /** The technician asks the owner to approve a part during an SOS repair (one request at a time per dispatch). */
   /** Stop following the technician app and record the steps here. */
   takeOverDispatch: () => void;
+  /** What was typed but not sent for a job (a price, a way to move the vehicle): kept when the screen or the app closes. */
+  sosDraft: (id: string) => SosDraft | undefined;
+  keepSosDraft: (id: string, draft: SosDraft) => void;
 
   placeBid: (job: FeedJob, bid: Pick<MyBid, 'price' | 'travelFee' | 'warrantyMonths' | 'estHours' | 'note'>) => void;
   withdrawBid: (bidId: string) => void;
@@ -1127,13 +1132,15 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const state = move.tow.move === 'contactTow' ? 'paying' : move.tow.move === 'onGarage' ? 'waiting' : 'photos';
     patch(id, { move: { ...move, state } });
     notify({ icon: '🤝', duringSos: true, title: 'ගෙන යාමට එකඟ වුණා', body: d.request.customer.name, tone: 'success' });
-    if (state === 'paying')
-      later(() => {
-        const cur = findDispatch(id);
-        if (cur?.move?.tow.id !== towId || cur.move.state !== 'paying') return;
-        patch(id, { move: { ...cur.move, state: 'waiting' } });
-        notify({ icon: '💰', duringSos: true, title: `${cur.move.tow.contactName} වෙත ගෙවූ බව දැන්වුවා`, body: cur.request.customer.name, tone: 'success' });
-      }, CUSTOMER_REPLY_MS);
+    if (state === 'paying') later(() => towPaid(id, towId), CUSTOMER_REPLY_MS);
+  };
+
+  /** SIMULATED: the owner says the tow contact is paid. */
+  const towPaid = (id: string, towId: string) => {
+    const cur = findDispatch(id);
+    if (cur?.move?.tow.id !== towId || cur.move.state !== 'paying') return;
+    patch(id, { move: { ...cur.move, state: 'waiting' } });
+    notify({ icon: '💰', duringSos: true, title: `${cur.move.tow.contactName} වෙත ගෙවූ බව දැන්වුවා`, body: cur.request.customer.name, tone: 'success' });
   };
 
   const sendSosMove = useCallback((tow: SosTow) => {
@@ -1288,22 +1295,28 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const isApp = (id: string) => findDispatch(id)?.techMode === 'app';
   const techName = (id: string) => live.current.team.find((m) => m.id === findDispatch(id)?.mechanicId)?.name ?? 'තාක්ෂණිකයා';
 
-  /** The technician's steps as they would arrive from the technician app. */
+  /** The technician's steps as they would arrive from the technician app. Each step starts the next, so a job put back after a restart carries on from its own. */
   const runTechSim = (id: string) => {
     later(() => {
       if (!isApp(id) || findDispatch(id)?.stage !== 'techAccept') return;
       patch(id, { stage: 'enroute', enrouteAt: Date.now() });
       notify({ icon: '📱', duringSos: true, title: `${techName(id)} රැකියාව පිළිගත්තා`, body: 'සජීවී ස්ථානය බෙදා ගනිමින් ගමනේ.', tone: 'success' });
-      later(() => {
-        if (!isApp(id) || findDispatch(id)?.stage !== 'enroute') return;
-        patch(id, { stage: 'arrived' });
-        notify({ icon: '📍', duringSos: true, title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
-        later(() => {
-          if (!isApp(id) || findDispatch(id)?.stage !== 'arrived') return;
-          sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'පරීක්ෂා කළා. පහත වැඩ අවශ්‍යයි.', lines: [{ label: 'වැඩ කුලිය', price: 1500 }, { label: 'අමතර කොටස', price: 1500 }] });
-        }, TECH_STEP_MS);
-      }, DRIVE_MS);
+      techDrives(id, DRIVE_MS);
     }, TECH_ACCEPT_MS);
+  };
+  const techDrives = (id: string, ms: number) => {
+    later(() => {
+      if (!isApp(id) || findDispatch(id)?.stage !== 'enroute') return;
+      patch(id, { stage: 'arrived' });
+      notify({ icon: '📍', duringSos: true, title: `${techName(id)} ස්ථානයට පැමිණියා`, body: 'පරීක්ෂාව ආරම්භ කරමින්.', tone: 'primary' });
+      techInspects(id);
+    }, ms);
+  };
+  const techInspects = (id: string) => {
+    later(() => {
+      if (!isApp(id) || findDispatch(id)?.stage !== 'arrived') return;
+      sendSosPrice(id, { id: `sp-${Date.now()}`, note: 'පරීක්ෂා කළා. පහත වැඩ අවශ්‍යයි.', lines: [{ label: 'වැඩ කුලිය', price: 1500 }, { label: 'අමතර කොටස', price: 1500 }] });
+    }, TECH_STEP_MS);
   };
 
   /** While repairing, the technician finds more work: the manager is asked first, then the owner. */
@@ -1327,15 +1340,18 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         later(() => {
           if (!isApp(id) || findDispatch(id)?.stage !== 'repairing') return;
           finishRepair(id);
-          // The technician scans the owner's QR once it is shown.
-          later(() => {
-            if (!isApp(id) || findDispatch(id)?.stage !== 'qr') return;
-            closeWithQr(id);
-            notify({ icon: '🔳', duringSos: true, title: `${techName(id)} QR ස්කෑන් කළා`, body: 'රැකියාව වසා බිල්පත ගෙවන ලදී.', tone: 'success' });
-          }, CUSTOMER_REPLY_MS + TECH_STEP_MS);
+          techScans(id);
         }, TECH_STEP_MS);
       }, TECH_STEP_MS);
     }, TECH_STEP_MS);
+  };
+  /** The technician scans the owner's QR once it is shown. */
+  const techScans = (id: string) => {
+    later(() => {
+      if (!isApp(id) || findDispatch(id)?.stage !== 'qr') return;
+      closeWithQr(id);
+      notify({ icon: '🔳', duringSos: true, title: `${techName(id)} QR ස්කෑන් කළා`, body: 'රැකියාව වසා බිල්පත ගෙවන ලදී.', tone: 'success' });
+    }, CUSTOMER_REPLY_MS + TECH_STEP_MS);
   };
 
   const approveRepairPriceFor = useCallback((id: string, approved: boolean) => {
@@ -1387,6 +1403,89 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!id || !d) return;
     patch(id, { techMode: 'manual', ...(d.stage === 'techAccept' ? { stage: 'enroute' as const, enrouteAt: Date.now() } : {}) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- Live SOS jobs kept on the phone (utils/sosLive.ts) ----------
+  /** The answers a job was waiting for when the app closed. SIMULATED like the answers themselves: with a backend they simply arrive. */
+  const resumeSos = (d: Dispatch, rated: boolean) => {
+    const { id, move, price, priceChange } = d;
+    if (d.ownerCancelled) return;
+    if (move?.state === 'asked') later(() => answerSosMove(id, move.tow.id), CUSTOMER_REPLY_MS);
+    if (move?.state === 'paying') later(() => towPaid(id, move.tow.id), CUSTOMER_REPLY_MS);
+    if (d.stage === 'awaitingCustomer' && price && !d.estimateDeclined) later(() => answerSosPrice(id, price.id, false), CUSTOMER_REPLY_MS);
+    if (priceChange?.status === 'pending') later(() => answerSosPrice(id, priceChange.price.id, true), CUSTOMER_REPLY_MS);
+    if (d.partState === 'unavailable') noStockDone.current.add(id);
+    if (d.partState === 'coming' && price) startPart(id, price);
+    if (d.stage === 'done' && !move && !rated) simulateOwnerRating(d.request);
+    if (d.techMode !== 'app') return;
+    if (d.stage === 'techAccept') runTechSim(id);
+    else if (d.stage === 'enroute') techDrives(id, Math.max(TECH_STEP_MS, (d.enrouteAt ?? 0) + DRIVE_MS - Date.now()));
+    else if (d.stage === 'arrived') techInspects(id);
+    else if (d.stage === 'awaitingCustomer' && d.estimateDeclined) later(() => finishRepair(id), TECH_STEP_MS);
+    else if (d.stage === 'repairing' && !d.priceApproval) askManagerForMore(id);
+    // Waiting for the manager or for the owner's answer to a new price: that answer carries the job on.
+    else if (d.stage === 'repairing' && d.priceApproval?.status !== 'pending' && priceChange?.status !== 'pending') continueRepair(id);
+    else if (d.stage === 'qr') techScans(id);
+  };
+
+  const sosDrafts = useRef<Record<string, SosDraft>>({});
+  // Nothing is saved before the old copy has been read, or an empty start would wipe it.
+  const [sosReady, setSosReady] = useState(false);
+  const sosLoading = useRef(false);
+  useEffect(() => {
+    // Once per start: a hot reload re-runs effects and must not put the jobs back twice.
+    if (sosLoading.current) return;
+    sosLoading.current = true;
+    loadSosLive(Date.now()).then((saved) => {
+      if (saved) {
+        sosDrafts.current = saved.drafts;
+        saved.dispatches.forEach((d) => {
+          const claim = claimSos(sosClaimsRef.current, d.id, live.current.profile.id, d.startedAt);
+          if (claim.ok) sosClaimsRef.current = claim.claims;
+          // The simulated owner already had the chance to cancel.
+          cancelRolled.current.add(`${d.id}:waiting`).add(`${d.id}:road`);
+        });
+        setBookings((prev) => [...saved.bookings.filter((b) => !prev.some((p) => p.id === b.id)), ...prev]);
+        setDispatches((prev) => [...saved.dispatches.filter((d) => !prev.some((p) => p.id === d.id)), ...prev]);
+        setOpenId((cur) => cur ?? saved.openId);
+        saved.dispatches.forEach((d) => {
+          resumeSos(d, !!saved.bookings.find((b) => b.id === `b-${d.id}`)?.rating);
+          // Android may have cleared a photo from its cache: that side is taken again.
+          if (d.move?.state === 'photos')
+            d.move.photos.forEach((uri, side) => {
+              if (uri) Image.getSize(uri, () => undefined, () => patch(d.id, (x) => (x.move ? { move: { ...x.move, photos: x.move.photos.map((p, i) => (i === side && p === uri ? '' : p)) } } : {})));
+            });
+        });
+        const running = saved.dispatches.find(isCommitted);
+        if (running) notify({ icon: '💾', duringSos: true, title: 'SOS රැකියාව සුරැකී ඇත', body: `${running.request.customer.name} · නැවතුණු තැනින් ඉදිරියට යන්න.`, tone: 'primary' });
+      }
+      setSosReady(true);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const saveLive = useRef<() => void>(() => undefined);
+  saveLive.current = () => {
+    if (!sosReady) return;
+    const has = (id: string) => dispatches.some((d) => d.id === id);
+    saveSosLive({
+      dispatches,
+      openId,
+      drafts: Object.fromEntries(Object.entries(sosDrafts.current).filter(([id]) => has(id))),
+      bookings: bookings.filter((b) => dispatches.some((d) => b.id === `b-${d.id}`)),
+    });
+  };
+  useEffect(() => saveLive.current(), [sosReady, dispatches, openId, bookings]);
+
+  // Typing is saved shortly after the last key, not on every one.
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sosDraft = useCallback((id: string) => sosDrafts.current[id], []);
+  const keepSosDraft = useCallback((id: string, draft: SosDraft) => {
+    if (draft.price || draft.moving) sosDrafts.current[id] = draft;
+    else if (sosDrafts.current[id]) delete sosDrafts.current[id];
+    else return;
+    clearTimeout(draftTimer.current);
+    draftTimer.current = setTimeout(() => saveLive.current(), 400);
   }, []);
 
   // ---------- Bidding ----------
@@ -2239,6 +2338,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     approveRepairPrice,
     approveRepairPriceFor,
     takeOverDispatch,
+    sosDraft,
+    keepSosDraft,
     placeBid,
     withdrawBid,
     answerDirect,
