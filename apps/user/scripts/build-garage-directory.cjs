@@ -63,6 +63,25 @@ const C = {
 const phonesOf = (raw) => (raw || '').split(/(?=\+94)/).map((p) => p.trim()).filter(Boolean);
 const q = (s) => JSON.stringify(s ?? '');
 
+// The source list was collected by searching for "tow", "garage" and "workshop", so it also holds towers, towns, and other
+// places that do not repair vehicles. They are left out here. A lookalike
+// with a phone number or a vehicle word in its name is kept unless it is named below.
+const TOW_LOOKALIKE = /tower|town|stowe/i;
+const VEHICLE_WORD = /\b(auto\w*|motors?|tyres?|tires?|garages?|vehicles?|cars?|service|parts|wheels?|towing|repairs?)\b/i;
+const NOT_A_GARAGE = new Set([
+  'B19 - Electronic Workshop and Electrical + Electronic Cafe', 'Baba Batiks', 'Candid Photoworks', 'Car parking', 'Carpenter WorkShop',
+  'Carpentry Workshop', 'Colombo Downtown Monkey', 'Damen Wood Carving & Workshop', 'Department of Mechanical and Manufacturing Engineering', 'DW Garage Café',
+  'Dune Towers', 'Faculty Workshop', 'Gamage homesty', 'Golden Town Hotel', 'Kandy Town Inn (Dorm)', 'Garage Road', 'Garage watte', 'Gayathiri Jewels Workshop', 'Government Retired Society',
+  'Lanka Tiles Showroom', 'St. Alloysius College Ground', 'Town hall car park', 'Transparency International', 'Tyre Corp. Jct.',
+  'Wijasiri Parking Garage', 'Workshop Rd',
+  // Workshops that do not serve the public, vehicle rental, and entries too unclear to send a customer to (owner's decision, 2026-12-26).
+  'Ambulance - Garage', 'Bus Garage', 'CEB Workshop', 'KMC Workshop', 'Police Garage', 'SLTB',
+  'Motorbike rental', 'Rent Motorbike', 'Rent motorbike', 'Shane tours - scooter rent',
+  'Air condition/Fridge repair', 'Demo', 'Garage and Construction area', 'The Washing Machine', 'Tyre center book shop',
+]);
+const notAGarage = (name, phones) => NOT_A_GARAGE.has(name) || (!phones.length && TOW_LOOKALIKE.test(name) && !VEHICLE_WORD.test(name));
+
+const removed = [];
 const entries = body
   .map((r, i) => {
     const phones = phonesOf(r[C.phone]);
@@ -75,7 +94,13 @@ const entries = body
     const name = unnamed ? `${r[C.category]} · ${place}` : r[C.name];
     return { i, r, phones, lat, lng, name, unnamed };
   })
-  .filter(Boolean);
+  .filter(Boolean)
+  .filter((e) => {
+    // Ids come from the row number, so leaving a place out does not change the others.
+    if (e.unnamed || !notAGarage(e.name, e.phones)) return true;
+    removed.push(e);
+    return false;
+  });
 
 const lines = entries.map(({ i, r, phones, lat, lng, name, unnamed }) => {
   const type = q(C.type >= 0 ? r[C.type] : '');
@@ -112,4 +137,5 @@ ${lines.join('\n')}
 `;
 
 fs.writeFileSync(outPath, out);
-console.log(`Wrote ${entries.length} garages to ${path.relative(root, outPath)}`);
+console.log(`Wrote ${entries.length} garages to ${path.relative(root, outPath)}; left out ${removed.length} places that are not garages`);
+if (process.argv.includes('--removed')) removed.forEach((e) => console.log(`${e.i + 1}\t${e.r[C.district]}\t${e.name}`));
