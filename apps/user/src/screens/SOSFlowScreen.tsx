@@ -1545,9 +1545,10 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             <Text style={styles.cardTitle}>මිල වෙනස් කිරීමක්</Text>
             <FactValue label="අනුමත කළ මිල" value={money(sosPriceTotal(price))} />
             <FactValue label="අලුත් මිල" value={money(sosPriceTotal(change.price))} />
+            <FactValue label="පැමිණීමේ ගාස්තුව සමඟ ගෙවන මුළු මුදල" value={money(sosPriceTotal(change.price) + surcharge)} />
           </View>
           {priceReason(change.price)}
-          <Text style={styles.cardSub}>{noStock ? `එපා කිවහොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ ${money(surcharge)} පමණි.` : `එපා කිවහොත් ${money(sosPriceTotal(price))} ට අනුමත වැඩ පමණක් කරයි.`}</Text>
+          <Text style={styles.cardSub}>{noStock ? `එපා කිවහොත් වැඩ නතර වේ; ඔබ ගෙවන්නේ ${money(surcharge)} පමණි.` : `එපා කිවහොත් අනුමත වැඩ පමණක් කරයි; ඔබ ගෙවන්නේ ${money(sosPriceTotal(price) + surcharge)}.`}</Text>
           {techRow()}
         </>
       );
@@ -1664,6 +1665,13 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const renderRating = () => (estimate === 'moved' && move ? <MoveDone tow={move.tow} callout={surcharge} garage={job.name} /> : (
     <>
       {paymentCard()}
+      {estimate === 'cannotDo' && !submitted && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>ඊළඟට ඔබට</Text>
+          <ActionButton label="වෙනත් කාර්මිකයෙක් සොයන්න" variant="primary" onPress={findAnotherAfterCannot} />
+          <ActionButton label="Towing ගන්න" variant="ghost" onPress={towAfterCannot} />
+        </View>
+      )}
       <View style={[styles.card, styles.centerCard, styles.rateCard]}>
         <View style={[styles.avatarRing, { borderColor: Colors.subtleBorder }]}>
           <View style={[styles.avatar, styles.avatarLarge]}>
@@ -1700,14 +1708,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           </View>
         )}
       </View>
-
-      {estimate === 'cannotDo' && !submitted && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>ඊළඟට ඔබට</Text>
-          <ActionButton label="වෙනත් කාර්මිකයෙක් සොයන්න" variant="primary" onPress={findAnotherAfterCannot} />
-          <ActionButton label="Towing ගන්න" variant="ghost" onPress={towAfterCannot} />
-        </View>
-      )}
 
       {submitted && (
         <Animated.View style={[styles.rewardCard, { transform: [{ scale: rewardScale }] }]}>
@@ -1755,7 +1755,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           </View>
           <View style={styles.flex2}>
             <ActionButton
-              label={`${money(sosPriceTotal(asked))} අනුමත කරමි`}
+              label={`${money(sosPriceTotal(asked) + surcharge)} අනුමත කරමි`}
               variant="primary"
               onPress={() => {
                 if (changing) {
@@ -2399,8 +2399,8 @@ const styles = themedStyles(() => StyleSheet.create({
   partOption: { width: '100%', minHeight: 58, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 2 },
   deferStack: { width: '100%', gap: 8 },
   acceptedRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  acceptedIcon: { fontSize: 16, fontFamily: FONTS.titleBold, color: Colors.success },
-  acceptedText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: Colors.textMain },
+  acceptedIcon: { fontSize: 15, lineHeight: 22, fontFamily: FONTS.titleBold, color: Colors.success },
+  acceptedText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: FONTS.bodyBold, color: Colors.textMain },
   mutedTag: { alignSelf: 'center', opacity: 0.6 },
   estimateBar: { flexDirection: 'row', gap: 8 },
   moveActions: { gap: 8 },

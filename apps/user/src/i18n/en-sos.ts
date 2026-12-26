@@ -346,4 +346,5 @@ export const EN_SOS: Record<string, string> = {
   'රැකියාව බලන්න': 'View the job',
   'ගෙන යාම එපා කළා': 'Move refused',
   'වාහනය ගෙන යාමට ඔබ එකඟ නොවීය. පැමිණීමේ ගාස්තුව පමණක් ගෙවන්න.': 'You did not agree to move the vehicle. Pay the call-out fee only.',
+  'පැමිණීමේ ගාස්තුව සමඟ ගෙවන මුළු මුදල': 'Total to pay with the call-out fee',
 };
