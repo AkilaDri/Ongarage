@@ -43,7 +43,7 @@ import type { LatLng, PickedLocation } from '@ongarage/shared';
 import { AppMap } from '../components/map/AppMap';
 import { MoveApproval, MoveDone, MoveHandover, MovePaying, MovePhotos } from '../components/SosMove';
 import { useBookings } from '../context/BookingsContext';
-import { canTakeVehicleIn, sosJobCategory, sosTowOnBill, type SosMove, type SosTow } from '@ongarage/shared';
+import { SOS_MAX_KM, canTakeVehicleIn, sosInReach, sosJobCategory, sosTowOnBill, type SosMove, type SosTow } from '@ongarage/shared';
 
 // An icon on a soft disc (no outline), in place of the shared bordered glass square.
 const GlassIcon: React.FC<{ emoji: string; small?: boolean }> = ({ emoji, small }) => (
@@ -304,6 +304,8 @@ const ratingLabel = (r: number) =>
 
 const money = (n: number) => `රු. ${n.toLocaleString()}`;
 
+const TOO_FAR_TEXT = `SOS සඳහා සම්බන්ධ විය හැක්කේ ${SOS_MAX_KM} km ක් ඇතුළත පමණි. වාහනය ගෙන යාමට Towing ගන්න.`;
+
 /** SIMULATED: what the technician asks for, by a word typed in the description (dev builds only). */
 const DEMO_MOVES: [string, SosMove][] = [['take drive', 'drive'], ['take tow', 'ownTow'], ['take contact', 'contactTow'], ['take ongarage', 'onGarage']];
 const demoTow = (move: SosMove): SosTow => ({
@@ -519,6 +521,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   };
 
   const connectTo = (c: Candidate) => {
+    if (!sosInReach(c.distanceKm)) return;
     // Charge the fee shown on the helper's card: it follows how far they travel.
     setSurcharge(calloutFeeFor(c.distanceKm));
     setSelected(c);
@@ -1353,7 +1356,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             </View>
           )}
           <View style={[styles.statusPill, styles.statusPillOff]}>
-            <Text style={[styles.statusPillText, { color: Colors.textMuted }]}>පැමිණීමේ ගාස්තුව {money(calloutFeeFor(c.distanceKm))}</Text>
+            {/* Too far for an SOS: no fee, because nobody can be sent. */}
+            <Text style={[styles.statusPillText, { color: Colors.textMuted }]}>{sosInReach(c.distanceKm) ? `පැමිණීමේ ගාස්තුව ${money(calloutFeeFor(c.distanceKm))}` : `${SOS_MAX_KM} km ට වඩා දුරයි`}</Text>
           </View>
         </View>
         {c.facts.length > 0 && (
@@ -1377,6 +1381,8 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           <View style={styles.flex1}>
             {c.directory ? (
               <Text style={styles.cardSub}>මෙම ගරාජය OnGarage හි ඉක්මනින් එකතු වේ. දැන් ඍජුවම අමතන්න.</Text>
+            ) : !sosInReach(c.distanceKm) ? (
+              <Text style={styles.cardSub}>{TOO_FAR_TEXT}</Text>
             ) : (
               <ActionButton label="සම්බන්ධ වන්න" icon="🤝" variant="primary" onPress={() => connectTo(c)} />
             )}
@@ -1398,6 +1404,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         <Text style={styles.heroTitle}>{radius} km ඇතුළත පිළිතුරක් නැත</Text>
         <Text style={styles.heroText}>මෙම කලාපයේ කිසිවෙක් ප්‍රතිචාර දැක්වූයේ නැත.</Text>
         <Text style={styles.heroNote}>ළඟම OnGarage ලියාපදිංචි ගරාජ සහ කාර්මිකයන් පහතින්. ප්‍රොෆයිල් බලා කැමති කෙනෙකු සම්බන්ධ කරගන්න.</Text>
+        {!!onOpenTow && <ActionButton label="Towing ගන්න" variant="ghost" onPress={onOpenTow} />}
       </View>
       <Text style={styles.sectionLabel}>ළඟම ගරාජ</Text>
       {nearbyGarages.map(profileCard)}
@@ -2013,7 +2020,22 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
                   <Text style={styles.detailIcon}>💰</Text>
                   <Text style={styles.detailText}>අලුත්වැඩියා මිල: පරීක්ෂා කළ පසු</Text>
                 </View>
-                {(baseStep === 'searching' || baseStep === 'nearby') && 'kind' in selected && !selected.directory && (
+                {(baseStep === 'searching' || baseStep === 'nearby') && 'kind' in selected && !sosInReach(selected.distanceKm) && (
+                  <>
+                    <Text style={styles.cardSub}>{TOO_FAR_TEXT}</Text>
+                    {!!onOpenTow && (
+                      <ActionButton
+                        label="Towing ගන්න"
+                        variant="primary"
+                        onPress={() => {
+                          setShowProfile(false);
+                          onOpenTow();
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+                {(baseStep === 'searching' || baseStep === 'nearby') && 'kind' in selected && !selected.directory && sosInReach(selected.distanceKm) && (
                   <ActionButton
                     label="සම්බන්ධ වන්න"
                     icon="🤝"

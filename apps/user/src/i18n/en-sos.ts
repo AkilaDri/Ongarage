@@ -142,6 +142,8 @@ export const EN_SOS: Record<string, string> = {
   'කාර්මිකයා': 'Mechanic',
   '✓ OnGarage ලියාපදිංචි': '✓ OnGarage registered',
   'සම්බන්ධ වන්න': 'Connect',
+  '25 km ට වඩා දුරයි': 'More than 25 km away',
+  'SOS සඳහා සම්බන්ධ විය හැක්කේ 25 km ක් ඇතුළත පමණි. වාහනය ගෙන යාමට Towing ගන්න.': 'An SOS can only connect within 25 km. Get towing to move the vehicle.',
   'ළඟම ගරාජ': 'Nearest garages',
   'ළඟම කාර්මිකයන්': 'Nearest mechanics',
   'ඉල්ලීම පිළිගත්තා!': 'Request accepted!',
