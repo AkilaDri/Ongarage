@@ -1,7 +1,7 @@
 // The page of a garage job that came from an SOS, drawn the same in the owner's and the garage's app
 // (docs/garage-home-variations/sos-garage-job): a navy band, five steps, cards, and one main action at the foot.
 import React from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, getThemeMode, themedStyles } from '../../theme/colors';
 import { FONTS } from '../../theme/fonts';
@@ -32,6 +32,8 @@ export const SosJobPage: React.FC<{
   const insets = useSafeAreaInsets();
   return (
     <Modal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      {/* White clock and icons on the navy band. */}
+      <StatusBar barStyle="light-content" />
       <View style={styles.page}>
         <View style={[styles.band, { backgroundColor: pageHeaderBlue().from, paddingTop: Math.max(24, insets.top) + 12 }]}>
           <Pressable style={styles.back} onPress={onClose} accessibilityRole="button" accessibilityLabel="Back">
@@ -95,8 +97,8 @@ export const SosBill: React.FC<{ progress: WorkshopProgress; bill: { labour: num
     <>
       {bill.labour + bill.parts > 0 && (
         <JobCardBox title="අලුත්වැඩියාව">
-          <JobBillRow label="කොටස්" value={bill.parts} />
-          <JobBillRow label="වැඩ ගාස්තුව" value={bill.labour} />
+          {bill.parts > 0 && <JobBillRow label="කොටස්" value={bill.parts} />}
+          {bill.labour > 0 && <JobBillRow label="වැඩ ගාස්තුව" value={bill.labour} />}
         </JobCardBox>
       )}
       <JobCardBox title={SOS_FEES_LABEL}>
@@ -116,6 +118,14 @@ export const SosBill: React.FC<{ progress: WorkshopProgress; bill: { labour: num
     </>
   );
 };
+
+/** What the job comes to while it is being repaired, saying how much of it is the SOS fees. */
+export const SosRunningTotal: React.FC<{ progress: WorkshopProgress; total: number }> = ({ progress, total }) => (
+  <JobCardBox>
+    <JobBillRow label="දැනට මුළු මුදල" value={total} total solo />
+    <JobText>{`SOS ගාස්තු ඇතුළුව: ${money(sosFeesTotal(progress))}`}</JobText>
+  </JobCardBox>
+);
 
 /** The repair and the SOS fees added up, before the bill is made. */
 export const SosTotals: React.FC<{ progress: WorkshopProgress; repair: number; children?: React.ReactNode }> = ({ progress, repair, children }) => (

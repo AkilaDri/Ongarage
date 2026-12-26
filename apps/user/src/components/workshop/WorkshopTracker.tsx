@@ -1,4 +1,4 @@
-import { SosJobView, sosJobAsk } from './SosJobView';
+import { SOS_JOB_STEPS, SosJobView, sosJobAsk } from './SosJobView';
 import { FlowButton } from '../FlowButton';
 import { StayToggle } from '../StayToggle';
 import { AddJobPart, JobPartTask } from './JobPartTask';
@@ -15,6 +15,7 @@ import {
   pendingExtra,
   pendingRecon,
   PhotoStrip,
+  sosJobStep,
   StepProgress,
   themedStyles,
   WORKSHOP_STEP_LABELS,
@@ -111,9 +112,9 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
   // The bar shows only as far as the owner has accepted: until they confirm the garage has the vehicle it stays on "vehicle received", even if the garage has
   // already gone further (a report may be waiting, but it cannot be answered yet). A disputed handover goes back to "booked".
   // An owner who stays has a shorter bar: the inspection and the approvals happen face to face.
-  const stepOf = p.stays ? stayingStepIndex : workshopStepIndex;
+  const stepOf = p.sosFees ? sosJobStep : p.stays ? stayingStepIndex : workshopStepIndex;
   const step = disputed ? 0 : receiptPending ? stepOf('received') : stepOf(p.stage);
-  const stepLabels = p.stays ? STAYING_STEPS.map((s) => s.label) : OWNER_STEP_LABELS;
+  const stepLabels = p.sosFees ? SOS_JOB_STEPS : p.stays ? STAYING_STEPS.map((s) => s.label) : OWNER_STEP_LABELS;
   // A job from an SOS has its own page, with every step, the bill and the payment.
   const canSwitchStay = !p.sosFees && !p.cancelled && !disputed && ['booked', 'received', 'diagnosing', 'awaitingApproval', 'repairing'].includes(p.stage);
   const switchStay = () => {

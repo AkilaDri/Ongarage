@@ -10,7 +10,7 @@ import { useBookings } from '../context/BookingsContext';
 /**
  * Reminds the owner, once when the app opens, of every vehicle whose next service is near (within 14 days or 500 km), due or
  * overdue, from the record its garage wrote at the last service. Shows nothing itself. `hold` waits while the page on screen
- * already shows the next service (Account), so the pop-up never covers it.
+ * already shows the next service (Account), so the pop-up never covers it, and while an SOS is open.
  */
 export const ServiceReminders: React.FC<{ hold?: boolean }> = ({ hold }) => {
   const { vehicles } = useVehicles();

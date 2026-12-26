@@ -6,7 +6,6 @@ import {
   HandoverSheet,
   isServiceCategory,
   JobAmount,
-  JobBillRow,
   JobButton,
   JobButtonRow,
   JobCallButton,
@@ -27,6 +26,7 @@ import {
   sosFeesTotal,
   SosJobPage,
   sosJobStep,
+  SosRunningTotal,
   SosTotals,
   VoiceNotePlayer,
   workshopBill,
@@ -38,7 +38,6 @@ import { useNotice } from '../../context/NoticeContext';
 import { useParts } from '../../context/PartsContext';
 import type { Booking } from '../../types';
 import { callCustomer } from '../../utils/contact';
-import { sendJobBill } from '../../utils/jobBill';
 import { CancelRequestNote } from '../CancelRequestNote';
 import { ChatButton } from '../ChatButton';
 import { EstimateSheet } from '../estimate/EstimateSheet';
@@ -46,7 +45,7 @@ import { FitRequestNote } from '../FitRequestNote';
 import { billOf, PaymentNote } from '../PaymentNote';
 import { Toast } from '../Toast';
 
-type SheetId = 'price' | 'extra' | 'extraPhone' | 'handover' | 'close' | 'payment' | null;
+type SheetId = 'price' | 'extra' | 'extraPhone' | 'handover' | 'close' | 'payment' | 'unpaid' | null;
 
 const HOW: Record<'drive' | 'ownTow' | 'contactTow' | 'onGarage', string> = {
   drive: 'කාර්මිකයා ධාවනය කරගෙන එයි',
@@ -111,11 +110,10 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
   const callOwner = <JobCallButton name={first} phone={b.customer.phone} a11y="Call the customer" onCall={() => logCall(b.id)} />;
   const mechanic = g.team.find((m) => m.name === p.sosFees!.technician);
 
-  const sendBill = async () => {
-    const how = await sendJobBill(b, g.profile);
-    if (!how) return;
+  // The customer has the app (they sent the SOS from it), so the bill goes straight to their page of this job: no share window that can be closed without sending.
+  const sendBill = () => {
     g.markBillShared(b.id);
-    if (how === 'print') notify({ icon: '📄', title: 'බිල්පත සූදානම්', body: 'මුද්‍රණ කවුළුවෙන් “PDF ලෙස සුරකින්න” තෝරන්න.', tone: 'success' });
+    notify({ icon: '📄', title: `බිල ${first}ට යැව්වා`, body: 'ඔවුන්ගේ OnGarage app එකේ පෙනේ.', tone: 'success' });
   };
 
   /** What the owner said and showed on the SOS, and the photos taken before the vehicle was moved. */
@@ -126,8 +124,9 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
         <VoiceNotePlayer key={n.id} note={n} index={i} />
       ))}
       {!!b.job?.photos?.length && <PhotoStrip photos={b.job.photos} height={64} />}
+      {!!p.checkInPhotos?.length && <PhotoStrip photos={p.checkInPhotos} height={64} />}
       <JobText>
-        {[p.checkInPhotos?.length ? `තත්ත්ව ඡායාරූප ${p.checkInPhotos.length}` : '', p.sosFees.technician ? `කාර්මිකයා: ${p.sosFees.technician}` : ''].filter(Boolean).join(' · ')}
+        {[p.checkInPhotos?.length ? `භාරගත් විට ගත් තත්ත්ව ඡායාරූප ${p.checkInPhotos.length}` : '', p.sosFees.technician ? `කාර්මිකයා: ${p.sosFees.technician}` : ''].filter(Boolean).join(' · ')}
       </JobText>
     </JobCardBox>
   );
@@ -213,10 +212,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
                   <JobButton kind="soft" label="දුරකථනයෙන් අහන්න" a11y="Ask by phone" onPress={() => setSheet('extraPhone')} />
                 </JobCardBox>
               )}
-              <JobCardBox>
-                <JobBillRow label="දැනට මුළු මුදල" value={bill.total} total solo />
-                <JobText>SOS ගාස්තු ඇතුළුව</JobText>
-              </JobCardBox>
+              <SosRunningTotal progress={p} total={bill.total} />
               {!!blocked && <JobText tone="warn">{blocked}</JobText>}
               {!extra && <JobButton kind="soft" label="+ තවත් වැඩක් හමු වුණා" a11y="More work found" onPress={() => setSheet('extra')} />}
             </>
@@ -235,9 +231,9 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
           footer: p.billOpenedAt ? (
             <JobButton label="කේතය ගන්න" a11y="Take the customer's code" onPress={() => setSheet('close')} />
           ) : p.billSharedAt ? (
-            <JobButton kind="soft" label="බිල නැවත යවන්න" a11y="Send the bill again" onPress={() => void sendBill()} />
+            <JobButton kind="soft" label="බිල නැවත යවන්න" a11y="Send the bill again" onPress={sendBill} />
           ) : (
-            <JobButton label={`බිල ${first}ට යවන්න`} a11y="Send the bill" onPress={() => void sendBill()} />
+            <JobButton label={`බිල ${first}ට යවන්න`} a11y="Send the bill" onPress={sendBill} />
           ),
         };
       case 'disputed':
@@ -261,7 +257,8 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
               <>
                 <JobAmount label={`${first} ගෙවිය යුතු`} value={total} />
                 <JobOption on label="සම්පූර්ණයෙන් ලැබුණා" value={`රු. ${total.toLocaleString('en-US')}`} a11y="Paid in full" onPress={() => undefined} />
-                <JobOption label="කොටසක් ලැබුණා / තවම නැහැ" a11y="Part paid or not paid" onPress={() => setSheet('payment')} />
+                <JobOption label="කොටසක් ලැබුණා" a11y="Part paid" onPress={() => setSheet('payment')} />
+                <JobOption label="තවම ගෙවුවේ නැහැ" a11y="Not paid yet" onPress={() => setSheet('unpaid')} />
               </>
             ),
             footer: <JobButton label="සටහන් කරන්න" a11y="Record the payment" onPress={() => g.recordPayment(b.id, { received: total })} />,
@@ -294,7 +291,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
       subtitle={`${b.vehicle.plate} · ${b.customer.name}`}
       step={sosJobStep(p.stage)}
       onClose={onClose}
-      right={<ChatButton solid size={48} booking={b} />}
+      right={<ChatButton onNavy booking={b} />}
       footer={footer}
       overlay={
         <>
@@ -341,7 +338,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void }> = ({ id, 
             onSubmit={(r) => g.markReadyForHandover(b.id, r)}
           />
           <CloseJobSheet visible={sheet === 'close'} onClose={close} overlay={toast} expectedCode={p.closeCode} total={bill.total} showSimulatedCode onConfirmed={() => g.closeWorkshopJob(b.id)} />
-          <PaymentReceivedSheet visible={sheet === 'payment'} onClose={close} overlay={toast} subject={subject} total={billOf(b)} onSubmit={(r) => g.recordPayment(b.id, r)} />
+          <PaymentReceivedSheet visible={sheet === 'payment' || sheet === 'unpaid'} startAmount={sheet === 'unpaid' ? 0 : undefined} onClose={close} overlay={toast} subject={subject} total={billOf(b)} onSubmit={(r) => g.recordPayment(b.id, r)} />
         </>
       }
     >

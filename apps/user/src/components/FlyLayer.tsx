@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { easedRange } from '@ongarage/shared';
 import { onFly, type FlyKind } from '../utils/fly';
 
 // `top`: lands on one of OnMart's section tabs at the top of the page (a fraction of the width: Shops, Requests, On Feed, Orders are quarters) instead of a bottom-bar tab.
@@ -43,12 +44,12 @@ export const FlyLayer: React.FC<{ inMart?: boolean }> = ({ inMart = false }) => 
   const from = { x: width / 2, y: height * 0.5 };
   const barTab = look.top !== undefined ? MART_BAR_TAB : look.tab;
   const to = toBar ? { x: width * (0.1 + barTab * 0.2), y: height - 40 } : { x: width * (look.top as number), y: 40 };
-  const move = t.interpolate({ inputRange: [0, 0.3, 0.85, 1], outputRange: [0, 0, 1, 1], easing: Easing.bezier(0.45, 0, 0.2, 1) });
+  const move = t.interpolate(easedRange([0, 0.3, 0.85, 1], [0, 0, 1, 1], Easing.bezier(0.45, 0, 0.2, 1)));
   const x = move.interpolate({ inputRange: [0, 1], outputRange: [from.x, to.x] });
   const y = move.interpolate({ inputRange: [0, 0.5, 1], outputRange: [from.y, from.y - 80, to.y] });
-  const scale = t.interpolate({ inputRange: [0, 0.18, 0.3, 0.85, 1], outputRange: [0.4, 1.15, 1.1, 0.4, 0.4], easing: Easing.out(Easing.cubic) });
+  const scale = t.interpolate(easedRange([0, 0.18, 0.3, 0.85, 1], [0.4, 1.15, 1.1, 0.4, 0.4], Easing.out(Easing.cubic)));
   const opacity = t.interpolate({ inputRange: [0, 0.06, 0.78, 0.86, 1], outputRange: [0, 1, 1, 0, 0] });
-  const ringScale = t.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0.5, 0.5, 2], easing: Easing.out(Easing.quad) });
+  const ringScale = t.interpolate(easedRange([0, 0.8, 1], [0.5, 0.5, 2], Easing.out(Easing.quad)));
   const ringOpacity = t.interpolate({ inputRange: [0, 0.8, 0.84, 1], outputRange: [0, 0, 0.7, 0] });
 
   return (

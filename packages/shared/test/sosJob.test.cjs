@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const load = require('./load.cjs');
 const { workshopBill, billWithLate, stopFee, sosFeesTotal, sosJobStep } = load('marketplace/workshop');
 const { buildBill, buildEstimate, billHtml, billText, sosFeeLines, SOS_FEES_LABEL } = load('marketplace/billDocument');
+const { workshopUpdateTexts } = load('marketplace/jobUpdates');
+const { easedRange } = load('utils/eased');
 
 const lines = [
   { id: 'a', kind: 'part', name: 'Radiator hose', qty: 1, price: 4000, source: 'stock' },
@@ -72,4 +74,24 @@ test('the estimate lists the fees apart from the work', () => {
 
 test('the page has five steps', () => {
   assert.deepEqual(['booked', 'received', 'diagnosing', 'awaitingApproval', 'repairing', 'readyForHandover', 'disputed', 'declined', 'closed'].map(sosJobStep), [0, 1, 1, 2, 3, 4, 4, 4, 5]);
+});
+
+test('extra work on an SOS job is one chat message with one total; other jobs keep parts and work apart', () => {
+  const x = { id: 'x1', reason: 'Belt worn', lines: [{ id: 'p', kind: 'part', name: 'Belt', qty: 1, price: 2400 }, { id: 'w', kind: 'labour', name: 'Belt fitting', qty: 1, price: 800 }], sentAt: 3 };
+  const before = sos();
+  const found = workshopUpdateTexts(before, { ...before, extras: [x] });
+  assert.equal(found.length, 1);
+  for (const word of ['Belt fitting', '2,400', '800', '3,200']) assert.ok(found[0].text.includes(word), word);
+  const plain = sos({ sosFees: undefined });
+  assert.equal(workshopUpdateTexts(plain, { ...plain, extras: [x] }).length, 2);
+});
+
+test('an eased range keeps its ends, never goes back in time, and follows the curve', () => {
+  const r = easedRange([0, 0.3, 1], [0, 0, 1], (t) => t * t, 4);
+  assert.deepEqual(r.inputRange.slice(0, 2), [0, 0.3]);
+  assert.equal(r.inputRange.at(-1), 1);
+  assert.equal(r.outputRange.at(-1), 1);
+  assert.equal(r.inputRange.length, r.outputRange.length);
+  assert.ok(r.inputRange.every((v, i) => !i || v > r.inputRange[i - 1]));
+  assert.equal(r.outputRange[3], 0.25);
 });

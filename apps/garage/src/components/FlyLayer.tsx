@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { easedRange } from '@ongarage/shared';
 import { measureFlyTarget, onFly, type FlyKind, type FlyPoint } from '../utils/fly';
 
 const LOOK: Record<FlyKind, { glyph: string; color: string }> = {
@@ -51,12 +52,12 @@ export const FlyLayer: React.FC = () => {
   // A rejected request's token pops, lifts a little and then drops away to the lower left, spinning and fading.
   const to = kind === 'reject' ? { x: from.x - 40, y: from.y + 190 } : landed ?? (kind === 'bid' ? { x: width * 0.83, y: 150 } : { x: width * 0.7, y: height - 36 });
   // 0 -> 0.25 pops in place, 0.25 -> 1 travels.
-  const move = t.interpolate({ inputRange: [0, 0.3, 0.85, 1], outputRange: [0, 0, 1, 1], easing: Easing.bezier(0.45, 0, 0.2, 1) });
+  const move = t.interpolate(easedRange([0, 0.3, 0.85, 1], [0, 0, 1, 1], Easing.bezier(0.45, 0, 0.2, 1)));
   const x = move.interpolate({ inputRange: [0, 1], outputRange: [from.x, to.x] });
   const y = move.interpolate({ inputRange: [0, 0.5, 1], outputRange: [from.y, kind === 'reject' ? from.y - 34 : Math.min(from.y, to.y) - 70, to.y] });
-  const scale = t.interpolate({ inputRange: [0, 0.18, 0.3, 0.85, 1], outputRange: [0.4, 1.15, 1.1, 0.4, 0.4], easing: Easing.out(Easing.cubic) });
+  const scale = t.interpolate(easedRange([0, 0.18, 0.3, 0.85, 1], [0.4, 1.15, 1.1, 0.4, 0.4], Easing.out(Easing.cubic)));
   const opacity = t.interpolate({ inputRange: [0, 0.06, 0.78, 0.86, 1], outputRange: [0, 1, 1, 0, 0] });
-  const ringScale = t.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0.5, 0.5, 2], easing: Easing.out(Easing.quad) });
+  const ringScale = t.interpolate(easedRange([0, 0.8, 1], [0.5, 0.5, 2], Easing.out(Easing.quad)));
   const ringOpacity = kind === 'reject' ? 0 : t.interpolate({ inputRange: [0, 0.8, 0.84, 1], outputRange: [0, 0, 0.7, 0] });
   const spin = t.interpolate({ inputRange: [0.3, 0.85], outputRange: ['0deg', kind === 'reject' ? '-200deg' : '0deg'], extrapolate: 'clamp' });
 

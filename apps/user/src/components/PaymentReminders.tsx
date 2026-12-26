@@ -10,12 +10,13 @@ const MORNING = 9;
  * Follows the balances the owner promised to pay (nothing on screen): on the promised day, from 9:00, the owner is told to pay that garage, and every day after it while
  * the balance is open. Each reminder shows once a day per job.
  */
-export const PaymentReminders: React.FC = () => {
+export const PaymentReminders: React.FC<{ /** Waits while an SOS is open: nothing may cover it. */ hold?: boolean }> = ({ hold }) => {
   const { workshops } = useWorkshops();
   const { notify } = useNotice();
   const told = useRef(new Set<string>());
 
   useEffect(() => {
+    if (hold) return;
     const check = () => {
       const now = new Date();
       const day = dayText(now.getTime());
@@ -39,7 +40,7 @@ export const PaymentReminders: React.FC = () => {
     check();
     const t = setInterval(check, 60 * 1000);
     return () => clearInterval(t);
-  }, [workshops, notify]);
+  }, [hold, workshops, notify]);
 
   return null;
 };

@@ -330,7 +330,8 @@ interface SOSFlowScreenProps {
   /** Leaves this SOS (already recorded) for the towing screens, when the garage could not do the job. */
   onOpenTow?: () => void;
   /** Leaves this SOS for Activity, where the garage job it became is listed. */
-  onOpenActivity?: () => void;
+  /** Opens the page of the garage job the SOS turned into. */
+  onOpenJob?: (id: string) => void;
   /** Puts the SOS job away while it runs on in the background (the owner can go back from the status line). */
   onMinimize?: () => void;
   /** What the job is doing now, for the status line outside the flow; needsAction brings the owner back to it. */
@@ -346,7 +347,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   onOpenMart,
   onOpenShop,
   onOpenTow,
-  onOpenActivity,
+  onOpenJob,
   onMinimize,
   onStatus,
 }) => {
@@ -367,6 +368,11 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   const [surcharge, setSurcharge] = useState(CALLOUT_BASE_FEE);
   const [cycle, setCycle] = useState(0);
   const [expansionPrompt, setExpansionPrompt] = useState(false);
+  // The owner said no to a wider search: it is not asked again by itself, a button on the page brings it back.
+  const [stayInRange, setStayInRange] = useState(false);
+  // Whoever said they cannot come is not asked again.
+  const [cannotIds, setCannotIds] = useState<string[]>([]);
+  const [madeJobId, setMadeJobId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Workshop | Candidate | null>(null);
   const [trackP, setTrackP] = useState(0);
   const [repairP, setRepairP] = useState(0);
@@ -441,7 +447,6 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       })),
     [location.coords]
   );
-  const responders = workshops.filter((w) => w.distanceKm <= radius);
 
   // The nearest registered garages and technicians, for when nobody inside the radius answered.
   const { nearbyGarages, nearbyTechnicians } = useMemo(() => {
@@ -504,7 +509,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         reviews: 0,
         verified: false,
         directory: true,
-        facts: [d.category, d.address ?? d.district, d.district],
+        facts: [...new Set([d.category, d.address ?? d.district, d.district])],
       };
     })
       .sort((a, b) => a.distanceKm - b.distanceKm)
@@ -513,6 +518,9 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     return { nearbyGarages, nearbyTechnicians: technicians };
   }, [location.coords]);
   const candidates = [...nearbyGarages, ...nearbyTechnicians];
+  // Who can answer inside the radius: technicians on the road, and the OnGarage garages that are open.
+  const openGarages = nearbyGarages.filter((c) => c.verified && MOCK_GARAGES.some((g) => `g-${g.id}` === c.id && g.status === 'open'));
+  const responders: (Workshop | Candidate)[] = [...workshops, ...openGarages].filter((w) => w.distanceKm <= radius && !cannotIds.includes(w.id));
 
   /** Opens a garage's profile from the searching list; the profile sheet offers to connect while the search runs. */
   const openPreview = (c: Candidate) => {
@@ -539,6 +547,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
     setRadius(INITIAL_RADIUS_KM);
     setSurcharge(CALLOUT_BASE_FEE);
     setCycle(0);
+    setStayInRange(false);
     setExpansionPrompt(false);
     setStep('searching');
   };
@@ -546,7 +555,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   // Step 3: search inside the radius and connect the owner to the nearest garage / technician found, straight away (no
   // bids to compare). Nobody inside the radius: ask to widen it (+1 km, +රු. 250) and search again; if nobody answers even
   // at the widest radius, show the nearest registered garages and technicians with their profiles to pick from.
-  const connectNearest = (pool: Workshop[]) => {
+  const connectNearest = (pool: (Workshop | Candidate)[]) => {
     const nearest = [...pool].sort((a, b) => a.distanceKm - b.distanceKm)[0];
     if (!nearest) return;
     // The call-out fee follows how far the technician travels.
@@ -561,6 +570,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   useEffect(() => {
     if (step !== 'searching' || expansionPrompt) return;
     const matchNow = responders.length > 0;
+    if (!matchNow && stayInRange) return;
     const wait = matchNow ? MATCH_MS : CYCLE_MS;
     cycleAnim.setValue(0);
     const anim = Animated.timing(cycleAnim, { toValue: 1, duration: wait, easing: Easing.linear, useNativeDriver: false });
@@ -575,7 +585,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, cycle, expansionPrompt]);
+  }, [step, cycle, expansionPrompt, stayInRange]);
 
   useEffect(() => {
     if (step === 'searching' || step === 'repairing') {
@@ -901,6 +911,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   }, [step, told.note]);
 
   const findAnother = () => {
+    if (selected) setCannotIds((ids) => [...ids, selected.id]);
     setCantCome(null);
     recordId.current = null;
     setSelected(null);
@@ -1003,7 +1014,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
   useEffect(() => {
     if (!handedOver || !move || jobMade.current) return;
     jobMade.current = true;
-    addFromSos({
+    const made = addFromSos({
       garage: { id: `sos-${job.id}`, name: job.name, specialization: 'SOS', rating: job.rating, reviews: profileOf(job).reviews, distance: job.distanceKm, status: 'open', phone: job.phone, address: '', coords: job.coords },
       categoryId: sosJobCategory(breakdown),
       vehicleId,
@@ -1016,6 +1027,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
         paidTow: move.tow.move === 'contactTow' ? { name: move.tow.contactName ?? '', fee: move.tow.fee } : undefined,
       },
     });
+    setMadeJobId(made);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handedOver]);
 
@@ -1801,6 +1813,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
           />
         );
       case 'searching':
+        return (
+          <View style={styles.searchBar}>
+            {stayInRange && <ActionButton label={`සෙවුම් කලාපය පුළුල් කරන්න: ${radius + RADIUS_STEP_KM} km`} variant="primary" onPress={() => setExpansionPrompt(true)} />}
+            <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => setShowCancel(true)} />
+          </View>
+        );
       case 'nearby':
         return <ActionButton label="ඉල්ලීම අවලංගු කරන්න" variant="ghost" onPress={() => setShowCancel(true)} />;
       case 'arrived':
@@ -1853,7 +1871,7 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
                 variant={move?.tow.move === 'onGarage' ? 'ghost' : 'primary'}
                 onPress={() => {
                   onClose();
-                  onOpenActivity?.();
+                  if (madeJobId) onOpenJob?.(madeJobId);
                 }}
               />
             </View>
@@ -2078,14 +2096,23 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
             { label: 'සෙවුම් කලාපය', value: `${radius} km → ${radius + RADIUS_STEP_KM} km` },
             { label: 'පැමිණීමේ ගාස්තුව', value: `${money(calloutFeeFor(radius))} → ${money(calloutFeeFor(radius + RADIUS_STEP_KM))}` },
           ]}
-          body={`\nමෙම කලාපයේ ගරාජයක් හෝ කාර්මිකයෙක් නැත. ඒ නිසා සෙවුම් කලාපය වැඩි කරන්න ද ?`}
+          body={'\nමෙම කලාපයේ කිසිවෙක් තවම පිළිතුරු දී නැත. සෙවුම් කලාපය වැඩි කරන්නද? නැත්නම් ළඟ ඇති ගරාජයක් ඔබම තෝරන්න.'}
         >
-          <ActionButton label="නැහැ, නැවත සොයන්න" variant="ghost" compact onPress={() => setExpansionPrompt(false)} />
+          <ActionButton
+            label="නැහැ, මේ කලාපයේම"
+            variant="ghost"
+            compact
+            onPress={() => {
+              setStayInRange(true);
+              setExpansionPrompt(false);
+            }}
+          />
           <ActionButton
             label={`ඔව්, ${money(calloutFeeFor(radius + RADIUS_STEP_KM))} ට එකඟයි`}
             variant="primary"
             compact
             onPress={() => {
+              setStayInRange(false);
               setExpansionPrompt(false);
               expandSearch();
             }}
@@ -2476,5 +2503,6 @@ const styles = themedStyles(() => StyleSheet.create({
   pointsText: { fontSize: 12, fontWeight: '800', color: '#fff' },
   confettiLayer: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center', zIndex: 50 },
 
+  searchBar: { gap: 8 },
   bottomBar: { padding: 16, paddingTop: 12, gap: 8, backgroundColor: Colors.bgCard, borderTopWidth: 1, borderTopColor: outline() },
 }));

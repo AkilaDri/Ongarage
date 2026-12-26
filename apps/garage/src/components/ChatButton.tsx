@@ -40,7 +40,7 @@ export const chatTargetOf = (b: Booking) => ({ id: chatKey(b.id), title: b.custo
 export const chatTargetOfDirect = (d: DirectRequest) => ({ id: chatKey(d.id), title: d.customer.name, subtitle: `ඍජු ඉල්ලීම · ${d.vehicle.plate}`, phone: d.customer.phone, vehicle: d.vehicle });
 
 /** The OnChat button on a booked job (or a direct request): opens the chat with its customer. */
-export const ChatButton: React.FC<{ booking?: Booking; direct?: DirectRequest; size?: number; plain?: boolean; /** The same bubble as the Home page's floating OnChat button: filled blue with ONCHAT in white. */ solid?: boolean }> = ({ booking, direct, size, plain, solid }) => {
+export const ChatButton: React.FC<{ booking?: Booking; direct?: DirectRequest; size?: number; plain?: boolean; /** The same bubble as the Home page's floating OnChat button: filled blue with ONCHAT in white. */ solid?: boolean; /** On a navy page header. */ onNavy?: boolean }> = ({ booking, direct, size, plain, solid, onNavy }) => {
   const { open, unread, unreadCalls } = useChat();
   const target = booking ? chatTargetOf(booking) : direct ? chatTargetOfDirect(direct) : null;
   if (!target) return null;
@@ -58,5 +58,5 @@ export const ChatButton: React.FC<{ booking?: Booking; direct?: DirectRequest; s
       </Pressable>
     );
   }
-  return <ChatIconButton onPress={() => open(target)} unread={unread(id)} calls={unreadCalls(id)} label={`Chat with ${target.title}`} size={size} plain={plain} />;
+  return <ChatIconButton onPress={() => open(target)} unread={unread(id)} calls={unreadCalls(id)} label={`Chat with ${target.title}`} size={size} plain={plain} onNavy={onNavy} />;
 };

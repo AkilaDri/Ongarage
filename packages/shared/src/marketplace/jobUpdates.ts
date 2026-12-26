@@ -106,6 +106,11 @@ export const workshopUpdateTexts = (prev: WorkshopProgress | undefined, next: Wo
       // the report's own photos go with the first of them.
       const parts = x.lines.filter((l) => l.kind === 'part');
       const work = x.lines.filter((l) => l.kind === 'labour');
+      // On a job from an SOS the owner answers the whole amount at once, so it is one message with one total.
+      if (next.sosFees && parts.length && work.length) {
+        garage(request('➕ තවත් වැඩක් හමු වුණා', x.reason, [{ heading: 'අවශ්‍ය අමතර කොටස්', lines: parts }, { heading: 'අවශ්‍ය අමතර වැඩ', lines: work }]), photosOf(x.photos, parts), { kind: 'extra', id: x.id });
+        continue;
+      }
       if (parts.length) garage(request('➕ අමතර කොටස් අවශ්‍යයි', x.reason, [{ heading: 'අවශ්‍ය අමතර කොටස්', lines: parts }]), photosOf(x.photos, parts), { kind: 'extra', id: x.id });
       if (work.length) garage(request('➕ අමතර වැඩ අවශ්‍යයි', x.reason, [{ heading: 'අවශ්‍ය අමතර වැඩ', lines: work }]), parts.length ? undefined : x.photos, { kind: 'extra', id: x.id });
       continue;

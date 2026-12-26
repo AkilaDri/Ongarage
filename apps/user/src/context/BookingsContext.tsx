@@ -37,7 +37,7 @@ type BookingsState = {
   declineProposal: (id: string) => void;
   cancelBooking: (id: string) => void;
   /** An SOS that ends with the vehicle at the garage becomes a confirmed job, starting now. */
-  addFromSos: (job: Pick<DirectBooking, 'garage' | 'categoryId' | 'vehicleId' | 'description'> & { estimate: number; sosFees: SosFees }) => void;
+  addFromSos: (job: Pick<DirectBooking, 'garage' | 'categoryId' | 'vehicleId' | 'description'> & { estimate: number; sosFees: SosFees }) => string;
 };
 
 const BookingsContext = createContext<BookingsState | null>(null);
@@ -147,6 +147,7 @@ export const BookingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setBookings((prev) => [{ ...job, id, preferredAt: now, doorstep: false, photos: [], voiceNotes: [], requestedAt: now, respondBy: now, status: 'confirmed', scheduledAt: now }, ...prev]);
       setShowAllVehicles(true);
       startWorkshop({ id, garageId: job.garage.id, garageName: job.garage.name, categoryId: job.categoryId, agreedPrice: job.estimate, warrantyMonths: DEFAULT_WARRANTY_MONTHS, scheduledAt: now, doorstep: false, vehicleId: job.vehicleId, sosFees });
+      return id;
     },
     [setShowAllVehicles, startWorkshop]
   );

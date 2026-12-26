@@ -23,6 +23,7 @@ export * from './maps/googleMaps';
 export * from './maps/GoogleMap';
 
 export * from './utils/format';
+export * from './utils/eased';
 export * from './utils/photos';
 export * from './utils/billShare';
 export * from './ui/VoiceNoteField';

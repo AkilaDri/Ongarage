@@ -1031,11 +1031,22 @@ const wa = themedStyles(() => waSheet(false));
 const waOwner = themedStyles(() => waSheet(true));
 
 /** The 💬 button on a job card: opens the chat; the count of unread messages takes the place of "ON" inside the icon (with none, it says ON). */
-export const ChatIconButton: React.FC<{ onPress: () => void; unread?: number; /** Of the unread, how many are calls from the other side (the rest are messages). */ calls?: number; label?: string; /** The button's diameter (34 by default). */ size?: number; /** A tab on the card's top right corner instead of a round button. */ tag?: boolean; /** Just the icon, without the round tinted background. */ plain?: boolean }> = ({ onPress, unread = 0, calls = 0, label = 'Chat', size = 34, tag, plain }) => {
+export const ChatIconButton: React.FC<{ onPress: () => void; unread?: number; /** Of the unread, how many are calls from the other side (the rest are messages). */ calls?: number; label?: string; /** The button's diameter (34 by default). */ size?: number; /** A tab on the card's top right corner instead of a round button. */ tag?: boolean; /** Just the icon, without the round tinted background. */ plain?: boolean; /** On a navy page header: a white icon, with the count on the disc's edge. */ onNavy?: boolean }> = ({ onPress, unread = 0, calls = 0, label = 'Chat', size = 34, tag, plain, onNavy }) => {
   // The call icon is the default. A call that came in shows the call icon with the number of calls; otherwise a message that came in shows the message icon with the number of messages.
   const messages = Math.max(0, unread - calls);
   const kind = calls === 0 && messages > 0 ? 'message' : 'call';
   const count = kind === 'message' ? messages : calls;
+  if (onNavy)
+    return (
+      <Pressable style={btn.navy} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+        <OnChatIcon width={24} color="#ffffff" outline kind={kind} />
+        {count > 0 && (
+          <View style={btn.navyBadge}>
+            <Text style={btn.navyCount}>{count > 9 ? '9+' : count}</Text>
+          </View>
+        )}
+      </Pressable>
+    );
   return (
   <Pressable style={tag ? btn.tag : [btn.btn, size !== 34 && { width: size, height: size, borderRadius: size / 2 }, plain && { backgroundColor: 'transparent' }]} onPress={onPress} hitSlop={6} accessibilityLabel={label}>
     <OnChatIcon width={tag || plain ? 26 : Math.round(size * 0.75)} color={getThemeMode() === 'dark' ? '#8db1ff' : '#1c69d4'} outline kind={kind} short label={count > 0 ? (count > 9 ? '9+' : String(count)) : undefined} />
@@ -1047,6 +1058,9 @@ const btn = themedStyles(() =>
   StyleSheet.create({
     btn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
     icon: { fontSize: 16 },
+    navy: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.14)' },
+    navyBadge: { position: 'absolute', top: -4, right: -4, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fcd535' },
+    navyCount: { fontSize: 12, lineHeight: 18, fontFamily: FONTS.bodyBold, color: '#0e2a5c' },
     // A tab fixed in the card's top right corner: it follows the card's rounded corner and sits flush against it.
     tag: { position: 'absolute', top: 0, right: 0, zIndex: 3, height: 30, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', borderTopRightRadius: 11, borderBottomLeftRadius: 12, backgroundColor: getThemeMode() === 'dark' ? 'rgba(141, 177, 255, 0.16)' : '#e6eefb' },
   })

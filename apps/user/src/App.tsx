@@ -64,6 +64,7 @@ import { OnGarageLogo } from './components/home/OnGarageLogo';
 import { AppPageHeader } from './components/AppPageHeader';
 import { BidBookingSheet } from './components/BidBookingSheet';
 import { ServiceReminders } from './components/ServiceReminders';
+import { SosJobView } from './components/workshop/SosJobView';
 import { PaymentReminders } from './components/PaymentReminders';
 import { PayFirstSheet, PayStandingBanner } from './components/PayStandingViews';
 import { setBookingOpener, type BookingInitial } from './utils/bookingBridge';
@@ -313,6 +314,7 @@ function AppShell() {
   }, []);
   // The owner can leave a running SOS job for OnMart (to buy a part the technician needs) and come back to it.
   const [sosHidden, setSosHidden] = useState(false);
+  const [sosJobId, setSosJobId] = useState<string | null>(null);
   const [martSeed, setMartSeed] = useState('');
   const [martShopReq, setMartShopReq] = useState<{ id: string; at: number; ask?: boolean } | null>(null);
   const [sosLocation, setSOSLocation] = useState<PickedLocation | null>(null);
@@ -664,8 +666,8 @@ function AppShell() {
         <FlyLayer inMart={activeTab === 'mart'} />
         {/* Something in OnMart for the owner while they are elsewhere shows on the OnMart tab; the page being open counts it as seen. */}
         <MartSeenTracker active={activeTab === 'mart'} segment={martSegment} />
-        <ServiceReminders hold={activeTab === 'profile'} />
-        <PaymentReminders />
+        <ServiceReminders hold={activeTab === 'profile' || sosStage !== 'closed'} />
+        <PaymentReminders hold={sosStage !== 'closed'} />
         {/* The chat icon floats at the bottom right, just above the tab bar, in the same place on every tab. */}
         {(
           <Animated.View
@@ -708,7 +710,11 @@ function AppShell() {
               closeSOS();
               setSelectedService(categoryInfo('12'));
             }}
-            onOpenActivity={() => setActiveTab('activity')}
+            onOpenJob={(id) => {
+              focusActivity({ kind: 'current', current: 'direct' });
+              setActiveTab('activity');
+              setSosJobId(id);
+            }}
             onOpenShop={(shopId) => {
               setMartShopReq({ id: shopId, at: Date.now() });
               setMartSegment('shops');
@@ -725,6 +731,8 @@ function AppShell() {
           <Toast topOffset={84} />
         </View>
       )}
+      {/* The garage job the SOS turned into, opened from the SOS's last screen. */}
+      {!!sosJobId && <SosJobView id={sosJobId} onClose={() => setSosJobId(null)} />}
       {sosStage === 'flow' && sosHidden && activeTab !== 'home' && (
         <Pressable style={styles.sosReturn} onPress={() => setSosHidden(false)} accessibilityLabel="Back to the SOS job">
           <Text style={styles.sosReturnText}>{sosStatus.label ? `🚨 ${sosStatus.label} ›` : '🚨 SOS රැකියාවට ආපසු ›'}</Text>

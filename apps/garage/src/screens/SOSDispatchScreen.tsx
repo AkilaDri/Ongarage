@@ -863,7 +863,7 @@ export const SOSDispatchScreen: React.FC = () => {
             <View style={styles.actions}>
               <ActionButton label="‹ ආපසු" variant="ghost" compact onPress={() => setCode(null)} />
               <ActionButton
-                label="රැකියාව අවසන් කරන්න"
+                label={dispatch.move ? 'වාහනය භාර ගන්න' : 'රැකියාව අවසන් කරන්න'}
                 variant="primary"
                 compact
                 disabled={code.length !== 6}

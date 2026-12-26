@@ -200,7 +200,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!b.progress) continue;
       const before = seenProgress.current[key];
       for (const u of workshopUpdateTexts(before, b.progress)) store.postUpdate(key, u.text, u.from, u.photos, u.report);
-      if (before?.stage === 'booked' && b.progress.stage !== 'booked') {
+      // (After an SOS the vehicle was handed over at the breakdown place, with the owner's code.)
+      if (before?.stage === 'booked' && b.progress.stage !== 'booked' && !b.progress.sosFees) {
         later.current.push(setTimeout(() => store.postUpdate(key, '✅ ඔව්, මගේ වාහනය භාර දුන්නා — තහවුරු කරමි.', 'owner'), 4000));
       }
       seenProgress.current[key] = b.progress;

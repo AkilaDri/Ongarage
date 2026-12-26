@@ -1986,6 +1986,26 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [later, notify, patchProgress]
   );
 
+  // Simulated owner: rates the job on the four dimensions a little later (owner app: RatingSheet).
+  const simulateJobRating = (id: string, b: Booking) =>
+    later(() => {
+      const reworked = !!b.progress?.dispute;
+      const d = reworked ? { quality: 4, pricing: 5, onTime: 3, communication: 4 } : { quality: 5, pricing: 5, onTime: 5, communication: 4 };
+      const stars = Math.round(((d.quality * 0.4 + d.pricing * 0.25 + d.onTime * 0.2 + d.communication * 0.15) * 10)) / 10;
+      setReviews((prev) => [
+        {
+          id: `r-${id}`,
+          customer: b.customer.name,
+          rating: stars,
+          dimensions: d,
+          text: reworked ? 'පළමු වතාවේ හරි ගියේ නැහැ, හැබැයි ඉක්මනින් නැවත හදලා දුන්නා.' : 'කියපු විදියටම කළා, පරීක්ෂා වාර්තාව පැහැදිලියි.',
+          at: Date.now(),
+        },
+        ...prev,
+      ]);
+      notify({ icon: '⭐', title: `${b.customer.name} ඔබව ශ්‍රේණිගත කළා`, body: `★${stars} · “සමාලෝචන” හි පිළිතුරු දෙන්න.`, tone: 'primary' });
+    }, CUSTOMER_REPLY_MS);
+
   const recordPayment = useCallback(
     (id: string, input: { received: number; promisedAt?: number; note?: string }) => {
       const b = findBooking(id);
@@ -2000,6 +2020,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : { duringSos: b.source === 'sos', icon: '📝', title: 'ඉතිරි මුදල සටහන් කළා', body: `${b.customer.name} ඉතිරි රු. ${payment.balance.toLocaleString('en-US')} ක් පොරොන්දු දිනයට ගෙවිය යුතුයි.`, tone: 'primary' }
       );
       if (payment.status === 'partial' || asksDispute(payment)) simulateCustomerAnswer(id, b, payment);
+      if (b.progress.sosFees && !b.progress.sosFees.refused) simulateJobRating(id, b);
       return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2151,24 +2172,8 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!b.progress.sosFees) setPayPromptId(id);
       notify({ icon: '🎉', title: 'රැකියාව අවසන්', body: refused ? `${b.customer.name} කේතයෙන් තහවුරු කළා.` : `${b.customer.name} කේතයෙන් තහවුරු කළා · මාස ${b.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS} වගකීම ආරම්භ විය.`, tone: 'success' });
       if (refused) return;
-      // Simulated owner: rates the job on the four dimensions a little later (owner app: RatingSheet).
-      later(() => {
-        const reworked = !!b.progress?.dispute;
-        const d = reworked ? { quality: 4, pricing: 5, onTime: 3, communication: 4 } : { quality: 5, pricing: 5, onTime: 5, communication: 4 };
-        const stars = Math.round(((d.quality * 0.4 + d.pricing * 0.25 + d.onTime * 0.2 + d.communication * 0.15) * 10)) / 10;
-        setReviews((prev) => [
-          {
-            id: `r-${id}`,
-            customer: b.customer.name,
-            rating: stars,
-            dimensions: d,
-            text: reworked ? 'පළමු වතාවේ හරි ගියේ නැහැ, හැබැයි ඉක්මනින් නැවත හදලා දුන්නා.' : 'කියපු විදියටම කළා, පරීක්ෂා වාර්තාව පැහැදිලියි.',
-            at: Date.now(),
-          },
-          ...prev,
-        ]);
-        notify({ icon: '⭐', title: `${b.customer.name} ඔබව ශ්‍රේණිගත කළා`, body: `★${stars} · “සමාලෝචන” හි පිළිතුරු දෙන්න.`, tone: 'primary' });
-      }, CUSTOMER_REPLY_MS);
+      // (A job from an SOS is rated once its payment is recorded.)
+      if (!b.progress.sosFees) simulateJobRating(id, b);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [later, notify]

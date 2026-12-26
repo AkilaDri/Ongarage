@@ -26,6 +26,7 @@ import {
   sosFeesTotal,
   SosJobPage,
   sosJobStep,
+  SosRunningTotal,
   SosTotals,
   workshopBill,
   type DiagnosisLine,
@@ -43,7 +44,7 @@ import { ProblemSheet } from './ProblemSheet';
 import { RatingSheet } from './RatingSheet';
 import { ReconSheet } from './ReconSheet';
 
-const STEPS = ['වාහනය භාර දුන්නා', 'ගරාජයට එමින්', 'පරීක්ෂාව සහ මිල', 'අලුත්වැඩියාව', 'බිල, කේතය සහ ගෙවීම'];
+export const SOS_JOB_STEPS = ['වාහනය භාර දුන්නා', 'ගරාජයට එමින්', 'පරීක්ෂාව සහ මිල', 'අලුත්වැඩියාව', 'බිල, කේතය සහ ගෙවීම'];
 
 const HOW: Record<'drive' | 'ownTow' | 'contactTow' | 'onGarage', string> = {
   drive: 'කාර්මිකයා ධාවනය කරගෙන යයි',
@@ -133,7 +134,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void; /** Opened 
                 <JobText>{[HOW[p.sosFees!.move], p.sosFees!.paidTow?.name].filter(Boolean).join(' · ')}</JobText>
               </JobCardBox>
               <JobCardBox>
-                <JobTimeline items={STEPS} now={1} />
+                <JobTimeline items={SOS_JOB_STEPS} now={1} />
               </JobCardBox>
               <JobCardBox>
                 <SosFeeBox progress={p} title="අවසන් බිලට එකතු වන ගාස්තු" />
@@ -287,10 +288,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void; /** Opened 
                   {!fromChat && <JobButton kind="soft" label="කොටස් වෙත යන්න" a11y="Go to the parts on the job card" onPress={onClose} />}
                 </JobCardBox>
               )}
-              <JobCardBox>
-                <JobBillRow label="දැනට මුළු මුදල" value={bill.total} total solo />
-                <JobText>SOS ගාස්තු ඇතුළුව</JobText>
-              </JobCardBox>
+              <SosRunningTotal progress={p} total={bill.total} />
             </>
           ),
           footer: pendingRecon(p) ? <JobButton label="Recon අවසරය දෙන්න" a11y="Answer the Recon request" onPress={() => setSheet('recon')} /> : callRow,
@@ -411,7 +409,7 @@ export const SosJobView: React.FC<{ id: string; onClose: () => void; /** Opened 
       subtitle={v ? `${v.name} · ${v.plate}` : ''}
       step={refused ? sosJobStep('readyForHandover') : sosJobStep(p.stage)}
       onClose={onClose}
-      right={fromChat ? undefined : <ChatButton target={{ id, title: w.garageName, subtitle: v ? `${v.name} · ${v.plate}` : '', phone }} size={48} />}
+      right={fromChat ? undefined : <ChatButton target={{ id, title: w.garageName, subtitle: v ? `${v.name} · ${v.plate}` : '', phone }} onNavy />}
       footer={footer}
       overlay={
         <>

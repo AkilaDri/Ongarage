@@ -16,17 +16,19 @@ export const PaymentReceivedSheet: React.FC<{
   onClose: () => void;
   overlay?: React.ReactNode;
   subject: { title: string; vehicle: string };
-  /** The bill: labour and parts. */
+  /** The whole bill. */
   total: number;
+  /** The amount it opens with (the whole bill by default; 0 when nothing was paid yet). */
+  startAmount?: number;
   onSubmit: (r: { received: number; promisedAt?: number; note?: string }) => void;
-}> = ({ visible, onClose, overlay, subject, total, onSubmit }) => {
-  const [amount, setAmount] = useState(String(total));
+}> = ({ visible, onClose, overlay, subject, total, startAmount = total, onSubmit }) => {
+  const [amount, setAmount] = useState(String(startAmount));
   const [days, setDays] = useState(1);
   const [note, setNote] = useState('');
 
   useEffect(() => {
     if (!visible) return;
-    setAmount(String(total));
+    setAmount(String(startAmount));
     setDays(1);
     setNote('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,7 +57,7 @@ export const PaymentReceivedSheet: React.FC<{
       }
     >
       <View style={styles.bill}>
-        <Text style={styles.billLabel}>රැකියාවේ බිල (වැඩ + කොටස්)</Text>
+        <Text style={styles.billLabel}>රැකියාවේ මුළු බිල</Text>
         <Text style={styles.billAmount}>{money(total)}</Text>
       </View>
 

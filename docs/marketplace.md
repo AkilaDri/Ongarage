@@ -149,3 +149,5 @@ When the customer (or the garage) moves a date that has already come, lateness i
 ## An accepted new date opens one garage
 
 A late customer's new date goes to the garage (`newDate: 'pending'`). If it accepts (`answerNewDate`, `acceptedUntil`), `onlyGarage` (`marketplace/reliability.ts`) lets the customer book that garage and accept its bids, nothing else; posting a quote request stays held. Not while a second garage is also owed late; once per balance; ends when the day passes. At the handover of a new job there, the earlier balance shows as its own line. The owner app simulates the garage accepting.
+
+**SOS search (2026-12-26):** inside the search radius an SOS is matched with the nearest technician or open OnGarage garage. If nobody answers, the owner is asked once to widen the radius; after a "no" it is not asked again by itself (a button on the page does it). Whoever said they cannot come is not matched again. Service and payment reminders wait while an SOS is open.
