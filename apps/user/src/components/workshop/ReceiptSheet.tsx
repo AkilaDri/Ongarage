@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { approvedLines, categoryInfo, Colors, dayText, FONTS, getThemeMode, themedStyles, workshopBill, MoneyText } from '@ongarage/shared';
+import { approvedLines, categoryInfo, Colors, dayText, FONTS, getThemeMode, sosFeeLines, themedStyles, workshopBill, MoneyText } from '@ongarage/shared';
 import { useVehicles } from '../../context/VehiclesContext';
 import type { OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../../utils/format';
@@ -48,7 +48,7 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
         <Text style={styles.section}>වැඩ ගාස්තුව</Text>
         {!!w.offer?.amount && <Row label="මුල් මිල" value={money(w.agreedPrice + w.offer.amount)} />}
         {!!w.offer?.amount && <Row label={`${w.offer.icon} ${w.offer.title}`} value={`−${money(w.offer.amount)}`} />}
-        <Row label="එකඟ වූ මිල" value={money(w.agreedPrice)} />
+        {!p.sosFees && <Row label="එකඟ වූ මිල" value={money(w.agreedPrice)} />}
         {labourLines.map((l) => (
           <Row key={l.id} label={l.name} value={money(l.price)} />
         ))}
@@ -61,6 +61,8 @@ export const ReceiptSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: (
           <Text style={styles.sub}>කොටස් නැත</Text>
         )}
         <Row label="කොටස් උප එකතුව" value={money(bill.parts)} strong />
+        {!!p.sosFees && <Text style={styles.section}>SOS ගාස්තු</Text>}
+        {sosFeeLines(p).map((l) => <Row key={l.name} label={l.name} value={money(l.amount)} />)}
         <View style={styles.rule} />
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>{p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල'}</Text>

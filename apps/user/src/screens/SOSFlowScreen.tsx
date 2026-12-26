@@ -1009,6 +1009,12 @@ export const SOSFlowScreen: React.FC<SOSFlowScreenProps> = ({
       vehicleId,
       description: told.note || breakdownInfo(breakdown ?? '').label,
       estimate: surcharge + sosTowOnBill(move.tow),
+      sosFees: {
+        callout: surcharge,
+        ownTow: sosTowOnBill(move.tow),
+        move: move.tow.move,
+        paidTow: move.tow.move === 'contactTow' ? { name: move.tow.contactName ?? '', fee: move.tow.fee } : undefined,
+      },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handedOver]);

@@ -155,7 +155,7 @@ export const HandoverSheet: React.FC<{ workshop: OwnerWorkshop | null; onClose: 
             <Text style={difference ? styles.differs : styles.note}>
               {difference ? `⚠️ ඔබ අනුමත කළ මුදලට වඩා ${money(Math.abs(difference))} ${difference > 0 ? 'වැඩියි' : 'අඩුයි'}` : '✓ ඔබ අනුමත කළ මුදලමයි'}
             </Text>
-            <Text style={styles.label}>වැඩ ගාස්තු {money(h.bill.labour)} · කොටස් {money(h.bill.parts)}</Text>
+            <Text style={styles.label}>වැඩ ගාස්තු {money(h.bill.labour)} · කොටස් {money(h.bill.parts)}{h.bill.fees ? ` · SOS ගාස්තු ${money(h.bill.fees)}` : ''}</Text>
           </View>
           {earlier > 0 && (
             <View style={styles.earlier} accessibilityLabel="Earlier balance">

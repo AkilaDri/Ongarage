@@ -170,7 +170,7 @@ export const JobTimelineSheet: React.FC<{ id: string | null; onClose: () => void
             </>
           )}
           <Text style={styles.sub}>
-            බිල: වැඩ {money(h.bill.labour)} + කොටස් {money(h.bill.parts)} = {money(h.bill.total)}
+            බිල: වැඩ {money(h.bill.labour)} + කොටස් {money(h.bill.parts)}{h.bill.fees ? ` + SOS ගාස්තු ${money(h.bill.fees)}` : ''} = {money(h.bill.total)}
           </Text>
         </>
       ),

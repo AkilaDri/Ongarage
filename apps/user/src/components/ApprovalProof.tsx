@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, themedStyles, type DiagnosisLine } from '@ongarage/shared';
+import { Colors, FONTS, sosFeeLines, themedStyles, type DiagnosisLine } from '@ongarage/shared';
 import type { OwnerWorkshop } from '../context/WorkshopContext';
 import { formatDate, formatTime, money } from '../utils/format';
 
@@ -29,7 +29,7 @@ export const approvalGroups = (w: OwnerWorkshop): ApprovalGroup[] => {
     {
       title: d ? 'ඔබ අනුමත කළා' : 'එකඟ වූ මිල',
       proof: d ? proof(d.via, d.decidedAt) : '',
-      items: [{ id: 'agreed', label: 'එකඟ වූ වැඩ ගාස්තුව', price: w.agreedPrice }, ...(d && p.diagnosis ? billed(p.diagnosis.lines, d.approvedLineIds) : [])],
+      items: [...(p.sosFees ? sosFeeLines(p).map((l) => ({ id: l.name, label: l.name, price: l.amount })) : [{ id: 'agreed', label: 'එකඟ වූ වැඩ ගාස්තුව', price: w.agreedPrice }]), ...(d && p.diagnosis ? billed(p.diagnosis.lines, d.approvedLineIds) : [])],
     },
   ];
   for (const x of p.extras ?? []) {

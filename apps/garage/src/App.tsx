@@ -37,6 +37,7 @@ import { MART_FOREST } from './components/mart/martPalette';
 import { setMartOpener, setShopOpener } from './utils/martBridge';
 import { SosApprovalBanner } from './components/SosApprovalBanner';
 import { PaymentPrompt } from './components/PaymentPrompt';
+import { SosJobView } from './components/sos/SosJobView';
 import { PaymentReminders } from './components/PaymentReminders';
 import type { MartSegment } from './screens/MartScreen';
 import { type OnMartTop } from './screens/OnMartScreen';
@@ -107,7 +108,7 @@ function ChatTuckCount({ opacity }: { opacity: Animated.Value }) {
 function AppShell() {
   const { isDark } = useTheme();
   // The open job (if any) is held by the store; several committed jobs can run at once.
-  const { dispatch, leaveDispatch, directs, requests, bookings, activeJobs, sosOn } = useGarage();
+  const { dispatch, leaveDispatch, directs, requests, bookings, activeJobs, sosOn, sosJobId, setSosJobId } = useGarage();
   // Direct bookings wait on this garage with a deadline, so the Jobs tab shows how many.
   const newDirects = directs.filter((d) => d.status === 'new').length;
   // Parts: quotes waiting for a choice, or a delivery waiting to be checked in.
@@ -387,6 +388,8 @@ function AppShell() {
       {/* During an SOS job the question is asked inside its screen (below), so it is not hidden behind it. */}
       {!dispatch && <PaymentPrompt />}
       <PaymentReminders />
+      {/* The garage job an SOS turned into, opened from the end of that SOS. */}
+      {!dispatch && !!sosJobId && <SosJobView id={sosJobId} onClose={() => setSosJobId(null)} />}
       <CloseGarageSheet />
 
       {/* Hardware back behaves like the dispatch header button. */}

@@ -527,7 +527,8 @@ export type HandoverReport = {
   oldPartsKept: boolean;
   /** Extra work or parts added at handover (not approved in the app): already part of `bill`, shown to the owner for the close code. */
   lateLines?: LateLine[];
-  bill: { labour: number; parts: number; total: number };
+  /** `fees`: the SOS fees (call-out, the garage's own tow) on a job that came from an SOS; part of `total`. */
+  bill: { labour: number; parts: number; total: number; fees?: number };
   /** An earlier balance this customer still owes this garage (an accepted new payment date): written on the handover, not part of `bill`. */
   earlierBalance?: number;
   readyAt: number;
@@ -673,8 +674,24 @@ export type CancelRequest = {
 /** A job the owner cancelled (the garage approved and the owner accepted its compensation): why, a note, how they rated the garage, and what they owe it. */
 export type JobCancellation = { at: number; by: 'owner' | 'garage'; reason: string; note?: string; rating?: number; compensation?: number; workDone?: string; /** What it cost, as the owner was told. */ feeNote?: string };
 
+/** The fees agreed on the SOS that brought the vehicle in. They are owed whatever happens to the repair. */
+export type SosFees = {
+  callout: number;
+  /** The garage's own tow truck; 0 for any other way. */
+  ownTow: number;
+  move: 'drive' | 'ownTow' | 'contactTow' | 'onGarage';
+  /** An independent tow service the owner already paid: shown, never billed. */
+  paidTow?: { name: string; fee: number };
+  /** Who went to the breakdown. */
+  technician?: string;
+  /** The owner said no to the repair: only these fees are billed. */
+  refused?: boolean;
+};
+
 export type WorkshopProgress = {
   stage: WorkshopStage;
+  /** Set when the job came from an SOS (the vehicle was handed over at the breakdown, with photos and the owner's code). */
+  sosFees?: SosFees;
   /**
    * Whether the owner stays with the vehicle while the work is done (chosen at booking; they can change it during the job, and a change counts only from then on).
    * Stays: no approval is asked in the app; the garage records what was agreed in person (decision via 'inPerson') and the owner checks it on the bill before

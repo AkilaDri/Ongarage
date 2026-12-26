@@ -61,6 +61,16 @@ export const WORKSHOP_STAGE_TEXT: Record<WorkshopStage, string> = {
  */
 export const INSPECTION_FEE = 1500;
 
+/** The SOS fees on this job's bill (0 on every other job). A tow the owner paid to someone else is not among them. */
+export const sosFeesTotal = (p?: Pick<WorkshopProgress, 'sosFees'>): number => (p?.sosFees ? p.sosFees.callout + p.sosFees.ownTow : 0);
+
+/** What the owner owes when they say no to the repair: the SOS fees on a job from an SOS (the call-out already paid for the look), else the inspection fee. */
+export const stopFee = (p?: Pick<WorkshopProgress, 'sosFees'>): number => (p?.sosFees ? sosFeesTotal(p) : INSPECTION_FEE);
+
+/** The five steps of a garage job that came from an SOS: on the way, check, price, repair, bill. 5 = finished. */
+export const sosJobStep = (stage: WorkshopStage): number =>
+  ({ booked: 0, received: 1, diagnosing: 1, awaitingApproval: 2, repairing: 3, readyForHandover: 4, disputed: 4, declined: 4, closed: 5 })[stage];
+
 /** Default warranty on direct bookings (bids carry their own). */
 export const DEFAULT_WARRANTY_MONTHS = 3;
 
@@ -150,16 +160,17 @@ export const deferExtra = (x: ExtraWorkRequest, now: number): ExtraWorkRequest =
 /**
  * The owner's bill: labour (the agreed price plus approved labour lines) and parts
  * (approved stock parts plus ordered parts — their real cost once received, else the
- * estimate), billed separately.
+ * estimate), billed separately. On a job from an SOS the agreed price is only the SOS fees: they are kept apart (`fees`), never called labour.
  */
 export const workshopBill = (agreedPrice: number, p: WorkshopProgress, orderedPartsCost?: number) => {
   const lines = approvedLines(p);
-  const labour = agreedPrice + linesTotal(lines.filter((l) => l.kind === 'labour'));
+  const fees = sosFeesTotal(p);
+  const labour = agreedPrice - fees + linesTotal(lines.filter((l) => l.kind === 'labour'));
   const stockParts = linesTotal(lines.filter((l) => l.kind === 'part' && l.source !== 'order' && l.source !== 'owner'));
   const orderParts = orderedPartsCost ?? linesTotal(lines.filter((l) => l.kind === 'part' && l.source === 'order'));
   // Parts the owner buys themselves are paid at the shop, not on the garage's bill (ownerParts is for display).
   const ownerParts = linesTotal(lines.filter((l) => l.kind === 'part' && l.source === 'owner'));
-  return { labour, parts: stockParts + orderParts, total: labour + stockParts + orderParts, ownerParts };
+  return { labour, parts: stockParts + orderParts, total: labour + stockParts + orderParts + fees, ownerParts, ...(p.sosFees ? { fees } : {}) };
 };
 
 /** Same day `months` later, clamped to the month's last day (31 Jan + 3 → 30 Apr). */
@@ -176,8 +187,8 @@ export const warrantyEnd = (closedAt: number, months: number) => {
 export const LATE_VIA_LABEL: Record<LateLine['via'], string> = { phone: 'දුරකථනයෙන් එකඟ වුණා', inPerson: 'මුහුණට මුහුණ එකඟ වුණා', other: 'වෙනත් ආකාරයකට' };
 
 /** The bill with the lines added at handover: labour and parts are billed separately, as everywhere else. */
-export const billWithLate = (bill: { labour: number; parts: number; total: number }, late: LateLine[] = []) => {
+export const billWithLate = (bill: { labour: number; parts: number; total: number; fees?: number }, late: LateLine[] = []) => {
   const labour = bill.labour + late.filter((l) => l.kind === 'labour').reduce((s, l) => s + l.price, 0);
   const parts = bill.parts + late.filter((l) => l.kind === 'part').reduce((s, l) => s + l.price, 0);
-  return { labour, parts, total: labour + parts };
+  return { labour, parts, total: labour + parts + (bill.fees ?? 0), ...(bill.fees !== undefined ? { fees: bill.fees } : {}) };
 };

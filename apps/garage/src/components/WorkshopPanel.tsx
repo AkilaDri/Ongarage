@@ -88,6 +88,12 @@ export const WorkshopPanel: React.FC<{ booking: Booking }> = ({ booking: b }) =>
             <Text style={styles.text}>🔩 කොටස් (වෙනම)</Text>
             <Text style={styles.billValue}>{money(bill.parts)}</Text>
           </View>
+          {!!bill.fees && (
+            <View style={styles.billRow}>
+              <Text style={styles.text}>🚨 SOS ගාස්තු</Text>
+              <Text style={styles.billValue}>{money(bill.fees)}</Text>
+            </View>
+          )}
           <View style={styles.billRow}>
             <Text style={styles.billTotalLabel}>{closed ? 'අයිතිකරු ගෙවූ මුළු මුදල' : 'අයිතිකරු ගෙවන මුළු මුදල'}</Text>
             <Text style={styles.billTotal}>{money(bill.total)}</Text>

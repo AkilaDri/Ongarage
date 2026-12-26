@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, FONTS, getThemeMode, INSPECTION_FEE, PhotoStrip, themedStyles } from '@ongarage/shared';
+import { Colors, FONTS, getThemeMode, stopFee, PhotoStrip, themedStyles } from '@ongarage/shared';
 import { FlowButton } from '../FlowButton';
 import { MOCK_GARAGES } from '../../constants/mockData';
 import type { InspectionUpdateKind, OwnerWorkshop } from '../../context/WorkshopContext';
@@ -72,7 +72,7 @@ export const InspectionBox: React.FC<{ workshop: OwnerWorkshop; /** The details 
           {photos && <PhotoStrip photos={shots} height={72} />}
         </>
       )}
-      <Text style={styles.sub}>🛡️ ඔබේ අනුමැතිය නැතිව වැඩක් නොකෙරේ. වාර්තාව ප්‍රතික්ෂේප කළහොත් පමණක් පරීක්ෂා ගාස්තුව {money(INSPECTION_FEE)} අය වේ.</Text>
+      <Text style={styles.sub}>🛡️ ඔබේ අනුමැතිය නැතිව වැඩක් නොකෙරේ. වාර්තාව ප්‍රතික්ෂේප කළහොත් පමණක් {w.progress.sosFees ? 'SOS ගාස්තු' : 'පරීක්ෂා ගාස්තුව'} {money(stopFee(w.progress))} අය වේ.</Text>
     </View>
   );
 };

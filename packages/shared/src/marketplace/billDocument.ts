@@ -1,4 +1,4 @@
-import { workshopBill, billWithLate, LATE_VIA_LABEL, approvedLines } from './workshop';
+import { sosFeesTotal, workshopBill, billWithLate, LATE_VIA_LABEL, approvedLines } from './workshop';
 import type { DiagnosisLine, LateLine, WorkshopProgress } from '../types';
 
 /** One printed line of the final bill. */
@@ -21,6 +21,8 @@ export type BillDocument = {
   sections: BillSection[];
   labour: number;
   parts: number;
+  /** The SOS fees, on a job from an SOS (part of the total). */
+  fees?: number;
   total: number;
   warrantyMonths?: number;
   /** Anything to say at the foot (balance due, the part-payment promise). */
@@ -67,10 +69,14 @@ export const buildEstimate = (input: {
   base: number;
   baseLabel: string;
   baseParts?: number;
+  /** The SOS fees already inside `base`: listed on their own, not as labour. */
+  fees?: number;
   lines: DiagnosisLine[];
 }): BillDocument => {
   const totals = estimateTotals(input.base, input.lines, input.baseParts);
   const baseParts = input.baseParts ?? 0;
+  const fees = input.fees ?? 0;
+  const baseWork = input.base - baseParts - fees;
   const asLine = (l: DiagnosisLine): BillLine => ({
     ...lineOf(l),
     amountText: l.priceKind ? linePriceText(l) : undefined,
@@ -86,16 +92,31 @@ export const buildEstimate = (input: {
     vehicle: input.vehicle,
     title: input.title,
     sections: [
-      { title: 'වැඩ', lines: [{ name: input.baseLabel, qty: 1, amount: input.base - baseParts }, ...of('labour')] },
+      { title: 'වැඩ', lines: [...(baseWork > 0 || !fees ? [{ name: input.baseLabel, qty: 1, amount: baseWork }] : []), ...of('labour')] },
       { title: 'කොටස්', lines: [...(baseParts ? [{ name: 'දැනටමත් අනුමත කළ කොටස්', qty: 1, amount: baseParts }] : []), ...of('part')] },
+      { title: SOS_FEES_LABEL, lines: fees ? [{ name: SOS_FEES_LABEL, qty: 1, amount: fees }] : [] },
     ].filter((s) => s.lines.length),
     ...totals,
+    labour: totals.labour - fees,
+    ...(fees ? { fees } : {}),
     footnotes: ['මෙය බිල්පතක් නොවේ. ඔබ අනුමත කරන දේ පමණක් කෙරෙන අතර අය කෙරේ.'],
   };
 };
 
 // A part the customer bought is listed (every part used is named) but carries no price: the garage was not paid for it.
 const billLineOf = (l: DiagnosisLine): BillLine => (l.source === 'owner' ? { ...lineOf(l), amount: 0, amountText: 'පාරිභෝගිකයා සැපයූ' } : lineOf(l));
+
+/** The heading over the fees agreed on the SOS, on the page and on paper. */
+export const SOS_FEES_LABEL = 'SOS ගාස්තු';
+
+/** The SOS fees one by one, for the page and the printed bill. */
+export const sosFeeLines = (p: WorkshopProgress): BillLine[] =>
+  p.sosFees
+    ? [
+        { name: 'පැමිණීමේ ගාස්තුව', qty: 1, amount: p.sosFees.callout },
+        ...(p.sosFees.ownTow ? [{ name: 'ටෝ ගාස්තුව', qty: 1, amount: p.sosFees.ownTow }] : []),
+      ]
+    : [];
 
 export const buildBill = (input: {
   id: string;
@@ -113,12 +134,13 @@ export const buildBill = (input: {
   const p = input.progress;
   const base = workshopBill(input.agreedPrice, p, input.partsCost);
   const late: LateLine[] = p.handover?.lateLines ?? [];
-  const totals = p.handover ? { labour: p.handover.bill.labour, parts: p.handover.bill.parts, total: p.handover.bill.total } : billWithLate(base, late);
+  const totals = p.handover ? p.handover.bill : billWithLate(base, late);
   const approved = approvedLines(p);
-  const sections: BillSection[] = [{ title: 'එකඟ වූ වැඩ', lines: [{ name: input.title, qty: 1, amount: input.agreedPrice }] }];
-  if (approved.length) sections.push({ title: 'අනුමත කළ අමතර වැඩ සහ කොටස්', lines: approved.map(billLineOf) });
+  const sections: BillSection[] = p.sosFees ? [{ title: SOS_FEES_LABEL, lines: sosFeeLines(p) }] : [{ title: 'එකඟ වූ වැඩ', lines: [{ name: input.title, qty: 1, amount: input.agreedPrice }] }];
+  if (approved.length) sections.push({ title: p.sosFees ? 'අනුමත කළ අලුත්වැඩියාව' : 'අනුමත කළ අමතර වැඩ සහ කොටස්', lines: approved.map(billLineOf) });
   if (late.length) sections.push({ title: 'භාරදීමේදී එකතු කළ (අයිතිකරු එකඟ වූ ආකාරය සමඟ)', lines: late.map((l) => ({ ...billLineOf(l), note: LATE_VIA_LABEL[l.via] })) });
   const footnotes: string[] = [];
+  if (p.sosFees?.paidTow) footnotes.push(`ටෝ සේවාවට කලින් ගෙවා ඇත: ${p.sosFees.paidTow.name} ${lkr(p.sosFees.paidTow.fee)}. මේ බිලට එකතු කර නැත.`);
   const pay = p.payment;
   if (pay && pay.balance > 0) footnotes.push(`ගෙවූ මුදල ${lkr(pay.received)} · ඉතිරිය ${lkr(pay.balance)}`);
   return {
@@ -132,7 +154,8 @@ export const buildBill = (input: {
     labour: totals.labour,
     parts: totals.parts,
     total: totals.total,
-    warrantyMonths: input.warrantyMonths,
+    ...(p.sosFees ? { fees: totals.fees ?? sosFeesTotal(p) } : {}),
+    warrantyMonths: p.sosFees?.refused ? undefined : input.warrantyMonths,
     footnotes,
   };
 };
@@ -161,7 +184,7 @@ ${b.sections
       .join('')}</table>`
   )
   .join('')}
-${b.noTotals ? '' : `<table style="margin-top:18px"><tr class="tot"><td>වැඩ ගාස්තුව</td><td class="r">${lkr(b.labour)}</td></tr><tr class="tot"><td>කොටස්</td><td class="r">${lkr(b.parts)}</td></tr>
+${b.noTotals ? '' : `<table style="margin-top:18px"><tr class="tot"><td>වැඩ ගාස්තුව</td><td class="r">${lkr(b.labour)}</td></tr><tr class="tot"><td>කොටස්</td><td class="r">${lkr(b.parts)}</td></tr>${b.fees ? `<tr class="tot"><td>${SOS_FEES_LABEL}</td><td class="r">${lkr(b.fees)}</td></tr>` : ''}
 <tr class="tot grand"><td>මුළු මුදල</td><td class="r">${lkr(b.total)}</td></tr></table>`}
 ${b.warrantyMonths ? `<p class="muted">🛡️ මාස ${b.warrantyMonths} වගකීමක් ඇත.</p>` : ''}
 ${b.footnotes.map((f) => `<p class="muted">${esc(f)}</p>`).join('')}
@@ -173,7 +196,7 @@ export const billText = (b: BillDocument): string =>
     `${b.garage.name} · ${b.heading ?? 'බිල්පත'} ${b.number} · ${day(b.issuedAt)}`,
     `${b.customer.name} · ${b.vehicle}`,
     ...b.sections.flatMap((s) => [`— ${s.title}`, ...s.lines.map((l) => `  ${l.name}${l.qty > 1 ? ` ×${l.qty}` : ''}: ${l.amountText ?? lkr(l.amount)}${l.note ? ` (${l.note})` : ''}`)]),
-    ...(b.noTotals ? [] : [`වැඩ ගාස්තුව ${lkr(b.labour)} · කොටස් ${lkr(b.parts)}`, `මුළු මුදල ${lkr(b.total)}`]),
+    ...(b.noTotals ? [] : [`වැඩ ගාස්තුව ${lkr(b.labour)} · කොටස් ${lkr(b.parts)}${b.fees ? ` · ${SOS_FEES_LABEL} ${lkr(b.fees)}` : ''}`, `මුළු මුදල ${lkr(b.total)}`]),
     ...(b.warrantyMonths ? [`මාස ${b.warrantyMonths} වගකීමක්`] : []),
     ...b.footnotes,
   ].join('\n');

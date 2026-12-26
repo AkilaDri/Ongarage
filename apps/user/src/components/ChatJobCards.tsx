@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { reconDecisionText, canRequestCancel, Colors, FONTS, getThemeMode, pendingExtra, pendingRecon, PhotoStrip, themedStyles, type DiagnosisLine, MoneyText, estimateNumber, estimateTotals, labourRateText, linePriceText, awaitsPrice } from '@ongarage/shared';
 import { useWorkshops } from '../context/WorkshopContext';
+import { SosJobView, sosJobAsk } from './workshop/SosJobView';
 import { RatingSheet } from './workshop/RatingSheet';
 import { ProblemSheet } from './workshop/ProblemSheet';
 import { WarrantySheet } from './workshop/WarrantySheet';
@@ -60,6 +61,7 @@ const Section: React.FC<{ title: string; lines: DiagnosisLine[]; hidePrice?: boo
 export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => void; /** Search a part in OnMart (a part the owner has to buy). */ onOpenMart?: (part: string) => void; /** Several parts to buy: the whole basket is asked of OnMart together. */ onOpenBasket?: (workshopId: string) => void }> = ({ id, onUpdate, onOpenMart, onOpenBasket }) => {
   const { workshops, approveDiagnosis, declineDiagnosis, decideExtra, decideRecon, confirmReceived, showCloseCode, openBill, rateJob, acknowledgeClosed, withdrawCancel, disputeReceipt } = useWorkshops();
   const [askReason, setAskReason] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
   const [codeShown, setCodeShown] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
   // The other forms of the job, opened from the chat: a problem at handover, the receipt, a warranty claim, cancelling.
@@ -110,6 +112,23 @@ export const ChatJobCards: React.FC<{ id: string; onUpdate: (text: string) => vo
           )}
         </View>
         <CancelRequestSheet workshop={sheet === 'decide' ? w : null} onClose={() => setSheet(null)} />
+      </View>
+    );
+  }
+  // A job from an SOS is answered on its own page (price, bill, code, payment, rating), the same as on its card.
+  if (p.sosFees && !(p.stage === 'closed' && w.acknowledged)) {
+    if (p.stage === 'declined' && w.collectedAt) return null;
+    return (
+      <View style={styles.wrap}>
+        <View style={styles.card} accessibilityLabel="SOS job">
+          <Text style={styles.head}>🚨 SOS රැකියාව — {w.garageName}</Text>
+          <View style={styles.buttons}>
+            <Pressable style={[styles.btn, styles.yes, styles.wide]} onPress={() => setSosOpen(true)} accessibilityRole="button" accessibilityLabel="Open the SOS job">
+              <Text style={styles.yesText}>{sosJobAsk(w)}</Text>
+            </Pressable>
+          </View>
+        </View>
+        {sosOpen && <SosJobView id={id} fromChat onClose={() => setSosOpen(false)} />}
       </View>
     );
   }

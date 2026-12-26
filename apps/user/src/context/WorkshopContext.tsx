@@ -15,7 +15,7 @@ import {
   kindFromSub,
   nextServiceDefaults,
   type ServiceDetails,
-  INSPECTION_FEE,
+  stopFee,
   newWorkshopProgress,
   partMarketPrice,
   ownerPartsPending,
@@ -49,6 +49,7 @@ import {
   type ExtraWorkRequest,
   type OwnerDecision,
   type WorkshopProgress,
+  type SosFees,
   type VoiceNote } from '@ongarage/shared';
 import { useNotice } from './NoticeContext';
 import { MOCK_GARAGES, SPEED_WORKS, SAMPLE_UPLOAD_PHOTOS } from '../constants/mockData';
@@ -78,6 +79,8 @@ const partTask = (lines: DiagnosisLine[]) => {
 };
 const REPAIR_MS = 8000;
 const SCAN_MS = 5000;
+/** How long the simulated garage waits before it records the payment by itself (a job from an SOS). */
+const SOS_RECORD_MS = 30000;
 const REWORK_MS = 4000;
 const CLAIM_REPLY_MS = 5000;
 const RECON_ASK_MS = 2500;
@@ -167,6 +170,8 @@ export type OwnerWorkshop = {
   review?: GarageReview;
   /** Parts the owner says they never agreed to (by line id): on hold, not asked for or bought, until the garage answers. */
   partDisputes?: Record<string, { at: number }>;
+  /** The owner said they paid, before the garage recorded it (a job from an SOS). */
+  saidPaidAt?: number;
   /** Parts the owner added because the technician asked in person and had not recorded them yet: not agreed work and not charged until the garage confirms. */
   addedParts?: { id: string; name: string; qty: number; photos?: string[]; at: number }[];
   /** Parts the garage asked the owner to buy (OnMart), by line id, once a shop verified the purchase. */
@@ -183,6 +188,8 @@ export type WorkshopStart = Omit<OwnerWorkshop, 'progress' | 'warrantyMonths' | 
   protectedJob?: boolean;
   /** The owner's answer at booking: they stay with the vehicle during the work. */
   stays?: boolean;
+  /** The job came from an SOS: its fees, already agreed, and the vehicle already handed over with the owner's code. */
+  sosFees?: SosFees;
 };
 
 export type RatingInput = { dimensions: DimensionRating; technician?: number; text: string };
@@ -235,6 +242,8 @@ type WorkshopState = {
   confirmCancel: (id: string, input: { rating?: number }) => void;
   /** The owner opened their code at handover; the garage scans it (simulated). */
   showCloseCode: (id: string) => void;
+  /** "I have paid", on a job from an SOS: the garage then records it. */
+  sayPaid: (id: string) => void;
   /** The owner opens the bill the garage sent: only then can their closing code be made. */
   openBill: (id: string) => void;
   /** The owner dismissed the closing screen. */
@@ -941,15 +950,26 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     else if (st === 'repairing') repairThenHandover(id);
   };
 
+  /** Set below, where confirming the handover starts the inspection. */
+  const confirmRef = useRef<(id: string, ok: boolean) => void>(() => {});
+
   const startWorkshop = useCallback(
     (start: WorkshopStart) => {
       if (live.current[start.id]) return;
-      const { protectedJob, stays, ...rest } = start;
-      const w: OwnerWorkshop = { ...rest, warrantyMonths: start.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS, progress: { ...newWorkshopProgress(), protected: protectedJob, stays: !!stays } };
+      const { protectedJob, stays, sosFees, ...rest } = start;
+      const w: OwnerWorkshop = { ...rest, warrantyMonths: start.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS, progress: { ...newWorkshopProgress(), protected: protectedJob, stays: !!stays, sosFees }, ...(sosFees ? { receiptConfirmed: true } : {}) };
       setWorkshops((prev) => ({ ...prev, [w.id]: w }));
       // The garage receives the vehicle at the booked time.
       later(() => {
         if (stageOf(w.id) !== 'booked') return;
+        // From an SOS: the vehicle was photographed and handed over at the breakdown, so nothing is asked again; the garage starts to check it.
+        if (sosFees) {
+          patch(w.id, { stage: 'diagnosing', receivedAt: Date.now() });
+          patchJob(w.id, { technician: sosFees.technician ?? technicianFor(w.garageName) });
+          notify({ icon: '🚗', title: `${w.garageName}: වාහනය ගරාජයට ආවා`, body: 'ගරාජය පරීක්ෂා කර මිල එවයි.', tone: 'primary' });
+          later(() => confirmRef.current(w.id, true), 300);
+          return;
+        }
         patch(w.id, { stage: 'diagnosing', receivedAt: Date.now(), checkInPhotos: SAMPLE_UPLOAD_PHOTOS.slice(1) });
         patchJob(w.id, { technician: technicianFor(w.garageName) });
         // An owner who is there has nothing to confirm: they can see the garage has the vehicle.
@@ -1172,7 +1192,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const w = live.current[id];
       if (!w || w.progress.stage !== 'awaitingApproval' || receiptPending(id)) return;
       patch(id, { stage: 'declined', closedAt: Date.now() });
-      notify({ icon: '↩️', title: 'රැකියාව අවලංගු කළා', body: `පරීක්ෂා ගාස්තුව රු. ${INSPECTION_FEE.toLocaleString()} පමණක් ගෙවිය යුතුයි.`, tone: 'primary' });
+      notify({ icon: '↩️', title: 'රැකියාව අවලංගු කළා', body: `${w.progress.sosFees ? 'SOS ගාස්තු' : 'පරීක්ෂා ගාස්තුව'} රු. ${stopFee(w.progress).toLocaleString('en-US')} පමණක් ගෙවිය යුතුයි.`, tone: 'primary' });
     },
     [notify, patch]
   );
@@ -1188,6 +1208,35 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [patch, patchJob]
   );
 
+  /** Simulated garage: writes down the full payment of a job from an SOS, then rates the customer. */
+  const recordSosPayment = useCallback(
+    (id: string) => {
+      const w = live.current[id];
+      if (!w || w.progress.stage !== 'closed' || w.progress.payment) return;
+      const total = w.progress.handover?.bill.total ?? w.agreedPrice;
+      patch(id, { payment: makePayment(total, total, { now: Date.now() }) });
+      notify({ icon: '💰', title: `${w.garageName}: ගෙවීම ලැබුණා`, body: `රු. ${total.toLocaleString('en-US')} සම්පූර්ණයි.`, tone: 'success' });
+      later(() => {
+        const cur = live.current[id];
+        if (!cur || !canRateCustomer(cur.progress)) return;
+        patch(id, { customerRating: { id: `cr-${id}`, jobId: id, garage: cur.garageName, stars: 5, tags: ['paidOnTime', 'polite'], at: Date.now() } });
+      }, 9000);
+    },
+    [later, notify, patch]
+  );
+  const recordRef = useRef(recordSosPayment);
+  recordRef.current = recordSosPayment;
+
+  const sayPaid = useCallback(
+    (id: string) => {
+      const w = live.current[id];
+      if (!w || w.progress.stage !== 'closed' || w.progress.payment || w.saidPaidAt) return;
+      patchJob(id, { saidPaidAt: Date.now() });
+      later(() => recordRef.current(id), 5000);
+    },
+    [later, patchJob]
+  );
+
   const showCloseCode = useCallback(
     (id: string) => {
       if (receiptPending(id)) return;
@@ -1200,8 +1249,10 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // Simulated garage: records what it received. Most jobs are paid in full; the seeded brake job is paid in part (the rest promised for tomorrow).
         const bill = w.progress.handover?.bill.total ?? w.agreedPrice;
         const payment = id === SEED_WORKSHOP_ID ? makePayment(bill, Math.round((bill * 0.6) / 100) * 100, { promisedAt: promiseAt(1, now), now }) : makePayment(bill, bill, { now });
+        // From an SOS: the owner pays after giving the code, on the job's page; the garage records it when they say so (or by itself later).
+        if (w.progress.sosFees) later(() => recordRef.current(id), SOS_RECORD_MS);
         // Simulated garage: rates the customer a little later, by how they paid.
-        later(() => {
+        else later(() => {
           const cur = live.current[id];
           if (!cur || !canRateCustomer(cur.progress)) return;
           const full = cur.progress.payment?.status === 'paid';
@@ -1209,7 +1260,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           notify({ icon: '⭐', title: `${cur.garageName} ඔබව ශ්‍රේණිගත කළා`, body: full ? '★5 · කාලයට ගෙවුවා' : '★3 · ප්‍රමාදව ගෙවුවා — ඉතිරිය ගෙවා වාර්තාව යහපත් කරගන්න.', tone: full ? 'success' : 'primary' });
         }, 9000);
         patch(id, {
-          payment,
+          payment: w.progress.sosFees ? undefined : payment,
           stage: 'closed',
           closedAt: now,
           warrantyUntil: warrantyEnd(now, w.warrantyMonths),
@@ -1244,6 +1295,8 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     },
     [diagnose, later, patchJob]
   );
+
+  confirmRef.current = confirmReceived;
 
   const escalateReceipt = useCallback(
     (id: string) => {
@@ -1352,7 +1405,7 @@ export const WorkshopProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   return (
-    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, collectStopped, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought }}>
+    <WorkshopContext.Provider value={{ workshops, disputePart, addPart, setStays, openBill, startWorkshop, approveDiagnosis, decideExtra, decideRecon, claimGuarantee, rateJob, declineDiagnosis, collectStopped, changeDiagnosisDecision, changeExtraDecision, changeReconDecision, confirmPayment, claimPayment, reschedulePayment, replyToCustomerRating, disputeCustomerRating, requestFit, requestCancel, editCancelRequest, withdrawCancel, confirmCancel, showCloseCode, sayPaid, acknowledgeClosed, confirmReceived, disputeReceipt, escalateReceipt, cancelDisputedReceipt, reportProblem, escalate, claimWarranty, markPartBought, unmarkPartBought }}>
       {children}
     </WorkshopContext.Provider>
   );

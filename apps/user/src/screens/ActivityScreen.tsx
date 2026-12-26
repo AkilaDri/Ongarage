@@ -3,7 +3,7 @@ import { agreedBidPrice, agreedBidWarranty } from '../utils/bidDeal';
 import { StoppedPickup } from '../components/workshop/StoppedPickup';
 import { awaitingCollection } from '../utils/ownerNeed';
 import { TOP_GAP } from '../utils/topGap';
-import { formatDateYear, INSPECTION_FEE, LkPlate } from '@ongarage/shared';
+import { formatDateYear, INSPECTION_FEE, stopFee, LkPlate } from '@ongarage/shared';
 import { VehicleChip } from '../components/VehicleChip';
 import { DoneTag, PostBody, PostHead, PriceText, StoppedTag } from '../components/PostCard';
 import { WorkTimer } from '../components/WorkTimer';
@@ -326,7 +326,7 @@ export const ActivityScreen: React.FC<{ onOpenBids: () => void; onBookAgain: (b:
   const jobsSpent = closedJobs.reduce((sum, w) => sum + (w.progress.handover?.bill.total ?? 0), 0);
   // A stopped job costs its inspection fee, counted once the vehicle has been collected (and the fee paid).
   const collected = scopedWorkshops.filter((w) => w.progress.stage === 'declined' && !!w.collectedAt);
-  const feesSpent = collected.length * INSPECTION_FEE;
+  const feesSpent = collected.reduce((sum, w) => sum + stopFee(w.progress), 0);
   const sosSpent = sosRecords.reduce((sum, r) => sum + r.total, 0);
   const boughtParts = purchases.filter((m) => m.stage === 'bought');
   const partsSpent = boughtParts.reduce((sum, m) => sum + m.offer.total + (m.delivery?.fee ?? 0), 0);

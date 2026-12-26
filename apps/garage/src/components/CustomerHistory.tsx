@@ -165,6 +165,7 @@ export const CustomerJobRecordSheet: React.FC<{ booking: Booking | null; onClose
             <Text style={styles.blockTitle}>ගාස්තුව</Text>
             {!!bill && <Line k="වැඩ" v={money(bill.labour)} />}
             {!!bill && <Line k="කොටස්" v={money(bill.parts)} />}
+            {!!bill?.fees && <Line k="SOS ගාස්තු" v={money(bill.fees)} />}
             <Line k="මුළු මුදල" v={money(bill?.total ?? b.price)} strong />
           </View>
           {!!b.updates?.length && (

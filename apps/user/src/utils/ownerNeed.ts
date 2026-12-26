@@ -12,6 +12,8 @@ export const awaitingCollection = (w?: OwnerWorkshop): boolean => !!w && w.progr
 export const ownerNeed = (w?: OwnerWorkshop, /** What a part to be bought asks of the owner now (utils/jobParts works it out from OnMart). */ partNeed?: string | null): string | null => {
   if (!w) return null;
   const p = w.progress;
+  // A job from an SOS is paid after the code, on its own page.
+  if (p.sosFees && p.stage === 'closed' && !p.payment && !w.saidPaidAt && !p.cancelled) return 'ගරාජයට ගෙවන්න';
   if (p.cancelled || p.stage === 'closed' || p.stage === 'declined') return null;
   if (p.cancelRequest) return p.cancelRequest.status === 'quoted' ? 'වන්දිය ගැන තීරණය කරන්න' : null;
   // A disputed handover waits on the garage or OnGarage, except when the garage sends photos for the owner to check.
@@ -21,6 +23,7 @@ export const ownerNeed = (w?: OwnerWorkshop, /** What a part to be bought asks o
   if (!p.stays && p.stage === 'awaitingApproval') return 'පරීක්ෂා වාර්තාව අනුමත කරන්න';
   if (!p.stays && p.stage === 'repairing' && pendingRecon(p)) return 'Recon අවසරය දෙන්න';
   if (!p.stays && p.stage === 'repairing' && pendingExtra(p)) return 'අමතර වැඩ අනුමත කරන්න';
+  if (p.sosFees && p.stage === 'readyForHandover') return p.billSharedAt ? 'බිල බලන්න' : null;
   if (p.stage === 'readyForHandover') return 'වාහනය භාරගන්න';
   // A part to get is a task even for an owner at the garage: the repair waits for them.
   if (partNeed) return partNeed;
@@ -34,7 +37,7 @@ export const waitingText = (w: OwnerWorkshop): string | undefined => {
   if (p.cancelRequest) return 'අවලංගු ඉල්ලීමට ගරාජයේ පිළිතුර බලාපොරොත්තුවෙන්';
   switch (p.stage) {
     case 'booked':
-      return 'වෙන් කළ වේලාව බලාපොරොත්තුවෙන්';
+      return p.sosFees ? 'වාහනය ගරාජයට එමින්' : 'වෙන් කළ වේලාව බලාපොරොත්තුවෙන්';
     case 'received':
     case 'diagnosing':
       return p.stays ? 'කාර්මිකයා ඔබ සමඟ පරීක්ෂා කරමින්' : 'ගරාජය වාහනය පරීක්ෂා කරමින්';
@@ -44,6 +47,8 @@ export const waitingText = (w: OwnerWorkshop): string | undefined => {
       return 'ගරාජය අලුත්වැඩියා කරමින්';
     case 'disputed':
       return 'ඔබ වාර්තා කළ ගැටලුවට පිළිතුරු බලාපොරොත්තුවෙන්';
+    case 'readyForHandover':
+      return p.sosFees ? 'ගරාජය බිල සාදමින්' : undefined;
     default:
       return undefined;
   }

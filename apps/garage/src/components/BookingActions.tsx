@@ -1,3 +1,4 @@
+import { SosJobView, sosJobNext } from './sos/SosJobView';
 import { DrivingToGarage } from './DrivingToGarage';
 import { InPersonSheet } from './InPersonSheet';
 import React, { useState } from 'react';
@@ -58,6 +59,8 @@ export const ServiceModeNote: React.FC<{ booking: Booking }> = ({ booking: b }) 
     );
   }
   // The garage has said it received the vehicle: now it waits for the customer to confirm, in their own app, that they handed it over (the report can be written meanwhile).
+  // A job from an SOS: handed over at the breakdown, and its own page says the rest.
+  if (b.progress?.sosFees) return null;
   if (b.progress && b.progress.stage !== 'booked') {
     const confirmed = !!b.progress.handoverConfirmedAt;
     // When the work is done this line carries the bill's step (the bill goes to the customer first, then the owner's code closes the job).
@@ -102,6 +105,7 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
   const { requestFor, requestsFor, toOrderFor, ownerPending } = useParts();
   const mode = serviceMode(b);
   const [sheet, setSheet] = useState<SheetId>(null);
+  const [sosOpen, setSosOpen] = useState(false);
   const close = () => setSheet(null);
   const { open: openChat, unread, logCall } = useChat();
   // A call to the customer is written into the job's chat.
@@ -138,6 +142,15 @@ export const BookingActions: React.FC<{ booking: Booking; /** The work timer on 
       </View>
     );
   }
+
+  // A job from an SOS has its own page: every step, the bill and the payment are there.
+  if (p?.sosFees)
+    return (
+      <View style={styles.wrap}>
+        <ActionButton pill={false} nudge label={sosJobNext(b)} icon="🚨" variant="primary" compact onPress={() => setSosOpen(true)} />
+        {sosOpen && <SosJobView id={b.id} onClose={() => setSosOpen(false)} />}
+      </View>
+    );
 
   const lines = p ? approvedLines(p) : [];
   const bill = p ? workshopBill(b.price, p, parts?.status === 'received' ? b.partsCost : undefined) : { labour: b.price, parts: 0, total: b.price };

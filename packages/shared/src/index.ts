@@ -117,6 +117,7 @@ export * from './ui/chat/chatTerms';
 export * from './ui/chat/CallPill';
 export * from './ui/workshop/ServiceRecordFields';
 export * from './ui/workshop/JobReportSheet';
+export * from './ui/workshop/SosJob';
 export * from './ui/emojiLine';
 export * from './ui/OnChatIcon';
 export * from './ui/TwinkleStar';

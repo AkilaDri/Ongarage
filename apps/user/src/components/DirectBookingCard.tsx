@@ -1,4 +1,4 @@
-import { INSPECTION_FEE, GridRow, MoneyText, workshopBill } from '@ongarage/shared';
+import { stopFee, GridRow, MoneyText, workshopBill } from '@ongarage/shared';
 import { DoneTag, StoppedTag, PostBody, PostHead, PriceText } from './PostCard';
 import { WorkTimer } from './WorkTimer';
 import { WaitingDots } from './WaitingDots';
@@ -50,7 +50,7 @@ export const DirectBookingCard: React.FC<{ booking: DirectBooking; onBookAgain: 
   const stopped = w?.progress.stage === 'declined';
   // Once the owner has approved the report (or the bill is final), the card shows the approved total, not the estimate.
   const approvedTotal = w && (w.progress.decision || w.progress.handover) ? (w.progress.handover?.bill.total ?? workshopBill(w.agreedPrice, w.progress).total) : null;
-  const priceText = stopped ? money(INSPECTION_FEE) : approvedTotal !== null ? money(approvedTotal) : b.estimate ? money(b.estimate - (b.discount ?? 0)) : b.proposal ? money(b.proposal.estimate) : '—';
+  const priceText = stopped ? money(stopFee(w?.progress)) : approvedTotal !== null ? money(approvedTotal) : b.estimate ? money(b.estimate - (b.discount ?? 0)) : b.proposal ? money(b.proposal.estimate) : '—';
   const finishedJob = (w?.progress.stage === 'declined' && !awaitingCollection(w)) || (w?.progress.stage === 'closed' && !!w.acknowledged);
   // A running job (step bar) or a finished one shows its price on a line of its own; the other states keep it on the vehicle line.
   const doneOk = finishedJob && !cancelledJob;

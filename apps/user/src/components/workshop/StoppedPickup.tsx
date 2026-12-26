@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CloseCode, Colors, directionsUrl, FONTS, INSPECTION_FEE, money, themedStyles } from '@ongarage/shared';
+import { CloseCode, Colors, directionsUrl, FONTS,  money, stopFee, themedStyles } from '@ongarage/shared';
 import { useWorkshops } from '../../context/WorkshopContext';
 import { useUserLocation } from '../../context/LocationContext';
 import { Sheet } from '../Sheet';
@@ -13,11 +13,12 @@ export const StoppedPickup: React.FC<{ id: string; phone?: string; coords?: { la
   const user = useUserLocation();
   const [open, setOpen] = useState(false);
   const w = workshops[id];
-  if (!w || !awaitingCollection(w)) return null;
+  // A job from an SOS says this on its own page.
+  if (!w || w.progress.sosFees || !awaitingCollection(w)) return null;
   return (
     <View style={styles.box} accessibilityLabel="Collect the vehicle">
       <Text style={styles.text}>
-        වාහනය {w.garageName} හි ඇත — {money(INSPECTION_FEE)} ගෙවා රැගෙන යන්න.
+        වාහනය {w.garageName} හි ඇත — {money(stopFee(w.progress))} ගෙවා රැගෙන යන්න.
       </Text>
       <View style={styles.links}>
         {!!phone && (
@@ -33,7 +34,7 @@ export const StoppedPickup: React.FC<{ id: string; phone?: string; coords?: { la
       </View>
       <FlowButton label="වාහනය රැගෙන ගැනීම" icon="🔑" variant="primary" onPress={() => setOpen(true)} />
       <Sheet visible={open} title="වාහනය රැගෙන ගැනීම" subtitle={w.garageName} onClose={() => setOpen(false)}>
-        <CloseCode code={w.progress.closeCode} title="මෙම කේතය ගරාජයට පෙන්වන්න" caption={`පරීක්ෂා ගාස්තුව ${money(INSPECTION_FEE)} ගරාජයට ගෙවන්න.`} />
+        <CloseCode code={w.progress.closeCode} title="මෙම කේතය ගරාජයට පෙන්වන්න" caption={`${w.progress.sosFees ? 'SOS ගාස්තු' : 'පරීක්ෂා ගාස්තුව'} ${money(stopFee(w.progress))} ගරාජයට ගෙවන්න.`} />
         <FlowButton
           label="රැගෙන ගත්තා"
           icon="✓"

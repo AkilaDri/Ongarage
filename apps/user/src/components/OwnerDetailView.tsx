@@ -1,7 +1,7 @@
 import { ConfirmSheet } from './ConfirmSheet';
 import { agreedBidWarranty } from '../utils/bidDeal';
 import { useBidPrice } from './useBidPrice';
-import { INSPECTION_FEE, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
+import { stopFee, LkPlate, MoneyText, workshopBill } from '@ongarage/shared';
 import { CategoryPhoto } from './home/CategoryPhoto';
 import { FlowButton } from './FlowButton';
 import { Sheet } from './Sheet';
@@ -253,7 +253,7 @@ export const OwnerDetailView: React.FC<{
     const estimate = b.estimate || b.proposal ? (b.estimate ?? b.proposal?.estimate)! - (b.discount ?? 0) : null;
     // The headline price is the same as the card's: the inspection fee once stopped, the approved total once the report is approved.
     const approved = w && (w.progress.decision || w.progress.handover) ? (w.progress.handover?.bill.total ?? workshopBill(w.agreedPrice, w.progress).total) : null;
-    const headline = stoppedAt !== undefined ? INSPECTION_FEE : approved ?? estimate;
+    const headline = stoppedAt !== undefined ? stopFee(w?.progress) : approved ?? estimate;
     const cover = GARAGE_COVERS[b.garage.id];
     const left = b.respondBy - now;
     return (
@@ -295,7 +295,7 @@ export const OwnerDetailView: React.FC<{
           {headline !== null && (
             <View style={styles.priceLine}>
               <MoneyText icon style={styles.bidPrice}>{money(headline)}</MoneyText>
-              {stoppedAt !== undefined && <Text style={styles.meta}>පරීක්ෂා ගාස්තුව පමණයි</Text>}
+              {stoppedAt !== undefined && <Text style={styles.meta}>{w?.progress.sosFees ? 'SOS ගාස්තු පමණයි' : 'පරීක්ෂා ගාස්තුව පමණයි'}</Text>}
             </View>
           )}
           {stoppedAt === undefined && (

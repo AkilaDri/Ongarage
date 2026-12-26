@@ -1,6 +1,6 @@
 import { flyTo } from '../utils/fly';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { categoryInfo, DEFAULT_WARRANTY_MONTHS, marketPrice } from '@ongarage/shared';
+import { categoryInfo, DEFAULT_WARRANTY_MONTHS, marketPrice, type SosFees } from '@ongarage/shared';
 import { useNotice } from './NoticeContext';
 import { useVehicles } from './VehiclesContext';
 import { SEED_WORKSHOP_ID, useWorkshops } from './WorkshopContext';
@@ -37,7 +37,7 @@ type BookingsState = {
   declineProposal: (id: string) => void;
   cancelBooking: (id: string) => void;
   /** An SOS that ends with the vehicle at the garage becomes a confirmed job, starting now. */
-  addFromSos: (job: Pick<DirectBooking, 'garage' | 'categoryId' | 'vehicleId' | 'description'> & { estimate: number }) => void;
+  addFromSos: (job: Pick<DirectBooking, 'garage' | 'categoryId' | 'vehicleId' | 'description'> & { estimate: number; sosFees: SosFees }) => void;
 };
 
 const BookingsContext = createContext<BookingsState | null>(null);
@@ -141,12 +141,12 @@ export const BookingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const cancelBooking = useCallback((id: string) => patch(id, { status: 'cancelled' }), [patch]);
 
   const addFromSos = useCallback<BookingsState['addFromSos']>(
-    (job) => {
+    ({ sosFees, ...job }) => {
       const now = Date.now();
       const id = `db-sos-${now}`;
       setBookings((prev) => [{ ...job, id, preferredAt: now, doorstep: false, photos: [], voiceNotes: [], requestedAt: now, respondBy: now, status: 'confirmed', scheduledAt: now }, ...prev]);
       setShowAllVehicles(true);
-      startWorkshop({ id, garageId: job.garage.id, garageName: job.garage.name, categoryId: job.categoryId, agreedPrice: job.estimate, warrantyMonths: DEFAULT_WARRANTY_MONTHS, scheduledAt: now, doorstep: false, vehicleId: job.vehicleId });
+      startWorkshop({ id, garageId: job.garage.id, garageName: job.garage.name, categoryId: job.categoryId, agreedPrice: job.estimate, warrantyMonths: DEFAULT_WARRANTY_MONTHS, scheduledAt: now, doorstep: false, vehicleId: job.vehicleId, sosFees });
     },
     [setShowAllVehicles, startWorkshop]
   );

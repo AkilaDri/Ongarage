@@ -1,3 +1,4 @@
+import { SosJobView, sosJobAsk } from './SosJobView';
 import { FlowButton } from '../FlowButton';
 import { StayToggle } from '../StayToggle';
 import { AddJobPart, JobPartTask } from './JobPartTask';
@@ -10,7 +11,7 @@ import {
   canRequestCancel,
   Colors,
   FONTS,
-  INSPECTION_FEE,
+  stopFee,
   pendingExtra,
   pendingRecon,
   PhotoStrip,
@@ -85,6 +86,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
   const [sheet, setSheet] = useState<SheetId>(null);
   // "No, they do not have it" opens a short question first.
   const [askReason, setAskReason] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
   const needOf = useOwnerNeed();
   const w = workshops[id];
   if (!w) return null;
@@ -112,14 +114,17 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
   const stepOf = p.stays ? stayingStepIndex : workshopStepIndex;
   const step = disputed ? 0 : receiptPending ? stepOf('received') : stepOf(p.stage);
   const stepLabels = p.stays ? STAYING_STEPS.map((s) => s.label) : OWNER_STEP_LABELS;
-  const canSwitchStay = !p.cancelled && !disputed && ['booked', 'received', 'diagnosing', 'awaitingApproval', 'repairing'].includes(p.stage);
+  // A job from an SOS has its own page, with every step, the bill and the payment.
+  const canSwitchStay = !p.sosFees && !p.cancelled && !disputed && ['booked', 'received', 'diagnosing', 'awaitingApproval', 'repairing'].includes(p.stage);
   const switchStay = () => {
     setStays(id, !p.stays);
     say(id, p.stays ? '🚶 අයිතිකරු ගරාජයෙන් යනවා. මෙතැන් සිට අනුමැතිය app එකෙන් ඉල්ලන්න.' : '🪑 අයිතිකරු ගරාජයේ සිටී. මෙතැන් සිට අලුත් වැඩ එතනම කතා කර ගන්න.');
   };
 
+  const sosPage = !!p.sosFees && !(p.stage === 'closed' && w.acknowledged) && !(p.stage === 'declined' && w.collectedAt);
   const action = () => {
     if (receiptPending) return null;
+    if (sosPage) return <FlowButton label={sosJobAsk(w)} icon="🚨" variant="primary" a11y="Open the SOS job" onPress={() => setSosOpen(true)} />;
     // No approval is asked of an owner who is at the garage.
     if (p.stays && (p.stage === 'awaitingApproval' || p.stage === 'repairing')) return null;
     switch (p.stage) {
@@ -226,7 +231,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
       }
       case 'declined':
         // On a card the pickup box under it already says the fee.
-        return detailed ? <Text style={styles.note}>පරීක්ෂා ගාස්තුව {money(INSPECTION_FEE)} පමණක් ගෙවිය යුතුයි.</Text> : null;
+        return detailed ? <Text style={styles.note}>{p.sosFees ? 'SOS ගාස්තු' : 'පරීක්ෂා ගාස්තුව'} {money(stopFee(p))} පමණක් ගෙවිය යුතුයි.</Text> : null;
       default:
         return null;
     }
@@ -301,7 +306,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
         </View>
       )}
       {/* Between the confirmed handover and the report: when to expect it and what is happening. */}
-      {!disputed && !receiptPending && !p.cancelRequest && !p.stays && (p.stage === 'received' || p.stage === 'diagnosing') && <InspectionBox workshop={w} detailed={detailed} />}
+      {!p.sosFees && !disputed && !receiptPending && !p.cancelRequest && !p.stays && (p.stage === 'received' || p.stage === 'diagnosing') && <InspectionBox workshop={w} detailed={detailed} />}
       {/* Parts the owner has to get, whether they stay or leave: a task of its own, under their other turn. */}
       {!disputed && !receiptPending && !p.cancelRequest && <JobPartTask workshop={w} />}
       {!disputed && !p.cancelRequest && p.stays && ['received', 'diagnosing', 'repairing'].includes(p.stage) && !!p.receivedAt && <AddJobPart workshop={w} />}
@@ -399,6 +404,12 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
                 <Text style={styles.sub}>🔩 කොටස් (වෙනම)</Text>
                 <Text style={styles.value}>{money(bill.parts)}</Text>
               </View>
+              {!!bill.fees && (
+                <View style={styles.rowBetween}>
+                  <Text style={styles.sub}>🚨 SOS ගාස්තු</Text>
+                  <Text style={styles.value}>{money(bill.fees)}</Text>
+                </View>
+              )}
               <View style={styles.rowBetween}>
                 <Text style={styles.boxTitle}>{p.stage === 'closed' ? (p.payment && p.payment.balance > 0 ? 'මුළු බිල' : 'ගෙවූ මුළු මුදල') : 'මුළු මුදල'}</Text>
                 <MoneyText icon style={styles.total}>{money(bill.total)}</MoneyText>
@@ -451,6 +462,7 @@ export const WorkshopTracker: React.FC<{ id: string; detailed?: boolean }> = ({ 
       />
       <ReceiptSheet workshop={sheet === 'receipt' ? w : null} onClose={close} onClaim={() => setSheet('warranty')} />
       <GuaranteeSheet workshop={sheet === 'guarantee' ? w : null} onClose={close} />
+      {sosOpen && <SosJobView id={id} onClose={() => setSosOpen(false)} />}
       <ProblemSheet workshop={sheet === 'problem' ? w : null} onClose={close} />
       <WarrantySheet workshop={sheet === 'warranty' ? w : null} onClose={close} />
     </View>

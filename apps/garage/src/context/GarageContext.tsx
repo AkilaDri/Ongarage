@@ -12,6 +12,7 @@ import {
   SOS_CONDITION_SIDES,
   sosJobCategory,
   sosTowOnBill,
+  stopFee,
   type SosTow,
   type SosPrice,
   computeIntake,
@@ -442,6 +443,13 @@ type GarageState = {
 
   // Workshop jobs (bid and direct bookings): see the shared WorkshopProgress.
   /** Vehicle received (or arrived at the owner's door), with condition photos. */
+  /** A job from an SOS: its vehicle reached the garage. */
+  arriveSosJob: (id: string) => void;
+  /** A job from an SOS whose repair was refused: the bill is the SOS fees alone. */
+  releaseSosJob: (id: string) => void;
+  /** The page of a garage job from an SOS, opened from the end of the SOS. */
+  sosJobId: string | null;
+  setSosJobId: (id: string | null) => void;
   receiveVehicle: (id: string, photos: string[], details?: { mileageKm?: number; fuel?: 'E' | '1/4' | '1/2' | '3/4' | 'F'; stays: boolean }) => void;
   /** Send the diagnosis; the owner approves all, some or none of its lines. */
   sendDiagnosis: (id: string, report: DiagnosisReport) => void;
@@ -539,6 +547,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const sosClaimsRef = useRef<SosClaims>({});
   const [dispatches, setDispatches] = useState<Dispatch[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [sosJobId, setSosJobId] = useState<string | null>(null);
   const [payPromptId, setPayPromptId] = useState<string | null>(null);
   const [feed, setFeed] = useState<FeedJob[]>(() => [0, 1, 2, 3, 5, 6].map((i) => makeFeedJob(i, GARAGE, Date.now())));
   const [inquiries, setInquiries] = useState<GarageInquiry[]>(INQUIRIES);
@@ -1254,7 +1263,19 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         scheduledAt: Date.now(),
         price: request.calloutFee + towFee,
         status: 'scheduled',
-        progress: newWorkshopProgress(),
+        // The vehicle was handed over at the breakdown (photos and the owner's code): it is not received or photographed again.
+        progress: {
+          ...newWorkshopProgress(),
+          checkInPhotos: move.photos,
+          handoverConfirmedAt: Date.now(),
+          sosFees: {
+            callout: request.calloutFee,
+            ownTow: towFee,
+            move: move.tow.move,
+            paidTow: move.tow.move === 'contactTow' ? { name: move.tow.contactName ?? '', fee: move.tow.fee } : undefined,
+            technician: live.current.team.find((m) => m.id === d.mechanicId)?.name,
+          },
+        },
         warrantyMonths: DEFAULT_WARRANTY_MONTHS,
         job: {
           id: request.id,
@@ -1637,6 +1658,35 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [later, notify, patchProgress]
   );
 
+  /** The vehicle of an SOS job reached the garage: one tap, no second check-in. */
+  const arriveSosJob = useCallback(
+    (id: string) => {
+      const b = findBooking(id);
+      if (!b?.progress?.sosFees || b.progress.stage !== 'booked') return;
+      patchProgress(id, { stage: 'diagnosing', receivedAt: Date.now() }, { status: 'inProgress' });
+      notify({ icon: '🚗', title: 'වාහනය ගරාජයේ', body: `පරීක්ෂා කර මිල ${b.customer.name} ට යවන්න.`, tone: 'success' });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notify, patchProgress]
+  );
+
+  /** The owner said no to the repair: the vehicle goes back for the SOS fees alone, with the same bill, code and payment as any job. */
+  const releaseSosJob = useCallback(
+    (id: string) => {
+      const p = findBooking(id)?.progress;
+      if (!p?.sosFees || p.stage !== 'declined') return;
+      const fees = stopFee(p);
+      patchProgress(id, {
+        stage: 'readyForHandover',
+        closedAt: undefined,
+        sosFees: { ...p.sosFees, refused: true },
+        handover: { checklist: [], oldPartsKept: false, readyAt: Date.now(), bill: { labour: 0, parts: 0, total: fees, fees } },
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patchProgress]
+  );
+
   const sendDiagnosis = useCallback(
     (id: string, report: DiagnosisReport) => {
       patchProgress(id, { stage: 'awaitingApproval', diagnosis: report });
@@ -1646,6 +1696,12 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const b = findBooking(id);
         if (b?.progress?.stage !== 'awaitingApproval') return;
         const current = b.progress.diagnosis ?? report;
+        // Dev builds: "refuse" in the findings makes the owner say no to the repair of an SOS job.
+        if (__DEV__ && b.progress.sosFees && current.findings.toLowerCase().includes('refuse')) {
+          patchProgress(id, { stage: 'declined', closedAt: Date.now(), decision: { approvedLineIds: [], declinedLineIds: current.lines.map((l) => l.id), decidedAt: Date.now() } });
+          notify({ icon: '✖', title: `${b.customer.name} අලුත්වැඩියාව එපා කීවා`, body: 'වාහනය ආපසු දීමට සූදානම් කරන්න.', tone: 'primary', target: `job:${id}` });
+          return;
+        }
         patchProgress(id, { stage: 'repairing', decision: { approvedLineIds: current.lines.map((l) => l.id), declinedLineIds: [], decidedAt: Date.now() } });
         notify({ icon: '✅', title: `${b.customer.name} අනුමත කළා`, body: current.lines.length ? `පේළි ${current.lines.length} ම අනුමතයි — අලුත්වැඩියාව අරඹන්න.` : 'අලුත්වැඩියාව අරඹන්න.', tone: 'success' });
       }, CUSTOMER_REPLY_MS + 1500);
@@ -2067,13 +2123,14 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!b?.progress || b.progress.stage !== 'readyForHandover') return;
       const now = Date.now();
       const bill = b.progress.handover?.bill ?? workshopBill(b.price, b.progress, b.partsCost);
+      const refused = !!b.progress.sosFees?.refused;
       setBookings((prev) =>
         prev.map((x) =>
           x.id === id && x.progress
             ? {
                 ...x,
                 // Labour is the garage's earnings; parts are billed to the owner separately.
-                price: bill.labour,
+                price: bill.labour + (bill.fees ?? 0),
                 partsCost: bill.parts,
                 status: 'completed',
                 completedAt: now,
@@ -2081,7 +2138,7 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   ...x.progress,
                   stage: 'closed',
                   closedAt: now,
-                  warrantyUntil: warrantyEnd(now, x.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS),
+                  warrantyUntil: refused ? undefined : warrantyEnd(now, x.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS),
                   dispute: x.progress.dispute ? { ...x.progress.dispute, status: 'resolved' } : undefined,
                 },
               }
@@ -2090,8 +2147,10 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
       flyTo('done');
       // Handed over is not the same as paid: ask what the customer actually paid.
-      setPayPromptId(id);
-      notify({ icon: '🎉', title: 'රැකියාව අවසන්', body: `${b.customer.name} කේතයෙන් තහවුරු කළා · මාස ${b.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS} වගකීම ආරම්භ විය.`, tone: 'success' });
+      // (A job from an SOS asks it on its own page.)
+      if (!b.progress.sosFees) setPayPromptId(id);
+      notify({ icon: '🎉', title: 'රැකියාව අවසන්', body: refused ? `${b.customer.name} කේතයෙන් තහවුරු කළා.` : `${b.customer.name} කේතයෙන් තහවුරු කළා · මාස ${b.warrantyMonths ?? DEFAULT_WARRANTY_MONTHS} වගකීම ආරම්භ විය.`, tone: 'success' });
+      if (refused) return;
       // Simulated owner: rates the job on the four dimensions a little later (owner app: RatingSheet).
       later(() => {
         const reworked = !!b.progress?.dispute;
@@ -2348,6 +2407,10 @@ export const GarageProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     responseCount: answerMins.length,
     shareLocation,
     receiveVehicle,
+    arriveSosJob,
+    releaseSosJob,
+    sosJobId,
+    setSosJobId,
     sendDiagnosis,
     editDiagnosis,
     editExtraWork,

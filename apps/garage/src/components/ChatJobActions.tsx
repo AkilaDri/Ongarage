@@ -1,3 +1,4 @@
+import { SosJobView, sosJobNext } from './sos/SosJobView';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { approvedLines, CheckInSheet, CloseJobSheet, Colors, ExtraByPhoneSheet, FONTS, getThemeMode, HandoverSheet, isServiceCategory, partMarketPrice, pendingExtra, themedStyles, workshopBill } from '@ongarage/shared';
@@ -27,6 +28,7 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
   const { requestFor, requestsFor, toOrderFor, ownerPending } = useParts();
   const { logCall, editReq, clearEditReq, rewriteReport, rewriteCheckIn } = useChat();
   const [sheet, setSheet] = useState<SheetId>(null);
+  const [sosOpen, setSosOpen] = useState(false);
   const b = bookings.find((x) => chatKey(x.id) === id);
   const p = b?.progress;
   // A report in the chat was tapped to change: its own form opens (the description, photos, voice notes and lines), as long as the owner has not answered it.
@@ -50,6 +52,20 @@ export const ChatJobActions: React.FC<{ id: string }> = ({ id }) => {
       </View>
     ) : null;
   }
+
+  // A job from an SOS is worked on its own page.
+  if (p.sosFees)
+    return (
+      <View style={styles.wrap}>
+        <View style={styles.row}>
+          <Pressable style={[styles.btn, styles.btnPrimary]} onPress={() => setSosOpen(true)} accessibilityRole="button" accessibilityLabel="Open the SOS job">
+            <Text style={styles.icon}>🚨</Text>
+            <Text style={[styles.label, styles.labelPrimary]}>{sosJobNext(b)}</Text>
+          </Pressable>
+        </View>
+        {sosOpen && <SosJobView id={b.id} onClose={() => setSosOpen(false)} />}
+      </View>
+    );
 
   const close = () => setSheet(null);
   const subject = { title: b.title, vehicle: `${b.vehicle.name} · ${b.vehicle.plate}` };

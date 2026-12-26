@@ -103,7 +103,7 @@ const DROP_REASONS = ['වාහනය කැඩුණා', 'හදිසි ව
 const FAR_KM = 0.2;
 
 export const SOSDispatchScreen: React.FC = () => {
-  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, sosDraft, keepSosDraft } = useGarage();
+  const { bookings, dispatch, activeJobs, crew, profile, team, hasTeam, reviews, setStage, sendSosEstimate, withdrawSosPrice, assignCrew, assignOwnSelf, setRepair, completeRepair, cannotDoJob, sendSosMove, withdrawSosMove, startMovePhotos, setMovePhoto, sendMovePhotos, backToRepair, confirmQrScan, closeDispatch, setSosJobId, acknowledgeOwnerCancel, dropAccepted, leaveDispatch, approveRepairPrice, takeOverDispatch, sosDraft, keepSosDraft } = useGarage();
   const { open: openChat, unread } = useChat();
   // The floating chat stays half off the edge while there is more of the step below it, as on Home.
   const [chatTucked, setChatTucked] = useState(false);
@@ -636,7 +636,7 @@ export const SOSDispatchScreen: React.FC = () => {
         if (dispatch.move)
           return (
             <>
-              <Hero anim={popAnim} icon="✓" success title="වාහනය භාර ගත්තා" text="Schedule හි රැකියාවක් සූදානම්. වාහනය ගරාජයට ආ විට එහි “ලැබුණා” සටහන් කරන්න." />
+              <Hero anim={popAnim} icon="✓" success title="වාහනය භාර ගත්තා" text="ගරාජ රැකියාවක් සූදානම්. වාහනය ගරාජයට ආ විට එහි සටහන් කරන්න. නැවත ඡායාරූප හෝ කේතයක් අවශ්‍ය නැත." />
               <View style={styles.card}>
                 <Text style={styles.label}>SOS එකෙන් බිලට</Text>
                 <BillRow label="පැමිණීමේ ගාස්තුව" value={money(request.calloutFee)} />
@@ -886,6 +886,21 @@ export const SOSDispatchScreen: React.FC = () => {
           </View>
         );
       case 'done':
+        if (dispatch.move)
+          return (
+            <View style={styles.actions}>
+              <ActionButton label="පසුව" variant="ghost" compact onPress={closeDispatch} />
+              <ActionButton
+                label="රැකියාව බලන්න"
+                variant="primary"
+                compact
+                onPress={() => {
+                  setSosJobId(`b-${request.id}`);
+                  closeDispatch();
+                }}
+              />
+            </View>
+          );
         return (
           <ActionButton
             label="ඉන්බොක්ස් වෙත"

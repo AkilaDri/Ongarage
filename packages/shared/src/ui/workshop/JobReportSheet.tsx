@@ -167,6 +167,12 @@ export const JobReportSheet: React.FC<{
               <Text style={styles.line}>🔩 කොටස් (වෙනම බිල්පත)</Text>
               <Text style={styles.price}>{money(p.handover.bill.parts)}</Text>
             </View>
+            {!!p.handover.bill.fees && (
+              <View style={styles.lineRow}>
+                <Text style={styles.line}>🚨 SOS ගාස්තු</Text>
+                <Text style={styles.price}>{money(p.handover.bill.fees)}</Text>
+              </View>
+            )}
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>අයිතිකරු ගෙවන මුළු මුදල</Text>
               <Text style={styles.totalValue}>{money(p.handover.bill.total)}</Text>

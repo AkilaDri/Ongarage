@@ -21,7 +21,7 @@ export const HandoverSheet: React.FC<{
   onClose: () => void;
   overlay?: React.ReactNode;
   lines: DiagnosisLine[];
-  bill: { labour: number; parts: number; total: number };
+  bill: { labour: number; parts: number; total: number; fees?: number };
   /** Check-in photos, shown as "before". */
   beforePhotos?: string[];
   /** Ordered parts haven't been checked in yet. */
@@ -175,6 +175,7 @@ export const HandoverSheet: React.FC<{
       <View style={styles.summary}>
         <Row label="🔧 වැඩ ගාස්තුව" value={money(finalBill.labour)} />
         <Row label="🔩 කොටස් (වෙනම බිල්පත)" value={money(finalBill.parts)} />
+        {!!finalBill.fees && <Row label="🚨 SOS ගාස්තු" value={money(finalBill.fees)} />}
         <Row label="අයිතිකරු ගෙවන මුළු මුදල" value={money(finalBill.total)} strong />
       </View>
     </Sheet>

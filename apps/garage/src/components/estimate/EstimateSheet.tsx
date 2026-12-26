@@ -51,6 +51,8 @@ export const EstimateSheet: React.FC<{
   /** Used to make the estimate number (the owner app makes it the same way). */
   jobId: string;
   agreedPrice: number;
+  /** What the agreed price is called (a job from an SOS starts from the SOS fees). */
+  agreedLabel?: string;
   ownerPartType?: PartType;
   priceFor?: (name: string, type: PartType) => number;
   onSend: (report: DiagnosisReport) => void;
@@ -61,7 +63,7 @@ export const EstimateSheet: React.FC<{
   /** The odometer reading, when check-in has it. */
   odometerKm?: number;
   hourlyRate?: number;
-}> = ({ visible, onClose, overlay, subject, jobId, agreedPrice, ownerPartType = 'GarageChoice', priceFor, onSend, extra, initial, viewerCoords, odometerKm, hourlyRate = DEFAULT_RATE }) => {
+}> = ({ visible, onClose, overlay, subject, jobId, agreedPrice, agreedLabel = 'එකඟ වූ මිල', ownerPartType = 'GarageChoice', priceFor, onSend, extra, initial, viewerCoords, odometerKm, hourlyRate = DEFAULT_RATE }) => {
   const [findings, setFindings] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [voiceNotes, setVoiceNotes] = useState<VoiceNote[]>([]);
@@ -305,7 +307,7 @@ export const EstimateSheet: React.FC<{
       </View>
 
       <View style={styles.summary}>
-        <Row label={extra ? 'දැනට එකතුව' : 'එකඟ වූ මිල'} value={money(agreedPrice)} />
+        <Row label={extra ? 'දැනට එකතුව' : agreedLabel} value={money(agreedPrice)} />
         <Row label="ශ්‍රමය" value={money(labour)} />
         <Row label={`කොටස්${hasAbout ? ' (ආසන්න අඩු මිල)' : ''}`} value={money(parts)} />
         {ownerLines.length > 0 && <Row label={`ගනුදෙනුකරු මිලදී ගන්නා කොටස් ${ownerLines.length} (බිල්පතට නැහැ)`} value="—" />}

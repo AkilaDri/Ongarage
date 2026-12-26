@@ -1,7 +1,7 @@
 import { FlowButton } from '../FlowButton';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { buildEstimate, Colors, estimateNumber, estimateTotals, FONTS, INSPECTION_FEE, labourRateText, PhotoStrip, printBill, awaitsPrice, linePriceText, themedStyles, VoiceNotePlayer, workshopBill, type DiagnosisLine } from '@ongarage/shared';
+import { buildEstimate, Colors, estimateNumber, estimateTotals, FONTS, stopFee, sosFeesTotal, labourRateText, PhotoStrip, printBill, awaitsPrice, linePriceText, themedStyles, VoiceNotePlayer, workshopBill, type DiagnosisLine } from '@ongarage/shared';
 import { useWorkshops, type OwnerWorkshop } from '../../context/WorkshopContext';
 import { formatTime, money } from '../../utils/format';
 import { Sheet } from '../Sheet';
@@ -62,6 +62,8 @@ export const ApprovalSheet: React.FC<{
   const approvedBefore = x ? workshopBill(w.agreedPrice, baseProgress) : undefined;
   const base = approvedBefore ? approvedBefore.total : w.agreedPrice;
   const baseParts = approvedBefore?.parts ?? 0;
+  // On a job from an SOS the agreed price is the SOS fees: said on their own, not as labour.
+  const fees = sosFeesTotal(w.progress);
   // What the owner pays now: the base and the ticked lines. Parts they buy themselves (in OnMart) are paid to the shop.
   const paying = estimateTotals(base, d.lines.filter((l) => picked.includes(l.id)), baseParts);
   // Parts the owner buys for the ticked jobs: paid to the shop, so said beside the total.
@@ -81,7 +83,7 @@ export const ApprovalSheet: React.FC<{
   const choices = [...new Set(d.lines.map((l) => l.linkId ?? l.id))].map((key) => d.lines.filter((l) => (l.linkId ?? l.id) === key));
   const openIds = choices.filter((c) => !c.some(awaitsPrice)).flatMap((c) => c.map((l) => l.id));
   const share = () =>
-    printBill(buildEstimate({ number, issuedAt: x?.sentAt ?? w.progress.diagnosis?.sentAt ?? Date.now(), garage: { name: w.garageName }, customer: { name: fullName }, vehicle: [vehicleText, vehicleMore].filter(Boolean).join(' · '), title: d.findings, base, baseLabel, baseParts, lines: d.lines }), (why) => notify({ icon: '⚠️', title: 'PDF එක විවෘත කළ නොහැකි විය', body: why, tone: 'danger' }));
+    printBill(buildEstimate({ number, issuedAt: x?.sentAt ?? w.progress.diagnosis?.sentAt ?? Date.now(), garage: { name: w.garageName }, customer: { name: fullName }, vehicle: [vehicleText, vehicleMore].filter(Boolean).join(' · '), title: d.findings, base, baseLabel, baseParts, fees, lines: d.lines }), (why) => notify({ icon: '⚠️', title: 'PDF එක විවෘත කළ නොහැකි විය', body: why, tone: 'danger' }));
   const toggle = (ids: string[]) => setPicked((p) => (p.includes(ids[0]) ? p.filter((x) => !ids.includes(x)) : [...p, ...ids]));
 
   /** The shops' prices for a part asked before deciding, cheapest first; null when it was not asked. */
@@ -178,7 +180,7 @@ export const ApprovalSheet: React.FC<{
       footer={
         confirmStop ? (
           <View style={styles.footer}>
-            <Text style={styles.warn}>රැකියාව නවත්වන්නද? පරීක්ෂා ගාස්තුව {money(INSPECTION_FEE)} පමණක් ගෙවා වාහනය ආපසු ගන්න.</Text>
+            <Text style={styles.warn}>රැකියාව නවත්වන්නද? {w.progress.sosFees ? 'SOS ගාස්තු' : 'පරීක්ෂා ගාස්තුව'} {money(stopFee(w.progress))} පමණක් ගෙවා වාහනය ආපසු ගන්න.</Text>
             <View style={styles.row}>
               <View style={styles.flex1}>
                 <FlowButton label="නැත" variant="ghost" onPress={() => setConfirmStop(false)} />
@@ -199,7 +201,7 @@ export const ApprovalSheet: React.FC<{
           // The one live total, with its breakdown above it, right over the button that agrees to it.
           <View style={styles.footer}>
             <View style={styles.totals} accessibilityLabel="Estimate total">
-              <Text style={styles.sub}>වැඩ ගාස්තු {money(paying.labour)} · කොටස් {money(paying.parts)}</Text>
+              <Text style={styles.sub}>වැඩ ගාස්තු {money(paying.labour - fees)} · කොටස් {money(paying.parts)}{fees ? ` · SOS ගාස්තු ${money(fees)}` : ''}</Text>
               <View style={styles.totalRow}>
                 <Text style={styles.totalLabel}>ඔබ ගෙවන මුදල</Text>
                 <Text style={styles.hero}>{money(paying.total)}</Text>

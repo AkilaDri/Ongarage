@@ -125,7 +125,7 @@ export const CompletedRecord: React.FC<{ id: string }> = ({ id }) => {
             <View style={styles.line} />
             <Row label={ownParts.length ? `ගරාජ බිල · ${w.garageName}` : 'මුළු බිල'} value={money(bill.total)} strong />
             {/* Labour and parts totalled apart, as the trade's estimate form has them. */}
-            <Text style={styles.proof}>වැඩ ගාස්තු {money(bill.labour)} · කොටස් {money(bill.parts)}</Text>
+            <Text style={styles.proof}>වැඩ ගාස්තු {money(bill.labour)} · කොටස් {money(bill.parts)}{bill.fees ? ` · SOS ගාස්තු ${money(bill.fees)}` : ''}</Text>
             <Text style={styles.proof}>✓ ඔබගේ කේතයෙන් තහවුරු කළා</Text>
             {!!pay && <PaymentStatus workshop={w} />}
             {!!pay?.installments?.length && <Text style={styles.sub}>ඉතිරි ගෙවීම්: {pay.installments.map((x) => `${money(x.amount)} (${formatDate(x.at)})`).join(' · ')}</Text>}

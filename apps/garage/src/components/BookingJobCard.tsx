@@ -16,6 +16,7 @@ import {
   VoiceNotePlayer,
   WORKSHOP_STAGE_TEXT,
   workshopBill,
+  sosFeesTotal,
   zoomToFit,
 } from '@ongarage/shared';
 import { useGarage } from '../context/GarageContext';
@@ -59,7 +60,7 @@ export const BookingJobCard: React.FC<{ booking: Booking }> = ({ booking: b }) =
     distanceKm: Number(distanceKm(profile.coords, b.coords).toFixed(1)),
   };
   const lines = p ? approvedLines(p) : [];
-  const bill = p ? workshopBill(b.price, p, b.partsCost) : { labour: b.price, parts: b.partsCost ?? 0, total: b.price + (b.partsCost ?? 0), ownerParts: 0 };
+  const bill = p?.handover ? p.handover.bill : p ? workshopBill(b.price, p, b.partsCost) : { labour: b.price, parts: b.partsCost ?? 0, total: b.price + (b.partsCost ?? 0), ownerParts: 0 };
   const photos = job.photos ?? [];
   const voices = job.voiceNotes ?? [];
   const walkIn = serviceMode(b) === 'walkin';
@@ -189,6 +190,12 @@ export const BookingJobCard: React.FC<{ booking: Booking }> = ({ booking: b }) =
           <Text style={[styles.td, styles.flex1]}>කොටස් (වෙනම බිල්පත)</Text>
           <Text style={styles.td}>{money(bill.parts)}</Text>
         </View>
+        {!!p?.sosFees && (
+          <View style={styles.tr}>
+            <Text style={[styles.td, styles.flex1]}>SOS ගාස්තු</Text>
+            <Text style={styles.td}>{money(sosFeesTotal(p))}</Text>
+          </View>
+        )}
         <View style={styles.tr}>
           <Text style={[styles.total, styles.flex1]}>හිමිකරු ගෙවන මුළු මුදල</Text>
           <Text style={styles.total}>{money(bill.total)}</Text>
