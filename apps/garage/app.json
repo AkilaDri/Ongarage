@@ -28,6 +28,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "OnGarage needs your camera so you can take pictures of your vehicle, parts and jobs.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "OnGarage Garage uses your location to receive nearby SOS requests and share your route with the customer."

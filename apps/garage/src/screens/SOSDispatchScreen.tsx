@@ -3,7 +3,7 @@ import { VehicleIcon3D } from '@ongarage/shared';
 import { VehicleLine } from '@ongarage/shared';
 import { elevation1, outline, pageBg } from '../utils/material';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Keyboard, Platform, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Line } from 'react-native-svg';
@@ -49,6 +49,7 @@ import { SosAssignStep } from '../components/sos/SosAssignStep';
 import { PaymentNote } from '../components/PaymentNote';
 import { emptyPrice, priceBlock, SosPriceForm, type PartRetry } from '../components/sos/SosPriceForm';
 import { money } from '../utils/format';
+import { SosCamera } from '../components/sos/SosCamera';
 import { ConditionPhotos, emptyMove, SosMoveForm, TowCosts, towOf, type MoveDraft } from '../components/sos/SosMove';
 import type { DispatchStage } from '../types';
 
@@ -124,6 +125,8 @@ export const SOSDispatchScreen: React.FC = () => {
   const [retry, setRetry] = useState<PartRetry>();
   // "Take it to my garage": the way being chosen, before the owner is asked.
   const [moving, setMoving] = useState<MoveDraft | null>(null);
+  // The side the in-app camera is taking, while it is open.
+  const [shooting, setShooting] = useState<number | null>(null);
   const [trip, setTrip] = useState(0);
   // "I have arrived" pressed while the pin is still far: asked once.
   const [askFar, setAskFar] = useState(false);
@@ -155,6 +158,7 @@ export const SOSDispatchScreen: React.FC = () => {
   useEffect(() => {
     setDraft(null);
     setMoving(null);
+    setShooting(null);
     setAskFar(false);
     setCannot(null);
     setCode(null);
@@ -696,8 +700,9 @@ export const SOSDispatchScreen: React.FC = () => {
       return (
         <ConditionPhotos
           photos={move.photos}
-          onAdd={(side) => void pickPhotos(1).then((p) => p[0] && setMovePhoto(side, p[0]))}
-          renderPhoto={(uri) => <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+          // The web keeps its file chooser (and the browser tests rely on it); a phone uses the camera inside the app.
+          onAdd={(side) => (Platform.OS === 'web' ? void pickPhotos(1).then((p) => p[0] && setMovePhoto(side, p[0])) : setShooting(side))}
+          renderPhoto={(uri) => <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />}
         />
       );
     const [icon, title, text] =
@@ -1017,6 +1022,18 @@ export const SOSDispatchScreen: React.FC = () => {
             </View>
           </View>
         </View>
+      )}
+      {shooting !== null && dispatch.move?.state === 'photos' && (
+        <SosCamera
+          side={shooting}
+          onClose={() => setShooting(null)}
+          onShot={(uri) => {
+            setMovePhoto(shooting, uri);
+            // On to the next side still without a photo.
+            const next = SOS_CONDITION_SIDES.findIndex((_, i) => i !== shooting && !dispatch.move!.photos[i]);
+            setShooting(next < 0 ? null : next);
+          }}
+        />
       )}
     </SafeAreaView>
   );

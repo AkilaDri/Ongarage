@@ -164,6 +164,7 @@ The build steps, payment rules and backlog are in [sos-outcomes-plan.md](sos-out
 
 Found on the phone, 2026-12-26 (not fixed):
 - Step 3 (take it to the garage) is built; the garage job flow it lands in is still the ordinary one.
+- **Keep the live SOS job on the phone** (2026-12-26): Android can close the app at any moment (the camera app did it on a 3 GB phone; a long call can too), and the job, the typed price and the photos are all lost. Save the live dispatch and reopen on the same step. The SOS condition photos now use a camera inside the app; every other photo (`pickPhotos`) still opens the phone's camera app.
 - A half-typed SOS price is lost when the job screen is closed or minimised. Keep the draft with the job.
 - No shop near Galle stocks a tyre, fuel filter, radiator hose or fan belt in the demo data, so a tyre SOS cannot show the OnMart path.
 

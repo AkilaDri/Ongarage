@@ -4,7 +4,7 @@ Written only by the session on this machine. Rules: [README.md](README.md). Upda
 
 ## Claimed now
 
-2026-12-26 omarchy-main (SOS after arrival, [plan](../sos-outcomes-plan.md), steps 1 to 3, in progress): `packages/shared/src/` `types.ts`, `index.ts`, `marketplace/sos*.ts`; `apps/garage/src/` `types.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`, `components/sos/`; `apps/user/src/` `App.tsx`, `screens/SOSFlowScreen.tsx`, `context/SOSRecordsContext.tsx`, `context/BookingsContext.tsx`, `components/`, `i18n/en-sos.ts`; `apps/garage/src/screens/ScheduleScreen.tsx`; `docs/marketplace.md`.
+2026-12-26 omarchy-main (SOS after arrival, [plan](../sos-outcomes-plan.md), steps 1 to 3, in progress): `packages/shared/src/` `types.ts`, `index.ts`, `marketplace/sos*.ts`; `apps/garage/src/` `types.ts`, `context/GarageContext.tsx`, `screens/SOSDispatchScreen.tsx`, `components/sos/`; `apps/user/src/` `App.tsx`, `screens/SOSFlowScreen.tsx`, `context/SOSRecordsContext.tsx`, `context/BookingsContext.tsx`, `components/`, `i18n/en-sos.ts`; `apps/garage/src/screens/ScheduleScreen.tsx`; `apps/garage/` `package.json`, `app.json`, `src/components/BookingJobCard.tsx`; `docs/marketplace.md`, `docs/photos.md`. `expo-camera` added: run `npm install` on the other machine.
 
 2026-12-26 omarchy-main (SOS payment record kept in the owner's Activity): `apps/user/src/` `context/SOSRecordsContext.tsx`, `screens/{SOSFlowScreen,ActivityScreen}.tsx`, `components/{SosPaymentCard,RecordDetailView}.tsx`, `i18n/en-sos.ts`; `docs/marketplace.md`. Committed and pushed 2026-12-26.
 
